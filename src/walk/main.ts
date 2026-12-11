@@ -17,6 +17,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { materialsReady as loadMaterials } from './materials.ts';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import type { XRWalk } from './xr.ts';
 
 const CUBIT = 0.445;   // the common cubit; the card feed carries the argument
 
@@ -317,6 +318,19 @@ document.getElementById('model-info')!.addEventListener('click',()=>{
   (document.getElementById('assumptions') as HTMLDialogElement).showModal();
 });
 
+// ── headset (spike, duet/webxr-spike) ───────────────────────────────────────
+// Fetched only where the browser has WebXR at all; the module itself adds the
+// button only where an immersive VR session is actually supported. With no
+// `navigator.xr` nothing below runs and the page is the 2D walk, unchanged.
+let xr: XRWalk | null = null;
+if ('xr' in navigator) {
+  void import('./xr.ts').then((m) => m.installXR({
+    renderer, camera, scene, walker,
+    onEnter: () => { endTour(); releaseVeil(); veilFade.style.opacity = '0'; setGate(false); hud.hidden = true; },
+    onExit: () => { setGate(true); hud.hidden = true; fit(); },
+  })).then((h) => { xr = h; });
+}
+
 // The measurements this walk was generated from, as the cards that used to be
 // a page of their own. Which cards belong here is decided in specs.ts by where
 // the thing physically stands, not by a list kept on this page.
@@ -393,6 +407,13 @@ applyLocale();
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
+  // In the headset the XR frame drives; the composer's passes do not run in XR.
+  if (xr?.presenting) {
+    xr.update(dt);
+    updateHud();
+    renderer.info.reset(); renderer.render(scene, camera);
+    return;
+  }
   const pose = tour.update(dt);
   // The tour owns the camera while it runs; otherwise the walker does.
   if (pose) walker.setPose(pose); else if (!tour.paused) walker.update(dt);
@@ -412,6 +433,7 @@ if (import.meta.env.DEV) {
     scene, camera, renderer, walker, counts, colliders, CUBIT, updateHud,
     tour, startTour, endTour, TOUR, ready, materialsReady: sceneReady, inspectStop,
     veilX: veil.x,
+    get xr() { return xr; },
     /** Renders one frame at an arbitrary size and returns it, so the scene can
      *  be inspected where the page is not being painted. */
     snapshot(w = 1400, h = 900) {

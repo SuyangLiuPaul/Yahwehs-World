@@ -60,7 +60,7 @@ body { margin: 0; background: #060d16; color: var(--ink); font-family: var(--ui)
 .gate-back:hover { color: var(--gold-bright); text-decoration: underline; }
 .gate-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius); }
 .gate-go + .keys { margin-top: var(--sp-3); }
-#enter, #tour {
+#enter, #tour, #enter-vr {
   background: transparent; border: 1px solid var(--line); color: var(--ink-2);
   padding: var(--sp-3) var(--sp-4); border-radius: var(--radius);
   font-family: var(--ui); font-size: var(--fs-300); letter-spacing: .06em;
@@ -69,8 +69,8 @@ body { margin: 0; background: #060d16; color: var(--ink); font-family: var(--ui)
 /* The guided walk is the recommended way in, so it carries the emphasis and
    driving yourself sits beside it as the alternative. */
 #tour.primary { border-color: var(--gold); color: var(--gold-bright); }
-#enter:hover, #tour:hover { background: #c9a2271f; color: var(--gold-bright); border-color: var(--gold); }
-#enter:focus-visible, #tour:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#enter:hover, #tour:hover, #enter-vr:hover { background: #c9a2271f; color: var(--gold-bright); border-color: var(--gold); }
+#enter:focus-visible, #tour:focus-visible, #enter-vr:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* A thin progress rule across the top of the HUD — how far through the walk. */
 #tour-bar {

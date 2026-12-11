@@ -389,6 +389,20 @@ export class Walker {
     // pushed to the rim of the stick on a phone — where there is no Shift.
     const running = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
       this.padRunning || this.runLatch || this.stick.length() > 0.92;
+    this.step(dt, fwd, side, running, this.yaw.rotation.y, this.keys.has('Space'));
+  }
+
+  /** Walking driven from a headset (src/walk/xr.ts): the same collision,
+   *  stepping and gravity as every other input, but the direction is the way
+   *  the HEAD faces — in a headset the body's yaw is the room, not the view.
+   *  `fwd`/`side` are -1..1, as a thumbstick gives them. */
+  drive(dt: number, fwd: number, side: number, heading: number, running = false) {
+    this.step(dt, fwd, side, running, heading);
+  }
+  /** Height of the floor under the walker's feet, in metres. */
+  get feetY() { return this.feet; }
+
+  private step(dt: number, fwd: number, side: number, running: boolean, heading: number, jump = false) {
     const speed = running ? SPRINT : SPEED;
 
     // Damp first, then accelerate, then clamp — in that order the clamp is the
@@ -398,13 +412,13 @@ export class Walker {
     this.velocity.multiplyScalar(Math.max(0, 1 - (this.grounded ? DAMP : 0.6) * dt));
     const wish = new THREE.Vector3(side, 0, -fwd);
     if (wish.lengthSq() > 0) {
-      wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw.rotation.y);
+      wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), heading);
       const control = this.grounded ? 1 : AIR_CONTROL;
       this.velocity.addScaledVector(wish, ACCEL * speed * dt * control);
     }
     if (this.velocity.length() > speed) this.velocity.setLength(speed);
 
-    if (this.keys.has('Space')) this.jump();
+    if (jump) this.jump();
 
     // Axis-separated so sliding along a wall works instead of stopping dead.
     const p = this.yaw.position;
