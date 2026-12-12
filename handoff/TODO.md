@@ -92,6 +92,9 @@ python3 tools/scenes/gate_check.py video --all --summary
 - [ ] World 恢复后试：github.com/xikhar/pixelcore（MIT，2.6k★，Agent Skill + 零依赖 WebGL2 引擎）。光、影、反射、雾、辉光都由代码算出，不是画上去的，符合「材质写成代码」的规矩。适合方舟 / 会幕 / 圣殿像素游戏，不替代 three.js 3D 漫游。
 - [ ] 第一步：用 Manus 整理的会幕尺寸数据做一个会幕场景样片（灯台暖光、至圣所暗处），对照 handoff/game-pixel-reference，给业主看了再决定用不用。只看过仓库，还没装。
 
+### 动画要「导演」不要只「提示」（2026-12-12 业主：「可以参考」，Instagram thinxai.channel 的 reel）
+- [ ] 给 agent 的动画 brief 一律写成带真实数字的镜头指令，不写「做得有冲击力」：例如落地前 10 帧影子先变大、落地瞬间相机震 N 帧、尘土环向外扩散、地面裂纹从脚下跑出、先放慢再全速。适用于 3D 漫游里人物/动物的动作，以及方舟 / 会幕 / 圣殿小游戏的反馈。审片时按这些数字逐条核对。
+
 ## 要业主做的（汇总）
 1. 在 Flow 里生成那 4 段视频。
 2. 看 3 个「三次不过」的事件。
