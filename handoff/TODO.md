@@ -88,6 +88,10 @@ python3 tools/scenes/gate_check.py video --all --summary
   - Copilot：`tools/scenes/copilot_claim.py` / `copilot_save.py`，由 Haiku 在 Chrome 里操作（每张新开聊天；Copilot 一张要 2 分钟以上，启示录 21-9 三次卡住）。不能定时，要手动叫起。
 - Codex 画的图不能由 Codex 审；Gemini 画的图不能由 Gemini 审。
 
+### 像素游戏引擎候选：pixelcore（2026-12-12 业主说「记下」）
+- [ ] World 恢复后试：github.com/xikhar/pixelcore（MIT，2.6k★，Agent Skill + 零依赖 WebGL2 引擎）。光、影、反射、雾、辉光都由代码算出，不是画上去的，符合「材质写成代码」的规矩。适合方舟 / 会幕 / 圣殿像素游戏，不替代 three.js 3D 漫游。
+- [ ] 第一步：用 Manus 整理的会幕尺寸数据做一个会幕场景样片（灯台暖光、至圣所暗处），对照 handoff/game-pixel-reference，给业主看了再决定用不用。只看过仓库，还没装。
+
 ## 要业主做的（汇总）
 1. 在 Flow 里生成那 4 段视频。
 2. 看 3 个「三次不过」的事件。
