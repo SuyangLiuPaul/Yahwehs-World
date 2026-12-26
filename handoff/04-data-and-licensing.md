@@ -5,7 +5,7 @@
 | OpenBible.info Bible Geocoding | 1,342 ancient places, 1,596 modern, 5,616 verse refs, identification scores | **CC BY 4.0** | Attribution, visible | App footer on all pages, README, `places.json.meta` |
 | Natural Earth (vectors 50m/110m) | Basemap coastlines, land, lakes, rivers | Public domain | none | credited in footer anyway |
 | Natural Earth rasters `HYP_HR_SR_OB_DR`, `SR_HR` | Terrain relief patch | Public domain | none | `MANIFEST-assets.md` |
-| SeekSparks `assets/bible_timeline.json` | 105-event chronology, Thiele anchor | Owner's own asset; **derived data is why this repo is private** | Do not publish the repo without the owner's decision | |
+| SeekSparks `assets/bible_timeline.json` | 105-event chronology, Thiele anchor | Owner's own asset | Repo is public: owner's decision, Paul 2026-12-26 | |
 | SeekSparks `assets/bible_journeys.json`, `bible_places.json`, `bible_evidence.json` | Journeys, Chinese gazetteer, 209 evidence findings | same | same | |
 | Berean Standard Bible (BSB) | Verse text where shown; gentilic check | Public domain (CC0-equivalent dedication) | none | |
 | 和合本 place names via SeekSparks gazetteer | Chinese names | 和合本 text is public domain | none | |
