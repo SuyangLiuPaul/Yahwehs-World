@@ -5,14 +5,14 @@ import { loadFigure } from './walk/figures.ts';
 import { SpringRig } from './walk/springs.ts';
 
 // The springs review page (figures-springs.html): two copies of a figure,
-// one skinned to the body alone and one with its spring bones swung by
-// src/walk/springs.ts, playing the same clip in step. It also exposes
+// far and near for the tailored cast, or a legacy rig with its live
+// spring solver off and on. Both play the same clip. It also exposes
 // window.__capture for a headless browser to pull frame strips from, which
 // is how the review sheets in the handoff were made.
 
 const q = new URLSearchParams(location.search);
 const GLB = q.get('glb') ?? '/models/springs/man.glb';
-const BASE = q.get('base') ?? GLB;
+const BASE = q.get('base') ?? GLB.replace(/\/springs\/([^/]+\.glb)$/, '/springs/far/$1');
 const HEIGHT = Number(q.get('height') ?? 1.72);
 // ?crowd=N stands N more copies of the sprung figure behind the pair, each
 // with its own mixer and springs, for the cost per figure; ?lod=1 lets the
@@ -55,7 +55,7 @@ async function stand(url: string, x: number, withSprings: boolean): Promise<Show
   const clips = (await loader.loadAsync(url)).animations;
   const mixer = new THREE.AnimationMixer(group);
   const springs = withSprings ? SpringRig.from(group) : null;
-  if (withSprings && !springs) console.warn(`${url}: no spring bones in this file`);
+
   return { group, mixer, clips, springs };
 }
 const loader = new GLTFLoader();
@@ -137,6 +137,11 @@ async function main() {
   if (CROWD > 0) raiseCrowd(sprung);
   (window as unknown as { __rig: SpringRig | null }).__rig = sprung.springs;   // for probing from a headless browser
   if (sprung.springs) buildHelpers(sprung.springs);
+  else {
+    for (const id of ['springs', 'colliders', 'bones']) document.getElementById(id)!.hidden = true;
+    document.getElementById('l-base')!.textContent = q.has('base') ? 'comparison' : 'far';
+    document.getElementById('l-springs')!.textContent = 'near';
+  }
   const names = sprung.clips.map((c) => c.name);
   const bar = document.getElementById('clips')!;
   const start = q.get('clip') ?? (names.includes('walk') ? 'walk' : names[0] ?? '');
@@ -205,7 +210,7 @@ function loop() {
     const avg = ms.reduce((a, b) => a + b, 0) / ms.length;
     stats.textContent = `springs: ${rig.joints.length} joints, ${rig.colliders.length} colliders — ${avg.toFixed(3)} ms/frame (avg of ${ms.length})`
       + (crowd.length ? `\ncrowd of ${crowd.length}: mixers + springs ${crowdMs.toFixed(2)} ms/frame, springs alone ${crowd.reduce((a, s) => a + (s.springs?.lastMs ?? 0), 0).toFixed(2)} ms` : '');
-  } else stats.textContent = 'no spring bones in this file';
+  } else stats.textContent = 'Cloth motion baked into clips';
   renderer.render(scene, camera);
 }
 

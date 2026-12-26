@@ -9,16 +9,13 @@ import { STRINGS } from '../../src/reader/strings.ts';
 import { UI_LANG_INFO } from '../../src/reader/types.ts';
 import { CUT_NOTICE } from '../../src/reader/copy.ts';
 import { headings } from './_data.ts';
+import { ZH, EN, RU } from '../../scripts/lib/church-vocabulary.mjs';
 
-// The same list Words' tests carry (headings + intros), unioned.
-export const BANNED = [
-  '位格', '本体', '本體', '三位一体', '三位一體', '三一', '子神', '圣子', '聖子', '圣父', '聖父', '神性', '完全是神', '完全是人',
-  '先存', '神成为人', '神成為人', '道成肉身', '祂',
-  'trinit', 'triune', 'godhead', 'god the son', 'second person', 'divinity', 'deity', 'divine nature', 'fully god', 'fully man',
-  'pre-exist', 'preexist', 'pre-incarnate', 'incarnat', 'god became man', 'jesus is god', 'god became',
-  // the Russian list of Words' tests
-  'троиц', 'триедин', 'бог-сын', 'ипостас', 'воплощ', 'божествен', 'предсуществ',
-];
+// The same list Words' tests carry (headings + intros), unioned — and now kept
+// in scripts/lib/church-vocabulary.mjs, because scripts/verify-gallery.mjs used
+// to carry a SHORTER copy of its own and three served captions said 神性 under
+// a green gate. One list, two readers.
+export const BANNED = [...ZH, ...EN, ...RU];
 
 function walk(o: unknown, path: string, visit: (s: string, path: string) => void): void {
   if (typeof o === 'string') visit(o, path);
@@ -91,7 +88,10 @@ test('the Russian set: Яхве is the name, never Иегова; snapshots at Ge
   const g = (b: number, ch: number) => (headings('ru', b)[String(ch)] ?? []).map((h) => `${h.v} ${h.t}`);
   assert.deepEqual(g(1, 15), ['1 Завет Бога с Аврамом']);
   assert.equal(g(19, 119).length, 22);
-  assert.equal(g(19, 119)[0], '1 Слово Твоё — светильник ноге моей');
+  // Psalm 119's stanzas are the Hebrew acrostic letters in every set. Stanza 1 used to carry a
+  // title instead ('Слово Твоё — светильник ноге моей'); Words' owner-approved Tier 1 correction
+  // (Words c83388b7, "Ps 119:1 (stanza heading)") made it the letter, like the other 21.
+  assert.equal(g(19, 119)[0], '1 א АЛЕФ');
   for (let b = 1; b <= 66; b++) assert.ok(!/Иегов/.test(JSON.stringify(headings('ru', b))), `ru ${b}`);
 });
 
@@ -102,7 +102,7 @@ test('snapshots: Genesis 1, Psalm 119 and John 1 read what the church wrote', ()
   assert.deepEqual(g('english-classic', 1, 15), ['1 God’s Covenant with Abram']);
   const p119 = g('english-classic', 19, 119);
   assert.equal(p119.length, 22);
-  assert.equal(p119[0], '1 Your Word Is a Lamp to My Feet');
+  assert.equal(p119[0], '1 א ALEPH'); // Words c83388b7, Tier 1: stanza 1 is its letter, as 2–22 always were
   assert.equal(p119[1], '9 ב BETH');
   assert.equal(g('cuv', 19, 119).length, 22);
   const j1 = g('english-classic', 43, 1);

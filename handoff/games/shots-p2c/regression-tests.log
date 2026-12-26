@@ -1,0 +1,20 @@
+✔ P2b bsb-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (19.194542ms)
+✔ P2b cuvs-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (10.086208ms)
+✔ P2b cuvs-yhwh-tr: all 17 quests complete from actual card takes, and every saved prefix resumes identically (5.7135ms)
+✔ P2b rst-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (6.101333ms)
+✔ P2b: measured frame, coverings, furnishings, gate and court are real parts with exact counts (4.336209ms)
+✔ P2b: partial counts build progressively; wrong measures and chosen placements remain visible (0.626ms)
+✔ P2b: all five moments change geometry and the lamps shot omits the space behind the closed veil (2.185ms)
+✔ P2b: all subject corners fit at the actual ladder, FOV and three reader viewports (2.412541ms)
+✔ P2b unchanged ark and seven-branched lampstand builders become opaque palette voxels under the phone triangle budget (81.048834ms)
+✔ P2a regression: the newly taken household group walks in; earlier groups stay inside; ending is exact (2.726833ms)
+✔ P2a regression: pitch wave reaches both ends and the flood hides every outside person (1.4605ms)
+✔ time-lapse Skip restores the entire save and calls its completion exactly once (0.284667ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.263125

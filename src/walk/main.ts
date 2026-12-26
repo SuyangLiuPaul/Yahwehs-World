@@ -1,118 +1,187 @@
+import { lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
+import { arkTermOf } from './render/ark-term.ts';
+import { installTourFraming } from './tour-framing.ts';
+import './ru-static/common.ts';
+import { installCapture } from './capture.ts';
+import './ru-static/tabernacle.ts';
 import * as THREE from 'three';
-import { desertSky } from './textures.ts';
 import './style.css';
 import { buildTabernacle } from './tabernacle.ts';
 import { Walker } from './controls.ts';
+import { createStage } from './render/stage.ts';
+import { addWalkers } from './render/walkers.ts';
+import { installTourUi, refFor } from './ui/tour-ui.ts';
+import { buildSinai } from './terrain/sinai.ts';
+import { buildCamp } from './tabernacle-camp.ts';
+import { addFire, addMotes, addSmoke } from './render/atmosphere.ts';
+import { addAnimals, addBirds, conformModel, loadModel } from './render/life.ts';
+import { sinaiRunnel } from './terrain/sinai.ts';
+import { loadNamed, place } from './figures.ts';
 import { pressCloth } from './craft.ts';
 import { bindInputUi } from './hud-input.ts';
 import { Tour, TOUR } from './tour.ts';
-import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale.ts';
+import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
-import { installMeasures } from '../structures/panel.ts';
-import { structuresFor } from '../structures/specs.ts';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { installWalkMeasures } from '../structures/walk-measures.ts';
 import { materialsReady as loadMaterials } from './materials.ts';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { libraryReady } from './library/materials.ts';
+import { yieldToUI } from './yield.ts';
+import { addStopPeople } from './stop-people.ts';
 
 const CUBIT = 0.445;   // the common cubit; the card feed carries the argument
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.info.autoReset=false;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The shared stage (src/walk/render/stage.ts): renderer, physical sky and its image light, one sun with cascaded
+// shadows, height fog, AgX and the grade — the morning rig of the walks spec §2.1 (sun 20° from 105°, E-SE).
+const stage = createStage({ canvas, walk: 'tabernacle' });
+await yieldToUI(); // the module's set-up is seconds of synchronous work on a phone: let a tap on Cancel/Home through (yield.ts)
+const { renderer, scene, camera } = stage;
 
-const scene = new THREE.Scene();
-
-// The scene was lit by RoomEnvironment — an indoor studio — which is why the
-// gold read as showroom metal under softboxes rather than as beaten plate in
-// desert sun, and why the sky was a flat fill. A generated desert sky does
-// both jobs: it is the background AND the light that bounces off everything.
-const sky = desertSky();
-scene.background = sky;
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromEquirectangular(sky).texture;
-// The sky is bright, and at full strength it washed the sand to concrete and
-// flattened every form: ambient light from all directions is exactly the light
-// that removes shading. It fills; the sun models.
-scene.environmentIntensity = 0.65;
-// Haze thickens toward the horizon so distance reads as distance.
-// Far enough out that the court itself stays crisp; haze belongs to the
-// desert beyond it, not to a wall forty metres away.
-scene.fog = new THREE.Fog(0xcbd1cd, 190, 740);
-
-const camera = new THREE.PerspectiveCamera(
-  65, Math.max(1, innerWidth) / Math.max(1, innerHeight), 0.04, 900);
-
-// Mid-morning rather than noon: a sun overhead casts no shadows worth having,
-// and shadow is most of what makes a shape read as solid.
-const sun = new THREE.DirectionalLight(0xfff0d6, 2.6);
-// East at +x, north at +z — so the sun belongs at −z. See the same note in
-// src/walk/temple-main.ts.
-sun.position.set(50, 34, -26);
-sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
-// Sized to the built area rather than the terrain: the court is 100x50 cubits,
-// so a frustum any wider spends its resolution on empty sand.
-sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
-sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
-sun.shadow.camera.near = 20;
-sun.shadow.camera.far = 130;
-// Without a bias, a shadow map at this scale stripes every lit surface.
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.006;
-sun.shadow.radius = 3;
-scene.add(sun);
-// Sky above, sand below — the bounce off a desert floor is warm and strong,
-// and it is what keeps the shaded sides of the boards from going black.
-// The environment already supplies sky and bounce, so the hemisphere is only
-// a floor under the shadows to keep them from going black.
-scene.add(new THREE.HemisphereLight(0x9fc2e0, 0xb9a377, 0.25));
-
-const { group, colliders, counts, ready, veil } = buildTabernacle(CUBIT);
-group.traverse((o) => {
-  if (!(o as THREE.Mesh).isMesh) return;
-  o.receiveShadow = true;
-  o.castShadow = o.userData.noCast !== true;
-});
+const { group, colliders, counts, ready, veil, update, anchors } = buildTabernacle(CUBIT);
+await yieldToUI(); // the module's set-up is seconds of synchronous work on a phone: let a tap on Cancel/Home through (yield.ts)
 scene.add(group);
-// Broad educational fill, not a pinprick reflected as a white disc in the
-// boards. The oil lamps remain visible; this fill is disclosed in Evidence.
-RectAreaLightUniformsLib.init();
-const roomFill=new THREE.RectAreaLight(0xffe6c4,2.2,3,1.8);
-roomFill.position.set(-8,3.65,0);roomFill.lookAt(-8,0,0);scene.add(roomFill);
+stage.addStatic(group);
+// The Sinai plain kit: dead level under the court and its approach; paths worn gate → altar → laver → door and out
+// along the approach; darker dirt where the fence and the tent meet the ground.
+const HX = CUBIT * 50, HZ = CUBIT * 25;
+const segDist = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => {
+  const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - ax - dx * t, z - az - dz * t);
+};
+const PATH: [number, number, number, number, number][] = [   // ax, az, bx, bz, half-width (m)
+  // (the last leg, laver → door, read as a brown box on the ground before the tent: art review B5)
+  [-5*CUBIT, 0, -28*CUBIT, 0, .55],
+  [HX + 40, 0, HX - 0.5, 0, 1.6], [HX, 0, CUBIT * 28, 0, 1.4], [CUBIT * 28, 0, CUBIT * 14, 0, 1.1],
+];
+const sinai = buildSinai(stage, {
+  level: (x, z) => (Math.abs(x) < HX + 4 && Math.abs(z) < HZ + 4) || (x > 0 && x < HX + 30 && Math.abs(z) < 6),
+  masks: {
+    path: (x, z) => Math.max(0, ...PATH.map(([ax, az, bx, bz, w]) => 1 - THREE.MathUtils.smoothstep(segDist(x, z, ax, az, bx, bz), w * 0.5, w * 1.4))),
+    dirt: (x, z) => {
+      const fence = Math.min(Math.abs(Math.abs(x) - HX) + Math.max(0, Math.abs(z) - HZ), Math.abs(Math.abs(z) - HZ) + Math.max(0, Math.abs(x) - HX));
+      const tent = Math.min(Math.abs(Math.abs(z) - CUBIT * 5) + Math.max(0, Math.abs(x + CUBIT * 20) - CUBIT * 15), 99);
+      return Math.max(1 - THREE.MathUtils.smoothstep(fence, 0.15, 0.6), 0.8 * (1 - THREE.MathUtils.smoothstep(tent, 0.2, 0.8)));
+    },
+  },
+});
+// Exposure zones (spec §2.1, §3.1 item 6): the eye adapts on entering the tent — the holy place sits 1.3 stops
+// under the court, lit only by its lamps; the most holy place deeper still. Fog is off indoors.
+const inTent = (p: THREE.Vector3) => p.x < CUBIT * -5 && p.x > CUBIT * -35 && Math.abs(p.z) < CUBIT * 5 && p.y < CUBIT * 10;
+stage.setZones([
+  // ev is the eye opening in the darker room (exposure × 2^ev): positive and less than the room's real drop in light
+  { name: 'most-holy', ev: 1.0, bake: 1.5, fog: false, env: 0.15, sunless: true, test: (p) => inTent(p) && p.x < CUBIT * -25 },
+  { name: 'holy', ev: 0.40, fog: false, env: 0.15, sunless: true, test: inTent },
+  { name: 'court', ev: 0 },
+]);
+
+// The camp (illustrative, Num 2–3; ruling 9: plain tents, no emblems) and the life of a morning in it.
+buildCamp(stage, { cubit: CUBIT, ground: sinai.heightAt, court: { hx: HX, hz: HZ } });
+// Each court pillar's bronze socket sits in a scuffed ring of disturbed gravel (spec §3.1 item 3).
+{
+  const ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.1, 0.42, 20), new THREE.MeshStandardMaterial({
+    color: 0x6b5a48, roughness: 1, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, name: 'Socket scuff (decal)' }), anchors.sockets.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+  anchors.sockets.forEach((p, i) => { m.compose(new THREE.Vector3(p.x, 0.008, p.z), q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.85 + (i % 5) * 0.06)); ring.setMatrixAt(i, m); });
+  ring.userData.noCast = true; ring.castShadow = false; ring.receiveShadow = true;
+  scene.add(ring);
+}
+// Broom and saltbush along the dry runnels 80–150 m out (spec §3.1 SHOULD; CC0 shrub models toned grey-green).
+const dressingJobs: Promise<unknown>[] = [];
+dressingJobs.push((async () => {
+  try {
+    const src = await loadModel('/walks/assets/ph-shrub_04.glb');
+    const r = stage.rng('shrubs');
+    const spots: THREE.Vector3[] = [];
+    for (let i = 0; spots.length < 90 && i < 6000; i++) {
+      const a = r() * Math.PI * 2, d = 80 + r() * 70, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (sinaiRunnel(x, z) > 0.55) spots.push(new THREE.Vector3(x, sinai.heightAt(x, z), z));
+    }
+    src.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material as THREE.Material, spots.length);
+      conformModel(inst, '#7d8466', 0.45);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      spots.forEach((p, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28); m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.6 + r() * 0.7)); inst.setMatrixAt(i, m); });
+      inst.castShadow = true;
+      scene.add(inst);
+    });
+    stage.markShadowsDirty();
+  } catch { /* optional dressing */ }
+})());
+// The altar's fire, low and real (27:1–8 gives a fire on it; Lev 6:13 keeps it burning), and its smoke going straight
+// up in the still morning air, shearing a little with height; embers; scuffed ground already under it.
+addFire(stage, { position: anchors.altarFire, size: 0.75, intensity: 9, distance: 10, name: 'Altar fire' });
+addSmoke(stage, { sources: [anchors.altarFire.clone().add(new THREE.Vector3(0, 0.6, 0))], height: 3, puffs: 14, width: 1.3, opacity: 0.14, shear: [-0.65, 0.2], speed: 0.55 });
+// The seven lamps' light is in the bake (the bake has no other local light): the holy place's bounce, its gold and the
+// room probe are lamplit, and a little reaches past the veil.
+stage.bakeLamps.push({ position: anchors.lampstand.clone(), intensity: 9, color: new THREE.Color('#ffdcaa') });
+// and the same lamp lights the room live (render/lamp-term.ts): zero in the most holy place and on the veil, by construction.
+{ const { zone, keepOut } = lampBoxes('tabernacle', CUBIT); stage.setLampTerm({ lamps: [anchors.lampstand.clone()], intensity: LAMP_INTENSITY.tabernacle, zone, keepOut, contacts: anchors.contacts, incense: anchors.incense, wisps: anchors.wisps, floorTop: 0.08 }); }
+// and the chest sits on its floor and its panels part by relief (render/ark-term.ts): two darkening terms, no light, no lamp weight.
+stage.setArkTerm(arkTermOf(group, CUBIT));
+// Incense before the veil: slow wisps (Ex 30:7–8).
+// The sun's sliver through the parted door screen, with the dust it shows (a real gap, the real sun).
+// Shaft volumes are off in every walk for 1.0 (owner's ruling 2026-11-23: no light-beam forms anywhere); the sun patches
+// on floors and walls through the real openings are the shadows' own work and stay.
+// The door's parted gap is registered for the sun-patch test (scripts/walk-sunpatch.mjs).
+stage.registerOpening('tent door', anchors.door);
+// Low dust kicked up in the court where people walk.
+addMotes(stage, { kind: 'dust', centre: new THREE.Vector3(CUBIT * 24, 0.6, 0), size: new THREE.Vector3(CUBIT * 40, 1.2, CUBIT * 18), count: 60 });
+// Ambient life: a flock grazing by the Levite tents with its shepherd's dog-less quiet; a donkey tethered by a tent;
+// a raven far overhead; doves over the court.
+dressingJobs.push(addAnimals(stage, {
+  url: '/walks/assets/oga-sheep.glb', height: 0.85, tint: '#cfc6b2', tintAmount: 0.6, ground: sinai.heightAt, name: 'Flock',
+  spots: Array.from({ length: 11 }, (_, i) => ({ x: -HX - CUBIT * 18 + Math.sin(i * 2.3) * 7, z: HZ + CUBIT * 30 + Math.cos(i * 1.7) * 6, yaw: i * 1.3 })),
+}));
+dressingJobs.push(addAnimals(stage, {
+  url: '/walks/assets/qt-donkey.glb', height: 1.3, tint: '#8a7a68', tintAmount: 0.2, ground: sinai.heightAt, name: 'Donkey',
+  clips: ['Idle', 'Eating'], spots: [{ x: HX + CUBIT * 62, z: -HZ - CUBIT * 58, yaw: 0.6 }],
+}));
+addBirds(stage, { kind: 'raven', count: 1, centre: new THREE.Vector3(0, 0, 0), radius: 120, height: 70 });
+addBirds(stage, { kind: 'dove', count: 4, centre: new THREE.Vector3(CUBIT * 10, 0, 0), radius: 45, height: 16 });
+// The formerly static priests and family now patrol; their animals remain at the gate.
+// Outside the gate (stop 2): a man and a woman with a priest, waiting where the court's entrance is, so the stop is not two animals
+dressingJobs.push(addStopPeople(stage, (x, z) => sinai.heightAt(x, z), [
+  { cam: [74 * CUBIT, 0], at: [50 * CUBIT, 0], people: [[6.4, -2.6, 'man'], [7.2, 1.2, 'woman'], [8.4, 3.4, 'priest']] },
+]));
+dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: (x,z) => sinai.heightAt(x,z), colliders: () => colliders, touring: () => tour.running }).ready);
+dressingJobs.push((async () => {
+  const [lamb, goat] = await Promise.all([loadNamed('lamb'), loadNamed('goat')]);
+  const animals = new THREE.Group(); animals.name = 'Animals at the gate';
+  animals.add(place(lamb, CUBIT * 57.2, 0, CUBIT * .6, -Math.PI / 2));
+  animals.add(place(goat, CUBIT * 59.8, 0, CUBIT * -2.6, -Math.PI / 2, 1));
+  animals.traverse(o => { o.userData.dynamic = true; });
+  scene.add(animals); stage.addDynamic(animals); stage.markShadowsDirty();
+})());
 
 // A single static local reflection probe stops indoor gold reflecting the
 // open desert sky as if the tent had no walls. Never refreshed while walking.
 const materialsReady=loadMaterials();
-const sceneReady=Promise.all([materialsReady,ready]).then(([ok])=>{
+const sceneReady=Promise.all([materialsReady,ready,libraryReady(),sinai.ready,...dressingJobs]).then(async ([ok])=>{
   document.body.dataset.materials=ok?'ready':'fallback';
-  renderer.shadowMap.needsUpdate=true;
-  const target=new THREE.WebGLCubeRenderTarget(128,{type:THREE.HalfFloatType});
-  const probe=new THREE.CubeCamera(.08,45,target);probe.position.set(-9,2.2,0);
-  probe.update(renderer,scene);
-  const bake=new THREE.PMREMGenerator(renderer);
-  const room=bake.fromCubemap(target.texture);
-  const materials=new Set<THREE.MeshStandardMaterial>();
-  group.traverse(o=>{
-    if(o instanceof THREE.Mesh){
-      for(const m of (Array.isArray(o.material)?o.material:[o.material])){
-        if(m instanceof THREE.MeshStandardMaterial&&m.name.startsWith('Interior '))materials.add(m);
-      }
-    }
-  });
-  materials.forEach(m=>{m.envMap=room.texture;m.envMapIntensity=1.3;m.needsUpdate=true;});
-  target.dispose();bake.dispose();document.body.dataset.reflections='ready';
+  stage.markShadowsDirty();
+  // The Cycles bake (public/walks/bake/tabernacle/) before the room probe, so the probe sees the baked room.
+  await stage.useBake();
+  // The door pillars' gilding: the library's roughness map scales the roughness down to a near mirror, and with the
+  // morning sun straight behind a visitor at the court each pillar showed a crisp neon line. A flat, rough sheen instead.
+  scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.name === 'Door-pillar gold') { m.roughnessMap = null; m.roughness = 0.62; m.needsUpdate = true; } });
+  // the tent's two rooms each get their own probe (render/probes.ts), box-projected to the room: gold reflects the
+  // lamplit room it stands in
+  {
+    const box = (x0: number, x1: number) => new THREE.Box3(new THREE.Vector3(CUBIT * x0, 0, CUBIT * -5), new THREE.Vector3(CUBIT * x1, CUBIT * 10, CUBIT * 5));
+    group.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m instanceof THREE.MeshStandardMaterial && m.name.startsWith('Interior ')) stage.probeMaterials.add(m); });
+    await stage.addProbes([
+      { name: 'holy place', zone: 'holy', position: new THREE.Vector3(CUBIT * -15, CUBIT * 5, 0), box: box(-25, -5), neutral: 1, gold: { floor: .30, ceiling: .42, west: .45, east: .55, joint: CUBIT * 1.5 } }   /* boards, an earth floor, the cherubim cloth above, the veil and the door screen at the ends */,
+      { name: 'most holy place', zone: 'most-holy', position: new THREE.Vector3(CUBIT * -30, CUBIT * 5.5, 0), box: box(-35, -26), neutral: 1, gold: { floor: .30, ceiling: .42, west: 1, east: .50, joint: CUBIT * 1.5 } },
+    ]);
+  }
+  await stage.precompile();
+  document.body.dataset.reflections='ready';
   return ok;
 });
+stage.waitFor(sceneReady);
 
 // Three milestones before this page is anything: the geometry is written, the
 // materials are painted, the first frame is drawn.
@@ -122,20 +191,18 @@ let handover: 'waiting' | 'ready' | 'done' = 'waiting';
 void sceneReady.then(() => { loadingStep(); handover = 'ready'; });
 // The architecture and sun are static. Build the shadow atlas once, then
 // refresh when the authored GLB arrives, not on every first-person frame.
-renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-void ready.then(ok=>{renderer.shadowMap.needsUpdate=true;document.body.dataset.laver=ok?'ready':'fallback';});
-pmrem.dispose();
+void ready.then(ok=>{stage.markShadowsDirty();document.body.dataset.laver=ok?'ready':'fallback';});
 
+const ui = installTourUi({
+  stage,
+  title: { en: 'The Tabernacle', zh: '会幕', ru: 'Скиния' },
+  sound: {
+    bed: '/walks/sound/tabernacle.m4a',
+    sources: [{ url: '/walks/sound/fire.m4a', position: new THREE.Vector3(CUBIT * 28, 1, 0), radius: 12, gain: 0.8 }],
+  },
+});
 const walker = new Walker(camera, canvas, colliders);
 scene.add(walker.yaw);
-const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:2}));
-composer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-composer.addPass(new RenderPass(scene,camera));
-const ao=new GTAOPass(scene,camera,1,1);
-ao.updateGtaoMaterial({radius:.7,distanceExponent:1.3,thickness:.15,distanceFallOff:1,samples:8});
-ao.updatePdMaterial({radius:4,rings:2,samples:8});
-ao.blendIntensity=.9;
-composer.addPass(ao);composer.addPass(new OutputPass());
 // Standing outside the eastern gate, looking in — the way anyone approaching
 // the tabernacle would have come to it. A yaw of +PI/2 turns the camera's own
 // -Z toward -X, which is where the court lies; -PI/2 faces the empty desert.
@@ -147,18 +214,19 @@ spawn();
 
 // ── where you are ─────────────────────────────────────────────────────────
 // Named zones rather than coordinates, each carrying the verse that defines it.
-const ZONES: { test: (x: number, z: number) => boolean; zh: string; en: string; ref: string }[] = [
-  { zh: '至圣所', en: 'The most holy place', ref: '出 26:33–34 · Ex 26:33–34',
+const ZONES: { test: (x: number, z: number) => boolean; zh: string; en: string; ru: string; ref: string }[] = [
+  { zh: '至圣所', en: 'The most holy place', ru: 'Святое святых', ref: '出 26:33–34 · Ex 26:33–34',
     test: (x,z) => x < CUBIT * -25 && x>CUBIT*-35 && Math.abs(z)<CUBIT*5 },
   { zh: '圣所 · 灯台 · 陈设饼桌 · 香坛',
     en: 'The holy place — lampstand, table, incense',
+    ru: 'Святилище — светильник, стол, жертвенник для курений',
     ref: '出 25:23–40、26:35、30:1–6 · Ex 25:23–40, 26:35, 30:1–6',
     test: (x,z) => x < CUBIT * -5 && x>=CUBIT*-25 && Math.abs(z)<CUBIT*5 },
-  { zh: '会幕内', en: 'Inside the tent', ref: '出 26:15 · Ex 26:15',
+  { zh: '会幕内', en: 'Inside the tent', ru: 'Внутри скинии', ref: '出 26:15 · Ex 26:15',
     test: (x) => x < CUBIT * 10 },
-  { zh: '院内 · 铜坛旁', en: 'The court — by the bronze altar', ref: '出 27:1 · Ex 27:1',
+  { zh: '院内 · 铜坛旁', en: 'The court — by the bronze altar', ru: 'Двор — у медного жертвенника', ref: '出 27:1 · Ex 27:1',
     test: (x) => x > CUBIT * 20 && x < CUBIT * 36 },
-  { zh: '院子内', en: 'Inside the court', ref: '出 27:18 · Ex 27:18',
+  { zh: '院子内', en: 'Inside the court', ru: 'Внутри двора', ref: '出 27:18 · Ex 27:18',
     test: (x, z) => Math.abs(x) < CUBIT * 50 && Math.abs(z) < CUBIT * 25 },
 ];
 
@@ -179,17 +247,17 @@ const hud = document.getElementById('hud')!;
 const whereEl = document.getElementById('where')!;
 const verseEl = document.getElementById('verse')!;
 
-const TALLY: [number, string, string, string][] = [
-  [counts.courtPillars, 'pillars of the court', '院子的柱子', 'Ex 27:10–16'],
-  [counts.boards, 'boards', '竖板', 'Ex 26:18–25'],
-  [counts.sockets, 'silver sockets', '带卯的座', 'Ex 26:19'],
-  [counts.bars, 'bars', '横闩', 'Ex 26:26–27'],
-  [counts.clasps, 'gold clasps', '金钩', 'Ex 26:6'],
-  [counts.curtains, 'curtains', '幔子', 'Ex 26:1'],
+const TALLY: [number, string, string, string, string][] = [
+  [counts.courtPillars, 'pillars of the court', '院子的柱子', '出 27:10–16 · Ex 27:10–16', 'столбов двора'],
+  [counts.boards, 'boards', '竖板', '出 26:18–25 · Ex 26:18–25', 'брусьев'],
+  [counts.sockets, 'silver sockets', '带卯的座', '出 26:19 · Ex 26:19', 'серебряных подножий'],
+  [counts.bars, 'bars', '横闩', '出 26:26–27 · Ex 26:26–27', 'шестов'],
+  [counts.clasps, 'gold clasps', '金钩', '出 26:6 · Ex 26:6', 'золотых крючков'],
+  [counts.curtains, 'curtains', '幔子', '出 26:1 · Ex 26:1', 'покрывал'],
 ];
 function renderTally() {
   document.getElementById('tally')!.innerHTML = TALLY
-    .map(([n, en, zh, ref]) => `<div><b>${n}</b><span>${t(en, zh)}</span><i>${hant(ref)}</i></div>`)
+    .map(([n, en, zh, ref, ru]) => `<div><b>${n}</b><span>${t(en, zh, ru)}</span><i>${refFor(ref)}</i></div>`)
     .join('');
 }
 
@@ -213,6 +281,7 @@ setGate(true);
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hud.hidden = !locked;
+  if (locked && !tour.running) ui.free();
 };
 
 // The plan's viewBox maps the court's own extent, so the dot's position is the
@@ -223,6 +292,8 @@ const COURT_L = CUBIT * 100, COURT_W = CUBIT * 50;
 
 // ── the guided walk ───────────────────────────────────────────────────────
 const tour = new Tour(CUBIT);
+installTourFraming(tour, camera, 'tabernacle', TOUR, () => CUBIT, () => colliders);
+tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
 const tourToggle = document.getElementById('tour-toggle')!;
@@ -248,19 +319,21 @@ function releaseVeil() {
   if (pressed) { pressCloth(veil.group, 0, 0, 0); pressed = false; }
 }
 
-let tourCaption: { zh: string; en: string; ref: string } | null = null;
+let tourCaption: { zh: string; en: string; ru?: string; ref: string } | null = null;
 
 tour.onStop = (stop, i, total) => {
   tourCaption = stop;
-  whereEl.textContent = t(stop.en, stop.zh);
-  verseEl.textContent = stop.ref;
+  whereEl.textContent = t(stop.en, stop.zh, stop.ru);
+  verseEl.textContent = refFor(stop.ref);
   tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
   lastZone = '__tour';           // keep the zone readout from overwriting this
   stopSelect.value=String(i);
+  ui.stop(stop, i);
+  stage.setZone(stop.zone ?? null);
 };
 tour.onEnd = () => {
   tourToggle.textContent='↺';
-  tourToggle.setAttribute('aria-label',t('Replay the tour','重新导览'));
+  tourToggle.setAttribute('aria-label',t('Replay the tour','重新导览','Повторить экскурсию'));
 };
 
 // Any reach for the controls ends the tour. A guided walk that fights the
@@ -273,16 +346,18 @@ function startTour() {
   tourBar.hidden = false;
   tourToggle.hidden = false;
   tourToggle.textContent = '❚❚';
-  tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览'));
+  tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览','Приостановить экскурсию'));
   const first = TOUR[0]!;
   // Start already facing the first stop's subject, so the tour does not open
   // by swinging the whole world around.
   walker.moveTo(first.x * CUBIT, first.z * CUBIT,
                 Math.atan2(-(first.at.x - first.x), -(first.at.z - first.z)));
+  ui.start();
   tour.start(walker.pose);
 }
 function endTour() {
   tour.stop();
+  stage.setZone(null);
   // The walk now has stops above head height. Handing a visitor back a camera
   // eighteen metres up and letting gravity have it is not a handover.
   if (walker.position.y > 3) spawn();
@@ -293,15 +368,18 @@ function endTour() {
 }
 document.getElementById('tour')!.addEventListener('click', startTour);
 tourToggle.addEventListener('click', () => {
-  if (tour.running) { tour.pause(); tourToggle.textContent = '▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览')); }
-  else if(tour.paused){tour.resume();tourToggle.textContent='❚❚';tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览'));}
+  if (tour.running) { tour.pause(); tourToggle.textContent = '▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览','Продолжить экскурсию')); }
+  else if(tour.paused){tour.resume();tourToggle.textContent='❚❚';tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览','Приостановить экскурсию'));}
   else startTour();
 });
 function inspectStop(index:number){
+  setGate(false);hud.hidden=false;tourBar.hidden=false;
   tour.pause();walker.setPose(tour.goTo(index));tourToggle.hidden=false;
-  tourToggle.textContent='▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览'));
+  tourToggle.textContent='▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览','Продолжить экскурсию'));
 }
 stopSelect.addEventListener('change',()=>inspectStop(Number(stopSelect.value)));
+// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
+installCapture({ tour, stops: TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
 document.getElementById('tour-prev')!.addEventListener('click',()=>inspectStop(tour.currentIndex-1));
 document.getElementById('tour-next')!.addEventListener('click',()=>inspectStop(tour.currentIndex+1));
 function exitWalk(){endTour();walker.exit();setGate(true);hud.hidden=true;}
@@ -320,8 +398,8 @@ document.getElementById('model-info')!.addEventListener('click',()=>{
 // The measurements this walk was generated from, as the cards that used to be
 // a page of their own. Which cards belong here is decided in specs.ts by where
 // the thing physically stands, not by a list kept on this page.
-installMeasures({
-  cards: structuresFor('tabernacle'),
+installWalkMeasures({
+  walk: 'tabernacle',
   dialog: document.getElementById('measures-panel') as HTMLDialogElement,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
   beforeOpen: () => { if (tour.running) { tour.pause(); tourToggle.textContent = '▶'; } },
@@ -346,29 +424,12 @@ function updateHud() {
   you.setAttribute('cy', String(PLAN.y0 + PLAN.h * Math.max(-0.12, Math.min(1.12, v))));
 
   const zone = ZONES.find((zn) => zn.test(x, z));
-  const name = zone ? t(zone.en, zone.zh) : t('Outside the court', '院外');
+  const name = zone ? t(zone.en, zone.zh, zone.ru) : t('Outside the court', '院外', 'Вне двора');
   if (name === lastZone) return;
   lastZone = name;
   whereEl.textContent = name;
-  verseEl.textContent = zone?.ref ?? '';
+  verseEl.textContent = refFor(zone?.ref ?? '');
 }
-
-// ── loop ──────────────────────────────────────────────────────────────────
-function fit() {
-  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-  camera.aspect = w / h;
-  // Keep a whole furnishing visible in a portrait viewport; this changes
-  // only on resize, never in response to playback progress.
-  camera.fov=w<h?84:65;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
-  composer.setSize(w,h);
-  // Contact shading at half resolution, denoised; geometry remains full res.
-  ao.setSize(Math.ceil(w*.6),Math.ceil(h*.6));
-}
-addEventListener('resize', fit);
-new ResizeObserver(fit).observe(document.body);
-fit();
 
 // ── language ──────────────────────────────────────────────────────────────
 bindSwitch(document.querySelector('.lang-switch') as HTMLElement);
@@ -377,29 +438,36 @@ installSiteMenu();
 function applyLocale() {
   applyStatic();
   renderTally();
-  stopSelect.replaceChildren(...TOUR.map((s,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1} / ${TOUR.length} · ${t(s.en,s.zh)}`;return option;}));
+  stopSelect.replaceChildren(...TOUR.map((s,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1} / ${TOUR.length} · ${t(s.en,s.zh,s.ru)}`;return option;}));
   if(tour.currentIndex>=0)stopSelect.value=String(tour.currentIndex);
-  document.getElementById('tour-prev')!.setAttribute('aria-label',t('Previous stop','上一站'));
-  document.getElementById('tour-next')!.setAttribute('aria-label',t('Next stop','下一站'));
+  document.getElementById('tour-prev')!.setAttribute('aria-label',t('Previous stop','上一站','Предыдущая остановка'));
+  document.getElementById('tour-next')!.setAttribute('aria-label',t('Next stop','下一站','Следующая остановка'));
   lastZone = '';                       // force the zone readout to re-render
   if (tourCaption) {
-    whereEl.textContent = t(tourCaption.en, tourCaption.zh);
-    verseEl.textContent = tourCaption.ref;
+    whereEl.textContent = t(tourCaption.en, tourCaption.zh, tourCaption.ru);
+    verseEl.textContent = refFor(tourCaption.ref);
   }
 }
 onLocale(applyLocale);
 applyLocale();
 
-const clock = new THREE.Clock();
+const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement | null;
+let elapsed = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const dt = stage.clock();
+  // Nothing is drawn behind the opaque loading screen: such a frame compiles whatever the half-dressed scene needs on the
+  // thread the screen's Cancel and Home need. stage.precompile() does that work in pieces (src/walk/yield.ts).
+  if (handover === 'waiting') return;
+  if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
+  elapsed += dt;
   const pose = tour.update(dt);
   // The tour owns the camera while it runs; otherwise the walker does.
   if (pose) walker.setPose(pose); else if (!tour.paused) walker.update(dt);
   if (tour.crossing === 'veil') crossVeil(tour.fade);
   else { veilFade.style.opacity = String(tour.fade); releaseVeil(); }
+  update?.(elapsed, dt);
   updateHud();
-  renderer.info.reset();composer.render();
+  stage.render(dt);
   // The loading screen comes off when there is something behind it: after the
   // materials and the generated figures have arrived AND one frame has
   // actually been drawn with them. Handing over at the promise alone shows an

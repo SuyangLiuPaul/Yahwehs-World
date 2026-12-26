@@ -17,10 +17,8 @@
   ready` with the commit sha, then load the live URL at the three viewports.
 
 ## Secrets — locations only, never values
-- Netlify token: owner's password manager (Drive → PasswordManager). Never in
-  the repo, never in a memory file, never printed in a log.
-- GitHub: `gh` auth in the macOS keychain; `git` uses `osxkeychain`. A leaked
-  classic PAT was revoked 2026-09-08; do not reintroduce tokens in remotes.
+- Keep deployment credentials in private storage. Never copy tokens into repository files, shell history or logs.
+- GitHub authentication uses the system keychain.
 - No API keys are needed to run or build the site.
 
 ## Commands that matter

@@ -20,6 +20,7 @@
 //                         are proposals; its places are not.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { makeProseNormaliser, makeEnNormaliser } from './lib/zh-names.mjs';
+import { patchJsonText } from './lib/church-wording-fixes.mjs';
 
 const SS = '../SeekSparks/assets';
 const BOOKS = JSON.parse(readFileSync('scripts/books.json', 'utf8'));
@@ -324,3 +325,11 @@ console.log(`  ${withPlaces} 个关联到至少一处地点 (${(withPlaces / all
 console.log(`  ${withYear} 个有年代 (${(withYear / all.length * 100).toFixed(0)}%)`);
 console.log(`  ${withPar} 个有平行经文 (${(withPar / all.length * 100).toFixed(0)}%)`);
 console.log(`  ${noTitleEn} 段没有英文标题，暂用中文标题占位`);
+
+// Church wording (data/church-wording-fixes.json): the sibling snapshot's prose still carries vocabulary the
+// owner's church does not use (旧约/新约 for the canon, LORD, 祂, creedal terms). Re-apply the fixes so a
+// regeneration cannot bring it back; scripts/apply-church-wording.mjs makes the same change in place.
+{
+  const f = 'data/events/all-events.json';
+  writeFileSync(f, patchJsonText('events', readFileSync(f, 'utf8')).text);
+}

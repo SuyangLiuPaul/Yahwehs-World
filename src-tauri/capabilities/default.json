@@ -1,49 +1,44 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What a page of the app may ask the shell for. Nothing else is reachable: no shell, no arbitrary file access, no notifications (off in this iteration).",
+  "description": "Commands used by the main webview.",
   "windows": ["main"],
   "platforms": ["macOS", "windows", "linux", "android", "iOS"],
   "permissions": [
-    "core:default",
-    "opener:default",
-    "os:default",
-    "deep-link:default",
-    "store:default",
+    "core:app:allow-version",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:path:allow-join",
+    "core:path:allow-resolve-directory",
+    "core:window:allow-set-title",
     {
-      "identifier": "http:default",
+      "identifier": "opener:allow-open-url",
       "allow": [
         { "url": "https://world.yahwehword.com/*" },
-        { "url": "https://api.github.com/repos/SuyangLiuPaul/Yahwehs-World/*" }
+        { "url": "https://yahwehword.com/*" },
+        { "url": "https://sword.yahwehword.com/*" },
+        { "url": "https://biblehub.com/*" },
+        { "url": "https://www.openbible.info/*" },
+        { "url": "https://bereanbible.com/*" },
+        { "url": "https://worldenglish.bible/*" },
+        { "url": "https://yahwehdehua.net/*" },
+        { "url": "https://ebible.org/*" },
+        { "url": "https://opengameart.org/*" },
+        { "url": "https://poly.pizza/*" },
+        { "url": "https://quaternius.com/*" },
+        { "url": "https://creativecommons.org/*" },
+        { "url": "https://github.com/SuyangLiuPaul/Yahwehs-World/releases" },
+        { "url": "https://github.com/SuyangLiuPaul/Yahwehs-World/releases/*" },
+        { "url": "mailto:support@yahwehword.com" },
+        { "url": "mailto:support@yahwehword.com[?]*" }
       ]
     },
-    {
-      "identifier": "fs:allow-write-file",
-      "allow": [{ "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-mkdir",
-      "allow": [{ "path": "$APPLOCALDATA/pictures" }, { "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-read-dir",
-      "allow": [{ "path": "$APPLOCALDATA/pictures" }, { "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-exists",
-      "allow": [{ "path": "$APPLOCALDATA/pictures" }, { "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-read-file",
-      "allow": [{ "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-stat",
-      "allow": [{ "path": "$APPLOCALDATA/pictures/**" }]
-    },
-    {
-      "identifier": "fs:allow-remove",
-      "allow": [{ "path": "$APPLOCALDATA/pictures/**" }]
-    }
+    "os:allow-locale",
+    "deep-link:allow-get-current",
+    "store:allow-get-store",
+    "store:allow-get",
+    "store:allow-set",
+    "store:allow-delete",
+    "store:allow-save"
   ]
 }

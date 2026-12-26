@@ -1,4 +1,4 @@
-// The location hash the chapter reader owns: #ref=Genesis 15:5-6&ed=kjv&par=kjv,cuvs-yhwh&m=parallel
+// The location hash the chapter reader owns: #ref=Genesis 15:5-6&ed=web-yhwh&par=web-yhwh,cuvs-yhwh&m=parallel
 // A passage under a picture does not use it (the host page owns that hash).
 import type { Mode, Ref, UiLang } from './types.ts';
 import { BOOKS, editionById, matchUiTag, parseReference } from './books.ts';

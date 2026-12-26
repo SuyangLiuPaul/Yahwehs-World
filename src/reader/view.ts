@@ -3,10 +3,12 @@
 // Both render with render.ts, load with store.ts, and share the Session (edition, layout, language, size, theme).
 // What differs: the chapter reader has the chapter bar, the book picker and the location hash; the passage has
 // the "read the whole chapter" link and shows the first few verses until expanded.
+import { afterLayout } from './layout.ts';
 import { editionById, labelLanguage, referenceLabel, stepChapter } from './books.ts';
-import { applyChrome, bookSheetHtml, displaySheetHtml, editionSheetHtml, mountToast, parallelSheetHtml, reducedMotion, Sheet } from './chrome.ts';
+import { applyChrome, bookSheetHtml, displaySheetHtml, editionSheetHtml, mountToast, parallelSheetHtml, Sheet } from './chrome.ts';
 import type { BookSheetState } from './chrome.ts';
-import { buildCopy, buildParallelCopy, copyText, creditLine, heading, passageLabel, vkey } from './copy.ts';
+import { buildCopy, buildParallelCopy, copyText, creditLine, heading, keyChapter, keyVerse, passageLabel, selectionText, shareOrCopy, vkey } from './copy.ts';
+import { wordsChapterUrl } from './words-link.ts';
 import { headingSetFor } from './headings.ts';
 import { moveEdition, toggleEdition } from './parallel.ts';
 import { renderBody, renderCredit } from './render.ts';
@@ -263,6 +265,10 @@ export class ReaderView implements ReaderHandle {
       this.bodyEl.removeAttribute('aria-busy');
       this.renderAll();
       this.updateHistory(o.history, o.scroll);
+      this.setDocTitle();
+      // Scroll in the same task as the render, before the browser paints. Waiting two frames (afterLayout) painted the
+      // new chapter at the old chapter's scroll offset and then jumped, and it threw away a scroll made in between:
+      // Back onto a chapter scrolled to 600 came back at 0. It costs no extra layout: the frame would lay this out anyway.
       if (anchor) this.restoreAnchor(anchor);
       else if (this.kind === 'chapter') this.scrollToTarget(o.scroll);
       s.remember(this.ref.book, this.ref.chapter);
@@ -279,6 +285,7 @@ export class ReaderView implements ReaderHandle {
       this.footEl.innerHTML = '';
       this.renderTools();
       this.updateHistory(o.history, o.scroll);
+      this.setDocTitle();
     }
   }
 
@@ -306,6 +313,8 @@ export class ReaderView implements ReaderHandle {
     return {
       uid: this.uid, ui: s.ui, mode: s.mode() as Mode, book: this.ref.book, segments: this.segments(),
       editions: d.editions, texts: d.texts, headings: d.headings, para: d.para, selected: this.selected, highlight: this.highlight,
+      // the picture page already shows its own plate above the verses, so a passage never repeats it
+      plates: this.kind === 'chapter' ? this.opts.platesFor?.(this.ref.book) ?? [] : [],
       limit: this.kind === 'passage' ? this.spec?.limit ?? 12 : undefined, expanded: this.expanded, openContext: this.openContext, strings: s.opts.strings,
     };
   }
@@ -325,13 +334,16 @@ export class ReaderView implements ReaderHandle {
       ? `<button type="button" class="yr-btn yr-btn-quiet yr-more" data-act="expand">${escapeHtml(s.tr('showMore', { n: out.total - out.shown }))}</button>`
       : this.kind === 'passage' && this.expanded && out.total > (this.spec?.limit ?? 12)
         ? `<button type="button" class="yr-btn yr-btn-quiet yr-more" data-act="collapse">${escapeHtml(s.tr('showLess'))}</button>` : '';
-    this.footEl.innerHTML = more + renderCredit(d.editions, s.ui, s.opts.strings);
+    // "Read the whole chapter" ends the excerpt: it is where a reader who wants more is, after the last verse
+    const whole = this.kind === 'passage' && this.spec
+      ? `<button type="button" class="yr-btn yr-btn-quiet yr-whole" data-act="whole"><span>${escapeHtml(s.tr('wholeChapter'))}</span><span aria-hidden="true">${s.dir === 'rtl' ? '\u2039' : '\u203a'}</span></button>` : '';
+    this.footEl.innerHTML = more + whole + renderCredit(d.editions, s.ui, s.opts.strings) + this.wordsLinkHtml();
     this.statusEl.textContent = this.notice ?? '';
     this.statusEl.classList.toggle('is-on', !!this.notice);
     this.renderTools();
     this.syncSelection();
     // measured by the robustness script
-    (window as unknown as Record<string, unknown>).__yrPerf = { renderMs: performance.now() - t0, verses: out.shown, uid: this.uid };
+    (window as unknown as Record<string, unknown>).__yrPerf = { renderMs: performance.now() - t0, verses: out.shown, plates: out.plates, uid: this.uid };
   }
 
   /** Re-render a container's innerHTML without losing the keyboard's place. */
@@ -339,19 +351,29 @@ export class ReaderView implements ReaderHandle {
     const f = document.activeElement as HTMLElement | null;
     const key = f && container.contains(f) ? { act: f.dataset.act, id: f.dataset.id } : null;
     fill();
-    if (key?.act) container.querySelector<HTMLElement>(`[data-act="${key.act}"]${key.id != null ? `[data-id="${key.id}"]` : ''}`)?.focus({ preventScroll: true });
+    if (key?.act) {
+      const my = this.seq;
+      void afterLayout().then(() => {
+        if (my !== this.seq || !container.isConnected) return;
+        if (document.activeElement !== f && document.activeElement !== document.body) return;
+        container.querySelector<HTMLElement>(`[data-act="${key.act}"]${key.id != null ? `[data-id="${key.id}"]` : ''}`)?.focus({ preventScroll: true });
+      });
+    }
   }
 
   private renderTools(): void {
     const s = this.session;
-    const tools = this.el.querySelector('.yr-tools') as HTMLElement;
+    const tools = this.el.querySelector('.yr-tools') as HTMLElement | null;
+    // A view the page has already replaced (a quick second passage on the picture page) has no tools left to render.
+    if (!tools) return;
     const set = s.set();
     const parallel = s.mode() === 'parallel' && set.length > 1;
     const edLabel = parallel ? s.tr('parallelN', { n: set.length }) : set[0]!.label;
     const pill = `<button type="button" class="yr-pill${parallel ? ' is-gold' : ''}" data-act="edition" aria-haspopup="dialog" lang="${parallel ? s.ui : set[0]!.language}"><span>${escapeHtml(edLabel)}</span><span aria-hidden="true" class="yr-caret">\u25be</span></button>`;
     if (this.kind === 'chapter') {
       const lang = labelLanguage(s.ui, set[0]!.id);
-      const bar = this.el.querySelector('.yr-bar') as HTMLElement;
+      const bar = this.el.querySelector('.yr-bar') as HTMLElement | null;
+      if (!bar) return;
       const prev = stepChapter(this.ref.book, this.ref.chapter, -1), next = stepChapter(this.ref.book, this.ref.chapter, 1);
       const rtl = s.dir === 'rtl';
       this.keepFocus(bar, () => {
@@ -367,14 +389,32 @@ export class ReaderView implements ReaderHandle {
           `<button type="button" class="yr-ib yr-aa" data-act="display" aria-haspopup="dialog" aria-label="${escapeHtml(s.tr('display'))}"><span aria-hidden="true">Aa</span></button>`;
       });
     } else {
-      const sp = this.spec;
-      const whole = sp ? `<button type="button" class="yr-pill" data-act="whole">${escapeHtml(s.tr('wholeChapter'))} <span aria-hidden="true">${s.dir === 'rtl' ? '\u2039' : '\u203a'}</span></button>` : '';
+      // one row: edition, Parallel, then at the far end a copy icon and the display sheet (the words stay as the names)
+      const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
       this.keepFocus(tools, () => {
         tools.innerHTML = pill +
-          `<button type="button" class="yr-pill" data-act="parallelToggle" aria-pressed="${s.mode() === 'parallel'}">${escapeHtml(s.tr('modeParallel'))}</button>` +
-          `<button type="button" class="yr-pill" data-act="copyAll">${escapeHtml(s.tr('copy'))}</button>` + whole;
+          `<button type="button" class="yr-pill yr-chip" data-act="parallelToggle" aria-pressed="${s.mode() === 'parallel'}">${escapeHtml(s.tr('modeParallel'))}</button>` +
+          `<span class="yr-tools-end"><button type="button" class="yr-ib yr-copy" data-act="copyAll" aria-label="${escapeHtml(s.tr('copy'))}">${copyIcon}<span class="yr-sr">${escapeHtml(s.tr('copy'))}</span></button>` +
+          `<button type="button" class="yr-ib yr-aa" data-act="display" aria-haspopup="dialog" aria-label="${escapeHtml(s.tr('display'))}"><span aria-hidden="true">Aa</span></button></span>`;
       });
     }
+  }
+
+  /**
+   * "Continue in Yahweh's Words", once per chapter, under the credit.
+   *
+   * Only in the chapter reader: a passage under a picture already carries "read the whole chapter", and two exits
+   * stacked under eight verses is noise. `rel="noopener"` and `target="_blank"` on the web; inside a shell the
+   * click is intercepted (see `wire`) and handed to the system browser, because a Bible app opening inside the
+   * app's own window with no way back is worse than no link.
+   */
+  private wordsLinkHtml(): string {
+    if (this.kind !== 'chapter' || !this.data) return '';
+    const s = this.session;
+    const href = wordsChapterUrl({ book: this.ref.book, chapter: this.ref.chapter, edition: this.data.editions[0]!.id });
+    if (!href) return '';
+    return `<p class="yr-words"><a class="yr-words-a" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-yr-external>` +
+      `${escapeHtml(s.tr('continueInWords'))} <span aria-hidden="true">${s.dir === 'rtl' ? '‹' : '›'}</span></a></p>`;
   }
 
   // ── selection ───────────────────────────────────────────────────────
@@ -387,22 +427,44 @@ export class ReaderView implements ReaderHandle {
       el.classList.toggle('is-sel', on);
       el.querySelector('.yr-vn')?.setAttribute('aria-pressed', String(on));
     });
+    this.el.classList.toggle('has-sel', this.selected.size > 0);
     if (!this.selected.size || !this.data) { this.selbar.hidden = true; this.selbar.innerHTML = ''; return; }
     const keys = [...this.selected].sort((a, b) => a - b);
     const main = this.data.editions[0]!;
     const label = passageLabel(this.ref.book, keys, labelLanguage(s.ui, main.id));
+    // "Open picture" only when the FIRST selected verse is the one a scene starts at: the plate is rendered at that
+    // verse, so the link is the one already on the page and there is nothing to guess.
+    const plate = this.plateAt(keys[0]!);
     this.selbar.setAttribute('aria-label', s.tr('selectionBar'));
     this.selbar.hidden = false;
     this.selbar.innerHTML = `<span class="yr-sel-n">${escapeHtml(s.tr('selectedN', { n: keys.length, ref: label }))}</span>` +
       `<button type="button" class="yr-btn yr-btn-primary" data-act="copySel">${escapeHtml(s.tr('copy'))}</button>` +
+      `<button type="button" class="yr-btn" data-act="shareSel">${escapeHtml(s.tr('share'))}</button>` +
       `<button type="button" class="yr-btn" data-act="linkSel">${escapeHtml(s.tr('copyLink'))}</button>` +
+      (plate ? `<button type="button" class="yr-btn" data-act="openPic">${escapeHtml(s.tr('openPicture'))}</button>` : '') +
       `<button type="button" class="yr-btn yr-btn-quiet" data-act="clearSel">${escapeHtml(s.tr('clear'))}</button>`;
   }
 
+  /** The scene plate drawn at a verse key, if this chapter has one there. */
+  private plateAt(k: number): { href: string; id: string } | null {
+    const el = this.bodyEl.querySelector<HTMLElement>(`.yr-plate[data-v="${keyChapter(k)}:${keyVerse(k)}"] .yr-plate-a`);
+    const id = el?.closest<HTMLElement>('.yr-plate')?.dataset.scene;
+    return el && id ? { href: (el as HTMLAnchorElement).getAttribute('href') ?? '', id } : null;
+  }
+
+  /**
+   * A tap on a verse.
+   *
+   * First tap selects it. A tap on another verse while something is selected EXTENDS the run from the anchor to
+   * it — the same gesture Words uses, and the one a reader expects when they are picking out a passage rather than
+   * a scatter of verses. Shift-click does the same on a keyboard. A tap on a verse that is already selected takes
+   * it out again, so nothing is a trap.
+   */
   private toggleKey(k: number, range: boolean): void {
-    if (range && this.anchorKey != null) {
-      const keys = this.lastShown.keys;
-      const a = keys.indexOf(this.anchorKey), b = keys.indexOf(k);
+    const keys = this.lastShown.keys;
+    const extend = (range || (this.selected.size > 0 && !this.selected.has(k))) && this.anchorKey != null;
+    if (extend) {
+      const a = keys.indexOf(this.anchorKey!), b = keys.indexOf(k);
       if (a >= 0 && b >= 0) { for (const x of keys.slice(Math.min(a, b), Math.max(a, b) + 1)) this.selected.add(x); this.syncSelection(); return; }
     }
     if (this.selected.has(k)) this.selected.delete(k); else this.selected.add(k);
@@ -444,11 +506,38 @@ export class ReaderView implements ReaderHandle {
     s.toast(outcome === 'failed' ? s.tr('copyFailed') : s.tr('linkCopied'), outcome === 'failed' ? 'warn' : 'ok');
   }
 
-  /** Ctrl/Cmd+C: selected verse numbers win; otherwise the browser's text selection gets the credit line appended. */
+  private async shareKeys(keys: number[]): Promise<void> {
+    const s = this.session;
+    if (!this.data || !keys.length) return;
+    const r = this.copyInput(keys);
+    if (!r) { s.toast(s.tr('nothingToCopy'), 'warn'); return; }
+    const link = r.text.split('\n').pop()!.replace(/^.*?· /, '');
+    const main = this.data.editions[0]!;
+    const title = passageLabel(this.ref.book, [...this.selected].sort((a, b) => a - b), labelLanguage(s.ui, main.id));
+    // The text already ends with "— <site> · <link>", so the url is not repeated into it.
+    const out = this.opts.share
+      ? await this.opts.share({ title, text: r.text, url: link }).catch(() => 'failed' as const)
+      : await shareOrCopy({ title, text: r.text, url: link });
+    if (out === 'shared') s.toast(s.tr('shared'));
+    else if (out === 'copied') s.toast(s.tr('copied'));
+    else if (out === 'failed') s.toast(s.tr('copyFailed'), 'warn');
+    // 'cancelled': the reader closed the sheet; say nothing.
+  }
+
+  /**
+   * The system copy (Cmd/Ctrl+C, the iOS callout menu's Copy, Android's floating Copy).
+   *
+   * Whatever the reader selected, what lands on the clipboard is passage shape: the reference in the edition's
+   * language, the verses, the edition's credit line and a link back — [buildCopy], with the same 100-verse cap the
+   * Copy button applies. A drag that covers two or more whole verses is served that way; a drag inside one verse
+   * keeps the exact words the reader picked (they may have wanted half a sentence) and still carries the reference
+   * and the credit. Either way the verse-number gutter, the parallel edition tags, the footnote markers and the
+   * screen-reader-only spans are left out ([selectionText]).
+   */
   private onNativeCopy(e: ClipboardEvent): void {
     if (!this.data || !e.clipboardData) return;
     const sel = getSelection();
-    const native = sel && !sel.isCollapsed && this.bodyEl.contains(sel.anchorNode);
+    const native = sel && sel.rangeCount > 0 && !sel.isCollapsed && this.bodyEl.contains(sel.anchorNode);
     if (this.selected.size && !native) {
       const r = this.copyInput([...this.selected].sort((a, b) => a - b));
       if (r) { e.clipboardData.setData('text/plain', r.text); e.preventDefault(); this.session.toast(r.cut ? this.session.tr('copiedLimited', { n: r.count }) : this.session.tr('copied'), r.cut ? 'warn' : 'ok'); }
@@ -458,8 +547,14 @@ export class ReaderView implements ReaderHandle {
     const keys: number[] = [];
     this.bodyEl.querySelectorAll<HTMLElement>('[data-k].yr-v, [data-k].yr-pv').forEach((el) => { if (sel.containsNode(el, true)) keys.push(Number(el.dataset.k)); });
     if (!keys.length) return;
+    if (keys.length > 1) {
+      const r = this.copyInput(keys);
+      if (r) { e.clipboardData.setData('text/plain', r.text); e.preventDefault(); }
+      return;
+    }
     const main = this.data.editions[0]!;
-    const text = sel.toString().replace(/\n{3,}/g, '\n\n').trim();
+    const text = selectionText(sel.getRangeAt(0), this.el.ownerDocument);
+    if (!text) return;
     e.clipboardData.setData('text/plain', `${text}\n\n${heading(this.ref.book, undefined, keys, main)}\n${creditLine(main)}`);
     e.preventDefault();
   }
@@ -476,18 +571,20 @@ export class ReaderView implements ReaderHandle {
   }
 
   private sheetKind: 'edition' | 'parallel' | 'book' | 'display' | null = null;
+  private sheetFrom: HTMLElement | null = null;
   private refreshSheet(): void {
     if (this.sheetKind) this.openSheet(this.sheetKind, false);
   }
 
-  private openSheet(kind: 'edition' | 'parallel' | 'book' | 'display', focus = true): void {
+  private openSheet(kind: 'edition' | 'parallel' | 'book' | 'display', focus = true, from?: HTMLElement | null): void {
     const s = this.session;
     this.sheetKind = kind;
+    if (from) this.sheetFrom = from;
     const act = (el: HTMLElement) => this.onSheetAction(kind, el);
     const label = { edition: s.tr('chooseEdition'), parallel: s.tr('compareEditions'), book: s.tr('pickChapter'), display: s.tr('display') }[kind];
     const render = () => kind === 'edition' ? editionSheetHtml(s) : kind === 'parallel' ? parallelSheetHtml(s) : kind === 'book' ? bookSheetHtml(s, this.bookState) : displaySheetHtml(s);
     if (!focus && this.sheet.isOpen) { this.sheet.dialog.lang = s.ui; this.sheet.dialog.dir = s.dir; this.sheet['render'] = render; this.sheet['onClick'] = act; this.sheet.refresh(); return; }
-    this.sheet.open(label, render, act);
+    this.sheet.open(label, render, act, this.sheetFrom);
   }
 
   private onSheetAction(kind: string, el: HTMLElement): void {
@@ -525,7 +622,7 @@ export class ReaderView implements ReaderHandle {
   private onClick(e: MouseEvent): void {
     const s = this.session;
     const t = (e.target as HTMLElement).closest<HTMLElement>('button');
-    if (!t || !this.el.contains(t) || this.sheet.dialog.contains(t)) return;
+    if (!t || !this.el.contains(t) || this.sheet.dialog.contains(t)) { this.onBodyClick(e); return; }
     if (t.classList.contains('yr-vn')) { this.toggleKey(Number(t.dataset.k), e.shiftKey); return; }
     if (t.classList.contains('yr-fn')) {
       const open = t.getAttribute('aria-expanded') !== 'true';
@@ -545,26 +642,55 @@ export class ReaderView implements ReaderHandle {
     }
     switch (t.dataset.act) {
       case 'prev': case 'next': this.step(t.dataset.act === 'next' ? 1 : -1); break;
-      case 'pick': this.bookState = { step: 'books', testament: this.ref.book >= 40 ? 'nt' : 'ot', book: this.ref.book }; this.openSheet('book'); break;
+      case 'pick': this.bookState = { step: 'books', testament: this.ref.book >= 40 ? 'nt' : 'ot', book: this.ref.book }; this.openSheet('book', true, t); break;
       case 'mode': s.setMode(t.dataset.id as Mode); break;
-      case 'edition': this.openSheet(s.mode() === 'parallel' ? 'parallel' : 'edition'); break;
-      case 'display': this.openSheet('display'); break;
+      case 'edition': this.openSheet(s.mode() === 'parallel' ? 'parallel' : 'edition', true, t); break;
+      case 'display': this.openSheet('display', true, t); break;
       case 'retry': s.store.forget(); void this.show(this.ref, { history: 'none' }); break;
       case 'expand': this.expanded = true; void this.rerenderKeepingAnchor(); break;
       case 'collapse': this.expanded = false; void this.rerenderKeepingAnchor(); break;
       case 'parallelToggle': s.setMode(s.mode() === 'parallel' ? 'verse' : 'parallel'); break;
       case 'copyAll': void this.copyKeys(this.selected.size ? [...this.selected] : this.lastShown.keys); break;
       case 'copySel': void this.copyKeys([...this.selected]); break;
+      case 'shareSel': void this.shareKeys([...this.selected].sort((a, b) => a - b)); break;
       case 'linkSel': void this.copyLink([...this.selected]); break;
+      case 'openPic': {
+        const p = this.plateAt([...this.selected].sort((a, b) => a - b)[0]!);
+        if (p?.href) location.assign(p.href);
+        break;
+      }
       case 'clearSel': this.selected.clear(); this.syncSelection(); break;
       case 'whole': this.opts.onOpenChapter?.({ book: this.ref.book, chapter: this.spec?.from.chapter ?? this.ref.chapter }); break;
     }
   }
 
+  /**
+   * A click in the reading text that was not on a control: the verse under it is selected.
+   *
+   * Text selection comes first and always wins. A drag that leaves words highlighted, or a click inside a
+   * selection the reader has just made with the system handles, does nothing here — otherwise choosing a phrase to
+   * copy would also light up the whole verse and change what Cmd+C sends. A click on the plate (a link) or on any
+   * control is left to that element.
+   */
+  private onBodyClick(e: MouseEvent): void {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    if (!target || !this.bodyEl.contains(target)) return;
+    if (target.closest('a, button, input, textarea, select, [contenteditable]')) return;
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed) return;
+    const v = target.closest<HTMLElement>('[data-k].yr-v, [data-k].yr-pv');
+    if (!v?.dataset.k) return;
+    this.toggleKey(Number(v.dataset.k), e.shiftKey);
+  }
+
   private async rerenderKeepingAnchor(): Promise<void> {
     if (!this.data) return;
     const a = this.captureAnchor();
+    const my = this.seq;
     this.renderAll();
+    await afterLayout();
+    if (my !== this.seq) return;
     if (a) this.restoreAnchor(a);
   }
 
@@ -616,7 +742,17 @@ export class ReaderView implements ReaderHandle {
     if (restore != null) { window.scrollTo?.({ top: restore, behavior: 'instant' as ScrollBehavior }); return; }
     const first = this.highlight.size ? Math.min(...this.highlight) : null;
     const el = first != null ? this.bodyEl.querySelector<HTMLElement>(`[data-k="${first}"]`) : null;
-    if (el) { el.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); return; }
+    // A link to a verse LANDS on it, as a #anchor does: an animated scroll from the top took half a second or more
+    // (longer on a slow phone, and a re-render cut it short), so the verse was not on screen when the page said it was
+    // ready. And 'nearest' parked it on the bottom edge, where the late webfont pushed it half off the screen. Now: the
+    // chapter's top if the verse is on the first screen (the title stays in view), otherwise the verse in the middle.
+    if (el) {
+      if (this.opts.route === 'hash') window.scrollTo?.({ top: 0, behavior: 'instant' as ScrollBehavior });
+      const r = el.getBoundingClientRect();
+      const bar = this.el.querySelector('.yr-bar')?.getBoundingClientRect().bottom ?? 0;
+      if (r.top < bar || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
+      return;
+    }
     if (this.opts.route === 'hash') window.scrollTo?.({ top: 0, behavior: 'instant' as ScrollBehavior });
   }
 
@@ -641,6 +777,16 @@ export class ReaderView implements ReaderHandle {
       history.replaceState({ ...(history.state ?? {}), yrScroll: window.scrollY }, '', location.href);
       history.pushState({ yr: 1 }, '', h);
     } else history.replaceState({ ...(history.state ?? {}), yr: 1 }, '', h);
+  }
+
+  /** The tab's name follows the chapter on screen, whatever moved it there.
+   *
+   *  This used to live at the end of updateHistory(), which fromHash() calls with history: 'none' — so Back onto
+   *  Isaiah 40 rendered Isaiah 40 under the title "以赛亚书 41", and a pasted #ref= link on an open page rendered the
+   *  right chapter under the wrong name. History entries, bookmarks and anything that unfurls a title all read it.
+   *  It is set from the one place that knows what is actually rendered. */
+  private setDocTitle(): void {
+    if (this.kind !== 'chapter' || this.opts.route !== 'hash') return;
     const main = this.session.main();
     try { document.title = `${referenceLabel({ book: this.ref.book, chapter: this.ref.chapter }, this.session.ui, main.id)} · ${main.label}`; } catch { /* no document */ }
   }

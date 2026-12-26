@@ -5,9 +5,9 @@ import type { PackInfo, PackStatus, PacksManifest } from '../../src/core/packs.t
 import { createWebPlatform } from '../../src/platform/web.ts';
 import type { Platform } from '../../src/platform/types.ts';
 
-const digest = '0'.repeat(64);
+const digest = '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81';
 function manifest(): PacksManifest {
-  return { v: 1, version: 'build-1', host: 'https://example.org', packs: [
+  return { v: 1, version: 'build-1', host: 'https://world.yahwehword.com', packs: [
     { id: 'thumbs', bundled: true, path: 'pictures/thumb', bytes: 3, files: [['a.webp', 3, digest]] },
     { id: 'full', bundled: false, path: 'pictures/full', bytes: 9, files: [['a.webp', 3, digest], ['b.webp', 3, digest], ['c.webp', 3, digest]] },
     { id: 'editions', bundled: true, path: 'data/reader', bytes: 3, files: [['catalogue.json', 3, digest]] },
@@ -18,8 +18,14 @@ function fake(kind: Platform['kind'] = 'web') {
   const failures = new Set<string>(); const removals: string[] = [];
   let afterDownload: (() => void) | undefined;
   let active = 0; let peak = 0;
+  const receipts = new Map<string, string>();
   const p: Platform = {
     ...createWebPlatform({ navigator: {} }), kind,
+    storage: {
+      async get(k) { return receipts.get(k) ?? null; },
+      async set(k, v) { receipts.set(k, v); },
+      async remove(k) { receipts.delete(k); },
+    },
     files: {
       async download(url, dest, progress, signal) {
         if (signal?.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
@@ -73,13 +79,14 @@ test('complete download aggregates progress, limits concurrency and removes file
   assert.equal((await m.status('full')).state, 'complete');
   assert.equal(f.peak(), 2); assert.equal(updates.at(-1)?.state, 'complete');
   for (let i = 1; i < times.length - 1; i++) assert.ok(times[i]! - times[i - 1]! >= 100);
-  assert.deepEqual(f.urls, ['https://example.org/pictures/full/a.webp', 'https://example.org/pictures/full/b.webp', 'https://example.org/pictures/full/c.webp']);
+  assert.deepEqual(f.urls, ['https://world.yahwehword.com/pictures/full/a.webp', 'https://world.yahwehword.com/pictures/full/b.webp', 'https://world.yahwehword.com/pictures/full/c.webp']);
   assert.deepEqual(await m.usage(), { usedBytes: 9, quotaBytes: 100 });
   await m.remove('full'); assert.equal((await m.status('full')).state, 'absent'); assert.equal(f.stored.size, 0);
 });
 
 test('resume skips existing files and a completed second download does no work', async () => {
   const f = fake(); f.stored.set('pictures/full/a.webp', new Uint8Array([1, 2, 3]));
+  await f.p.storage.set('pack.verified.pictures/full/a.webp', 'build-1:' + digest);
   const m = createPackManager({ platform: f.p, manifest: manifest() });
   assert.deepEqual(await m.status('full'), { state: 'partial', doneFiles: 1, doneBytes: 3, totalFiles: 3, totalBytes: 9 });
   assert.equal((await m.download('full')).state, 'complete'); assert.equal(f.calls.length, 2);
@@ -112,11 +119,11 @@ test('verify hashes stored bytes; mismatch removes the file on both attempts', a
   const m = createPackManager({ platform: f.p, manifest: manifest(), sha256: async b => {
     hashes++; assert.deepEqual([...new Uint8Array(b)], [1, 2, 3]); return 'f'.repeat(64);
   } });
-  const s = await m.download('full', { verify: true });
+  const s = await m.download('full');
   assert.equal(s.state, 'error'); assert.match(s.error!, /SHA-256 mismatch/);
   assert.equal(f.stored.size, 0); assert.equal(hashes, 6); assert.equal(f.removals.length, 6);
   const good = createPackManager({ platform: f.p, manifest: manifest(), sha256: async () => digest });
-  assert.equal((await good.download('full', { verify: true })).state, 'complete');
+  assert.equal((await good.download('full')).state, 'complete');
 });
 
 test('default SHA-256 verifies real content without an injected hasher', async () => {
@@ -124,7 +131,7 @@ test('default SHA-256 verifies real content without an injected hasher', async (
   const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([1, 2, 3])))].map(n => n.toString(16).padStart(2, '0')).join('');
   for (const file of data.packs[1]!.files) file[2] = digest;
   const m = createPackManager({ platform: f.p, manifest: data });
-  assert.equal((await m.download('full', { verify: true })).state, 'complete');
+  assert.equal((await m.download('full')).state, 'complete');
 });
 
 test('native bundled packs are no-ops; web bundled packs can be cached', async () => {
@@ -139,6 +146,7 @@ test('native bundled packs are no-ops; web bundled packs can be cached', async (
 
 test('localFullUrl only exposes refreshed files and remove invalidates them', async () => {
   const f = fake('tauri'); f.stored.set('pictures/full/a.webp', new Uint8Array([1, 2, 3]));
+  await f.p.storage.set('pack.verified.pictures/full/a.webp', 'build-1:' + digest);
   const m = createPackManager({ platform: f.p, manifest: manifest() });
   assert.equal(m.localFullUrl('a'), null); await m.refresh(); assert.equal(m.localFullUrl('a'), 'asset:pictures/full/a.webp');
   assert.equal(m.localFullUrl('missing'), null); assert.equal(m.localFullUrl('../a'), null);
@@ -151,4 +159,47 @@ test('default concurrency is four and simultaneous calls share a single download
   const m = createPackManager({ platform: f.p, manifest: data });
   const first = m.download('full'); const second = m.download('full'); assert.equal(first, second);
   assert.equal((await first).state, 'complete'); assert.equal(f.peak(), 4); assert.equal(f.calls.length, 5);
+});
+
+test('a new manifest version or digest invalidates old names and changed bytes', async () => {
+  const f = fake('tauri');
+  const m = createPackManager({ platform: f.p, manifest: manifest() });
+  assert.equal((await m.download('full')).state, 'complete');
+  const changed = manifest();
+  changed.version = 'build-2';
+  const next = createPackManager({ platform: f.p, manifest: changed });
+  assert.equal((await next.status('full')).state, 'absent');
+  await next.refresh();
+  assert.equal(next.localFullUrl('a'), null);
+  f.stored.set('pictures/full/a.webp', new Uint8Array([1, 2]));
+  f.stored.set('pictures/full/b.webp', new Uint8Array([3, 2, 1]));
+  assert.equal((await m.status('full')).doneFiles, 1);
+  const replaced = manifest();
+  replaced.packs[1]!.files[2]![2] = 'a'.repeat(64);
+  assert.equal((await createPackManager({ platform: f.p, manifest: replaced }).status('full')).doneFiles, 0);
+});
+
+test('unapproved HTTPS hosts and truncated downloads fail without an opt-in flag', async () => {
+  assert.throws(() => parseManifest({ ...manifest(), host: 'https://other.example' }));
+  const f = fake();
+  const data = manifest();
+  data.packs[1]!.files[0]![1] = 4;
+  data.packs[1]!.bytes++;
+  const m = createPackManager({ platform: f.p, manifest: data });
+  assert.equal((await m.download('full')).state, 'error');
+  assert.ok(!f.stored.has('pictures/full/a.webp'));
+});
+
+test('a failed recheck withdraws a previously verified local URL', async () => {
+  const f = fake('tauri');
+  const manager = createPackManager({ platform: f.p, manifest: manifest() });
+  await manager.download('full');
+  await manager.refresh();
+  assert.ok(manager.localFullUrl('a'));
+  f.stored.set('pictures/full/a.webp', new Uint8Array([3, 2, 1]));
+  await f.p.storage.remove('pack.verified.pictures/full/b.webp');
+  assert.equal((await manager.status('full')).doneFiles, 1);
+  assert.equal(manager.localFullUrl('a'), null);
+  assert.equal(manager.localFullUrl('b'), null);
+  assert.ok(manager.localFullUrl('c'));
 });

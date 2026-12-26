@@ -1,0 +1,57 @@
+{
+  "before": {
+    "tabernacle": {
+      "meshes": 13,
+      "vertices": 983100,
+      "hash": "005f4053dc1d3e85c3adeba0f072021a92b540a876a080a04d9b8897d8216bce"
+    },
+    "temple": {
+      "meshes": 11,
+      "vertices": 3275688,
+      "hash": "4ffb84d4f7ef08bcbe7fa82fcb4ff2f57b9e2311a7ee202ada1463da22719d7a"
+    },
+    "ark": {
+      "meshes": 7,
+      "vertices": 1392300,
+      "hash": "5456a76798cc339517ffe8889c714972c265e8c3262289d4ceb72fa05a63e8b0"
+    },
+    "palace": {
+      "meshes": 11,
+      "vertices": 1868160,
+      "hash": "b25fe3386ba2f5534814c60787c5a302aa537e6f64aca945f91316983c81e665"
+    },
+    "nehemiah": {
+      "meshes": 20,
+      "vertices": 695364,
+      "hash": "45592b0efc65936380ecee9233782d60d9556967f30ebb5980ee02ac8808c33d"
+    }
+  },
+  "after": {
+    "tabernacle": {
+      "meshes": 13,
+      "vertices": 983100,
+      "hash": "005f4053dc1d3e85c3adeba0f072021a92b540a876a080a04d9b8897d8216bce"
+    },
+    "temple": {
+      "meshes": 11,
+      "vertices": 3275688,
+      "hash": "4ffb84d4f7ef08bcbe7fa82fcb4ff2f57b9e2311a7ee202ada1463da22719d7a"
+    },
+    "ark": {
+      "meshes": 7,
+      "vertices": 1392300,
+      "hash": "5456a76798cc339517ffe8889c714972c265e8c3262289d4ceb72fa05a63e8b0"
+    },
+    "palace": {
+      "meshes": 11,
+      "vertices": 1868160,
+      "hash": "b25fe3386ba2f5534814c60787c5a302aa537e6f64aca945f91316983c81e665"
+    },
+    "nehemiah": {
+      "meshes": 20,
+      "vertices": 695364,
+      "hash": "45592b0efc65936380ecee9233782d60d9556967f30ebb5980ee02ac8808c33d"
+    }
+  },
+  "equal": true
+}

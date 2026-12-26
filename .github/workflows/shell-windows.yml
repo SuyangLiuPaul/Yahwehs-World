@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       content_tag:
-        description: 'Release tag that holds dist-shell-<version>.zip (+ .sha256)'
+        description: 'Run on this approval tag carrying the pinned channel archive'
         required: true
         type: string
       msix:
@@ -20,36 +20,40 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      VITE_SHELL_CHANNEL: direct
+      VITE_SHELL_CHANNEL: ${{ inputs.msix && 'store' || 'direct' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      - shell: bash
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal
+          rustup override set 1.93.0
       - uses: ./.github/actions/shell-content
         with:
           tag: ${{ inputs.content_tag }}
           token: ${{ github.token }}
       - run: npm ci
+      - run: cargo install tauri-cli --version '=2.11.4' --locked
       - name: Build (NSIS installer)
         shell: bash
-        run: npx --yes @tauri-apps/cli@~2.11 build --bundles nsis --config '{"build":{"beforeBuildCommand":""}}'
+        run: cargo tauri build --bundles nsis --config '{"build":{"beforeBuildCommand":""}}'
       - name: Name the files and make the portable zip
         shell: pwsh
         run: |
           $v = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force dist-app | Out-Null
           $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          Copy-Item $setup.FullName "dist-app/YahwehsWorld-$v-windows-x64-setup.exe"
+          Copy-Item $setup.FullName "dist-app/YahwehsWorld-$v-unsigned-test-only-windows-x64-setup.exe"
           $stage = "dist-app/portable"
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item src-tauri/target/release/YahwehsWorld.exe $stage
           Set-Content "$stage/README.txt" "Yahweh's World $v (portable). Run YahwehsWorld.exe. It needs the Microsoft Edge WebView2 runtime (included in Windows 11 and current Windows 10)."
-          Compress-Archive -Path "$stage/*" -DestinationPath "dist-app/YahwehsWorld-$v-windows-x64-portable.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath "dist-app/YahwehsWorld-$v-unsigned-test-only-windows-x64-portable.zip"
           Get-ChildItem dist-app | Format-Table Name, Length
       # --- optional: unsigned MSIX for the Microsoft Store (identity YahwehsPeople.YahwehsWorld) -------------------------------------
       - name: Pack MSIX (placeholder identity from packaging/msix/identity.json)
@@ -68,10 +72,10 @@ jobs:
             Replace('@IDENTITY_NAME@', $id.Name).Replace('@PUBLISHER@', $id.Publisher).Replace('@PUBLISHER_DISPLAY_NAME@', $id.PublisherDisplayName).
             Replace('@VERSION@', $msixVersion) | Set-Content "$layout/AppxManifest.xml" -Encoding utf8
           $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
-          & $makeappx.FullName pack /d $layout /p "dist-app/YahwehsWorld-$v-windows-x64.msix" /nv
-      - uses: actions/upload-artifact@v4
+          & $makeappx.FullName pack /d $layout /p "dist-app/YahwehsWorld-$v-unsigned-test-only-windows-x64.msix" /nv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: yahwehs-world-windows
+          name: yahwehs-world-windows-unsigned-test-only
           path: |
             dist-app/*.exe
             dist-app/*.zip

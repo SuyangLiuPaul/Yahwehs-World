@@ -3,7 +3,9 @@
 // licence texts, the credit lines, the data) is the reader module's catalogue, loaded on demand.
 //
 // Owner, 2026-11-03: only the editions we hold the rights to, the same ids and bytes as Yahweh's Words and Yahweh's
-// Sword: bsb-yhwh, kjv, web-yhwh, asv-yhwh, cuvs-yhwh, cuvs-yhwh-tr, and for the Russian reader rst-yhwh and rst.
+// Sword. Narrowed to six on 2026-11-20 ("only the most reliable few"): bsb-yhwh, web-yhwh, cuvs-yhwh, cuvs-yhwh-tr,
+// and for the Russian reader rst-yhwh and rst. `kjv` and `asv-yhwh` were cut — the reasons, one per edition, are in
+// docs/store-listing/world-editions-decision-2026-11-20.md.
 //
 // This table is a copy of three fields of src/reader/catalogue.gen.ts (itself generated from Words); tests/gallery/
 // editions-brief.test.ts fails when the two differ, so there is one source of truth and this is only its cheap shadow.
@@ -14,9 +16,7 @@ export interface Brief { id: string; label: string; lic: 'PD' | 'CC0' | '©' }
 
 export const BRIEFS: readonly Brief[] = [
   { id: 'bsb-yhwh', label: 'BSB (Yahweh)', lic: 'CC0' },
-  { id: 'kjv', label: 'KJV', lic: 'PD' },
   { id: 'web-yhwh', label: 'WEB', lic: 'PD' },
-  { id: 'asv-yhwh', label: 'ASV (Yahweh)', lic: 'PD' },
   { id: 'cuvs-yhwh', label: '和合本雅伟版', lic: '©' },
   { id: 'cuvs-yhwh-tr', label: '和合本雅偉版', lic: '©' },
   { id: 'rst-yhwh', label: 'СП (Яхве)', lic: 'PD' },

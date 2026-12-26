@@ -8,8 +8,34 @@ import {
   readdirSync,
   writeFileSync,
 } from 'node:fs';
-import { SURFACE, galleryInput, gallerySurface, isExcluded } from './scripts/lib/vite-gallery-surface.mjs';
-import { OUT_DIR, isShellExcluded, shellTarget } from './scripts/lib/vite-shell-target.mjs';
+import { LITE, SURFACE, galleryInput, gallerySurface, isExcluded } from './scripts/lib/vite-gallery-surface.mjs';
+import { writeWebCsp } from './scripts/lib/web-csp.mjs';
+import { TARGET, OUT_DIR, isShellExcluded, isWebExcluded, shellTarget } from './scripts/lib/vite-shell-target.mjs';
+
+// Only an explicit `npm run build -- --mode screenshots` includes the input-blocking
+// capture module. Strip the two pre-module URL checks in generated pages too.
+function captureBuild(): Plugin {
+  let screenshots = false;
+  return {
+    name: 'capture-build',
+    enforce: 'post',
+    configResolved(config) { screenshots = config.mode === 'screenshots'; },
+    load(id) {
+      if (!screenshots && /\/src\/walk\/capture\.ts$/.test(id)) {
+        return 'export const CAPTURE = false; export function installCapture() {} export const incensePhase = elapsed => elapsed;';
+      }
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (screenshots) return html;
+        const page = html.replace(/new URLSearchParams\(location\.search\)\.get\(['"]capture['"]\)\s*===\s*['"]1['"]/g, 'false');
+        if (/\.get\(['"]capture['"]\)/.test(page)) throw Error('Unexpected capture gate in production HTML');
+        return page;
+      },
+    },
+  };
+}
 
 function recorder(): Plugin {
   return {
@@ -52,8 +78,10 @@ function existing(input: Record<string, string>): Record<string, string> {
 function stagePublicPlugin(): Plugin {
   const skipRel = new Set([
     'models/tripo-test',
+    'models/vox2',
     'models/ark/tripo/lamb-source.glb',
     'models/ark/tripo/prompts.json',
+    LITE,                    // the gallery's smaller copies: published below at the originals' paths, never as a folder
   ]);
 
   function copyTree(srcDir: string, destDir: string, relBase = '') {
@@ -67,6 +95,8 @@ function stagePublicPlugin(): Plugin {
       if (SURFACE === 'gallery' && isExcluded(rel)) continue;
       // ...and the native shells (VITE_TARGET=shell) leave the full-size pictures to the site and the offline pack (scripts/lib/vite-shell-target.mjs)
       if (isShellExcluded(rel)) continue;
+      // ...and whatever WEB_EXCLUDE names (scripts/lib/vite-shell-target.mjs; nothing since 2026-12-26)
+      if (SURFACE === 'gallery' && isWebExcluded(rel)) continue;
       // ...and the full surface does not publish the gallery's pictures (252 MB; it still reads the old picture host)
       if (SURFACE !== 'gallery' && (rel === 'pictures' || rel === 'data/gallery')) continue;
       const srcPath = join(srcDir, entry);
@@ -88,6 +118,19 @@ function stagePublicPlugin(): Plugin {
       const distDir = resolve(__dirname, OUT_DIR);
       copyTree(resolve(__dirname, 'public'), distDir);
       if (SURFACE !== 'gallery') copyTree(resolve(__dirname, 't7-web-stage'), distDir);
+      // the gallery's smaller copies (the ark's figures, the tabernacle's film) over the originals, at the paths the walks load
+      // (scripts/lib/vite-gallery-surface.mjs, LITE). Only files whose original was published are replaced.
+      const lite = resolve(__dirname, 'public', LITE);
+      if (SURFACE === 'gallery' && existsSync(lite)) {
+        const swap = (dir: string, rel: string) => {
+          for (const e of readdirSync(dir)) {
+            const p = join(dir, e), r = rel ? `${rel}/${e}` : e;
+            if (lstatSync(p).isDirectory()) swap(p, r);
+            else if (existsSync(join(distDir, r))) cpSync(p, join(distDir, r));
+          }
+        };
+        swap(lite, '');
+      }
     },
   };
 }
@@ -115,27 +158,56 @@ function geoPreload(): Plugin {
  *  nowhere, and `npm run dev` still serves every html file in the repo root. */
 const fullInput = (): Record<string, string> => existing({
   main: resolve(__dirname, 'index.html'),
+  gameArk:resolve(__dirname,'game-ark.html'),
+  gameTabernacle:resolve(__dirname,'game-tabernacle.html'),
+  gameTemple:resolve(__dirname,'game-temple.html'),
   bible: resolve(__dirname, 'bible.html'),
   scenes: resolve(__dirname, 'scenes.html'),
   tabernacle: resolve(__dirname, 'tabernacle.html'),
   temple: resolve(__dirname, 'temple.html'),
+  palace: resolve(__dirname, 'palace.html'),
+  ezekiel: resolve(__dirname, 'ezekiel.html'),
+  nehemiah: resolve(__dirname, 'nehemiah.html'),
+  herod: resolve(__dirname, 'herod.html'),
+  newJerusalem: resolve(__dirname, 'new-jerusalem.html'),
   ark: resolve(__dirname, 'ark.html'),
-  sceneAssembly: resolve(__dirname, 'scene-assembly.html'),
-  previewArk: resolve(__dirname, 'previews/noahs-ark-v01/index.html'),
-  previewTabernacle: resolve(__dirname, 'previews/moses-tabernacle-v04/index.html'),
-  previewTemple: resolve(__dirname, 'previews/solomon-temple-v02/index.html'),
   figures: resolve(__dirname, 'figures.html'),
   plan: resolve(__dirname, 'plan.html'),
   springs: resolve(__dirname, 'figures-springs.html'),
 });
 
+/** Counts every emitted chunk containing game-owned code, including shared save code used on Home. */
+function gameOwnership():Plugin {
+  return {name:'game-ownership',generateBundle(_options,bundle){
+    const gameChunks=Object.values(bundle).filter(item=>item.type==='chunk'&&item.moduleIds.some(id=>id.includes('/src/games/')));
+    const chunks=Object.values(bundle).filter(item=>item.type==='chunk'&&item.moduleIds.some(id=>id.includes('/src/games/')||id.endsWith('/src/gallery/games.ts')));
+    const css=[...new Set(gameChunks.flatMap(item=>{const meta=(item as unknown as {viteMetadata?:{importedCss:Set<string>}}).viteMetadata;return meta?[...meta.importedCss]:[];}))];
+    const entry=gameChunks.find(item=>item.type==='chunk'&&item.moduleIds.some(id=>id.endsWith('/src/games/main.ts')))?.fileName;
+    const report={v:1,entry,css,chunks:chunks.map(item=>({file:item.fileName,bytes:item.type==='chunk'?new TextEncoder().encode(item.code).length:0})),walks:Object.values(bundle).filter(item=>item.type==='chunk'&&/^walk-/.test(item.name)).map(item=>({file:item.fileName,bytes:item.type==='chunk'?new TextEncoder().encode(item.code).length:0}))};
+    this.emitFile({type:'asset',fileName:'games-bundle.json',source:JSON.stringify(report)});
+  }};
+}
+
 export default defineConfig({
-  plugins: [recorder(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload()],
+  plugins: [recorder(), captureBuild(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload(),gameOwnership(), {
+    name: 'web-csp', apply: 'build',
+    closeBundle: { order: 'post', sequential: true, handler() {
+      if (TARGET === 'web' && SURFACE !== 'gallery') writeWebCsp(resolve(__dirname, OUT_DIR), SURFACE);
+    } },
+  }],
   build: {
     outDir: OUT_DIR,
     copyPublicDir: false,
     rollupOptions: {
       input: SURFACE === 'gallery' ? galleryInput(__dirname) : fullInput(),
+      // Gallery: the five walks' code is named walk-* (three.js as walk-three), so a reader of dist/assets can tell the 1.8 MB
+      // that only the walks load from the gallery's own code. (The web precache follows imports, not names: scripts/lib/pwa-build.mjs.)
+      output: SURFACE === 'gallery' ? {
+        manualChunks: (id: string) => (id.includes('/node_modules/three/') ? 'walk-three' : undefined),
+        chunkFileNames: (c: { name: string; moduleIds: string[] }) =>
+          (!c.name.startsWith('walk-') && c.moduleIds.length && c.moduleIds.every((m) => /\/src\/(walk|structures)\/|\/node_modules\/three\//.test(m))
+            ? 'assets/walk-[name]-[hash].js' : 'assets/[name]-[hash].js'),
+      } : undefined,
     },
   },
 });

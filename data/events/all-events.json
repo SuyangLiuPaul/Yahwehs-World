@@ -1476,7 +1476,7 @@
         "Genesis 19:1–19:29"
       ],
       "parallels": [],
-      "summaryZh": "所多玛的毁灭——圣经中最著名的审判事件之一，也是新约屡次提及的警戒。",
+      "summaryZh": "所多玛的毁灭——圣经中最著名的审判事件之一，也是希腊圣经屡次提及的警戒。",
       "yearEarly": -2067,
       "yearLate": -2067,
       "dateBasis": "与年表重叠：所多玛蛾摩拉被毁。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -1620,7 +1620,7 @@
           ]
         }
       ],
-      "summaryZh": "二十五年后的应许成就：以撒出生。神的应许从不落空，只是按祂的时间。",
+      "summaryZh": "二十五年后的应许成就：以撒出生。神的应许从不落空，只是按他的时间。",
       "yearEarly": -2066,
       "yearLate": -2066,
       "dateBasis": "与年表重叠：以撒出生。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -4029,7 +4029,7 @@
           ]
         }
       ],
-      "summaryZh": "神再次重申应许——以四个动词「我要」描述祂的拯救。",
+      "summaryZh": "神再次重申应许——以四个动词「我要」描述他的拯救。",
       "yearEarly": -1446,
       "yearLate": -1446,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「荆棘焚烧」（-1446）、另一侧是「埃及十灾」（-1446），故落在 -1446—-1446 之间。区间宽度即为不确定度，不是精度。",
@@ -4365,7 +4365,7 @@
         "Exodus 12:29–12:51"
       ],
       "parallels": [],
-      "summaryZh": "出埃及——四百三十年奴役结束。新约称耶稣为「逾越节的羔羊」。",
+      "summaryZh": "出埃及——四百三十年奴役结束。希腊圣经称耶稣为「逾越节的羔羊」。",
       "yearEarly": -1446,
       "yearLate": -1446,
       "dateBasis": "与年表重叠：埃及十灾、出埃及。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -4394,7 +4394,7 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "The Exodus ends 430 years of slavery. The New Testament calls Jesus the Passover Lamb.",
+      "summaryEn": "The Exodus ends 430 years of slavery. The Greek Bible calls Jesus the Passover Lamb.",
       "imgMode": "m"
     },
     {
@@ -4591,7 +4591,7 @@
         "Exodus 15:22–15:27"
       ],
       "parallels": [],
-      "summaryZh": "玛拉的苦水——刚出埃及就遇试炼。神的供应不在埃及，而在祂自己。",
+      "summaryZh": "玛拉的苦水——刚出埃及就遇试炼。神的供应不在埃及，而在他自己。",
       "yearEarly": -1446,
       "yearLate": -1446,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「过红海」（-1446）、另一侧是「天降吗哪」（-1446），故落在 -1446—-1446 之间。区间宽度即为不确定度，不是精度。",
@@ -5310,7 +5310,7 @@
         "Exodus 34:1–34:35"
       ],
       "parallels": [],
-      "summaryZh": "立新约版——摩西脸上反射神的荣光。保罗在林后3章引用此事。",
+      "summaryZh": "再立约版——摩西脸上反射神的荣光。保罗在林后3章引用此事。",
       "yearEarly": -1445,
       "yearLate": -1445,
       "dateBasis": "与年表重叠：建造会幕。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -6897,7 +6897,7 @@
         "Numbers 17:1–19:22"
       ],
       "parallels": [],
-      "summaryZh": "亚伦发芽的杖——神再次确认祂所拣选的祭司。",
+      "summaryZh": "亚伦发芽的杖——神再次确认他所拣选的祭司。",
       "yearEarly": -1406,
       "yearLate": -1406,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「旷野四十年」（-1406）、另一侧是「摩西之死」（-1406），故落在 -1406—-1406 之间。区间宽度即为不确定度，不是精度。",
@@ -8320,7 +8320,7 @@
     {
       "id": "deuteronomy-6-1",
       "zh": "示玛——爱雅伟",
-      "en": "The Shema: Love the Yahweh",
+      "en": "The Shema: Love Yahweh",
       "book": 5,
       "start": 5006001,
       "end": 5006025,
@@ -8400,7 +8400,7 @@
     {
       "id": "deuteronomy-8-1",
       "zh": "记念神的供应",
-      "en": "Remember the Yahweh",
+      "en": "Remember Yahweh",
       "book": 5,
       "start": 5008001,
       "end": 5008020,
@@ -8504,7 +8504,7 @@
     {
       "id": "deuteronomy-10-12",
       "zh": "敬畏神的呼召",
-      "en": "Fear the Yahweh",
+      "en": "Fear Yahweh",
       "book": 5,
       "start": 5010012,
       "end": 5011032,
@@ -9047,7 +9047,7 @@
     {
       "id": "deuteronomy-30-1",
       "zh": "悔改与归回",
-      "en": "Return to the Yahweh",
+      "en": "Return to Yahweh",
       "book": 5,
       "start": 5030001,
       "end": 5030010,
@@ -9607,7 +9607,7 @@
     {
       "id": "joshua-5-13",
       "zh": "雅伟军队的元帅",
-      "en": "Commander of the Yahweh's Army",
+      "en": "Commander of Yahweh's Army",
       "book": 6,
       "start": 6005013,
       "end": 6005015,
@@ -9617,7 +9617,7 @@
         "Joshua 5:13–5:15"
       ],
       "parallels": [],
-      "summaryZh": "雅伟军队的元帅——基督在耶利哥之前的显现。约书亚脱了鞋。",
+      "summaryZh": "雅伟军队的元帅——在耶利哥附近向约书亚显现。约书亚脱了鞋。",
       "yearEarly": -1406,
       "yearLate": -1406,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「过约旦河」（-1406）、另一侧是「耶利哥城陷」（-1406），故落在 -1406—-1406 之间。区间宽度即为不确定度，不是精度。",
@@ -11677,7 +11677,7 @@
           ]
         }
       ],
-      "summaryZh": "利未人的城邑——分散在各支派中。神在每个角落都有祂的代表。",
+      "summaryZh": "利未人的城邑——分散在各支派中。神在每个角落都有他的代表。",
       "yearEarly": -1399,
       "yearLate": -1399,
       "dateBasis": "与年表重叠：分地给十二支派。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -12625,7 +12625,7 @@
         "Judges 7:1–7:25"
       ],
       "parallels": [],
-      "summaryZh": "基甸的三百勇士——神削减军队从32000到300，使祂的得胜显明。",
+      "summaryZh": "基甸的三百勇士——神削减军队从32000到300，使他的得胜显明。",
       "yearEarly": -1380,
       "yearLate": -1191,
       "dateBasis": "与年表重叠：士师时代、基甸三百勇士。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -13880,7 +13880,7 @@
     {
       "id": "1-samuel-3-1",
       "zh": "撒母耳蒙召",
-      "en": "The Yahweh Calls Samuel",
+      "en": "Yahweh Calls Samuel",
       "book": 9,
       "start": 9003001,
       "end": 9003021,
@@ -14145,7 +14145,7 @@
         "1 Samuel 8:1–8:22"
       ],
       "parallels": [],
-      "summaryZh": "百姓求一个人间的王——他们拒绝的不是撒母耳，而是神祂自己。神依然祝福，但有警戒。",
+      "summaryZh": "百姓求一个人间的王——他们拒绝的不是撒母耳，而是神他自己。神依然祝福，但有警戒。",
       "yearEarly": -1080,
       "yearLate": -1050,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「撒母耳蒙召」（-1080）、另一侧是「扫罗膏立为王」（-1050），故落在 -1080—-1050 之间。区间宽度即为不确定度，不是精度。",
@@ -14188,7 +14188,7 @@
         "1 Samuel 9:1–9:27"
       ],
       "parallels": [],
-      "summaryZh": "扫罗找驴遇撒母耳——神以一件小事引导祂所拣选的人。",
+      "summaryZh": "扫罗找驴遇撒母耳——神以一件小事引导他所拣选的人。",
       "yearEarly": -1050,
       "yearLate": -1050,
       "dateBasis": "与年表重叠：扫罗膏立为王。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -14637,7 +14637,7 @@
         "1 Samuel 16:14–16:23"
       ],
       "parallels": [],
-      "summaryZh": "大卫弹琴服侍扫罗——心忧的王得到牧羊人的安慰。神在做祂的工。",
+      "summaryZh": "大卫弹琴服侍扫罗——心忧的王得到牧羊人的安慰。神在做他的工。",
       "yearEarly": -1025,
       "yearLate": -1025,
       "dateBasis": "与年表重叠：大卫被膏。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -15307,7 +15307,7 @@
         "1 Samuel 30:1–30:31"
       ],
       "parallels": [],
-      "summaryZh": "大卫追回掳物——洗革拉被烧毁的悲剧化为得胜。神坚立祂所拣选的人。",
+      "summaryZh": "大卫追回掳物——洗革拉被烧毁的悲剧化为得胜。神坚立他所拣选的人。",
       "yearEarly": -1024,
       "yearLate": -1010,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「大卫战歌利亚」（-1024）、另一侧是「大卫登基」（-1010），故落在 -1024—-1010 之间。区间宽度即为不确定度，不是精度。",
@@ -15954,7 +15954,7 @@
           ]
         }
       ],
-      "summaryZh": "大卫之约——神应许大卫的王位永远长存。所有弥赛亚预言的源头，新约称耶稣为「大卫的子孙」即在此。",
+      "summaryZh": "大卫之约——神应许大卫的王位永远长存。所有弥赛亚预言的源头，希腊圣经称耶稣为「大卫的子孙」即在此。",
       "yearEarly": -1000,
       "yearLate": -1000,
       "dateBasis": "与年表重叠：与大卫立约。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -15976,7 +15976,7 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "In the Davidic covenant, God promises David an enduring royal house, the source of messianic hope associated in the New Testament with Jesus.",
+      "summaryEn": "In the Davidic covenant, God promises David an enduring royal house, the source of messianic hope associated in the Greek Bible with Jesus.",
       "imgMode": "m"
     },
     {
@@ -17715,7 +17715,7 @@
     {
       "id": "1-kings-9-1",
       "zh": "神再次显现",
-      "en": "The Yahweh Appears Again",
+      "en": "Yahweh Appears Again",
       "book": 11,
       "start": 11009001,
       "end": 11009028,
@@ -18692,7 +18692,7 @@
         "1 Kings 20:1–20:43"
       ],
       "parallels": [],
-      "summaryZh": "亚哈战胜亚兰——尽管亚哈悖逆，神仍按祂的旨意得胜。",
+      "summaryZh": "亚哈战胜亚兰——尽管亚哈悖逆，神仍按他的旨意得胜。",
       "yearEarly": -860,
       "yearLate": -848,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「以利亚在迦密山」（-860）、另一侧是「以利亚被接升天；以利沙继任」（-848），故落在 -860—-848 之间。区间宽度即为不确定度，不是精度。",
@@ -21144,7 +21144,7 @@
           ]
         }
       ],
-      "summaryZh": "约雅斤被释放——圣经历史以一线希望结束。神不放弃祂的应许。",
+      "summaryZh": "约雅斤被释放——圣经历史以一线希望结束。神不放弃他的应许。",
       "yearEarly": -586,
       "yearLate": -586,
       "dateBasis": "与年表重叠：犹大亡国；圣殿被毁。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -25001,7 +25001,7 @@
           ]
         }
       ],
-      "summaryZh": "旧约结尾——居鲁士的诏书。绝望中的最后一线盼望。",
+      "summaryZh": "希伯来圣经结尾——居鲁士的诏书。绝望中的最后一线盼望。",
       "yearEarly": -586,
       "yearLate": -538,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「犹大亡国；圣殿被毁」（-586）、另一侧是「所罗巴伯第一次回归」（-538），故落在 -586—-538 之间。区间宽度即为不确定度，不是精度。",
@@ -25025,7 +25025,7 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "The Old Testament closes with Cyrus's decree, a final glimmer of hope amid despair.",
+      "summaryEn": "The Hebrew Bible closes with Cyrus's decree, a final glimmer of hope amid despair.",
       "imgMode": "m"
     },
     {
@@ -27324,7 +27324,7 @@
     {
       "id": "job-38-1",
       "zh": "雅伟从旋风中回答",
-      "en": "The Yahweh Speaks from the Whirlwind",
+      "en": "Yahweh Speaks from the Whirlwind",
       "book": 18,
       "start": 18038001,
       "end": 18039030,
@@ -27334,7 +27334,7 @@
         "Job 38:1–39:30"
       ],
       "parallels": [],
-      "summaryZh": "雅伟从旋风中回答——37章争论之后，神出场。祂不解释为何，却显明祂自己。",
+      "summaryZh": "雅伟从旋风中回答——37章争论之后，神出场。他不解释为何，却显明他自己。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -27491,7 +27491,7 @@
         "Psalms 2:1–2:12"
       ],
       "parallels": [],
-      "summaryZh": "弥赛亚君王诗篇，被新约多次引用，描绘列国敌挡神受膏者的徒然。",
+      "summaryZh": "弥赛亚君王诗篇，被希腊圣经多次引用，描绘列国敌挡神受膏者的徒然。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -27754,7 +27754,7 @@
     {
       "id": "psalms-11-1",
       "zh": "信靠雅伟",
-      "en": "Refuge in the Yahweh",
+      "en": "Refuge in Yahweh",
       "book": 19,
       "start": 19011001,
       "end": 19011007,
@@ -28041,7 +28041,7 @@
     {
       "id": "psalms-20-1",
       "zh": "为君王得胜祈祷",
-      "en": "Trust in the Name of the Yahweh",
+      "en": "Trust in the Name of Yahweh",
       "book": 19,
       "start": 19020001,
       "end": 19020009,
@@ -28140,7 +28140,7 @@
     {
       "id": "psalms-23-1",
       "zh": "雅伟是我的牧者",
-      "en": "The Yahweh Is My Shepherd",
+      "en": "Yahweh Is My Shepherd",
       "book": 19,
       "start": 19023001,
       "end": 19023006,
@@ -28256,7 +28256,7 @@
     {
       "id": "psalms-27-1",
       "zh": "雅伟是我的亮光",
-      "en": "The Yahweh My Light",
+      "en": "Yahweh My Light",
       "book": 19,
       "start": 19027001,
       "end": 19027014,
@@ -28320,7 +28320,7 @@
     {
       "id": "psalms-29-1",
       "zh": "雅伟的声音",
-      "en": "The Voice of the Yahweh",
+      "en": "The Voice of Yahweh",
       "book": 19,
       "start": 19029001,
       "end": 19029011,
@@ -28487,7 +28487,7 @@
     {
       "id": "psalms-34-1",
       "zh": "尝主恩的滋味",
-      "en": "Taste and See the Yahweh Is Good",
+      "en": "Taste and See Yahweh Is Good",
       "book": 19,
       "start": 19034001,
       "end": 19034022,
@@ -29016,7 +29016,7 @@
         "Psalms 50:1–50:23"
       ],
       "parallels": [],
-      "summaryZh": "真敬拜——神不需要献牲畜，祂需要心。",
+      "summaryZh": "真敬拜——神不需要献牲畜，他需要心。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -30573,7 +30573,7 @@
     {
       "id": "psalms-93-1",
       "zh": "雅伟作王",
-      "en": "The Yahweh Reigns",
+      "en": "Yahweh Reigns",
       "book": 19,
       "start": 19093001,
       "end": 19093005,
@@ -30712,7 +30712,7 @@
     {
       "id": "psalms-97-1",
       "zh": "雅伟作王全地欢喜",
-      "en": "The Yahweh Reigns, Let the Earth Rejoice",
+      "en": "Yahweh Reigns, Let the Earth Rejoice",
       "book": 19,
       "start": 19097001,
       "end": 19097012,
@@ -30747,7 +30747,7 @@
     {
       "id": "psalms-98-1",
       "zh": "新歌颂赞救主",
-      "en": "Sing a New Song to the Yahweh",
+      "en": "Sing a New Song to Yahweh",
       "book": 19,
       "start": 19098001,
       "end": 19098009,
@@ -30776,7 +30776,7 @@
     {
       "id": "psalms-99-1",
       "zh": "圣洁的雅伟",
-      "en": "The Yahweh Our God Is Holy",
+      "en": "Yahweh Our God Is Holy",
       "book": 19,
       "start": 19099001,
       "end": 19099009,
@@ -30910,7 +30910,7 @@
     {
       "id": "psalms-103-1",
       "zh": "颂赞雅伟的恩慈",
-      "en": "Bless the Yahweh, O My Soul",
+      "en": "Bless Yahweh, O My Soul",
       "book": 19,
       "start": 19103001,
       "end": 19103022,
@@ -31029,7 +31029,7 @@
     {
       "id": "psalms-106-1",
       "zh": "神的恩慈与百姓的悖逆",
-      "en": "The Yahweh's Steadfast Love and Israel's Rebellion",
+      "en": "Yahweh's Steadfast Love and Israel's Rebellion",
       "book": 19,
       "start": 19106001,
       "end": 19106048,
@@ -31082,7 +31082,7 @@
     {
       "id": "psalms-107-1",
       "zh": "向雅伟感谢",
-      "en": "Give Thanks to the Yahweh",
+      "en": "Give Thanks to Yahweh",
       "book": 19,
       "start": 19107001,
       "end": 19107043,
@@ -31209,7 +31209,7 @@
     {
       "id": "psalms-110-1",
       "zh": "弥赛亚君王与祭司",
-      "en": "The Lord Says to My Lord",
+      "en": "Yahweh Says to My Lord",
       "book": 19,
       "start": 19110001,
       "end": 19110007,
@@ -31219,7 +31219,7 @@
         "Psalms 110:1–110:7"
       ],
       "parallels": [],
-      "summaryZh": "弥赛亚君王与祭司——新约引用最多的旧约诗篇。",
+      "summaryZh": "弥赛亚君王与祭司——希腊圣经引用最多的诗篇。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -31238,13 +31238,13 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "A messianic king and priest; the New Testament cites this Old Testament psalm more than any other.",
+      "summaryEn": "A messianic king and priest; the Greek Bible cites this psalm more than any other.",
       "imgMode": "m"
     },
     {
       "id": "psalms-111-1",
       "zh": "颂赞神的作为",
-      "en": "Great Are the Yahweh's Works",
+      "en": "Great Are Yahweh's Works",
       "book": 19,
       "start": 19111001,
       "end": 19111010,
@@ -31302,7 +31302,7 @@
     {
       "id": "psalms-113-1",
       "zh": "颂赞至高神",
-      "en": "Praise the Name of the Yahweh",
+      "en": "Praise the Name of Yahweh",
       "book": 19,
       "start": 19113001,
       "end": 19113009,
@@ -31446,7 +31446,7 @@
     {
       "id": "psalms-117-1",
       "zh": "万邦颂赞神",
-      "en": "Praise the Yahweh, All Nations",
+      "en": "Praise Yahweh, All Nations",
       "book": 19,
       "start": 19117001,
       "end": 19117002,
@@ -31574,7 +31574,7 @@
     {
       "id": "psalms-121-1",
       "zh": "我的帮助从何而来",
-      "en": "My Help Comes from the Yahweh",
+      "en": "My Help Comes from Yahweh",
       "book": 19,
       "start": 19121001,
       "end": 19121008,
@@ -31644,7 +31644,7 @@
     {
       "id": "psalms-123-1",
       "zh": "举目望向神",
-      "en": "Our Eyes Look to the Yahweh",
+      "en": "Our Eyes Look to Yahweh",
       "book": 19,
       "start": 19123001,
       "end": 19123004,
@@ -31679,7 +31679,7 @@
     {
       "id": "psalms-124-1",
       "zh": "若不是雅伟",
-      "en": "If the Yahweh Had Not Been on Our Side",
+      "en": "If Yahweh Had Not Been on Our Side",
       "book": 19,
       "start": 19124001,
       "end": 19124008,
@@ -31714,7 +31714,7 @@
     {
       "id": "psalms-125-1",
       "zh": "信靠雅伟者",
-      "en": "Those Who Trust in the Yahweh",
+      "en": "Those Who Trust in Yahweh",
       "book": 19,
       "start": 19125001,
       "end": 19125005,
@@ -31790,7 +31790,7 @@
     {
       "id": "psalms-127-1",
       "zh": "若非雅伟建造",
-      "en": "Unless the Yahweh Builds",
+      "en": "Unless Yahweh Builds",
       "book": 19,
       "start": 19127001,
       "end": 19127005,
@@ -31825,7 +31825,7 @@
     {
       "id": "psalms-128-1",
       "zh": "敬畏神者之福",
-      "en": "Blessed Is Everyone Who Fears the Yahweh",
+      "en": "Blessed Is Everyone Who Fears Yahweh",
       "book": 19,
       "start": 19128001,
       "end": 19128006,
@@ -32068,7 +32068,7 @@
     {
       "id": "psalms-134-1",
       "zh": "夜间颂赞神",
-      "en": "Bless the Yahweh by Night",
+      "en": "Bless Yahweh by Night",
       "book": 19,
       "start": 19134001,
       "end": 19134003,
@@ -32106,7 +32106,7 @@
     {
       "id": "psalms-135-1",
       "zh": "颂赞神的奇妙作为",
-      "en": "Praise the Yahweh",
+      "en": "Praise Yahweh",
       "book": 19,
       "start": 19135001,
       "end": 19135021,
@@ -32451,7 +32451,7 @@
     {
       "id": "psalms-145-1",
       "zh": "颂赞君王神",
-      "en": "Great Is the Yahweh",
+      "en": "Great Is Yahweh",
       "book": 19,
       "start": 19145001,
       "end": 19145021,
@@ -32480,7 +32480,7 @@
     {
       "id": "psalms-146-1",
       "zh": "颂赞救助者",
-      "en": "Praise the Yahweh, O My Soul",
+      "en": "Praise Yahweh, O My Soul",
       "book": 19,
       "start": 19146001,
       "end": 19146010,
@@ -32515,7 +32515,7 @@
     {
       "id": "psalms-147-1",
       "zh": "颂赞医治者",
-      "en": "Praise the Yahweh Who Heals",
+      "en": "Praise Yahweh Who Heals",
       "book": 19,
       "start": 19147001,
       "end": 19147020,
@@ -32617,7 +32617,7 @@
     {
       "id": "psalms-150-1",
       "zh": "用各样乐器赞美神",
-      "en": "Praise the Yahweh with All Instruments",
+      "en": "Praise Yahweh with All Instruments",
       "book": 19,
       "start": 19150001,
       "end": 19150006,
@@ -32627,7 +32627,7 @@
         "Psalms 150:1–150:6"
       ],
       "parallels": [],
-      "summaryZh": "诗篇的最后一首——纯粹的颂赞。从最深的哀歌（诗22）到最高的赞美（诗150），一切都归于祂。",
+      "summaryZh": "诗篇的最后一首——纯粹的颂赞。从最深的哀歌（诗22）到最高的赞美（诗150），一切都归于他。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -32733,7 +32733,7 @@
     {
       "id": "proverbs-3-1",
       "zh": "信靠雅伟",
-      "en": "Trust in the Yahweh",
+      "en": "Trust in Yahweh",
       "book": 20,
       "start": 20003001,
       "end": 20003035,
@@ -32820,7 +32820,7 @@
     {
       "id": "proverbs-6-1",
       "zh": "六样神所恨的",
-      "en": "Things the Yahweh Hates",
+      "en": "Things Yahweh Hates",
       "book": 20,
       "start": 20006001,
       "end": 20006035,
@@ -32894,7 +32894,7 @@
         "Proverbs 8:1–8:36"
       ],
       "parallels": [],
-      "summaryZh": "智慧的呼召——拟人化的智慧自我介绍：「未有世界以前，我已被立」。新约称基督是「神的智慧」。",
+      "summaryZh": "智慧的呼召——拟人化的智慧自我介绍：「未有世界以前，我已被立」。希腊圣经称基督是「神的智慧」。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "该段落体裁或位置不支持绝对定年，本项目不给年份。",
@@ -32907,7 +32907,7 @@
       "placeNamesZh": [],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "Wisdom personified introduces herself as established before the world; the New Testament calls Christ the wisdom of God.",
+      "summaryEn": "Wisdom personified introduces herself as established before the world; the Greek Bible calls Christ the wisdom of God.",
       "imgMode": "m"
     },
     {
@@ -33817,7 +33817,7 @@
     {
       "id": "isaiah-2-1",
       "zh": "末后的山",
-      "en": "The Mountain of the Yahweh",
+      "en": "The Mountain of Yahweh",
       "book": 23,
       "start": 23002001,
       "end": 23004006,
@@ -34599,7 +34599,7 @@
     {
       "id": "isaiah-25-1",
       "zh": "锡安的颂赞",
-      "en": "Praise to the Yahweh",
+      "en": "Praise to Yahweh",
       "book": 23,
       "start": 23025001,
       "end": 23025012,
@@ -35098,7 +35098,7 @@
     {
       "id": "isaiah-42-1",
       "zh": "雅伟的仆人",
-      "en": "The Yahweh's Servant",
+      "en": "Yahweh's Servant",
       "book": 23,
       "start": 23042001,
       "end": 23042025,
@@ -35996,7 +35996,7 @@
         "Jeremiah 18:1–19:15"
       ],
       "parallels": [],
-      "summaryZh": "陶匠之家——神有权按祂的旨意改变国家的命运。",
+      "summaryZh": "陶匠之家——神有权按他的旨意改变国家的命运。",
       "yearEarly": -627,
       "yearLate": -627,
       "dateBasis": "与年表重叠：耶利米预言。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -36334,7 +36334,7 @@
     },
     {
       "id": "jeremiah-31-31",
-      "zh": "新约的预言",
+      "zh": "应许新的约",
       "en": "The New Covenant",
       "book": 24,
       "start": 24031031,
@@ -36345,7 +36345,7 @@
         "Jeremiah 31:31–31:40"
       ],
       "parallels": [],
-      "summaryZh": "新约的预言——希伯来书第八章直接引用，证其在基督里得着应验。",
+      "summaryZh": "应许新的约——希伯来书第八章直接引用，证其在基督里得着应验。",
       "yearEarly": -627,
       "yearLate": -627,
       "dateBasis": "与年表重叠：耶利米预言。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -37259,7 +37259,7 @@
     {
       "id": "lamentations-2-1",
       "zh": "主的忿怒",
-      "en": "The Yahweh's Anger",
+      "en": "Yahweh's Anger",
       "book": 25,
       "start": 25002001,
       "end": 25002022,
@@ -38240,7 +38240,7 @@
         "Ezekiel 37:1–37:28"
       ],
       "parallels": [],
-      "summaryZh": "枯骨复活的异象——一个被毁灭的国家如何能重生？神说，借着祂的话语和祂的灵。",
+      "summaryZh": "枯骨复活的异象——一个被毁灭的国家如何能重生？神说，借着他的话语和他的灵。",
       "yearEarly": -627,
       "yearLate": -540,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶利米预言」（-627）、另一侧是「但以理与狮子」（-540），故落在 -627—-540 之间。区间宽度即为不确定度，不是精度。",
@@ -38493,7 +38493,7 @@
         "Ezekiel 48:1–48:35"
       ],
       "parallels": [],
-      "summaryZh": "土地的分配——以西结书的结尾，神把祂的城命名为「雅伟的所在」。",
+      "summaryZh": "土地的分配——以西结书的结尾，神把他的城命名为「雅伟的所在」。",
       "yearEarly": -627,
       "yearLate": -540,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶利米预言」（-627）、另一侧是「但以理与狮子」（-540），故落在 -627—-540 之间。区间宽度即为不确定度，不是精度。",
@@ -39064,7 +39064,7 @@
         "Daniel 12:1–12:13"
       ],
       "parallels": [],
-      "summaryZh": "末后的复活——「睡在尘埃中的，必有多人复醒」。旧约最清楚的复活预言之一。",
+      "summaryZh": "末后的复活——「睡在尘埃中的，必有多人复醒」。希伯来圣经最清楚的复活预言之一。",
       "yearEarly": -780,
       "yearLate": -540,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「但以理与狮子」（-540）、另一侧是「约拿在尼尼微传道」（-780），故落在 -780—-540 之间。区间宽度即为不确定度，不是精度。",
@@ -39257,7 +39257,7 @@
     {
       "id": "hosea-6-1",
       "zh": "归向雅伟",
-      "en": "Return to the Yahweh",
+      "en": "Return to Yahweh",
       "book": 28,
       "start": 28006001,
       "end": 28010015,
@@ -39465,7 +39465,7 @@
     {
       "id": "joel-2-1",
       "zh": "雅伟的日子",
-      "en": "The Day of the Yahweh",
+      "en": "The Day of Yahweh",
       "book": 29,
       "start": 29002001,
       "end": 29002027,
@@ -39521,7 +39521,7 @@
         "Joel 2:28–2:32"
       ],
       "parallels": [],
-      "summaryZh": "圣灵浇灌的应许——彼得在五旬节明引此节，证应验在新约教会身上。",
+      "summaryZh": "圣灵浇灌的应许——彼得在五旬节明引此节，证应验在教会身上。",
       "yearEarly": -780,
       "yearLate": -540,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「但以理与狮子」（-540）、另一侧是「约拿在尼尼微传道」（-780），故落在 -780—-540 之间。区间宽度即为不确定度，不是精度。",
@@ -39822,7 +39822,7 @@
     {
       "id": "amos-5-1",
       "zh": "求神就活",
-      "en": "Seek the Yahweh and Live",
+      "en": "Seek Yahweh and Live",
       "book": 30,
       "start": 30005001,
       "end": 30005020,
@@ -40362,7 +40362,7 @@
       "summaryZh": "对撒玛利亚与犹大的审判——一位先知向南北两国发声。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40441,7 +40441,7 @@
       "summaryZh": "对领袖的责备——领袖的失败导致国家的瓦解。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40471,7 +40471,7 @@
     {
       "id": "micah-4-1",
       "zh": "末后的山",
-      "en": "The Mountain of the Yahweh",
+      "en": "The Mountain of Yahweh",
       "book": 33,
       "start": 33004001,
       "end": 33004013,
@@ -40494,7 +40494,7 @@
       "summaryZh": "末后的山——以赛亚2章同样的异象：万民流归神山。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40540,7 +40540,7 @@
       "summaryZh": "在被掳的阴影下，弥迦预言伯利恒——基督出生的小镇。希律王的祭司在马太福音2章引用此节。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40573,7 +40573,7 @@
     {
       "id": "micah-6-1",
       "zh": "雅伟向你所要的",
-      "en": "What Does the Yahweh Require?",
+      "en": "What Does Yahweh Require?",
       "book": 33,
       "start": 33006001,
       "end": 33006016,
@@ -40583,10 +40583,10 @@
         "Micah 6:1–6:16"
       ],
       "parallels": [],
-      "summaryZh": "雅伟向你所要的——旧约对真宗教最清晰的总结：「行公义，好怜悯，存谦卑的心」。",
+      "summaryZh": "雅伟向你所要的——希伯来圣经对真宗教最清晰的总结：「行公义，好怜悯，存谦卑的心」。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40632,10 +40632,10 @@
         "Micah 7:1–7:20"
       ],
       "parallels": [],
-      "summaryZh": "锡安蒙赦免——「喜爱施恩」。神性中最深的字之一。",
+      "summaryZh": "弥迦为百姓的败坏哀叹之后，转而仰望雅伟：他赦免罪孽、越过过犯，必再怜恤他的百姓。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40674,7 +40674,7 @@
     {
       "id": "nahum-1-1",
       "zh": "雅伟是慈爱也是公义",
-      "en": "The Yahweh's Anger Against Nineveh",
+      "en": "Yahweh's Anger Against Nineveh",
       "book": 34,
       "start": 34001001,
       "end": 34001015,
@@ -40687,7 +40687,7 @@
       "summaryZh": "雅伟是慈爱也是公义——慈爱不抹掉公义；公义不抹掉慈爱。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40739,7 +40739,7 @@
       "summaryZh": "尼尼微被围——红衣精兵、战车如闪电，河闸开放宫殿冲没，王后被掳；雅伟说「我与你为敌」。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40776,7 +40776,7 @@
       "summaryZh": "尼尼微的灭亡——「祸哉！这流人血的城」。压迫者必受审判。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40834,7 +40834,7 @@
       "summaryZh": "先知的疑问——「我呼求你，你不应允」。诚实地向神发出怀疑。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40865,7 +40865,7 @@
       "summaryZh": "神兴起巴比伦——使用恶国审判恶国。神的方法常令人不解。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40902,7 +40902,7 @@
       "summaryZh": "哈巴谷站在守望所等候，雅伟命他将默示写在版上：「惟义人因信得生」；对迦勒底人宣告五祸。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40939,7 +40939,7 @@
       "summaryZh": "先知的祷告——「无花果树不发旺……我却要因雅伟欢欣」。在最坏的境况中信靠。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -40972,7 +40972,7 @@
     {
       "id": "zephaniah-1-1",
       "zh": "雅伟大日子的预言",
-      "en": "The Day of the Yahweh",
+      "en": "The Day of Yahweh",
       "book": 36,
       "start": 36001001,
       "end": 36001018,
@@ -40985,7 +40985,7 @@
       "summaryZh": "雅伟大日子的预言——以最严厉的言语描绘审判。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41034,7 +41034,7 @@
       "summaryZh": "对列邦的审判——非利士、摩押、亚述。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41104,7 +41104,7 @@
       "summaryZh": "耶路撒冷的审判与复兴——审判后是惊人的应许：「他在你中间必因你欢欣喜乐」。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41147,7 +41147,7 @@
       "summaryZh": "重建圣殿的呼召——「这殿仍然荒凉，你们自己还住天花板的房屋吗？」",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41175,10 +41175,10 @@
         "Haggai 2:1–2:19"
       ],
       "parallels": [],
-      "summaryZh": "新殿的荣耀——「这殿后来的荣耀必大过先前的荣耀」。新约的应验。",
+      "summaryZh": "新殿的荣耀——「这殿后来的荣耀必大过先前的荣耀」。其应验见于希腊圣经。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41215,7 +41215,7 @@
       "summaryZh": "所罗巴伯的应许——大卫家谱在被掳后仍存。神的应许永不落空。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41246,7 +41246,7 @@
       "summaryZh": "悔改的呼召——「你们要转向我」。先知的最简短信息。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41274,10 +41274,10 @@
         "Zechariah 1:7–2:13"
       ],
       "parallels": [],
-      "summaryZh": "夜间的八个异象——一夜之间神揭示祂对历史的旨意。",
+      "summaryZh": "夜间的八个异象——一夜之间神揭示他对历史的旨意。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41320,7 +41320,7 @@
       "summaryZh": "大祭司约书亚穿污秽衣服站在雅伟使者前，撒但作对；使者给他换上华美衣服、戴洁净冠冕，应许大卫苗裔。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41357,7 +41357,7 @@
       "summaryZh": "金灯台的异象——「不是倚靠势力，不是倚靠才能，乃是倚靠我的灵」。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41409,7 +41409,7 @@
       "summaryZh": "锡安的复兴——耶路撒冷将充满老人手扶杖、孩童在街上玩耍。和平的画面。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41482,7 +41482,7 @@
       "summaryZh": "「看哪！你的王来到你这里！他是公义的，并且施行拯救，谦谦和和地骑着驴」——预言500年后耶稣骑驴进耶路撒冷。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41543,7 +41543,7 @@
       "summaryZh": "好牧人与坏牧人——三十块银子卖了好牧人。马太福音27章引此应验在犹大身上。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41586,7 +41586,7 @@
       "summaryZh": "「他们必仰望我」——约翰福音19章引为耶稣被刺的预言。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41616,7 +41616,7 @@
     {
       "id": "zechariah-14-1",
       "zh": "末后的雅伟日子",
-      "en": "The Day of the Yahweh",
+      "en": "The Day of Yahweh",
       "book": 38,
       "start": 38014001,
       "end": 38014021,
@@ -41629,7 +41629,7 @@
       "summaryZh": "末后的雅伟日子——橄榄山裂开。基督升天的地方将成为他再来的地点。",
       "yearEarly": -780,
       "yearLate": -430,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：旧约最后先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「约拿在尼尼微传道」（-780）、另一侧是「玛拉基：希伯来圣经最后的先知」（-430），故落在 -780—-430 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41699,7 +41699,7 @@
       "summaryZh": "神的爱与残废的祭——「你在何事上爱我们呢？」百姓的反问揭示属灵的死。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41737,7 +41737,7 @@
       "summaryZh": "对祭司的责备——「使许多人在律法上跌倒」。属灵领袖的责任极重。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41769,7 +41769,7 @@
       "summaryZh": "对离婚的斥责——「休妻的事和以强暴待妻的人，都是我所恨恶的」。婚姻是立约。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41807,7 +41807,7 @@
       "summaryZh": "立约的使者——施洗约翰预备主道，主自己来到圣殿。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41845,7 +41845,7 @@
       "summaryZh": "什一与十分——「人岂可夺取神之物呢？」可以夺取的，证明心灵的状态。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41874,10 +41874,10 @@
         "Malachi 4:1–4:6"
       ],
       "parallels": [],
-      "summaryZh": "旧约的最后预言：以利亚要再来。施洗约翰来履行这预言（太11:14）。然后是400年的沉默。",
+      "summaryZh": "先知书最后的预言：以利亚要再来。施洗约翰来履行这预言（太11:14）。然后是400年的沉默。",
       "yearEarly": -430,
       "yearLate": -430,
-      "dateBasis": "与年表重叠：玛拉基：旧约最后先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
+      "dateBasis": "与年表重叠：玛拉基：希伯来圣经最后的先知。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "spine",
@@ -41896,7 +41896,7 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "The Old Testament closes with a prophecy of Elijah’s return, fulfilled in John the Baptist, followed by four hundred years of silence.",
+      "summaryEn": "The Prophets close with a prophecy of Elijah’s return, fulfilled in John the Baptist, followed by four hundred years of silence.",
       "imgMode": "m"
     },
     {
@@ -41915,7 +41915,7 @@
       "summaryZh": "马太福音以耶稣的家谱开篇，证明他是亚伯拉罕之子（应许）与大卫之子（君王）。",
       "yearEarly": -430,
       "yearLate": -4,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「玛拉基：旧约最后先知」（-430）、另一侧是「博士来朝」（-4），故落在 -430—-4 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「玛拉基：希伯来圣经最后的先知」（-430）、另一侧是「博士来朝」（-4），故落在 -430—-4 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -41962,7 +41962,7 @@
       "summaryZh": "耶稣降生——一位童女、一位顺从的木匠、一个被预言的婴孩。神的最大故事在最小的家中开始。",
       "yearEarly": -430,
       "yearLate": -4,
-      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「玛拉基：旧约最后先知」（-430）、另一侧是「博士来朝」（-4），故落在 -430—-4 之间。区间宽度即为不确定度，不是精度。",
+      "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「玛拉基：希伯来圣经最后的先知」（-430）、另一侧是「博士来朝」（-4），故落在 -430—-4 之间。区间宽度即为不确定度，不是精度。",
       "dateConfidence": "inferred",
       "dateSource": {
         "kind": "bounded",
@@ -42142,7 +42142,7 @@
           ]
         }
       ],
-      "summaryZh": "施洗约翰传道——「天国近了，你们应当悔改！」。新约的开门人。",
+      "summaryZh": "施洗约翰传道——「天国近了，你们应当悔改！」。为主预备道路的人。",
       "yearEarly": -4,
       "yearLate": 26,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「逃往埃及」（-4）、另一侧是「耶稣受洗」（26），故落在 -4—26 之间。区间宽度即为不确定度，不是精度。",
@@ -42199,7 +42199,7 @@
           ]
         }
       ],
-      "summaryZh": "耶稣受洗——三一神同时显现：圣子在水中、圣父出声、圣灵降下。",
+      "summaryZh": "耶稣受洗——天开了，神的灵降在他身上，天上有声音说：「这是我的爱子」。",
       "yearEarly": 26,
       "yearLate": 26,
       "dateBasis": "与年表重叠：耶稣受洗。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -42495,7 +42495,7 @@
         "Matthew 5:17–5:20"
       ],
       "parallels": [],
-      "summaryZh": "耶稣与律法——「我来不是要废掉，乃是要成全」。新旧约的桥梁经文。",
+      "summaryZh": "耶稣与律法——「我来不是要废掉，乃是要成全」。律法和先知与耶稣教训之间的桥梁经文。",
       "yearEarly": 28,
       "yearLate": 28,
       "dateBasis": "与年表重叠：登山宝训。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -42999,7 +42999,7 @@
           ]
         }
       ],
-      "summaryZh": "祈求与寻找——「你们祈求，就给你们」。神乐意聆听祂儿女的祷告。",
+      "summaryZh": "祈求与寻找——「你们祈求，就给你们」。神乐意聆听他儿女的祷告。",
       "yearEarly": 28,
       "yearLate": 28,
       "dateBasis": "与年表重叠：登山宝训。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -44549,7 +44549,7 @@
           ]
         }
       ],
-      "summaryZh": "耶稣在山上变像，向三位门徒短暂显出神性的荣光，证实祂超越摩西与以利亚的权柄。",
+      "summaryZh": "耶稣带彼得、雅各、约翰上高山，在他们面前改变了形像，脸面明亮如日头；摩西和以利亚向他显现，有声音从云彩里说：这是我的爱子。",
       "yearEarly": 30,
       "yearLate": 30,
       "dateBasis": "与年表重叠：登山变像。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -45783,7 +45783,7 @@
           ]
         }
       ],
-      "summaryZh": "耶稣最后的逾越节晚餐，设立圣餐礼。他的身体与血即将作为新约的祭。",
+      "summaryZh": "耶稣最后的逾越节晚餐，设立圣餐礼。他的身体与血即将为立新的约而献上。",
       "yearEarly": 33,
       "yearLate": 33,
       "dateBasis": "与年表重叠：最后的晚餐。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -46484,7 +46484,7 @@
           ]
         }
       ],
-      "summaryZh": "耶稣受洗——天裂开、灵降下、父出声。三一神同时显现。",
+      "summaryZh": "耶稣受洗——天裂开、灵降下、父出声：「你是我的爱子」。",
       "yearEarly": -6,
       "yearLate": 33,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶稣复活」（33）、另一侧是「施洗约翰出生」（-6），故落在 -6—33 之间。区间宽度即为不确定度，不是精度。",
@@ -48080,7 +48080,7 @@
           ]
         }
       ],
-      "summaryZh": "登山变像——耶稣在山上向三位门徒短暂展现他神性的荣光，与摩西、以利亚同立。",
+      "summaryZh": "登山变像——耶稣在高山上当着彼得、雅各、约翰改变了形像，衣服极其洁白放光，摩西和以利亚向他显现，与他说话。",
       "yearEarly": -6,
       "yearLate": 33,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶稣复活」（33）、另一侧是「施洗约翰出生」（-6），故落在 -6—33 之间。区间宽度即为不确定度，不是精度。",
@@ -49817,7 +49817,7 @@
         "Luke 1:57–1:80"
       ],
       "parallels": [],
-      "summaryZh": "施洗约翰的出生——撒迦利亚开口说预言。新约第一首颂赞。",
+      "summaryZh": "施洗约翰的出生——撒迦利亚开口说预言。撒迦利亚的颂赞。",
       "yearEarly": -6,
       "yearLate": -6,
       "dateBasis": "与年表重叠：施洗约翰出生。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。",
@@ -52335,7 +52335,7 @@
           ]
         }
       ],
-      "summaryZh": "以马忤斯路上——两位灰心的门徒在路上遇见复活的主，回顾整本旧约都指向他。",
+      "summaryZh": "以马忤斯路上——两位灰心的门徒在路上遇见复活的主，他从摩西和众先知起，把经上指着自己的话都讲解明白。",
       "yearEarly": 8,
       "yearLate": 33,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶稣十二岁在圣殿」（8）、另一侧是「耶稣升天」（33），故落在 8—33 之间。区间宽度即为不确定度，不是精度。",
@@ -52464,8 +52464,8 @@
     },
     {
       "id": "john-1-1",
-      "zh": "道成肉身",
-      "en": "The Word Became Flesh",
+      "zh": "起初",
+      "en": "The Beginning",
       "book": 43,
       "start": 43001001,
       "end": 43001018,
@@ -52475,7 +52475,7 @@
         "John 1:1–1:18"
       ],
       "parallels": [],
-      "summaryZh": "约翰福音以创世记为镜像开篇——那位在起初就有的「道」，如今成了肉身。",
+      "summaryZh": "约翰福音以「起初」开篇，呼应创世记 1:1：道与神同在，万物借着道造的，道里有生命，是人的光。",
       "yearEarly": 8,
       "yearLate": 33,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶稣十二岁在圣殿」（8）、另一侧是「耶稣升天」（33），故落在 8—33 之间。区间宽度即为不确定度，不是精度。",
@@ -52490,7 +52490,7 @@
       "placeNamesZh": [],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "The Word Became Flesh",
+      "summaryEn": "John opens with \u201cIn the beginning,\u201d echoing Genesis 1:1: the Word was with God, all things came through it, and in it was life, the light of men.",
       "imgMode": "m"
     },
     {
@@ -52678,7 +52678,7 @@
         "John 2:1–2:12"
       ],
       "parallels": [],
-      "summaryZh": "迦拿婚宴——耶稣的第一个神迹。把水变酒。新约时代的标志。",
+      "summaryZh": "迦拿婚宴——耶稣的第一个神迹。把水变酒。显出他的荣耀，门徒就信了他。",
       "yearEarly": 8,
       "yearLate": 33,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「耶稣十二岁在圣殿」（8）、另一侧是「耶稣升天」（33），故落在 8—33 之间。区间宽度即为不确定度，不是精度。",
@@ -58992,7 +58992,7 @@
         "Romans 2:1–2:16"
       ],
       "parallels": [],
-      "summaryZh": "神公义的审判——「神不偏待人」。无论犹太外邦皆要面对祂的审判。",
+      "summaryZh": "神公义的审判——「神不偏待人」。无论犹太外邦皆要面对他的审判。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -59085,7 +59085,7 @@
         "Romans 3:9–3:20"
       ],
       "parallels": [],
-      "summaryZh": "都在罪恶之下——一连串旧约引文证明：「没有义人，连一个也没有」。",
+      "summaryZh": "都在罪恶之下——一连串希伯来圣经引文证明：「没有义人，连一个也没有」。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -59147,7 +59147,7 @@
         "Romans 4:1–4:12"
       ],
       "parallels": [],
-      "summaryZh": "亚伯拉罕因信称义——保罗的神学论证：连旧约的最伟大代表也是因信，不是因行。",
+      "summaryZh": "亚伯拉罕因信称义——保罗的神学论证：连希伯来圣经中最伟大的代表也是因信，不是因行。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -59689,7 +59689,7 @@
         "Romans 11:1–11:10"
       ],
       "parallels": [],
-      "summaryZh": "以色列的余民——神并未弃绝祂的子民。永远不。",
+      "summaryZh": "以色列的余民——神并未弃绝他的子民。永远不。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -60639,7 +60639,7 @@
         "1 Corinthians 12:1–12:11"
       ],
       "parallels": [],
-      "summaryZh": "属灵的恩赐——一个圣灵分给各人，按祂的旨意。",
+      "summaryZh": "属灵的恩赐——一个圣灵分给各人，按他的旨意。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -60992,7 +60992,7 @@
     },
     {
       "id": "2-corinthians-3-1",
-      "zh": "新约的执事",
+      "zh": "新的约的执事",
       "en": "Ministers of the New Covenant",
       "book": 47,
       "start": 47003001,
@@ -61003,7 +61003,7 @@
         "2 Corinthians 3:1–3:18"
       ],
       "parallels": [],
-      "summaryZh": "新约的执事——保罗对比摩西时代——他面上的荣光会消逝；新约的荣光是永恒的。",
+      "summaryZh": "新的约的执事——保罗对比摩西时代——他面上的荣光会消逝；新的约的荣光却是长存的。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -62317,7 +62317,7 @@
         "Philippians 2:1–2:11"
       ],
       "parallels": [],
-      "summaryZh": "基督颂歌——新约中关于耶稣身份与使命最浓缩的诗。可能是早期教会的赞美诗。",
+      "summaryZh": "基督颂歌——希腊圣经中关于耶稣身份与使命最浓缩的诗。可能是早期教会的赞美诗。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -64132,7 +64132,7 @@
         "Hebrews 1:4–1:14"
       ],
       "parallels": [],
-      "summaryZh": "七处旧约引文连缀成串，证明儿子的名分远超天使：他们都是服役的灵，他却坐在权能者的右边。",
+      "summaryZh": "七处希伯来圣经引文连缀成串，证明儿子的名分远超天使：他们都是服役的灵，他却坐在权能者的右边。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -64691,7 +64691,7 @@
     },
     {
       "id": "hebrews-8-7",
-      "zh": "立新约",
+      "zh": "新的约",
       "en": "A New Covenant",
       "book": 58,
       "start": 58008007,
@@ -64702,7 +64702,7 @@
         "Hebrews 8:7–8:13"
       ],
       "parallels": [],
-      "summaryZh": "引耶利米 31：日子将到，我要与以色列家另立新约——我要将我的律法写在他们心上。",
+      "summaryZh": "引耶利米 31：日子将到，我要与以色列家另立新的约——我要将我的律法写在他们心上。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -64728,7 +64728,7 @@
     },
     {
       "id": "hebrews-9-1",
-      "zh": "旧约的圣所与礼仪",
+      "zh": "地上的圣所与礼仪",
       "en": "The Earthly Sanctuary",
       "book": 58,
       "start": 58009001,
@@ -65280,7 +65280,7 @@
         "Hebrews 12:18–12:24"
       ],
       "parallels": [],
-      "summaryZh": "你们原不是来到那能摸的山——乃是来到锡安山，永生神的城邑，新约的中保耶稣那里。",
+      "summaryZh": "你们原不是来到那能摸的山——乃是来到锡安山，永生神的城邑，新的约的中保耶稣那里。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -66942,7 +66942,7 @@
         "Jude 1:24–1:25"
       ],
       "parallels": [],
-      "summaryZh": "颂赞——「那能保守你们不失脚」——新约最美的颂赞之一。",
+      "summaryZh": "颂赞——「那能保守你们不失脚」——希腊圣经最美的颂赞之一。",
       "yearEarly": 60,
       "yearLate": 95,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「保罗在罗马」（60）、另一侧是「约翰被流放拔摩；写启示录」（95），故落在 60—95 之间。区间宽度即为不确定度，不是精度。",
@@ -67407,7 +67407,7 @@
         "Revelation 7:1–7:17"
       ],
       "parallels": [],
-      "summaryZh": "受印记的144000——以色列十二支派各12000人。神保守祂的子民。",
+      "summaryZh": "受印记的144000——以色列十二支派各12000人。神保守他的子民。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "年表前后皆无可夹逼的已定年事件，本项目不给年份。",
@@ -67774,7 +67774,7 @@
         "Revelation 19:11–19:21"
       ],
       "parallels": [],
-      "summaryZh": "白马骑士——基督的得胜归回。新约的第一画面是马槽，最后画面是宝座。",
+      "summaryZh": "白马骑士——基督的得胜归回。希腊圣经的第一画面是马槽，最后画面是宝座。",
       "yearEarly": null,
       "yearLate": null,
       "dateBasis": "年表前后皆无可夹逼的已定年事件，本项目不给年份。",

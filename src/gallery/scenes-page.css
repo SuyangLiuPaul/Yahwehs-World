@@ -9,35 +9,69 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 
 /* ── browse ──────────────────────────────────────────────────────────── */
-.sc-head { padding: var(--sp-4) calc(var(--sp-4) + var(--safe-right)) 0 calc(var(--sp-4) + var(--safe-left)); display: grid; gap: var(--sp-2); align-content: start; min-height: 154px; /* the head is filled from data: reserve its box */ }
-.sc-count { color: var(--ink-3); font-size: var(--fs-200); }
-.sc-strip { min-height: 50px; display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; padding: var(--sp-2) 0 2px; margin-right: calc((var(--sp-4) + var(--safe-right)) * -1); padding-right: calc(var(--sp-4) + var(--safe-right)); }
+.sc-head { padding: var(--sp-4) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); align-content: start; }
+/* One heading line (spec change 8): "Genesis  83". The count is what is shown, quiet, on the title's baseline. */
+.sc-titlerow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); min-height: 2.2rem; /* filled from data: reserve its box */ }
+.sc-titlerow .gx-h2 { margin: 0; }
+.sc-count { color: var(--ink-3); font: var(--fs-400)/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+/* All / Old / New: a segmented control of its own (the same shape as Home's Old / New), so "All" is never a chip sliced
+   at the edge of a scrolled strip. */
+.sc-scope { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 26px; min-height: 52px; }
+.sc-scope button { min-height: 44px; min-width: 44px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-3); font: var(--fs-300)/1.2 var(--ui); white-space: nowrap; cursor: pointer; }
+.sc-scope button[aria-pressed="true"] { background: var(--gold-wash); color: var(--gold-text, var(--gold-bright)); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .sc-scope button:not([aria-pressed="true"]):hover { color: var(--ink); } }
+/* The book chips: one row, full bleed to the screen's edges, so a chip scrolls OUT under a 24 px fade instead of being
+   cut by the gutter's hard edge. At rest the first chip sits on the gutter (padding and scroll-padding = the gutter);
+   a fade shows only at an edge with more chips behind it (.fade-s / .fade-e, set by scenes-page.ts). */
+.sc-strip {
+  --bleed-s: calc(var(--gutter) + var(--safe-left)); --bleed-e: calc(var(--gutter) + var(--safe-right));
+  --fade-s: 0px; --fade-e: 0px;
+  min-height: 52px; display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin-inline: calc(var(--bleed-s) * -1) calc(var(--bleed-e) * -1); padding: 2px var(--bleed-e) 6px var(--bleed-s); scroll-padding-inline: var(--bleed-s) var(--bleed-e);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent 100%);
+}
+.sc-strip.fade-s { --fade-s: calc(var(--bleed-s) + 24px); }
+.sc-strip.fade-e { --fade-e: calc(var(--bleed-e) + 24px); }
 .sc-strip::-webkit-scrollbar { display: none; }
-.sc-strip button, .sc-strip .sep { flex: none; }
 .sc-strip button {
-  min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2);
+  flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--r-pill); background: none; color: var(--ink-2);
   font: var(--fs-200)/1 var(--ui); cursor: pointer; white-space: nowrap; transition: border-color .16s, color .16s, background .16s;
 }
 .sc-strip button[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--line-gold); color: var(--gold-bright); }
-@media (hover: hover) { .sc-strip button:hover { border-color: var(--line-gold); color: var(--ink); } }
-.sc-strip .sep { width: 1px; background: var(--line); margin: 6px 2px; }
+@media (hover: hover) and (pointer: fine) { .sc-strip button:hover { border-color: var(--line-gold); color: var(--ink); } }
+/* From 768 the control and the strip share one row: the strip starts after the control, with its own fade there. */
+@media (min-width: 768px) {
+  .sc-head { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); }
+  .sc-titlerow { grid-column: 1 / -1; }
+  .sc-scope { align-self: center; }
+  .sc-strip { --bleed-s: var(--sp-1); margin-inline-start: 0; align-self: center; }
+}
 
-.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 14px calc(var(--sp-4) + var(--safe-right)) var(--sp-5) calc(var(--sp-4) + var(--safe-left)); align-content: start; min-height: 90vh; /* the skeleton and the cards fill the same box: nothing below moves when they swap */ }
-.sc-card { display: grid; gap: 7px; text-decoration: none; color: inherit; align-content: start; }
-.sc-card .gx-plate, .sc-grid > .gx-sk.plate { aspect-ratio: 3 / 2; }
-.sc-card .cap { font: 600 var(--fs-300)/1.3 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sc-card .gx-mono { font-size: var(--fs-100); }
-@media (hover: hover) { .sc-card:hover .cap { color: var(--gold-bright); } .sc-card:hover .gx-plate { border-color: var(--line-gold); } }
+.sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 14px calc(var(--gutter) + var(--safe-right)) var(--sp-5) calc(var(--gutter) + var(--safe-left)); align-content: start; min-height: 90vh; /* the skeleton and the cards fill the same box: nothing below moves when they swap */ }
+.sc-card { min-width: 0; content-visibility: auto; contain: layout paint; contain-intrinsic-size: auto 220px; display: grid; gap: 7px; text-decoration: none; color: inherit; align-content: start; }
+.sc-card .gx-plate, .sc-grid > .gx-sk.plate { aspect-ratio: 16 / 9; }
+/* TWO lines, not one (P1-7): clamped to one, "The Fourth Day: Su…" gave back the point of moving the words out of the
+   pixels. The reference now sits ABOVE the title (spec change 10), so a one-line title leaves its spare line at the
+   bottom of the card, not as a hole between title and reference; the grid row is as tall as its tallest card and the
+   plates, references and titles all start on the same lines across a row. */
+.sc-card .cap {
+  font: 600 var(--fs-300)/1.3 var(--display); color: var(--ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; margin-top: -3px;
+}
+@media (max-width: 479px) { .sc-card .cap { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; } }
+.sc-card .gx-mono { font-size: var(--fs-100); color: var(--ink-3); line-height: 1.3; }
+@media (hover: hover) and (pointer: fine) { .sc-card:hover .cap { color: var(--gold-bright); } .sc-card:hover .gx-plate { border-color: var(--line-gold); } }
 .sc-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: var(--r-2); }
 .sc-more { display: grid; justify-items: center; padding: 0 var(--sp-4) calc(var(--sp-6) + var(--safe-bottom)); }
-@media (min-width: 640px) { .sc-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 640px) { .sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) {
-  .sc-head { padding: 24px calc(28px + var(--safe-right)) 0 calc(28px + var(--safe-left)); }
-  .sc-grid { grid-template-columns: repeat(4, 1fr); gap: 22px 18px; padding: 22px calc(28px + var(--safe-right)) 32px calc(28px + var(--safe-left)); }
+  .sc-head { padding: var(--gutter) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left)); }
+  .sc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px; padding: 22px calc(var(--gutter) + var(--safe-right)) 32px calc(var(--gutter) + var(--safe-left)); }
   .sc-card .cap { font-size: var(--fs-400); }
-  .sc-strip { margin-right: 0; padding-right: 0; }
 }
-@media (min-width: 1280px) { .sc-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1280px) { .sc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
 /* ── picture + passage ───────────────────────────────────────────────── */
 .pc-wrap { display: block; }
@@ -45,40 +79,134 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
    under it, which hid the feedback button). Every row of controls and every column of text pads by them. */
 .pc-top { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) calc(var(--sp-3) + var(--safe-right)) var(--sp-2) calc(var(--sp-3) + var(--safe-left)); }
 .pc-spacer { flex: 1; }
+/* ONE row, 52 px (44 px buttons + 4 + 4): back, the stepper, share, flag. The count is numbers only and capped at 18 px,
+   so at 200% text five 44 px targets and "150 / 150" still fit a 320 px phone; if one day they did not, the row wraps
+   (a row may wrap at the largest text, a control may never clip), it never scrolls sideways. */
+.pc-top { flex-wrap: wrap; row-gap: 0; padding-block: var(--sp-1); gap: 0; }
+.pc-step { display: flex; align-items: center; flex: none; }
+.pc-top .pc-pos { min-inline-size: 0; white-space: nowrap; font-size: min(var(--fs-200), 18px); font-variant-numeric: tabular-nums; padding-inline: var(--sp-1); }
+.pc-book { display: none; }
 .pc-plate { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .pc-plate .gx-plate, .pc-plate .gx-sk.plate { border-radius: 0; border-left: 0; border-right: 0; }
 .pc-plate .gx-plate.is-fading img { opacity: 0; }
-.pc-nav { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) calc(var(--sp-3) + var(--safe-right)) var(--sp-2) calc(var(--sp-3) + var(--safe-left)); }
-.pc-caption { padding: var(--sp-3) calc(var(--sp-4) + var(--safe-right)) var(--sp-2) calc(var(--sp-4) + var(--safe-left)); display: grid; gap: 6px; }
-.pc-credit { color: var(--ink-3); font-size: var(--fs-100); line-height: 1.5; }
+/* The Previous / Next row is gone (the arrows are in .pc-top). The rule stays, with its side insets, because verify-shell
+   greps for the head and checks it pads by them. */
+.pc-nav { display: none; padding: 0 calc(var(--sp-3) + var(--safe-right)) 0 calc(var(--sp-3) + var(--safe-left)); }
+/* Caption, in this order: title, reference, summary, credit. Tight: the verses are what the page is for. */
+.pc-caption { padding: var(--sp-3) calc(var(--gutter) + var(--safe-right)) var(--sp-1) calc(var(--gutter) + var(--safe-left)); display: grid; gap: 2px; }
+.pc-caption .gx-h2 { line-height: 1.2; text-wrap: balance; }
+@media (max-width: 479px) { .pc-caption .gx-h2 { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; } }
+.pc-caption .gx-lede { line-height: 1.5; margin-top: var(--sp-1); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.pc-credit { margin-top: var(--sp-1); }
+/* into the 3D walk of the same place: a tile-shaped link (it goes somewhere: --r-2), on its own line under the summary */
+.pc-walk {
+  justify-self: start; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin-top: var(--sp-2); padding: 0 14px;
+  border: 1px solid var(--edge); border-radius: var(--r-2); color: var(--ink); text-decoration: none; font: 600 var(--fs-300)/1.25 var(--ui);
+  transition: border-color .16s, background .16s;
+}
+.pc-walk svg { flex: none; color: var(--gold-text); }
+.pc-walk[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .pc-walk:hover { border-color: var(--line-gold); background: var(--gold-wash); } }
+.pc-walk:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pc-credit { color: var(--ink-3); font-size: var(--fs-100); line-height: 1.4; }
 .pc-caption .alt { color: var(--ink-3); font: var(--fs-200)/1.4 var(--ui); }
 
 /* the passage: the reader module's view (src/reader), which paints its own ground, so the reading theme (dark, light,
    paper) is the reader's and the plate's column stays dark. The host supplies the horizontal measure. */
 .pc-right { display: grid; background: var(--ground); }
-.passage { padding: var(--sp-3) calc(var(--sp-4) + var(--safe-right)) calc(var(--sp-6) + var(--safe-bottom)) calc(var(--sp-4) + var(--safe-left)); align-content: start; min-height: 40vh; }
+.passage { padding: var(--sp-3) calc(var(--gutter) + var(--safe-right)) calc(var(--sp-6) + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left)); align-content: start; min-height: 40vh; }
 .passage .yr-tools, .passage .yr-body, .passage .yr-status { padding-inline: 0; }
 .passage .yr-selbar { inset-block-end: calc(var(--tabbar-h, 0px) + .75rem); margin-inline: 0; }
+
+/* The passage's tools, one row: [Edition v] is the only outlined thing; Parallel is a chip (text until pressed, then the
+   gold wash); the copy icon and Aa sit at the far end. At the largest text the row may wrap, a button never clips. */
+.passage .yr-tools { gap: var(--sp-1); padding-block: 0 var(--sp-1); }
+.passage .yr-tools .yr-pill { flex: 0 1 auto; min-inline-size: 0; white-space: nowrap; }
+.passage .yr-tools .yr-chip:not([aria-pressed="true"]) { border-color: transparent; }
+.passage .yr-tools-end { display: flex; flex: none; margin-inline-start: auto; } /* the two icons wrap together, never one alone */
+.passage .yr-tools .yr-copy svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.passage .yr-tools .yr-ib { flex: none; font-size: calc(1.5rem * var(--yr-scale)); }
+.passage .yr-tools .yr-aa { font-size: calc(1rem * var(--yr-scale)); }
+/* The narrowest phones at the largest text: five 44 px targets and "150 / 150" in one row needs the side padding and the
+   count's own padding back (320 = 5 x 44 + the count + 4 + 4). The row may still wrap, but not at 320 / 200%. */
+@media (max-width: 359px) {
+  .pc-top { padding-inline: calc(var(--sp-1) + var(--safe-left)) calc(var(--sp-1) + var(--safe-right)); }
+  .pc-top .pc-pos { padding-inline: 0; font-size: min(var(--fs-200), 15px); letter-spacing: -.02em; }
+}
+@media (max-width: 359px) { .passage .yr-tools .yr-pill { padding-inline: .625rem; } .passage .yr-tools { column-gap: 0; } }
+/* The excerpt's own heading is a running head, not a second title: the picture's caption above already carries the title. */
+.passage .yr-body > .yr-hd:first-child { position: relative; margin-block: var(--sp-3) 0; padding-block-start: var(--sp-3); }
+.passage .yr-body > .yr-hd:first-child::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 24px; block-size: 1px; background: var(--yr-gold-text); }
+.passage .yr-body > .yr-hd:first-child .yr-h { font: 600 var(--fs-400)/1.4 var(--yr-read); color: var(--yr-ink-2); }
+.passage .yr-body > .yr-hd:first-child .yr-hi { margin-block-start: -.6rem; }
+/* "Read the whole chapter" ends the excerpt: a full-width quiet row (it goes somewhere: a tile, not a capsule). */
+.passage .yr-foot .yr-whole { display: flex; inline-size: 100%; justify-content: space-between; border-radius: var(--r-2); border-color: var(--yr-line); margin-block-end: var(--sp-3); }
+/* "Show the other 9 verses" / "Show fewer" sits right above it: the same full-width row (it was a bare text button whose
+   words started 19 px in from the tile's edge below, so the two read as misaligned), with a chevron for which way it goes. */
+.passage .yr-foot .yr-more { display: flex; inline-size: 100%; align-items: center; justify-content: space-between; gap: var(--sp-3); border-radius: var(--r-2); border-color: var(--yr-line); margin-block-end: var(--sp-2); }
+.passage .yr-foot .yr-more::after { content: ""; flex: none; inline-size: 7px; block-size: 7px; margin-inline-end: 3px; border-inline-end: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor; rotate: 45deg; translate: 0 -2px; }
+.passage .yr-foot .yr-more[data-act="collapse"]::after { rotate: -135deg; translate: 0 2px; }
 .pc-skel { display: grid; gap: 12px; padding: var(--sp-2) 0; }
 
-@media (min-width: 900px) {
-  .pc-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr); align-items: start; min-height: calc(100vh - 64px); }
-  .pc-left { padding: 24px 0 24px calc(28px + var(--safe-left)); }
-  .pc-plate .gx-plate, .pc-plate .gx-sk.plate { border-radius: var(--r-2); border: 1px solid var(--line); }
+/* Two columns from 768, the same width the chrome and the home hero change at: on an iPad in portrait the picture
+   page ran the plate full bleed with the passage under it at the plate's own width, which is both a wasted half
+   screen and a measure far past the 60-70 the reading spec asks for. The 340 px floor on the text column keeps the
+   plate from being squeezed; below 768 the stacked layout is still the right one. */
+@media (min-width: 768px) {
+  .pc-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); align-items: start; min-height: calc(100vh - 64px); }
+  .pc-left { padding: var(--gutter) 0 var(--gutter) calc(var(--gutter) + var(--safe-left)); }
+  .pc-plate .gx-plate, .pc-plate .gx-sk.plate { border-radius: var(--r-2); border: 1px solid var(--plate-edge); }
   .pc-right { border-left: 1px solid var(--line); min-height: calc(100vh - 64px); position: sticky; top: 64px; max-height: calc(100vh - 64px); overflow: auto; }
-  .passage { padding: 24px calc(28px + var(--safe-right)) 32px 28px; }
+  .passage { padding: var(--gutter) calc(var(--gutter) + var(--safe-right)) var(--section) var(--gutter); }
   .pc-caption { padding-left: 0; padding-right: var(--sp-4); }
-  .pc-top, .pc-nav { padding-left: 0; padding-right: var(--sp-3); }
-  .pc-top { padding-top: 0; }
+  .pc-top { padding-left: 0; padding-right: var(--sp-3); padding-top: 0; flex-wrap: nowrap; }
   #pc-back { display: none; }
+  /* "Genesis · 30 / 83" on the left; the two arrows beside share and flag on the right */
+  .pc-step { display: contents; }
+  .pc-top .pc-pos { order: 1; font-size: var(--fs-200); padding: 0; }
+  .pc-book { display: inline; }
+  .pc-book::after { content: " · "; }
+  .pc-spacer { order: 2; }
+  #pc-prev { order: 3; } #pc-next { order: 4; } #pc-share { order: 5; } #pc-feedback { order: 6; }
+  .pc-caption .gx-lede { display: block; -webkit-line-clamp: none; line-clamp: none; }
   .passage .yr-selbar { inset-block-end: .75rem; }
+}
+
+/* A tablet held upright (768–1100 wide, taller than wide: iPad mini 768, Air 820, 11" 834, 13" 1032). The two columns
+   left the plate column ending at the caption with 800 px of empty ground under it while the verses squeezed into a
+   390 px column beside it. Upright, the page is one centred column instead, like a book: the plate at the column's full
+   width, its caption, then the passage at a reading measure (40rem, about 65-70 characters of the reading face).
+   Landscape tablets and every computer window keep the two columns above. */
+@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
+  .pc-wrap { display: block; max-width: calc(40rem + 2 * var(--gutter) + var(--safe-left) + var(--safe-right)); margin-inline: auto; min-height: 0; padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right)); }
+  .pc-left { padding: var(--sp-4) 0 0; }
+  .pc-top { padding-inline: 0; margin-inline: -10px; /* the arrows' and icons' glyphs, not their 44 px boxes, line up with the plate */ }
+  .pc-caption { padding: var(--sp-4) 0 0; }
+  .pc-right { border-left: 0; min-height: 0; position: static; max-height: none; overflow: visible; }
+  .passage { padding: var(--sp-5) 0 calc(var(--section) + var(--safe-bottom)); margin-top: var(--sp-5); border-top: 1px solid var(--line); }
 }
 
 /* ── full screen ─────────────────────────────────────────────────────── */
 dialog.gx-fs { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #06111f; color: #f9f3e6; overflow: auto; overscroll-behavior: contain; }
 dialog.gx-fs::backdrop { background: #06111f; }
-dialog.gx-fs img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
-dialog.gx-fs.zoomed img { width: 200%; max-width: none; height: auto; object-fit: initial; cursor: zoom-out; }
+/* .fs-pic holds the thumbnail as its background (contain) and the full picture fading in over it (src/gallery/media.ts
+   fullOverThumb); zoomed it is 200% wide and as tall as the picture (at least the screen, so a failed one keeps its thumbnail) */
+dialog.gx-fs .fs-pic { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+dialog.gx-fs.zoomed .fs-pic { width: 200%; max-width: none; height: auto; min-height: 100%; background-position: top center !important; cursor: zoom-out; } /* under the zoomed picture, not peeking below it */
+dialog.gx-fs.zoomed img { height: auto; }
+dialog.gx-fs img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .22s ease-out; }
+dialog.gx-fs .is-loaded img { opacity: 1; }
+dialog.gx-fs .is-failed img { display: none; }
+dialog.gx-fs .fs-note { position: fixed; left: 0; right: 0; bottom: calc(var(--sp-4) + var(--safe-bottom)); display: flex; justify-content: center; }
+dialog.gx-fs .fs-note .gx-plate-note { padding: var(--sp-2) var(--sp-4); border-radius: var(--r-2); background: #06111fcc; color: #c6d8ec; }
+dialog.gx-fs .fs-note .gx-btn { color: #f9f3e6; border-color: #f9f3e666; }
+dialog.gx-fs:has(.is-failed) .fs-hint { display: none; }
 dialog.gx-fs .gx-iconbtn { position: fixed; top: calc(var(--sp-3) + var(--safe-top)); right: calc(var(--sp-3) + var(--safe-right)); background: #06111fb3; color: #f9f3e6; z-index: 2; }
-dialog.gx-fs .fs-hint { position: fixed; left: 0; right: 0; bottom: calc(var(--sp-4) + var(--safe-bottom)); text-align: center; color: #c6d8ec; font-size: var(--fs-200); pointer-events: none; text-shadow: 0 1px 6px #000a; }
-#sc-kicker { min-height: 1.4em; } #sc-title { min-height: 1.3em; } #sc-count { min-height: 1.4em; }
+dialog.gx-fs .fs-hint { position: fixed; left: 0; right: 0; bottom: calc(var(--gutter) + var(--safe-bottom)); text-align: center; color: #c6d8ec; font-size: var(--fs-200); pointer-events: none; text-shadow: 0 1px 6px #000a; }
+#sc-title { min-height: 1.3em; }
+
+/* The link asked for a picture this build does not have (P2-10). */
+.sc-missing { margin: 0 calc(var(--gutter) + var(--safe-left)) var(--sp-3) calc(var(--gutter) + var(--safe-right)); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line-gold); border-radius: var(--r-2); background: var(--gold-wash); color: var(--ink); font-size: var(--fs-300); line-height: 1.55; }
+.sc-missing[hidden] { display: none; }
+
+.pc-arrow[aria-disabled="true"] { opacity: .35; pointer-events: none; }

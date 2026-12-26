@@ -1,0 +1,144 @@
+{
+ "walk": "nehemiah",
+ "atlas": 4096,
+ "density": 11.313912868771295,
+ "meshes": [
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 27900,
+   "hash": "e53f7c23",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 300924,
+   "hash": "f2ebca21",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 11700,
+   "hash": "79c93c81",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 10800,
+   "hash": "1e37bc25",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 72000,
+   "hash": "74e2a4df",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior temple timber",
+   "vertices": 123135,
+   "hash": "d13654d3",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 31500,
+   "hash": "5a9422d1",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 5400,
+   "hash": "7c2525bb",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 3840,
+   "hash": "cb02d769",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "a2e51267",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "e5234251",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "30ae4a31",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior temple limestone",
+   "vertices": 350694,
+   "hash": "ae2681b2",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 1800,
+   "hash": "2439d16f",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "6e0a0967",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "ecff7485",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior temple timber (interior)",
+   "vertices": 165,
+   "hash": "e976a289",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial (interior)",
+   "vertices": 1800,
+   "hash": "e2832cab",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior temple limestone (interior)",
+   "vertices": 306,
+   "hash": "53b310d2",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "e2649c43",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior Debir Gold",
+   "vertices": 2700,
+   "hash": "f14d5a77",
+   "set": "int"
+  }
+ ],
+ "scale": 2.4509215252956196,
+ "encoding": "cube",
+ "version": 2,
+ "layout": 3,
+ "int": {
+  "atlas": 4096,
+  "density": 98.71494694390032,
+  "scale": 0.8732039617109415
+ },
+ "variant": null,
+ "vis": "separate"
+}

@@ -23,11 +23,75 @@ await mkdir(DIR, { recursive: true });
 // these cards. It is false for New Jerusalem alone, and that is not a defect:
 // Revelation 21:16 measures in stadia, not cubits (`unit` in specs.ts), so a
 // card that moved with the cubit would be the bug.
+const PLAN_CARDS = [
+  'second-temple',
+  'carmel-altar',
+  'shunammite-chamber',
+  'shushan-court',
+  'goliath',
+  'dura-image',
+  'upper-room-pentecost',
+  'paul-ship',
+  'seven-lampstands',
+  'rev4-throne-room',
+  'exodus-sinai-relief',
+  'gerizim-ebal-valley',
+  'jordan-twelve-stones',
+  'canaan-allotment',
+  'gideon-three-hundred',
+  'ark-up-to-zion',
+  'paul-journeys-relief',
+  'seven-churches-circuit',
+  'red-sea-walls',
+  'sinai-covenant-pillars',
+  'songs-of-ascents-zion',
+  'isaiah-throne-vision',
+  'nineveh-three-days',
+  'beatitudes-multitude',
+  'galilee-storm-boat',
+  'bethlehem-manger',
+  'paul-letters-network',
+  'dispersion-provinces-relief',
+  'david-temple-preparations',
+  'enclosed-garden-seven-pillars',
+  'potters-house-two-wheels',
+  'mamre-altar-jordan-plain',
+  'bethel-ladder-pillar',
+  'joseph-granaries-and-road',
+  'altar-perpetual-fire-offerings',
+  'joppa-caesarea-coastal-vision',
+  'whirlwind-foundations-constellations',
+  'caesarea-audience-hall',
+];
+
 const PAGES = [
   { path: '/ark.html', handle: '__ark', cards: ['noah'], cubitMoves: true },
-  { path: '/tabernacle.html', handle: '__walk', cards: ['ark', 'court', 'menorah'], cubitMoves: true },
-  { path: '/temple.html', handle: '__temple', cards: ['temple', 'pillars', 'bronze-sea'], cubitMoves: true },
-  { path: '/plan.html', handle: null, cards: ['newjerusalem'], cubitMoves: false, open: '#measures=newjerusalem' },
+  { path: '/tabernacle.html', handle: '__walk', cards: ['ark', 'court', 'menorah', 'tabernacle-tent', 'showbread-table', 'incense-altar', 'bronze-altar', 'highpriest', 'wilderness-camp'], cubitMoves: true },
+  { path: '/temple.html', handle: '__temple', cards: ['temple', 'pillars', 'bronze-sea', 'wheeled-lavers'], cubitMoves: true },
+  { path: '/palace.html', handle: '__palace', cards: ['forest-house'], cubitMoves: true },
+  { path: '/ezekiel.html', handle: '__ezekiel', cards: ['ezekiel-gate', 'ezekiel-altar', 'ezekiel-wheels'], cubitMoves: true },
+  { path: '/nehemiah.html', handle: '__nehemiah', cards: ['nehemiah-wall'], cubitMoves: true },
+  { path: '/herod.html', handle: '__herod', cards: ['herod-sanctuary'], cubitMoves: true },
+  { path: '/new-jerusalem.html', handle: '__newjerusalem', cards: ['newjerusalem'], cubitMoves: false },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'second-temple', cubitMoves: true, open: '#measures=second-temple' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'carmel-altar', cubitMoves: false, open: '#measures=carmel-altar' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'goliath', cubitMoves: true, open: '#measures=goliath' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'paul-ship', cubitMoves: false, open: '#measures=paul-ship' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'rev4-throne-room', cubitMoves: false, open: '#measures=rev4-throne-room' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'canaan-allotment', cubitMoves: false, open: '#measures=canaan-allotment' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'paul-journeys-relief', cubitMoves: false, open: '#measures=paul-journeys-relief' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'jordan-twelve-stones', cubitMoves: true, open: '#measures=jordan-twelve-stones' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'isaiah-throne-vision', cubitMoves: true, open: '#measures=isaiah-throne-vision' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'galilee-storm-boat', cubitMoves: false, open: '#measures=galilee-storm-boat' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'bethlehem-manger', cubitMoves: false, open: '#measures=bethlehem-manger' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'paul-letters-network', cubitMoves: false, open: '#measures=paul-letters-network' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'dispersion-provinces-relief', cubitMoves: false, open: '#measures=dispersion-provinces-relief' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'david-temple-preparations', cubitMoves: true, open: '#measures=david-temple-preparations' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'mamre-altar-jordan-plain', cubitMoves: false, open: '#measures=mamre-altar-jordan-plain' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'joseph-granaries-and-road', cubitMoves: false, open: '#measures=joseph-granaries-and-road' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'altar-perpetual-fire-offerings', cubitMoves: true, open: '#measures=altar-perpetual-fire-offerings' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'joppa-caesarea-coastal-vision', cubitMoves: false, open: '#measures=joppa-caesarea-coastal-vision' },
+  { path: '/plan.html', handle: null, cards: PLAN_CARDS, activeCard: 'caesarea-audience-hall', cubitMoves: false, open: '#measures=caesarea-audience-hall' },
 ];
 const VIEWPORTS = [['desktop', 1280, 800], ['phone', 390, 844]];
 const LOCALES = [['hans', 'zh-Hans'], ['en', 'en']];
@@ -54,7 +118,7 @@ for (const [vname, width, height] of VIEWPORTS) {
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      const label = `${vname}-${lname}${p.path.replace('.html', '').replace('/', '-')}`;
+      const label = `${vname}-${lname}${p.path.replace('.html', '').replace('/', '-')}${p.activeCard ? '-' + p.activeCard : ''}`;
 
       await page.goto(URL + p.path + (p.open ?? ''), { waitUntil: 'networkidle' });
       if (p.handle) await page.waitForFunction((h) => !!globalThis[h], p.handle, { timeout: 40_000 });
@@ -88,13 +152,14 @@ for (const [vname, width, height] of VIEWPORTS) {
 
       // The cubit is the argument these cards exist to carry: moving it has to
       // move every metre figure on the card in front of the reader.
-      const before = await page.$$eval('#measures-panel .mp-card td.m', (t) => t.map((e) => e.textContent));
+      const sel = p.activeCard ? `#measures-panel .mp-card[data-id="${p.activeCard}"] td.m` : '#measures-panel .mp-card td.m';
+      const before = await page.$$eval(sel, (t) => t.map((e) => e.textContent));
       await page.$eval('#mp-c-range', (r) => {
         r.value = '1';
         r.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForTimeout(300);
-      const after = await page.$$eval('#measures-panel .mp-card td.m', (t) => t.map((e) => e.textContent));
+      const after = await page.$$eval(sel, (t) => t.map((e) => e.textContent));
       const moved = before.filter((v, i) => v !== after[i] && /\d/.test(v ?? '')).length;
       const numeric = before.filter((v) => /\d/.test(v ?? '')).length;
       if (p.cubitMoves && numeric && moved < numeric) {

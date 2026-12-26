@@ -13,10 +13,7 @@
 # this script owns that configuration and re-applies it, idempotently,
 # on every run.
 #
-# The keystore itself is never in the repository. It lives in ~/keys and is
-# backed up in Google Drive under PasswordManager/, with a 说明.txt beside
-# it recording the alias, the package name, the SHA-256 and what is lost if
-# it goes missing (the answer: the ability to update every installed copy).
+# Set the direct signing environment described in docs/signing-setup.md.
 #
 # Usage:
 #   tools/build_apk.sh              # signed release APK
@@ -29,9 +26,10 @@ export ANDROID_HOME="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetool
 export NDK_HOME="${NDK_HOME:-$ANDROID_HOME/ndk/28.2.13676358}"
 export PATH="$JAVA_HOME/bin:$HOME/.cargo/bin:$ANDROID_HOME/platform-tools:$PATH"
 
-KEYSTORE="${KEYSTORE:-$HOME/keys/yahwehs-globe-release.jks}"
-KEYSTORE_PW_FILE="${KEYSTORE_PW_FILE:-$HOME/keys/yahwehs-globe-release.pw}"
-KEY_ALIAS="${KEY_ALIAS:-yahwehs-globe}"
+: "${KEYSTORE:?Set the direct APK keystore path}"
+: "${DIRECT_APK_CERT_SHA256:?Expected SHA-256 of the direct release certificate required}"
+: "${YW_KEYSTORE_PASSWORD:?Gradle signing environment required}"
+: "${KEY_ALIAS:?Set the direct APK key alias}"
 # The id the GitHub APK has always had (docs/gallery-shells.md, "Two ids").
 export ORG_GRADLE_PROJECT_ywAppId="com.yahwehsworld.globe"
 export VITE_SHELL_CHANNEL=direct
@@ -44,15 +42,10 @@ for arg in "$@"; do
   esac
 done
 
-for f in "$KEYSTORE" "$KEYSTORE_PW_FILE"; do
-  if [ ! -s "$f" ]; then
-    echo "REFUSING: $f is missing or empty." >&2
-    echo "Without the release key this would build a debug-signed APK, which" >&2
-    echo "Android cannot install over the released one. Restore it from" >&2
-    echo "Google Drive: PasswordManager/yahwehs-globe/." >&2
-    exit 1
-  fi
-done
+if [ ! -s "$KEYSTORE" ]; then
+  echo "REFUSING: the direct APK keystore is missing or empty." >&2
+  exit 1
+fi
 if [ ! -x "$JAVA_HOME/bin/keytool" ]; then
   echo "REFUSING: no JDK at $JAVA_HOME (brew install openjdk@17)." >&2
   exit 1
@@ -65,19 +58,8 @@ if [ ! -d "$ANDROID_DIR" ]; then
   cargo tauri android init
 fi
 
-# The password is read from the file and written into key.properties, which
-# sits inside the gitignored gen/ tree. It is never echoed.
-echo "==> writing $ANDROID_DIR/key.properties"
-{
-  printf 'storeFile=%s\n' "$KEYSTORE"
-  printf 'keyAlias=%s\n' "$KEY_ALIAS"
-  printf 'password=%s\n' "$(cat "$KEYSTORE_PW_FILE")"
-} > "$ANDROID_DIR/key.properties"
-chmod 600 "$ANDROID_DIR/key.properties"
-
-# The signing configuration, the application id, the versionCode, the launcher names (en, 简, 繁, ru) and the launch colour are patched
-# into gen/ by tools/shell/android_patch.py, which both this script and tools/build_android.sh use. It reads the legacy key.properties
-# written above (the GitHub APK's key stays where it always was) and never opens the keystore itself.
+export ORG_GRADLE_PROJECT_ywKeystorePath="$KEYSTORE"
+export ORG_GRADLE_PROJECT_ywKeyAlias="$KEY_ALIAS"
 echo "==> patching the generated Android project"
 python3 "$PROJECT/tools/shell/android_patch.py" "$ANDROID_DIR"
 
@@ -105,7 +87,7 @@ fi
 # cannot be wrong — a debug-signed APK also builds, installs and runs.
 APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -r | head -1)"
 echo "==> verifying the signature"
-"$APKSIGNER" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+"$APKSIGNER" verify --print-certs "$APK" | node tools/shell/release.mjs signer
 
 # What the APK SAYS it is, read back off the file itself.
 #

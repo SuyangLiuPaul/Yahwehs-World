@@ -21,7 +21,7 @@ function fixture(channel: 'store' | 'direct' = 'direct') {
       async stat(path) { return { size: files.get(String(path))?.byteLength ?? 0 } as Awaited<ReturnType<NonNullable<TauriDeps['fs']>['stat']>>; },
       async readDir(path) { return [...files.keys()].filter(f => f.startsWith(`${path}/`) && !f.slice(String(path).length + 1).includes('/')).map(f => ({ name: f.split('/').at(-1)!, isFile: true, isDirectory: false, isSymlink: false })); },
     },
-    store: { async load(file) {
+    store: { async getStore(file) {
       assert.equal(file, 'yw-settings.json');
       return { async get<T>(key: string) { return settings.get(key) as T | undefined; }, async set(key, value) { settings.set(key, structuredClone(value)); }, async delete(key) { return settings.delete(key); }, async save() { saved++; } };
     } },

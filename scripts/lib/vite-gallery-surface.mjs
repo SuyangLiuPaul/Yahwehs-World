@@ -1,3 +1,7 @@
+import { checkedId } from '../../src/imported.ts';
+import { IMPROVING, IMPROVING_WALKS, isOpenWalk } from '../../src/gallery/walks.ts';
+import { isOpenGame } from '../../src/gallery/games.ts';
+import { writeWebCsp } from './web-csp.mjs';
 // The gallery surface: one build flag, three pages.
 //
 //   VITE_SURFACE=gallery npm run build      home + gallery + picture page + reader; nothing else is built
@@ -9,10 +13,13 @@
 //
 //   INPUT       index.html (the globe) is replaced by home.html, written out as /index.html; scenes.html is
 //               replaced by gallery-scenes.html, written out as /scenes.html; gallery-bible.html (the reader module's chapter view, src/reader)
-//               is written out as /bible.html.
-//   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 画卷 · 圣经);
+//               is written out as /bible.html. The five 3D walks the owner approved for 1.0.0 (2026-11-22: tabernacle, temple, ark,
+//               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES); Ezekiel, Herod and the New
+//               Jerusalem stay hidden.
+//   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 圣经 · 画卷);
 //               the head block, loading-screen guard and font link are the ones scripts/build-shell.mjs owns.
-//   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/.
+//   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the five
+//               walks load (PUBLISH_INCLUDE: their surface textures, the laver, the six figures on the ark, the tabernacle's film).
 //   URLS        dist/_redirects: 302 (not 301: they come back) for every hidden page; /gallery and /pictures
 //               301 to /scenes.html. dist/p/<id>/index.html: one small page per picture, so a shared picture
 //               link unfurls with its own title and image and then opens /scenes.html#p=<id>.
@@ -22,11 +29,17 @@
 //
 // The hash links the globe used to take (/#ref=, /#event=, /#journey=) cannot be redirected by a server;
 // home.html carries the forwarder that does it before first paint (tested by scripts/verify-redirects.mjs).
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { START, END, HEAD, HEAD_END, GUARD, FONTS } from '../build-shell.mjs';
+import { START, END, HEAD, HEAD_END, GUARD, WALK_NAVIGATION, FONTS } from '../build-shell.mjs';
 import { buildPwa } from './pwa-build.mjs';
-import { NAME_HANS, NAME_HANT } from './product-name.mjs';
+import { NAME_HANS, NAME_HANT, PRODUCT_NAMES, wordmarkLockup } from './product-name.mjs';
+import { LANGS } from './languages.mjs';
+import { TEST_SITE } from './vite-shell-target.mjs';
+import { GAME_PAGES, gameShell } from './game-pages.mjs';
+export { GAME_PAGES };
+
+const WORDMARK = PRODUCT_NAMES.wordmark;
 
 export const SURFACE = process.env.VITE_SURFACE === 'gallery' ? 'gallery' : 'full';
 export const ORIGIN = 'https://world.yahwehword.com';
@@ -39,24 +52,66 @@ export const galleryInput = (root) => ({
   main: join(root, 'home.html'),
   scenes: join(root, 'gallery-scenes.html'),
   bible: join(root, 'gallery-bible.html'),
+  ...Object.fromEntries(GAME_PAGES.map(g=>[`game-${g.id}`,join(root,g.file)])),
+  // 'walk-' names their bundles assets/walk-<id>-<hash>.js, which is how the web precache leaves them out (scripts/lib/pwa-build.mjs)
+  ...Object.fromEntries(WALK_PAGES.map((w) => [`walk-${w.id}`, join(root, w.file)])),
 });
+
+/** The five walks in this release (src/gallery/walks.ts is the same list, for the pages). Labels are the bar's: short. */
+// `read`: the passage in the gallery's Bible reader, replacing the full surface's "This passage on the globe" (the globe is not in
+// this release). `scene`: the picture of the same place. The page markup is shared with the full surface, so the swap happens here.
+export const WALK_PAGES = [
+  { id: 'tabernacle', file: 'tabernacle.html', pg: ['Tabernacle', '会幕', 'Скиния'], load: ['Raising the tabernacle…', '正在支搭会幕…', '正在支搭會幕…', 'Ставим скинию…'],
+    read: ['Exodus%2026:1', 'Read Exodus 26', '读出埃及记 26 章', 'Читать: Исход 26'], scene: 'exodus-25-1' },
+  { id: 'temple', file: 'temple.html', pg: ["Solomon's temple", '圣殿', 'Храм'], load: ['Building the temple…', '正在建造圣殿…', '正在建造聖殿…', 'Строим храм…'],
+    read: ['1%20Kings%206:2', 'Read 1 Kings 6', '读列王纪上 6 章', 'Читать: 3 Царств 6'], scene: '1-kings-6-1' },
+  { id: 'ark', file: 'ark.html', pg: ["Noah's ark", '方舟', 'Ковчег'], load: ['Building the ark…', '正在建造方舟…', '正在建造方舟…', 'Строим ковчег…'],
+    read: ['Genesis%206:15', 'Read Genesis 6', '读创世记 6 章', 'Читать: Бытие 6'], scene: 'genesis-6-9' },
+  { id: 'palace', file: 'palace.html', pg: ["Solomon's palace", '王宫', 'Дворец'], load: ['Building the palace…', '正在建造王宫…', '正在建造王宮…', 'Строим дворец…'],
+    read: ['1%20Kings%207:2', 'Read 1 Kings 7', '读列王纪上 7 章', 'Читать: 3 Царств 7'], scene: '1-kings-7-1' },
+  { id: 'nehemiah', file: 'nehemiah.html', pg: ["Nehemiah's Jerusalem", '尼希米的耶路撒冷', 'Иерусалим Неемии'], load: ['Rebuilding the wall…', '正在重修城墙…', '正在重修城牆…', 'Восстанавливаем стену…'],
+    read: ['Nehemiah%203:1', 'Read Nehemiah 3', '读尼希米记 3 章', 'Читать: Неемия 3'], scene: 'nehemiah-3-1' },
+];
+const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
+  + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`;
+export const WALK_FILES = WALK_PAGES.map((w) => w.file);
 
 /** Inside `public/`, relative paths NOT copied into the gallery dist (a name matches itself and everything below it). */
 export const PUBLISH_EXCLUDE = [
   'models',                 // glb: the globe, the walks, the figures (56 MB)
   'figures', 'materials', 'film', 'scenes', 'studies', 'cutouts-webp',
-  'loading-globe.svg', 'loading-globe-sm.svg',
+  'loading-globe.svg', 'loading-globe-sm.svg', 'icon.svg', 'icon-192.png',
   'data/ne_110m_land.geojson', 'data/ne_50m_coastline.geojson', 'data/ne_50m_lakes.geojson',
   'data/ne_50m_land.geojson', 'data/ne_50m_rivers_lake_centerlines.geojson', 'data/terrain-color.webp',
   'data/places.json', 'data/journeys.json', 'data/inventory.json', 'data/scenes.json',
   'data/events.json',       // the gallery reads data/gallery/*.json
   'data/bible',             // the globe's own Bible data (11 MB + split): the reader module reads data/reader/ (editions, headings)
+  'lite',                   // published at the originals' paths instead (LITE below), never as a folder
 ];
-export const isExcluded = (rel) => PUBLISH_EXCLUDE.some((x) => rel === x || rel.startsWith(`${x}/`));
+/** ...except these, which the five walks load at run time (every one is fetched by src/walk; the size is in docs/gallery-shells.md). */
+export const PUBLISH_INCLUDE = [
+  'materials',              // five surface textures (src/walk/materials.ts), all five used by the tabernacle, rock and ground by the others
+  'film/tabernacle-court-v1.mp4', 'film/tabernacle-court-v1.jpg',  // "The same walk, re-rendered" on the tabernacle's intro
+  'models/laver.glb',       // the tabernacle's bronze laver (src/walk/tabernacle.ts)
+  'models/ox.glb', 'models/camel.glb', 'models/dove.glb', 'models/raven.glb', 'models/man.glb', 'models/woman.glb', // aboard the ark (src/walk/ark.ts ABOARD)
+  'models/ark-animals.glb',  // the beasts of the ark in pairs: 35 kinds, one 0.75 MB vertex-coloured pack (src/walk/ark-animals.ts)
+  'models/priest.glb', 'models/lamb.glb', 'models/goat.glb', // the tabernacle's people and animals (src/walk/main.ts; lite copies)
+  'models/walkers',          // dynamic rigged people; never baked
+  'models/walks-b',         // the throne's lions and the sea's oxen, authored forms (src/walk/palace-throne.ts, temple-setting.ts), 0.2 MB
+  'models/cherubim',        // the oracle's standing pair and the cover's kneeling pair (src/walk/cherub-mesh.ts), 1.3 MB
+];
+/** Smaller copies that the gallery publishes in place of the originals, at the originals' paths: public/lite/<path> stands in
+ *  for public/<path>. The ark's six figures (tools/walk/lite-figures.py: quantized geometry, 1024 px colour) and the tabernacle's
+ *  film (960 px). It is what lets the walks' assets fit the dist's 300 MiB cap. public/lite/ itself is never published as a folder. */
+export const LITE = 'lite';
+const under = (rel, x) => rel === x || rel.startsWith(`${x}/`);
+/** A folder that holds an included file is walked into, so `models` is not skipped whole when `models/ox.glb` is wanted. */
+export const isExcluded = (rel) => PUBLISH_EXCLUDE.some((x) => under(rel, x))
+  && !PUBLISH_INCLUDE.some((x) => under(rel, x) || x.startsWith(`${rel}/`));
 
 /** Hidden pages: what a visitor with an old link lands on. */
 const HIDDEN = [
-  '/tabernacle.html', '/temple.html', '/ark.html', '/figures.html', '/figures-springs.html', '/plan.html',
+  '/ezekiel.html', '/herod.html', '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
   '/video.html', '/scene-assembly.html', '/elephant-preview.html', '/previews/*',
 ];
 
@@ -65,49 +120,57 @@ const ICON = {
   scenes: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
   bible: '<path d="M4 5.5c2.7-1.2 5.3-1.2 8 .5 2.7-1.7 5.3-1.7 8-.5V19c-2.7-1.2-5.3-1.2-8 .5-2.7-1.7-5.3-1.7-8-.5z"/><path d="M12 6v13.5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14 0 17M12 3.5c-2.6 2.6-2.6 14 0 17"/>',
 };
 const svg = (name, cls = 'tb-i', size = 24) =>
   `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
 
 const TABS = [
-  { key: 'home', href: '/', icon: 'home', en: 'Home', zh: '首页', ru: 'Главная' },
-  { key: 'scenes', href: '/scenes.html', icon: 'scenes', en: 'Scenes', zh: '画卷', ru: 'Сцены' },
+  { key: 'home', href: '/', icon: 'home', en: 'Home', zh: '首页', ru: 'Домой' },
   { key: 'bible', href: '/bible.html', icon: 'bible', en: 'Bible', zh: '圣经', ru: 'Библия' },
+  { key: 'scenes', href: '/scenes.html', icon: 'scenes', en: 'Scenes', zh: '画卷', ru: 'Сцены' },
 ];
 
 /** The page a source file stands for, and what its loading screen says. */
 const PAGES = {
-  'home.html': { key: 'home', pg: ['Home', '首页', 'Главная'], load: ['Opening the scenes…', '正在展开画卷…', '正在展開畫卷…', 'Открываем сцены…'] },
+  ...Object.fromEntries(GAME_PAGES.map(g=>[g.file,{key:'game',game:g,pg:g.title,load:g.load}])),
+  'home.html': { key: 'home', pg: ['Home', '首页', 'Домой'], load: ['Opening the scenes…', '正在展开画卷…', '正在展開畫卷…', 'Открываем сцены…'] },
   'gallery-scenes.html': { key: 'scenes', pg: ['Scenes', '画卷', 'Сцены'], load: ['Opening the 1,443 scenes…', '正在展开 1,443 幅画卷…', '正在展開 1,443 幅畫卷…', 'Открываем 1 443 сцены…'] },
   'gallery-bible.html': { key: 'bible', pg: ['Bible', '圣经', 'Библия'], load: ['Opening the Bible…', '正在展开圣经…', '正在展開聖經…', 'Открываем Библию…'] },
+  // A walk is a place you go INTO from Home (its shelf) or from a picture, so it is none of the three tabs: no tab is
+  // current inside a walk (owner's ruling D14, 2026-11-25; Home lit inside a walk read as "you are on Home").
+  ...Object.fromEntries(WALK_PAGES.map((w) => [w.file, { key: 'walk', walk: w, pg: w.pg, load: w.load }])),
 };
 
 export function galleryShell(file) {
   const page = PAGES[file];
+  if(page.game)return gameShell(page.game,{START,END,GUARD,WALK_NAVIGATION});
   const tab = (t) => `      <li><a class="tab" href="${t.href}"${t.key === page.key ? ' aria-current="page"' : ''} data-en="${t.en}" data-zh="${t.zh}" data-ru="${t.ru}">${t.en}</a></li>`;
   const tb = (t) => `    <a class="tb" href="${t.href}"${t.key === page.key ? ' aria-current="page"' : ''}>${svg(t.icon)}<span data-en="${t.en}" data-zh="${t.zh}" data-ru="${t.ru}">${t.en}</span></a>`;
   return `${START}
   <!-- Gallery surface (scripts/lib/vite-gallery-surface.mjs): the same loading screen and the same bar as the
        full site, with three destinations instead of eight. -->
-  <div id="loading" role="status" aria-live="polite" aria-busy="true">
-    <i id="loading-bar" aria-hidden="true"></i>
-    <div class="ld-cards" aria-hidden="true">${'<i class="ld-sk ld-card"></i>'.repeat(3)}</div>
-    <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">Yahweh's World</i><i class="l-hans">${NAME_HANS}</i><i class="l-hant">${NAME_HANT}</i></p>
-    <p id="loading-text" class="tri"><i class="l-en">${page.load[0]}</i><i class="l-hans">${page.load[1]}</i><i class="l-hant">${page.load[2]}</i><i class="l-ru">${page.load[3]}</i></p>
+  <div id="loading" aria-busy="true">
+${page.walk ? `    <div class="ld-walk" aria-hidden="true"><img src="/walks/${page.walk.id}.webp" alt="" width="960" height="540" fetchpriority="high"></div>
+    <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>` : `    <i id="loading-bar" aria-hidden="true"></i>
+    <div class="ld-mark" aria-hidden="true"><img src="/brand-logo.webp" alt="" width="112" height="112" decoding="async" fetchpriority="high"></div>`}
+    <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">${WORDMARK}</i><i class="l-hans">${NAME_HANS}</i><i class="l-hant">${NAME_HANT}</i><i class="l-ru">${WORDMARK}</i></p>
+    <p id="loading-text" class="tri" role="status" aria-live="polite"><i class="l-en">${page.load[0]}</i><i class="l-hans">${page.load[1]}</i><i class="l-hant">${page.load[2]}</i><i class="l-ru">${page.load[3]}</i></p>
     <div id="loading-error" role="alert">
       <p class="tri" style="margin:0"><i class="l-en">Loading did not finish. Check your connection and try again.</i><i class="l-hans">加载没有完成。请检查网络后重试。</i><i class="l-hant">載入沒有完成。請檢查網路後重試。</i><i class="l-ru">Загрузка не завершилась. Проверьте соединение и попробуйте снова.</i></p>
       <button type="button" id="loading-retry" class="tri"><i class="l-en">Try again</i><i class="l-hans">重试</i><i class="l-hant">重試</i><i class="l-ru">Повторить</i></button>
     </div>
   </div>
   <script>${GUARD}</script>
+  <script>${WALK_NAVIGATION}</script>
   <noscript><style>#loading{display:none}</style></noscript>
 
-  <nav class="sitenav" aria-label="Yahweh's World" data-aria-en="Yahweh's World" data-aria-zh="${NAME_HANS}" data-aria-ru="Мир Яхве">
+  <nav class="sitenav" aria-label="${WORDMARK}" data-aria-en="${WORDMARK}" data-aria-zh="${NAME_HANS}" data-aria-ru="${WORDMARK}">
     <a class="brand" href="/">
       <img class="brand-logo" src="/brand-logo.webp" alt="" width="34" height="34">
       <span class="brand-words">
-        <span class="zh" data-brand>${NAME_HANT}</span>
-        <span class="en">Yahweh's World</span>
+        ${wordmarkLockup()}
+        <span class="en">${WORDMARK}</span>
         <span class="pg" data-en="${page.pg[0]}" data-zh="${page.pg[1]}" data-ru="${page.pg[2]}">${page.pg[0]}</span>
       </span>
     </a>
@@ -116,11 +179,11 @@ ${TABS.map(tab).join('\n')}
     </ol>
     <span class="spacer"></span>
     <button type="button" class="gx-search" data-gx-search aria-haspopup="dialog">${svg('search', 'gx-i', 18)}<span class="gx-search-t" data-en="Book, reference, caption" data-zh="搜书卷、出处、画名" data-ru="Книга, место, название">Book, reference, caption</span><kbd aria-hidden="true">⌘K</kbd></button>
-    <div class="lang-switch" role="group" aria-label="Language / 语言" data-aria-en="Language" data-aria-zh="语言" data-aria-ru="Язык">
-      <button type="button" data-locale="en" lang="en">EN</button>
-      <button type="button" data-locale="zh-Hans" lang="zh-Hans">简</button>
-      <button type="button" data-locale="zh-Hant" lang="zh-Hant">繁</button>
-      <button type="button" data-locale="ru" lang="ru">РУ</button>
+    <div class="lang-menu">
+      <button type="button" class="gx-iconbtn lang-btn" aria-haspopup="menu" aria-expanded="false">${svg('globe', 'gx-i', 22)}<span class="gx-sr" data-en="Language" data-zh="语言" data-ru="Язык">Language</span></button>
+      <div class="lang-pop" role="menu" aria-label="Language" data-aria-en="Language" data-aria-zh="语言" data-aria-ru="Язык" hidden>
+${LANGS.map((l) => `        <button type="button" role="menuitemradio" aria-checked="false" data-locale="${l.id}" lang="${l.tag}"><span class="lp-n">${l.name}</span><svg class="lp-c" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('\n')}
+      </div>
     </div>
   </nav>
   <nav class="tabbar" aria-label="Sections" data-aria-en="Sections" data-aria-zh="栏目" data-aria-ru="Разделы">
@@ -137,12 +200,20 @@ const PWA_HEAD = '<link rel="manifest" id="pwa-manifest" href="/manifest.webmani
   + '<meta name="ydh-build" content="__YDH_BUILD__">'
   + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
   + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
-  + '<meta name="apple-mobile-web-app-title" content="Yahweh\'s World">'
+  + `<meta name="apple-mobile-web-app-title" content="${PRODUCT_NAMES.short.en}">`
   + '<link rel="apple-touch-icon" sizes="120x120" href="/pwa/apple-touch-120.png"><link rel="apple-touch-icon" sizes="152x152" href="/pwa/apple-touch-152.png">'
   + '<link rel="apple-touch-icon" sizes="167x167" href="/pwa/apple-touch-167.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+  // The RESOLVED reading surface, before anything is drawn. src/gallery/chrome.ts owns the setting; it is a module, so
+  // it runs after first paint, and a reader in Paper used to get one frame of navy on every navigation. Same record
+  // ('yr.prefs.v1'), same rule as the reader module's resolveTheme: auto -> paper on a light system, dark otherwise.
+  + '<script>(function(){try{var d=document.documentElement,p=JSON.parse(localStorage.getItem("yr.prefs.v1")||"{}").theme;'
+  + 'if(["dark","light","paper"].indexOf(p)<0)p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"paper";'
+  + 'd.dataset.surf=p;var m=document.querySelector(\'meta[name="theme-color"]\');'
+  + 'if(m)m.content={dark:"#0e2b4b",light:"#f8f9fb",paper:"#f4efe4"}[p];'
+  + 'if(p!=="dark")d.style.background={light:"#f8f9fb",paper:"#f4efe4"}[p]}catch(e){}})()</script>'
   + '<script>(function(){try{var d=document.documentElement,l=d.lang;'
   + 'if({"zh-Hans":1,"zh-Hant":1,ru:1}[l])document.getElementById("pwa-manifest").href="/manifest."+l+".webmanifest";'
-  + 'document.querySelector(\'meta[name="apple-mobile-web-app-title"]\').content=' + JSON.stringify({ 'zh-Hans': NAME_HANT, 'zh-Hant': NAME_HANT, ru: 'Мир Яхве' }) + '[l]||"Yahweh\'s World";'
+  + 'document.querySelector(\'meta[name="apple-mobile-web-app-title"]\').content=' + JSON.stringify(PRODUCT_NAMES.short) + `[l]||${JSON.stringify(PRODUCT_NAMES.short.en)};`
   + 'if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)d.dataset.display="standalone"}catch(e){}})()</script>';
 
 /** The full surface's head block, taught Russian: its first-paint language script accepts and detects "ru", and the
@@ -151,12 +222,12 @@ const GALLERY_HEAD = HEAD
   .replace('var l=localStorage.getItem("ydh.locale");', 'var l=localStorage.getItem("ydh.locale");var hm=/(?:^|[#&])lang=(en|zh-Hans|zh-Hant|ru)(?:&|$)/.exec(location.hash);if(hm)l=hm[1];')
   .replace('if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"){', 'if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"&&l!=="ru"){')
   .replace('if(g==="en"||g.indexOf("en-")===0){l="en";break}', 'if(g==="en"||g.indexOf("en-")===0){l="en";break}if(g==="ru"||g.indexOf("ru-")===0){l="ru";break}')
-  .replace('</style>', 'html[lang="ru"] .tri .l-ru{display:inline}</style>')
   .replace(HEAD_END, PWA_HEAD + HEAD_END);
 
 /** The head block, the shell block, the surface mark and the two assets every gallery page shares. */
 export function transformGalleryHtml(html, file) {
-  if (!PAGES[file]) return html;
+  const page = PAGES[file];
+  if (!page) return html;
   // head: pages written for this surface carry a placeholder; the shipped reader already has the block
   if (html.includes('<!-- gallery-head -->')) html = html.replace('<!-- gallery-head -->', GALLERY_HEAD).replace('<!-- gallery-fonts -->', FONTS);
   html = html.replace('<!-- gallery-fonts -->', FONTS);
@@ -178,6 +249,20 @@ export function transformGalleryHtml(html, file) {
   html = html.replace(/<html([^>]*)>/, (m, attrs) => (attrs.includes('data-surface') ? m : `<html${attrs} data-surface="gallery">`));
   html = html.replace('</head>', '  <link rel="stylesheet" href="/src/gallery/chrome.css">\n</head>');
   html = html.replace('</body>', '  <script type="module" src="/src/gallery/chrome.ts"></script>\n</body>');
+  if (page.walk) {
+    // the walk's own markup in the gallery's dress (src/walk/gallery-walk.css) and the few behaviours that dress needs (gallery-walk.ts)
+    html = html.replace('</head>', '  <link rel="stylesheet" href="/src/walk/gallery-walk.css">\n</head>');
+    html = html.replace('</body>', '  <script type="module" src="/src/walk/gallery-walk.ts"></script>\n</body>');
+    html = html.replace(/<html([^>]*)>/, (m, attrs) => (attrs.includes('data-walk') ? m : `<html${attrs} data-walk="${page.walk.id}">`));
+    const back = /<a class="gate-back"[^>]*>[\s\S]*?<\/a>/;
+    if (!back.test(html)) throw new Error(`${file}: no gate-back link to point at the Bible reader`);
+    html = html.replace(back, walkLinks(page.walk));
+    if (IMPROVING_WALKS.includes(page.walk.id)) {
+      const at = '<div class="gate-go">';
+      if (html.split(at).length !== 2) throw new Error(`${file}: no single ${at} to put the "still being improved" note before`);
+      html = html.replace(at, `<p class="gate-note" data-en="${IMPROVING.en}" data-zh="${IMPROVING.zh}" data-ru="${IMPROVING.ru}">${IMPROVING.en}</p>\n      ${at}`);
+    }
+  }
   return html;
 }
 
@@ -199,41 +284,53 @@ function writeExtras(root, dist) {
   writeFileSync(join(dist, '_redirects'), [
     '# Gallery surface: the pages that are not in this release come back, so 302 and never 301.',
     ...HIDDEN.map((p) => `${p.padEnd(26)} /   302!`),
+    // The retired page of measurement cards. netlify.toml says the same, but Netlify reads this file first and its last line (/* 404) would win.
+    '/structures.html           /tabernacle.html   301!',
+    '/structures                /tabernacle.html   301!',
+    // walks and games still in the making (OPEN_WALKS in src/gallery/walks.ts, OPEN_GAMES in games.ts); Netlify also serves /temple for temple.html
+    ...[...WALK_PAGES.filter((w) => !isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => !isOpenGame(g.id))].flatMap((w) => [`/${w.file}`, `/${w.file.replace('.html', '')}`]).map((p) => `${p.padEnd(26)} /   302!`),
     '# Short links for sharing.',
     '/gallery                   /scenes.html   301!',
     '/pictures                  /scenes.html   301!',
+    '/privacy                   /privacy.html  301!',
+    '# Anything else is OUR not-found page, with the status it deserves. Without this line Netlify served its own',
+    '# stock page: white on white, English only, and an advertisement for its support guide (P0-4). Last, because',
+    '# Netlify takes the first rule that matches.',
+    '/*                         /404.html      404',
     '',
   ].join('\n'));
 
-  const urls = ['/', '/scenes.html', '/bible.html'];
+  const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
+  const urls = [...SITE_PAGES];
   idx.ev.forEach((row, i) => {
     const [id, b, s, e, zh, en, , served] = row;
+    checkedId(id);
     urls.push(`/p/${id}`);
     const ref = refEn(books, b, s, e);
     const desc = sums.en[i] || sums.zh[i] || ref;
     const image = served ? `${ORIGIN}/pictures/full/${id}.webp` : `${ORIGIN}/logo.png`;
-    const title = `${en} · ${zh} | Yahweh's World`;
+    const title = `${en} · ${zh} | ${WORDMARK}`;
     const to = `/scenes.html#p=${id}`;
     const dir = join(dist, 'p', id);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" data-picture="${id}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(`${ref}. ${desc}`)}">
 <link rel="canonical" href="${ORIGIN}/p/${id}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Yahweh's World · ${NAME_HANT}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="${WORDMARK}">
 <meta property="og:title" content="${esc(`${en} · ${zh}`)}"><meta property="og:description" content="${esc(`${ref}. ${desc}`)}">
 <meta property="og:url" content="${ORIGIN}/p/${id}"><meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${to}">
-<script>location.replace(${JSON.stringify(to)}+(location.hash?"&"+location.hash.slice(1):""))</script>
+<script>location.replace("/scenes.html#p="+document.documentElement.dataset.picture+(location.hash?"&"+location.hash.slice(1):""))</script>
 </head><body><p><a href="${to}">${esc(en)} · ${esc(zh)} — ${esc(ref)}</a></p></body></html>
 `);
   });
   writeFileSync(join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${ORIGIN}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-  writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-  return urls.length;
+  writeFileSync(join(dist, 'robots.txt'), TEST_SITE ? 'User-agent: *\nAllow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+  return { urls: urls.length, pictures: urls.length - SITE_PAGES.length };
 }
 
 /** vite plugins for the gallery surface. Returns [] on the full surface so nothing else changes. */
@@ -289,8 +386,10 @@ export function gallerySurface({ root }) {
           console.warn(`\n[gallery-surface] WARNING ${msg}\n`);
         }
         const n = writeExtras(root, outDir);
-        console.log(`[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (${n} urls), ${n - 3} /p/<id> pages`);
+        console.log(`[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (${n.urls} urls), ${n.pictures} /p/<id> pages`);
         await buildPwa({ root, dist: outDir, log: (m) => console.log(`[gallery-surface] ${m}`) });
+        if (process.env.VITE_TARGET !== 'shell') writeWebCsp(outDir, 'gallery');
+        if (TEST_SITE) appendFileSync(join(outDir, '_headers'), '\n# the test address is not for search engines\n/*\n  X-Robots-Tag: noindex, nofollow\n');
       },
     },
   }];

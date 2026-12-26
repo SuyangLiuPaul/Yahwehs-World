@@ -5,7 +5,7 @@
 <dict>
   <key>com.apple.security.app-sandbox</key><true/>
   <key>com.apple.security.network.client</key><true/>
-  <key>com.apple.application-identifier</key><string>YC5JZD3DY7.com.yahwehword.world</string>
-  <key>com.apple.developer.team-identifier</key><string>YC5JZD3DY7</string>
+  <key>com.apple.application-identifier</key><string>TEAMID_PLACEHOLDER.com.yahwehword.world</string>
+  <key>com.apple.developer.team-identifier</key><string>TEAMID_PLACEHOLDER</string>
 </dict>
 </plist>

@@ -1,0 +1,13 @@
+[plugin vite:reporter] 
+(!) /Volumes/androidbuild/offload-work/world-games/src/config/site.ts is dynamically imported by /Volumes/androidbuild/offload-work/world-games/src/platform/index.ts but also statically imported by /Volumes/androidbuild/offload-work/world-games/src/gallery/feedback.ts, /Volumes/androidbuild/offload-work/world-games/src/gallery/media.ts, /Volumes/androidbuild/offload-work/world-games/src/locale.ts, /Volumes/androidbuild/offload-work/world-games/src/reader/copy.ts, /Volumes/androidbuild/offload-work/world-games/src/shell/boot.ts, /Volumes/androidbuild/offload-work/world-games/src/shell/deeplink.ts, dynamic import will not move module into another chunk.
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[gallery-surface] WARNING gallery build: public/pictures/full has 0 of 1443 files (run node scripts/build-pictures.mjs; it needs the T7 drive)
+
+[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (1452 urls), 1443 /p/<id> pages
+[gallery-surface] [pwa] sw.js (11211 B), build f5b61be3e69b, precache 68 files 1608 KiB, 4 manifests, offline.html, 404.html, privacy.html

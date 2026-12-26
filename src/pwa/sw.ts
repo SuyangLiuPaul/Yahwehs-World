@@ -1,5 +1,6 @@
+import { readBounded } from '../platform/web.ts';
 // The gallery's service worker. Built by scripts/build-pwa.mjs (esbuild, one file, /sw.js) with two constants filled in:
-// __PWA_BUILD__ (an id that changes with any byte of the shell) and __PWA_PRECACHE__ ([[path, revision], ...]).
+// __PWA_BUILD__ (an id that changes with any byte of the shell) and __PWA_PRECACHE__ ([[path, integrity], ...]).
 // Rules, numbers and what iOS does with them: docs/gallery-pwa.md. The decisions that can be tested without a browser live in
 // ./core.ts; this file is the part that touches the Cache API and the fetch event.
 //
@@ -13,7 +14,7 @@
 // A new worker installs in the background (its own precache) and WAITS; it takes over when every tab is closed or when the page
 // asks (the "update ready" toast). No skipWaiting on its own: a page that is still running keeps the scripts and chunks it came with.
 import {
-  BUDGETS, CACHE_PREFIX, NAV_TIMEOUT_MS, PICTURE_TTL_MS, cacheNames, classify, currentCacheNames, isStale, pictureStubId,
+  BUDGETS, CACHE_PREFIX, NAV_TIMEOUT_MS, PICTURE_TTL_MS, cacheNames, cacheableResponse, classify, currentCacheNames, isStale, pictureStubId,
   planEviction, reconcile, runtimeCacheOf, shellPage, totalBytes, touched, withEntry,
   type Index, type Kind, type RuntimeCache,
 } from './core.ts';
@@ -38,7 +39,8 @@ const sw = self as unknown as SW;
 
 const BUILD = __PWA_BUILD__;
 const PRECACHE = __PWA_PRECACHE__;
-const PRECACHE_PATHS = new Set(PRECACHE.map(([p]) => p));
+const PRECACHE_INTEGRITY = new Map(PRECACHE);
+const PRECACHE_PATHS = new Set(PRECACHE_INTEGRITY.keys());
 const NAMES = cacheNames(BUILD);
 const ORIGIN = sw.location.origin;
 const OFFLINE = '/offline.html';
@@ -65,6 +67,8 @@ const stamped = (buf: ArrayBuffer, res: Response, now: number): Response => {
 // Each keeps an index {url: {bytes, used, stored}} in one entry of ydh-meta-v1. The index is rebuilt from the cache itself
 // when the two disagree (the worker is stopped at any time; the browser may clear either), so it only ever has to be roughly right.
 const indexes = new Map<RuntimeCache, Promise<Index>>();
+// Ignore responses from requests that were already in flight when the reader pressed Clear.
+let cacheEpoch = 0;
 let chain: Promise<unknown> = Promise.resolve();
 /** All bookkeeping runs one at a time: parallel image loads must not overwrite each other's index. */
 const serial = <T>(f: () => Promise<T>): Promise<T> => { const r = chain.then(f, f); chain = r.catch(() => {}); return r; };
@@ -101,17 +105,23 @@ function saveIndex(c: RuntimeCache, ix: Index, now = false) {
   };
   clearTimeout(flushTimer);
   if (now) return flush();
-  flushTimer = setTimeout(() => { void flush().catch(() => {}); }, 600);
+  flushTimer = setTimeout(() => { void serial(flush).catch(() => {}); }, 600);
 }
 
 /** Store a good (200, same-origin or CORS) response in a runtime cache, evicting the least recently used to stay in budget.
  *  Never throws: a full disk or an evicted cache costs a saved copy, never the page. */
-function store(c: RuntimeCache, req: Request | string, res: Response): Promise<void> {
+function store(c: RuntimeCache, req: Request | string, res: Response, epoch: number): Promise<void> {
+  // Consume the cache branch immediately. A clone waiting in the write queue can buffer an entire body.
+  if (epoch !== cacheEpoch || !cacheableResponse(res)) {
+    void res.body?.cancel().catch(() => {});
+    return Promise.resolve();
+  }
+  const body = readBounded(res, BUDGETS[c]).catch(() => null);
   return serial(async () => {
     try {
-      if (res.status !== 200 || res.type === 'opaque' || res.type === 'opaqueredirect') return;
       const url = typeof req === 'string' ? req : req.url;
-      const buf = await res.clone().arrayBuffer();
+      const buf = (await body)?.buffer;
+      if (!buf) return;
       const bytes = buf.byteLength;
       const now = Date.now();
       let ix = await loadIndex(c);
@@ -142,14 +152,21 @@ async function use(c: RuntimeCache, url: string): Promise<Response | undefined> 
 }
 
 // ── strategies ──────────────────────────────────────────────────────────────────────────────────────────────────────
+async function fetchVerified(path: string, integrity: string): Promise<Response> {
+  const res = await fetch(new Request(path, { cache: 'reload', integrity }));
+  if (!res.ok) throw new Error(`precache ${path}: ${res.status}`);
+  return clean(res);
+}
+
 async function precacheAll(): Promise<void> {
   const cache = await caches.open(NAMES.shell);
   const todo = PRECACHE;
   for (let i = 0; i < todo.length; i += 6) {
-    await Promise.all(todo.slice(i, i + 6).map(async ([path]) => {
-      const res = await fetch(new Request(path, { cache: 'reload' }));
-      if (!res.ok) throw new Error(`precache ${path}: ${res.status}`); // the install fails, the old worker stays, the browser tries again later
-      await cache.put(path, await clean(res));
+    await Promise.all(todo.slice(i, i + 6).map(async ([path, integrity]) => {
+      if (await cache.match(path)) return;
+      const res = await fetchVerified(path, integrity);
+      if (!cacheableResponse(res)) throw new Error(`precache ${path}: caching disabled`);
+      await cache.put(path, res);
     }));
   }
 }
@@ -161,7 +178,7 @@ async function navigate(req: Request, e: Ext): Promise<Response> {
   const fallback = async (): Promise<Response> => {
     const cache = await caches.open(NAMES.shell);
     if (shell) { const hit = await cache.match(shell); if (hit) return hit; }
-    if (stub) return redirectPage(`/scenes.html#p=${stub}`);
+    if (stub) return Response.redirect(new URL(`/scenes.html#p=${stub}`, ORIGIN), 302);
     return (await cache.match(OFFLINE)) ?? new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   };
   try {
@@ -182,23 +199,22 @@ async function healShell(shell: string, res: Response): Promise<void> {
     if (built === BUILD) await precacheAll(); else await sw.registration.update();
   } catch { /* the next page load tries again */ }
 }
-const redirectPage = (to: string) => new Response(
-  `<!doctype html><meta charset="utf-8"><title>Yahweh's World</title><script>location.replace(${JSON.stringify(to)})</script><p><a href="${to}">Open</a></p>`,
-  { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
-
 /** This build's precache, then the network (and self-heal: a file the browser has dropped from the cache is put back). */
 async function staticFile(req: Request): Promise<Response> {
   const cache = await caches.open(NAMES.shell);
   const path = new URL(req.url).pathname;
   const hit = await cache.match(path);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok && PRECACHE_PATHS.has(path)) { try { await cache.put(path, res.clone()); } catch { /* full */ } }
+  const integrity = PRECACHE_INTEGRITY.get(path);
+  if (!integrity) return fetch(req);
+  const res = await fetchVerified(path, integrity);
+  if (cacheableResponse(res)) { try { await cache.put(path, res.clone()); } catch { /* full */ } }
   return res;
 }
 
 /** Network first; when it fails the saved copy (the precache for the three start-up files, the data cache for the rest). */
-async function dataFile(req: Request): Promise<Response> {
+async function dataFile(req: Request, e: Ext): Promise<Response> {
+  const epoch = cacheEpoch;
   const url = new URL(req.url);
   const pre = PRECACHE_PATHS.has(url.pathname);
   if (pre) {
@@ -211,7 +227,7 @@ async function dataFile(req: Request): Promise<Response> {
   }
   try {
     const res = await timeout(fetch(req), 6000);
-    if (res.status === 200) void store('data', req.url, res.clone());
+    if (res.status === 200) e.waitUntil(store('data', req.url, res.clone(), epoch));
     return res;
   } catch (e) {
     const hit = await use('data', req.url);
@@ -222,22 +238,24 @@ async function dataFile(req: Request): Promise<Response> {
 
 /** Cache first; a picture older than PICTURE_TTL_MS is checked again in the background. */
 async function budgeted(c: RuntimeCache, req: Request, e: Ext, ttl: number | null): Promise<Response> {
+  const epoch = cacheEpoch;
   const hit = await use(c, req.url);
   if (hit) {
     if (ttl !== null) {
       const ix = await loadIndex(c);
-      if (isStale(ix[req.url], Date.now(), ttl)) e.waitUntil(fetch(req.url, { cache: 'no-cache' }).then((r) => store(c, req.url, r)).catch(() => {}));
+      if (isStale(ix[req.url], Date.now(), ttl)) e.waitUntil(fetch(req.url, { cache: 'no-cache' }).then((r) => store(c, req.url, r, epoch)).catch(() => {}));
     }
     return hit;
   }
   const res = await fetch(req);
-  if (res.status === 200) e.waitUntil(store(c, req.url, res.clone()));
+  if (res.status === 200) e.waitUntil(store(c, req.url, res.clone(), epoch));
   return res;
 }
 
-/** Google Fonts stylesheet: the saved copy at once, a fresh one fetched behind it. Asked with CORS so the copy is readable (and countable). */
+/** The font stylesheet: the saved copy at once, a fresh one fetched behind it. */
 async function fontCss(req: Request, e: Ext): Promise<Response> {
-  const fresh = fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' })).then((r) => { if (r.status === 200) void store('fonts', req.url, r.clone()); return r; });
+  const epoch = cacheEpoch;
+  const fresh = fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' })).then((r) => { if (r.status === 200) void store('fonts', req.url, r.clone(), epoch); return r; });
   const hit = await use('fonts', req.url);
   if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
   return fresh;
@@ -249,7 +267,7 @@ sw.addEventListener('install', (e) => { e.waitUntil(precacheAll()); });
 sw.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keep = new Set(currentCacheNames(BUILD));
-    for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX) && !keep.has(k)) await caches.delete(k);
+    for (const k of await caches.keys()) if (k === 'yr-data-v1' || (k.startsWith(CACHE_PREFIX) && !keep.has(k))) await caches.delete(k);
     await sw.clients.claim();
   })());
 });
@@ -262,7 +280,7 @@ sw.addEventListener('fetch', (e) => {
     switch (kind) {
       case 'navigate': return navigate(req, e);
       case 'static': return staticFile(req);
-      case 'data': return dataFile(req);
+      case 'data': return dataFile(req, e);
       case 'picture': return budgeted('pictures', req, e, PICTURE_TTL_MS);
       case 'thumb': return budgeted('thumbs', req, e, PICTURE_TTL_MS);
       case 'font-css': return fontCss(req, e);
@@ -297,7 +315,9 @@ sw.addEventListener('message', (e) => {
       reply({ type: 'report', build: BUILD, caches: out });
     })()); break;
     case 'clear': e.waitUntil((async () => {
-      for (const c of Object.keys(BUDGETS) as RuntimeCache[]) { await serial(async () => { await caches.delete(NAMES[c]); saveIndex(c, {}, true); }); }
+      cacheEpoch++;
+      await caches.delete('yr-data-v1');
+      for (const c of Object.keys(BUDGETS) as RuntimeCache[]) { await serial(async () => { await caches.delete(NAMES[c]); await saveIndex(c, {}, true); }); }
       reply({ type: 'cleared' });
     })()); break;
     case 'adopt': e.waitUntil(adopt(m.urls)); break;
@@ -308,8 +328,10 @@ sw.addEventListener('message', (e) => {
  *  The page lists what it fetched; those are taken from the browser's own HTTP cache if it has them, and saved. */
 async function adopt(urls: unknown): Promise<void> {
   if (!Array.isArray(urls)) return;
+  const epoch = cacheEpoch;
   for (const raw of urls.slice(0, 60)) {
     try {
+      if (epoch !== cacheEpoch) return;
       if (typeof raw !== 'string') continue;
       const u = new URL(raw, ORIGIN);
       const kind = classify(u, ORIGIN, { method: 'GET', mode: 'cors' }, PRECACHE_PATHS);
@@ -318,7 +340,7 @@ async function adopt(urls: unknown): Promise<void> {
       if (u.origin !== ORIGIN && kind !== 'font-file') continue;
       if ((await loadIndex(c))[u.href]) continue;
       const res = await fetch(u.href, { cache: 'force-cache' });
-      await store(c, u.href, res);
+      await store(c, u.href, res, epoch);
     } catch { /* skip it */ }
   }
 }

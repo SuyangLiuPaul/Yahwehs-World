@@ -10,18 +10,8 @@
 //   RESEND_API_KEY   the Resend key Words uses for its feedback and error mail          (required: without it the function answers 503)
 //   FEEDBACK_TO      where the mail goes                                                  (required: no address is built in)
 //   FEEDBACK_FROM    the sender, e.g. "Yahweh's World <feedback@your-verified-domain>"  (optional; Words' default sandbox sender)
-//   ERROR_IP_SALT    salt for the per-IP counters, so no address is ever stored          (optional; Words' own default is used)
-//
-// Layers, in order, each cheap and none of which stops a real reader:
-//   1 method + Origin allowlist     OPTIONS 204, anything but POST 405, a browser POST from another site 403 (no Origin = a script or curl: allowed, as in Words)
-//   2 size cap                      a body over 12 KB is 413 before it is parsed
-//   3 honeypot                      a filled `website` field is a bot: answered { ok: true }, nothing sent
-//   4 rate limit                    per IP a few a minute (this instance) and 10 a day (Netlify Blobs, salted hash of the IP)
-//   5 validation                    every field typed, trimmed, capped; CR/LF stripped from anything that reaches a mail header
-// An empty message is allowed (the owner asked for that): the picture, the reasons and the context are the report.
-//
-// Nothing is stored. The only place a reader's words go is the one mail to FEEDBACK_TO.
-import { createHash } from 'node:crypto';
+//   FEEDBACK_IP_SECRET  private deployment secret. Without it everyone shares one anonymous limit.
+import { createHmac } from 'node:crypto';
 
 export const config = { path: '/api/feedback' };
 
@@ -62,43 +52,82 @@ const reply = (req, status, obj) => new Response(JSON.stringify(obj), { status, 
 
 const SEP = new RegExp('[\\r\\n' + String.fromCharCode(0x2028, 0x2029) + ']+', 'g');
 const oneLine = (v, n) => String(v ?? '').replace(SEP, ' ').trim().slice(0, n);
-const clientIp = (req) => (req.headers.get('x-nf-client-connection-ip') || req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
-const ipHash = (ip, salt) => createHash('sha256').update(`${salt || 'yswords-errors'}|${ip}`).digest('hex').slice(0, 16);
+const dayOf = now => new Date(now).toISOString().slice(0, 10);
+const counterId = (ip, secret, day) => secret?.trim() && ip
+  ? createHmac('sha256', secret).update(day + '|' + ip).digest('hex').slice(0, 32)
+  : 'anonymous';
+
+export async function expireCounters(store, now) {
+  const prefix = 'cap/picture-feedback/';
+  const today = dayOf(now);
+  let failed = false;
+  for (const { key } of (await store.list({ prefix })).blobs) {
+    const day = key.slice(prefix.length).split('/')[0];
+    if (key.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}$/.test(day) && day < today) {
+      try { await store.delete(key); } catch { failed = true; }
+    }
+  }
+  if (failed) throw Error('Incomplete counter cleanup');
+}
 
 // ── rate limits ────────────────────────────────────────────────────────────
-const recent = new Map(); // this instance: ip hash -> timestamps in the last minute
-export function perMinuteAllow(map, key, now = Date.now(), rate = LIMITS.perMinute) {
-  const r = (map.get(key) || []).filter((t) => now - t < 60_000);
-  if (r.length >= rate) { map.set(key, r); return false; }
-  r.push(now); map.set(key, r);
-  if (map.size > 2000) map.clear();
-  return true;
+// One conditional write reserves both limits across instances. Never mail on an
+// ambiguous write or when strong reads / compare-and-swap are unavailable.
+async function reserve(store, ip, secret, now) {
+  const day = dayOf(now);
+  const key = `cap/picture-feedback/${day}/${counterId(ip, secret, day)}`;
+  for (let i = 0; i <= LIMITS.perDay; i++) {
+    const prior = await store.getWithMetadata(key, { type: 'json' });
+    if (prior && !prior.etag) throw Error('Missing counter version');
+    const { total, recent } = prior?.data ?? { total: 0, recent: [] };
+    const active = recent.filter(t => now - t < 60_000);
+    if (total >= LIMITS.perDay || active.length >= LIMITS.perMinute) return false;
+    const condition = prior ? { onlyIfMatch: prior.etag } : { onlyIfNew: true };
+    const result = await store.setJSON(key, { total: total + 1, recent: [...active, now] }, condition);
+    if (result.modified === true) return true;
+  }
+  return false;
 }
-/** Counts this request against (kind, ip) for today and says whether it is still under `limit` (Words' _abuse.mjs). */
-export async function underDailyCap(store, { kind, ip, limit, now = Date.now(), salt }) {
-  const day = new Date(now).toISOString().slice(0, 10);
-  const key = `cap/${kind}/${day}/${ipHash(ip, salt)}`;
-  const n = ((await store.get(key)) || 0) + 1;
-  await store.set(key, n);
-  return n <= limit;
-}
-async function blobStore() {
+export async function blobStore() {
   const { getStore } = await import('@netlify/blobs');
-  const s = getStore({ name: 'abuse-caps', consistency: 'strong' });
-  return { get: (k) => s.get(k, { type: 'json' }), set: (k, v) => s.setJSON(k, v) };
+  return getStore({ name: 'abuse-caps', consistency: 'strong' });
+}
+
+async function readBody(req) {
+  if (Number(req.headers.get('content-length')) > LIMITS.body) {
+    void req.body?.cancel().catch(() => {});
+    return null;
+  }
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const bytes = new Uint8Array(LIMITS.body);
+  let used = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, used));
+      if (value.length > bytes.length - used) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.length;
+    }
+  } finally { reader.releaseLock(); }
 }
 
 // ── the payload ────────────────────────────────────────────────────────────
 /** A reader's submission, checked and cut to size. Returns { ok: true, value } or { ok: false, error }. */
 export function validate(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return { ok: false, error: 'bad_payload' };
-  const message = String(p.message ?? '').trim();
+  const message = typeof p.message === 'string' ? p.message.trim() : '';
   if (message.length > LIMITS.message) return { ok: false, error: 'message_too_long' };
   const email = String(p.email ?? '').trim();
   if (email && (email.length > LIMITS.email || !EMAIL.test(email))) return { ok: false, error: 'bad_email' };
   const pictureId = String(p.pictureId ?? '').trim();
   if (!ID.test(pictureId)) return { ok: false, error: 'bad_picture' };
-  const reasons = [...new Set((Array.isArray(p.reasons) ? p.reasons : []).map(String))].filter((r) => r in REASONS).slice(0, LIMITS.reasons);
+  const reasons = [...new Set((Array.isArray(p.reasons) ? p.reasons : []))].filter((r) => typeof r === 'string' && Object.hasOwn(REASONS, r)).slice(0, LIMITS.reasons);
+  if (!message && !reasons.length) return { ok: false, error: 'empty' };
   const ctx = p.context && typeof p.context === 'object' ? p.context : {};
   const lang = String(ctx.lang ?? '');
   const theme = String(ctx.theme ?? '');
@@ -129,8 +158,8 @@ export function compose(v, now = new Date()) {
   const rule = (t) => `--- ${t} ${'-'.repeat(Math.max(3, 40 - t.length))}`;
   const lines = [
     v.message || '(no text: the picture and the reasons are the report)', '',
-    rule('The picture'),
-    `Picture id  : ${v.pictureId}`,
+    rule(v.pictureId === 'site' ? 'About the site' : 'The picture'),
+    opt(v.pictureId !== 'site', `Picture id  : ${v.pictureId}`),
     opt(v.ref, `Reference   : ${v.ref}`),
     opt(v.pageUrl, `Page        : ${v.pageUrl}`),
     `Reasons     : ${why || '(none ticked)'}`,
@@ -161,25 +190,14 @@ export async function handle(req, deps = {}) {
   if (req.method !== 'POST') return reply(req, 405, { error: 'method_not_allowed' });
   if (!originOk(req)) return reply(req, 403, { error: 'forbidden' });
 
-  const raw = await req.text().catch(() => '');
-  if (raw.length > LIMITS.body) return reply(req, 413, { error: 'too_large' });
+  const raw = await readBody(req).catch(() => '');
+  if (raw === null) return reply(req, 413, { error: 'too_large' });
   let payload;
   try { payload = JSON.parse(raw); } catch { return reply(req, 400, { error: 'bad_json' }); }
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return reply(req, 400, { error: 'bad_payload' });
 
   // a bot fills the honeypot: answer as if accepted, send nothing
   if (typeof payload.website === 'string' && payload.website.trim() !== '') return reply(req, 200, { ok: true });
-
-  const salt = env.ERROR_IP_SALT;
-  const ip = clientIp(req);
-  if (!perMinuteAllow(deps.recent ?? recent, ipHash(ip, salt), now())) return reply(req, 429, { error: 'rate_limited' });
-  try {
-    const store = deps.store ?? (await blobStore());
-    if (!(await underDailyCap(store, { kind: 'picture-feedback', ip, limit: LIMITS.perDay, now: now(), salt }))) return reply(req, 429, { error: 'rate_limited' });
-  } catch (e) {
-    // a counter store that is down must not lose a reader's note; the per-minute brake above still holds
-    console.warn('[feedback] cap store', String(e?.message || e).slice(0, 200));
-  }
 
   const v = validate(payload);
   if (!v.ok) return reply(req, 400, { error: v.error });
@@ -189,17 +207,27 @@ export async function handle(req, deps = {}) {
   if (!apiKey || !to) return reply(req, 503, { error: 'not_configured' });
   const from = String(env.FEEDBACK_FROM || '').trim() || FROM_DEFAULT;
 
+  try {
+    const store = deps.store ?? await blobStore();
+    if (!await reserve(store, req.headers.get('x-nf-client-connection-ip'), env.FEEDBACK_IP_SECRET, now())) {
+      return reply(req, 429, { error: 'rate_limited' });
+    }
+  } catch {
+    console.warn('counter_store', 0, '');
+    return reply(req, 503, { error: 'counter_unavailable' });
+  }
+
   const { subject, text } = compose(v.value, new Date(now()));
   const body = { from, to: [to], subject, text };
   if (v.value.email) body.reply_to = v.value.email;
   let resp;
   try { resp = await send(apiKey, body); } catch (e) {
-    console.error('[feedback] Resend fetch', String(e?.message || e).slice(0, 300));
+    console.error('mail_transport', 0, '');
     return reply(req, 502, { error: 'mail_unavailable' });
   }
   if (!resp.ok) {
-    // the upstream body can carry account state: it goes to the log, never to the reader
-    console.error('[feedback] Resend', resp.status, String(await resp.text().catch(() => '')).slice(0, 600));
+    const id = resp.headers.get('x-request-id') ?? '';
+    console.error('mail', resp.status, /^[a-zA-Z0-9_-]{1,100}$/.test(id) ? id : '');
     return reply(req, 502, { error: 'mail_unavailable' });
   }
   return reply(req, 200, { ok: true });

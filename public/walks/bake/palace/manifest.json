@@ -1,0 +1,128 @@
+{
+ "walk": "palace",
+ "atlas": 4096,
+ "density": 9.44149395047508,
+ "meshes": [
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 186444,
+   "hash": "798eedc2",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior cedar",
+   "vertices": 249864,
+   "hash": "1dbc75c8",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior cedar",
+   "vertices": 60348,
+   "hash": "d06b271d",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · BurnishedBronze",
+   "vertices": 12492,
+   "hash": "5752e98b",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 1788,
+   "hash": "ad84f2dd",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 7740,
+   "hash": "32990950",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · InteriorGold",
+   "vertices": 2700,
+   "hash": "8192fa23",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 900,
+   "hash": "75ffca5",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial (interior)",
+   "vertices": 183336,
+   "hash": "50742598",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior cedar (interior)",
+   "vertices": 293736,
+   "hash": "49d95166",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior cedar (interior)",
+   "vertices": 703956,
+   "hash": "e14d2433",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial (interior)",
+   "vertices": 12,
+   "hash": "3b1d145f",
+   "set": "int"
+  },
+  {
+   "name": "Batched · InteriorCarvedCedar",
+   "vertices": 20700,
+   "hash": "3217c0d7",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior cedar",
+   "vertices": 72000,
+   "hash": "12f1263d",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial (interior)",
+   "vertices": 1260,
+   "hash": "f30816a4",
+   "set": "int"
+  },
+  {
+   "name": "Batched · InteriorGold (interior)",
+   "vertices": 101232,
+   "hash": "913671bd",
+   "set": "int"
+  },
+  {
+   "name": "Batched · InteriorIvory",
+   "vertices": 19188,
+   "hash": "82c14e1b",
+   "set": "int"
+  }
+ ],
+ "scale": 2.8646479989945046,
+ "encoding": "cube",
+ "version": 2,
+ "layout": 3,
+ "ground": {
+  "vertices": 24,
+  "hash": "db338a45",
+  "x0": -60,
+  "z0": -60,
+  "size": 120,
+  "scale": 1.421535876730866
+ },
+ "int": {
+  "atlas": 4096,
+  "density": 8.865001210031856,
+  "scale": 1.8489620312289716
+ },
+ "variant": null,
+ "vis": "separate"
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2b4b">
+<title data-en="Privacy · Yahweh's World" data-hans="隐私 · 雅伟之界" data-hant="隱私 · 雅偉之界" data-ru="Конфиденциальность · Yahweh's World">Privacy · Yahweh's World</title>
+<meta name="description" content="How the website and apps load books and pictures, save your progress and send feedback.">
+<link rel="canonical" href="https://world.yahwehword.com/privacy.html">
+<!-- The site operates a feedback endpoint that takes free text, an optional e-mail address and (per the sheet's own
+     notice) counts requests against the IP address. A page saying so is both a store-submission prerequisite and the
+     honest minimum (P1-10). Linked from the home footer and from the feedback sheet.
+     Every sentence here is checkable against netlify/functions/feedback.mjs, src/pwa/sw.ts and src/reader/prefs.ts.
+     Self-contained, like offline.html and 404.html: it must read when the bundle does not. -->
+<style>/* static-page.css */</style>
+<script>/* first-paint: language and reading surface */</script>
+</head>
+<body>
+<main>
+  <h1><span class="t en">Privacy</span><span class="t hans">隐私</span><span class="t hant">隱私</span><span class="t ru">Конфиденциальность</span></h1>
+
+  <section class="t en">
+    <h2>Website and apps</h2>
+    <p>Netlify hosts the website. Requests can show your IP address, browser, time, page, picture and which Bible edition and book you open. The gallery serves its own pictures. The full atlas loads illustrations from <code>yahwehs-scenes.netlify.app</code>.</p>
+    <p>The apps include Bible books and thumbnails. They request full pictures, including the home picture, from world.yahwehword.com. The site sees the picture ID and connection details. Direct downloads automatically ask GitHub about updates. Store apps skip this check.</p>
+    <h2>On your device</h2>
+    <p>Settings, recent chapters and game progress are saved locally. Clear on the website removes cached pictures, book data and fonts. It leaves that history and progress in place. To remove them, clear site data in your browser or reset the app’s data on your device.</p>
+    <h2>Feedback</h2>
+    <p>Pressing Send sends your note, selected reasons and optional reply address to the site. It includes the picture ID and Bible reference if present, page origin and path, language, edition, theme, browser User-Agent, window size, time and UTC offset. Resend forwards the report to our support mailbox. If you choose the email link, your mail app opens a draft.</p>
+    <p>Netlify Blobs counts feedback under a daily code made from your IP address and a private secret. Without the secret everyone shares one counter. Counters expire at midnight UTC. An hourly job deletes expired counters. Hosting and mail services may keep logs and copies. The app sets no deletion date for those records or support mail. For questions or deletion requests, email <a href="mailto:support@yahwehword.com">support@yahwehword.com</a>.</p>
+  </section>
+
+  <section class="t hans">
+    <h2>网站和应用</h2>
+    <p>网站由 Netlify 托管。请求可能显示你的 IP 地址、浏览器、访问时间、页面、图片，以及你打开的圣经译本和书卷。画廊的图片来自本站。完整版地图从 <code>yahwehs-scenes.netlify.app</code> 加载插图。</p>
+    <p>应用内含圣经和缩略图，会从 world.yahwehword.com 加载大图，包括首页图片。网站能看到图片编号和连接信息。直接下载安装的版本会自动向 GitHub 查询更新，应用商店版不会。</p>
+    <h2>设备上的记录</h2>
+    <p>设置、最近读过的章节和游戏进度保存在本机。网站首页的“清除”会删除缓存的图片、书卷数据和字体，保留阅读记录和游戏进度。要一并删除，请在浏览器中清除本站数据，或在设备上清除应用数据。</p>
+    <h2>反馈</h2>
+    <p>点“发送”后，网站会收到留言、勾选的原因和自愿填写的回复邮箱，还会收到图片编号和经文出处（如有）、页面来源和路径、语言、译本、主题、浏览器 User-Agent、窗口大小、时间和 UTC 时差。Resend 会把这些内容转发到支持邮箱。选择邮件链接会在你的邮件应用里打开草稿。</p>
+    <p>Netlify Blobs 按每天用 IP 地址和密钥生成的代号统计反馈次数。没有密钥时，所有人共用一个计数器。计数器在 UTC 零点过期，系统每小时清理过期记录。托管和邮件服务可能保留日志和副本。应用没有为这些记录或支持邮件设定删除日期。如有疑问或想申请删除，请写信给 <a href="mailto:support@yahwehword.com">support@yahwehword.com</a>。</p>
+  </section>
+
+  <section class="t hant">
+    <h2>網站和應用程式</h2>
+    <p>網站由 Netlify 代管。請求可能顯示你的 IP 位址、瀏覽器、造訪時間、頁面、圖片，以及你開啟的聖經譯本和書卷。畫廊的圖片來自本站。完整版地圖從 <code>yahwehs-scenes.netlify.app</code> 載入插圖。</p>
+    <p>應用程式內含聖經和縮圖，會從 world.yahwehword.com 載入大圖，包括首頁圖片。網站能看到圖片編號和連線資訊。直接下載安裝的版本會自動向 GitHub 查詢更新，應用程式商店版不會。</p>
+    <h2>裝置上的記錄</h2>
+    <p>設定、最近讀過的章節和遊戲進度儲存在本機。網站首頁的「清除」會刪除快取的圖片、書卷資料和字型，保留閱讀記錄和遊戲進度。要一併刪除，請在瀏覽器中清除本站資料，或在裝置上清除應用程式資料。</p>
+    <h2>意見回饋</h2>
+    <p>按「發送」後，網站會收到留言、勾選的原因和自願填寫的回覆信箱，還會收到圖片編號和經文出處（如有）、頁面來源和路徑、語言、譯本、主題、瀏覽器 User-Agent、視窗大小、時間和 UTC 時差。Resend 會把這些內容轉寄到支援信箱。選擇郵件連結會在你的郵件程式裡開啟草稿。</p>
+    <p>Netlify Blobs 依每天用 IP 位址和金鑰產生的代號統計回饋次數。沒有金鑰時，所有人共用一個計數器。計數器在 UTC 零點到期，系統每小時清理到期記錄。代管和郵件服務可能保留日誌和副本。應用程式沒有為這些記錄或支援郵件設定刪除日期。如有疑問或想申請刪除，請寫信給 <a href="mailto:support@yahwehword.com">support@yahwehword.com</a>。</p>
+  </section>
+
+  <section class="t ru">
+    <h2>Сайт и приложения</h2>
+    <p>Сайт размещён на Netlify. В запросах могут быть видны ваш IP-адрес, браузер, время, страница, картина, открытое издание и книга Библии. Галерея загружает картины с этого сайта, а полный атлас — с <code>yahwehs-scenes.netlify.app</code>.</p>
+    <p>В приложениях уже есть Библия и миниатюры. Большие картины, включая главную, загружаются с world.yahwehword.com. Сайт видит номер картины и данные подключения. Версии, скачанные напрямую, автоматически проверяют обновления на GitHub. Версии из магазинов этого не делают.</p>
+    <h2>На устройстве</h2>
+    <p>Настройки, недавние главы и ход игры сохраняются на устройстве. Кнопка «Очистить» на сайте удаляет из кеша картины, книги и шрифты. История чтения и ход игры остаются. Чтобы удалить и их, очистите данные сайта в браузере или данные приложения на устройстве.</p>
+    <h2>Отзывы</h2>
+    <p>Когда вы нажимаете «Отправить», сайт получает текст, выбранные причины и адрес для ответа, если вы его указали. Вместе с ними передаются номер картины и ссылка на отрывок, если они есть, адрес сайта и путь страницы, язык, издание, тема, строка User-Agent браузера, размер окна, время и смещение от UTC. Resend пересылает отзыв на почту поддержки. Ссылка на электронную почту открывает черновик в почтовом приложении.</p>
+    <p>Netlify Blobs считает отзывы по коду, который каждый день создаётся из IP-адреса и секретного ключа. Без ключа счётчик общий. Срок действия счётчиков истекает в полночь по UTC. Каждый час система удаляет просроченные записи. Хостинг и почтовые службы могут хранить журналы и копии. Приложение не задаёт срок удаления этих записей и писем поддержки. Задать вопрос или попросить об удалении можно по адресу <a href="mailto:support@yahwehword.com">support@yahwehword.com</a>.</p>
+  </section>
+
+  <nav>
+    <a href="/"><span class="t en">Home</span><span class="t hans">首页</span><span class="t hant">首頁</span><span class="t ru">Домой</span></a>
+    <a href="/bible.html"><span class="t en">Bible</span><span class="t hans">圣经</span><span class="t hant">聖經</span><span class="t ru">Библия</span></a>
+    <a href="/scenes.html"><span class="t en">Scenes</span><span class="t hans">画卷</span><span class="t hant">畫卷</span><span class="t ru">Сцены</span></a>
+  </nav>
+</main>
+</body>
+</html>

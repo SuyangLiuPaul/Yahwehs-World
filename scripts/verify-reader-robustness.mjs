@@ -104,7 +104,7 @@ async function basics() {
 }
 
 async function offline() {
-  const h = await open({ init: () => { localStorage.setItem('yr.prefs.v1', JSON.stringify({ edition: { en: 'kjv' } })); } });
+  const h = await open({ init: () => { localStorage.setItem('yr.prefs.v1', JSON.stringify({ edition: { en: 'web-yhwh' } })); } });
   await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Genesis 1');
   await h.page.locator('[data-act="next"]').click(); await h.page.waitForSelector('.yr-title:has-text("Genesis 2")');
   await h.ctx.setOffline(true);
@@ -183,10 +183,10 @@ async function degraded() {
   await h.ctx.close();
   // a second edition failing in parallel: the main edition reads, the notice says which one is missing
   h = await open();
-  await h.ctx.route('**/data/reader/text/kjv/**', (r) => r.abort());
-  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Genesis 1&par=bsb-yhwh,kjv&m=parallel');
+  await h.ctx.route('**/data/reader/text/web-yhwh/**', (r) => r.abort());
+  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Genesis 1&par=bsb-yhwh,web-yhwh&m=parallel');
   const st = await h.page.locator('.yr-status').innerText();
-  ok(/KJV/.test(st) && (await h.page.locator('.yr-v, .yr-pv').count()) > 20, 'degraded: parallel with one edition unreachable shows the main edition and names the missing one', { status: st });
+  ok(/WEB/.test(st) && (await h.page.locator('.yr-v, .yr-pv').count()) > 20, 'degraded: parallel with one edition unreachable shows the main edition and names the missing one', { status: st });
   await h.ctx.close();
   // a 404 for the main book data: named error with Retry
   h = await open();
@@ -231,7 +231,7 @@ async function long() {
   const out = {};
   for (const [vn, vp] of Object.entries(VP)) {
     const h = await open({ viewport: vp });
-    await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Psalm 119&par=bsb-yhwh,kjv,cuvs-yhwh&m=parallel');
+    await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Psalm 119&par=bsb-yhwh,web-yhwh,cuvs-yhwh&m=parallel');
     const perf = await h.page.evaluate(() => ({ ...window.__yrPerf, nodes: document.querySelectorAll('.yr *').length, lines: document.querySelectorAll('.yr-line').length }));
     ok(perf.verses === 176 && perf.lines === 528, `long ${vn}: Psalm 119 in 3 editions, 176 rows / 528 lines`, perf);
     ok(perf.renderMs < 120, `long ${vn}: Psalm 119 x3 renders in ${perf.renderMs.toFixed(1)} ms after data (< 120)`);
@@ -271,21 +271,21 @@ async function language() {
     // select a verse and open the display sheet so the selection bar and a sheet are audited too
     await h.page.locator('.yr-vn').first().click();
     await h.page.locator('[data-act="display"]').click();
-    const text = (await chromeText(h.page)).replace(/BSB \(Yahweh\)|KJV|WEB|ASV \(Yahweh\)|和合本雅[伟偉]版|СП \(Яхве\)|СП|English|Русский|简体中文|繁體中文|Aa|A[+−]+/g, '');
+    const text = (await chromeText(h.page)).replace(/BSB \(Yahweh\)|WEB|和合本雅[伟偉]版|СП \(Яхве\)|СП|English|Русский|简体中文|繁體中文|Aa|A[+−]+/g, '');
     const m = text.match(audit[lang]);
     ok(!m, `language: nothing from another language left in the ${lang} chrome`, m ? { found: m[0] } : undefined);
     await h.page.keyboard.press('Escape');
     await h.page.keyboard.press('Escape');
   }
-  // a reader's own choice is remembered per language: KJV for English survives a visit to Chinese
+  // a reader's own choice is remembered per language: WEB for English survives a visit to Chinese
   await h.page.selectOption('#lang', 'en'); await h.page.waitForFunction(() => document.querySelector('.yr').lang === 'en');
-  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="kjv"]').click();
-  await h.page.waitForFunction(() => document.querySelector('.yr-pill span').textContent === 'KJV');
+  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="web-yhwh"]').click();
+  await h.page.waitForFunction(() => document.querySelector('.yr-pill span').textContent === 'WEB');
   await h.page.selectOption('#lang', 'zh-Hans'); await h.page.waitForFunction(() => document.querySelector('.yr').lang === 'zh-Hans'); await h.page.waitForTimeout(200);
   const zhEd = await h.page.locator('.yr-pill span').first().textContent();
   await h.page.selectOption('#lang', 'en'); await h.page.waitForFunction(() => document.querySelector('.yr').lang === 'en'); await h.page.waitForTimeout(200);
   const enEd = await h.page.locator('.yr-pill span').first().textContent();
-  ok(zhEd === '和合本雅伟版' && enEd === 'KJV', 'language: the edition changes to the language default only when the reader has not chosen one (KJV kept for English)', { zhEd, enEd });
+  ok(zhEd === '和合本雅伟版' && enEd === 'WEB', 'language: the edition changes to the language default only when the reader has not chosen one (WEB kept for English)', { zhEd, enEd });
   ok(h.errs.length === 0, 'language: no errors across the switches', h.errs.slice(0, 2));
   await h.ctx.close();
 }
@@ -305,7 +305,7 @@ async function history() {
   ok(true, 'history: Back, Back, Forward walks Genesis 3, 2, 1, 2');
   // book picker navigation is history too; the edition change does not add an entry
   const len = await h.page.evaluate(() => history.length);
-  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="kjv"]').click(); await h.page.waitForTimeout(400);
+  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="web-yhwh"]').click(); await h.page.waitForTimeout(400);
   ok((await h.page.evaluate(() => history.length)) === len, 'history: switching edition replaces the entry instead of adding one');
   await h.ctx.close();
 }
@@ -315,9 +315,9 @@ async function deeplinks() {
     ['#ref=Exodus 25:10', { title: 'Exodus 25', hl: [25010] }],
     ['#ref=Exodus%2025%3A10-12', { title: 'Exodus 25', hl: [25010, 25011, 25012] }],
     ['#ref=约 3:16&ed=cuvs-yhwh&lang=zh-Hans', { title: '约翰福音 3', hl: [3016], edition: '和合本雅伟版' }],
-    ['#ref=Genesis 15:5-6&par=kjv,cuvs-yhwh&m=parallel', { title: 'Genesis 15', hl: [15005, 15006], parallel: 2 }],
+    ['#ref=Genesis 15:5-6&par=web-yhwh,cuvs-yhwh&m=parallel', { title: 'Genesis 15', hl: [15005, 15006], parallel: 2 }],
     ['#lang=ru&ref=Рим 8', { title: 'Римлянам 8', edition: 'СП (Яхве)' }],
-    ['#ed=asv-yhwh&ref=Psalm 23', { title: 'Psalms 23', edition: 'ASV (Yahweh)' }],
+    ['#ed=web-yhwh&ref=Psalm 23', { title: 'Psalms 23', edition: 'WEB' }],
     ['#ref=nonsense', { title: 'Genesis 1' }],
     ['', { title: 'Genesis 1' }],
   ];
@@ -414,7 +414,7 @@ async function scale() {
   const out = [];
   for (const [vn, vp] of Object.entries(VP)) for (const zoom of [1.25, 1.5, 2]) for (const step of [1, 1.5]) for (const mode of ['verse', 'parallel']) {
     const viewport = { width: Math.round(vp.width / zoom), height: Math.round(vp.height / zoom) };
-    const h = await open({ viewport, init: `localStorage.setItem('yr.prefs.v1', ${JSON.stringify(JSON.stringify({ size: step, mode, parallel: mode === 'parallel' ? ['bsb-yhwh', 'kjv', 'cuvs-yhwh'] : [] }))})` });
+    const h = await open({ viewport, init: `localStorage.setItem('yr.prefs.v1', ${JSON.stringify(JSON.stringify({ size: step, mode, parallel: mode === 'parallel' ? ['bsb-yhwh', 'web-yhwh', 'cuvs-yhwh'] : [] }))})` });
     await go(h, '/reader-demo.html?view=chapter&lang=en#ref=John 3');
     await h.page.locator('.yr-vn').first().click();
     await h.page.evaluate(() => scrollTo(0, 0));
@@ -499,19 +499,63 @@ async function copy() {
   await h.ctx.close();
   // 6. parallel copy: every edition's line, labelled, credits once
   h = await open();
-  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=John 3&par=bsb-yhwh,kjv,cuvs-yhwh&m=parallel');
+  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=John 3&par=bsb-yhwh,web-yhwh,cuvs-yhwh&m=parallel');
   await h.page.locator('.yr-vn').nth(15).click(); await h.page.locator('[data-act="copySel"]').click(); await h.page.waitForTimeout(300);
   const pc = await h.page.evaluate(() => navigator.clipboard.readText());
-  ok(/^John 3:16\n\n3:16\nBSB-Y\s+For God so loved/.test(pc) && /\nKJV\s+For God so loved/.test(pc) && /\n雅伟版　?\s*.*神爱世人/.test(pc) && pc.split('Berean Standard Bible, public domain').length === 2, 'copy: parallel copy lists every edition under the verse, labels lined up, each credit once', { head: pc.slice(0, 70) });
+  ok(/^John 3:16\n\n3:16\nBSB-Y\s+For God so loved/.test(pc) && /\nWEB\s+For God so loved/.test(pc) && /\n雅伟版　?\s*.*神爱世人/.test(pc) && pc.split('Berean Standard Bible, public domain').length === 2, 'copy: parallel copy lists every edition under the verse, labels lined up, each credit once', { head: pc.slice(0, 70) });
   await h.ctx.close();
   // 7. selection survives an edition switch; a verse the new edition lacks says so on copy
   h = await open();
   await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Matthew 17');
   await h.page.locator('.yr-vn').nth(20).click();
   const keyBefore = await h.page.evaluate(() => document.querySelector('.is-sel')?.dataset.k);
-  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="kjv"]').click(); await h.page.waitForTimeout(500);
+  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="web-yhwh"]').click(); await h.page.waitForTimeout(500);
   const keyAfter = await h.page.evaluate(() => document.querySelector('.is-sel')?.dataset.k);
   ok(keyBefore === keyAfter && keyAfter != null, 'copy: the selection survives an edition switch', { keyBefore, keyAfter });
+  await h.ctx.close();
+  // 8. the reading text is SELECTABLE. The owner's report was "World cannot copy-paste"; a `user-select: none`
+  //    inherited onto a reading container is the one change that would silently take the system's own
+  //    long-press / double-click Copy menu away on every platform at once, so it is a build failure here.
+  h = await open();
+  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=John 3');
+  const selectable = await h.page.evaluate(() => {
+    const read = ['.yr-body', '.yr-body .yr-t', '.yr-h', '.yr-credit'];
+    const bad = [];
+    for (const sel of read) {
+      const el = document.querySelector(sel);
+      if (!el) { bad.push(`${sel}: missing`); continue; }
+      const cs = getComputedStyle(el);
+      const v = cs.webkitUserSelect || cs.userSelect;
+      if (v === 'none') bad.push(`${sel}: ${v}`);
+      if (cs.webkitTouchCallout === 'none') bad.push(`${sel}: -webkit-touch-callout none`);
+    }
+    // and a real range selection inside a verse must produce text
+    const t = document.querySelector('[data-k="3016"] .yr-t');
+    const r = document.createRange(); r.selectNodeContents(t);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    const got = s.toString().trim();
+    s.removeAllRanges();
+    return { bad, got: got.slice(0, 40) };
+  });
+  ok(selectable.bad.length === 0 && selectable.got.length > 10, 'copy: every reading container is selectable (no user-select:none, no -webkit-touch-callout:none)', { bad: selectable.bad.join('; '), got: selectable.got });
+  // 9. a tap on the verse ITSELF selects it (not only on the number), and the action bar offers Copy / Share
+  await h.page.locator('[data-k="3016"] .yr-t').click();
+  const bar = await h.page.evaluate(() => ({
+    selected: document.querySelectorAll('.is-sel').length,
+    acts: [...document.querySelectorAll('.yr-selbar [data-act]')].map((b) => b.dataset.act),
+    padded: getComputedStyle(document.querySelector('.yr-foot')).paddingBottom,
+  }));
+  ok(bar.selected === 1 && bar.acts.includes('copySel') && bar.acts.includes('shareSel') && parseFloat(bar.padded) > 40,
+    'copy: a tap on the verse text selects it; the bar carries Copy and Share and makes room for itself', { acts: bar.acts.join(','), padded: bar.padded });
+  // 10. a second tap on a later verse EXTENDS the run; Escape clears it
+  await h.page.locator('[data-k="3018"] .yr-t').click();
+  const extended = await h.page.evaluate(() => document.querySelectorAll('.is-sel').length);
+  await h.page.keyboard.press('Escape');
+  const cleared = await h.page.evaluate(() => ({ n: document.querySelectorAll('.is-sel').length, barHidden: document.querySelector('.yr-selbar').hidden }));
+  ok(extended === 3 && cleared.n === 0 && cleared.barHidden, 'copy: a second tap extends the run, Escape clears it', { extended, after: cleared.n });
+  // 11. "Continue in Yahweh's Words" points at this chapter in the app, with a route Words answers to
+  const words = await h.page.evaluate(() => document.querySelector('.yr-words-a')?.getAttribute('href'));
+  ok(words === 'https://yahwehword.com/#/john/3?v=bsb-yhwh', 'copy: the chapter links on to Yahweh’s Words at the same chapter', { words });
   await h.ctx.close();
 }
 
@@ -523,7 +567,7 @@ async function editions() {
   await h.page.evaluate(() => scrollBy(0, -80));
   const before = await h.page.evaluate(() => { const bar = document.querySelector('.yr-bar').getBoundingClientRect().height; return [...document.querySelectorAll('.yr-v')].find((e) => e.getBoundingClientRect().bottom > bar + 4)?.dataset.k; });
   const labels = [];
-  for (const [id, label] of [['kjv', 'KJV'], ['web-yhwh', 'WEB'], ['asv-yhwh', 'ASV (Yahweh)'], ['rst-yhwh', 'СП (Яхве)'], ['cuvs-yhwh', '和合本雅伟版'], ['cuvs-yhwh-tr', '和合本雅偉版'], ['bsb-yhwh', 'BSB (Yahweh)']]) {
+  for (const [id, label] of [['web-yhwh', 'WEB'], ['rst-yhwh', 'СП (Яхве)'], ['cuvs-yhwh', '和合本雅伟版'], ['cuvs-yhwh-tr', '和合本雅偉版'], ['bsb-yhwh', 'BSB (Yahweh)']]) {
     await h.page.locator('.yr-pill[data-act="edition"]').click();
     await h.page.locator(`.yr-sheet [data-id="${id}"]`).click(); await h.page.waitForTimeout(350);
     const g = await h.page.evaluate(() => { const bar = document.querySelector('.yr-bar').getBoundingClientRect().height; return { pill: document.querySelector('.yr-pill span').textContent, top: [...document.querySelectorAll('.yr-v')].find((e) => e.getBoundingClientRect().bottom > bar + 4)?.dataset.k, lang: document.querySelector('.yr-v').lang, title: document.querySelector('.yr-title').textContent }; });
@@ -533,13 +577,13 @@ async function editions() {
   const final = await h.page.locator('.yr-v .yr-t').nth(19).innerText();
   ok(final === bsb, 'editions: back to BSB (Yahweh) the text is exactly what it was');
   // remembered across a reload
-  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="kjv"]').click(); await h.page.waitForTimeout(300);
+  await h.page.locator('.yr-pill[data-act="edition"]').click(); await h.page.locator('.yr-sheet [data-id="web-yhwh"]').click(); await h.page.waitForTimeout(300);
   await h.page.reload(); await ready(h.page); await h.page.waitForSelector('.yr-v');
-  ok((await h.page.locator('.yr-pill span').first().textContent()) === 'KJV', 'editions: the choice is remembered after a reload');
+  ok((await h.page.locator('.yr-pill span').first().textContent()) === 'WEB', 'editions: the choice is remembered after a reload');
   // headings follow the edition's set
   await go(h, '/reader-demo.html?view=chapter&lang=zh-Hans#ref=Genesis 15&ed=cuvs-yhwh'); const zhH = await h.page.locator('.yr-h').first().textContent();
   await go(h, '/reader-demo.html?view=chapter&lang=zh-Hant#ref=Genesis 15&ed=cuvs-yhwh-tr'); const hantH = await h.page.locator('.yr-h').first().textContent();
-  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Genesis 15&ed=kjv'); const enH = await h.page.locator('.yr-h').first().textContent();
+  await go(h, '/reader-demo.html?view=chapter&lang=en#ref=Genesis 15&ed=web-yhwh'); const enH = await h.page.locator('.yr-h').first().textContent();
   await go(h, '/reader-demo.html?view=chapter&lang=ru#ref=Genesis 15&ed=rst'); const ruH = await h.page.locator('.yr-h').first().textContent();
   ok(enH === 'God’s Covenant with Abram' && ruH === 'Завет Бога с Аврамом' && zhH.length > 1 && hantH.length > 1 && zhH !== enH, 'editions: section headings follow the edition (cuv, cuv-tr, english-classic, ru)', { zhH, hantH, enH, ruH });
   // parallel: first-time pairing, max 3, order, the main edition
@@ -549,18 +593,18 @@ async function editions() {
   const pair = await h2.page.evaluate(() => [...document.querySelector('.yr-pv').querySelectorAll('.yr-line')].map((l) => l.dataset.ed));
   ok(JSON.stringify(pair) === JSON.stringify(['bsb-yhwh', 'cuvs-yhwh']) && (await h2.page.locator('.yr-pill span').first().textContent()) === '2 editions', 'parallel: first time on, an English reader gets BSB (Yahweh) + 和合本雅伟版; the edition pill reads 2 editions (the switch beside it reads Parallel)', { pair });
   await h2.page.locator('.yr-pill[data-act="edition"]').click();
-  await h2.page.locator('.yr-sheet [data-act="toggle"][data-id="kjv"]').click();
+  await h2.page.locator('.yr-sheet [data-act="toggle"][data-id="web-yhwh"]').click();
   const full = await h2.page.locator('.yr-sheet [data-act="toggle"][aria-disabled="true"]').count();
-  await h2.page.locator('.yr-sheet [data-act="toggle"][data-id="asv-yhwh"]').click({ force: true });
+  await h2.page.locator('.yr-sheet [data-act="toggle"][data-id="rst-yhwh"]').click({ force: true });
   const stillThree = await h2.page.locator('.yr-set-row').count();
-  ok(full === 4 && stillThree === 3, 'parallel: at three editions the four other listed rows (the other Chinese script is folded away) are disabled with the reason, and a fourth is refused', { disabledRows: full, set: stillThree });
+  ok(full === 2 && stillThree === 3, 'parallel: at three editions the two other listed rows (the other Chinese script is folded away) are disabled with the reason, and a fourth is refused', { disabledRows: full, set: stillThree });
   await h2.page.locator('.yr-sheet [data-act="down"][data-id="bsb-yhwh"]').click();
   await h2.page.keyboard.press('Escape'); await h2.page.waitForTimeout(400);
   const order = await h2.page.evaluate(() => [...document.querySelector('.yr-pv').querySelectorAll('.yr-line')].map((l) => l.dataset.ed));
-  ok(JSON.stringify(order) === JSON.stringify(['cuvs-yhwh', 'bsb-yhwh', 'kjv']), 'parallel: moving the main edition down reorders the lines and changes the main edition', { order });
+  ok(JSON.stringify(order) === JSON.stringify(['cuvs-yhwh', 'bsb-yhwh', 'web-yhwh']), 'parallel: moving the main edition down reorders the lines and changes the main edition', { order });
   const g = await h2.page.evaluate(() => ({ title: document.querySelector('.yr-title').textContent, gaps: document.querySelectorAll('.yr-line.is-gap').length }));
   ok(g.title.startsWith('约翰福音'), 'parallel: the book is named in the main edition’s language', g);
-  await h2.page.evaluate(() => { location.hash = '#ref=Matthew 17&par=kjv,bsb-yhwh&m=parallel'; }); await h2.page.waitForSelector('.yr-title:has-text("Matthew 17")');
+  await h2.page.evaluate(() => { location.hash = '#ref=Matthew 17&par=web-yhwh,bsb-yhwh&m=parallel'; }); await h2.page.waitForSelector('.yr-title:has-text("Matthew 17")');
   await h2.page.waitForTimeout(300);
   const gap = await h2.page.evaluate(() => { const row = document.querySelector('[data-k="17021"]'); return { lines: row.querySelectorAll('.yr-line').length, gap: row.querySelectorAll('.yr-line.is-gap').length, txt: row.querySelector('.is-gap .yr-t')?.textContent, sr: row.querySelector('.is-gap .yr-t')?.getAttribute('aria-label') }; });
   ok(gap.lines === 2 && gap.gap === 1 && gap.txt === '—' && /not in this edition/.test(gap.sr), 'parallel: Matthew 17:21, absent from the BSB, is a dash line labelled "not in this edition", not a shifted row', gap);

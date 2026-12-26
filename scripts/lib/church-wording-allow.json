@@ -1,0 +1,20 @@
+{
+  "_about": "Hits of the church-wording audit (scripts/audit-church-wording.mjs) that are NOT rule breaks, each listed by hand with its reason. `file` is a regex on the repo-relative path, `term` the audit term id, `match` a substring the hit's string must contain. Keep `match` specific: an entry allows only the sentence it names. Add an entry only for a quotation of a verse, the covenant (not the canon), a foreign god, an edition's own name, a mention of the word itself, or code that maps the word away.",
+  "allow": [
+    { "term": "新约", "file": ".", "match": "所立的新约", "why": "Luke 22:20 / 1 Cor 11:25 (「用我血所立的新约」): a verbatim fragment of the verse" },
+    { "term": "新约", "file": ".", "match": "所立的新約", "why": "Luke 22:20 / 1 Cor 11:25, Traditional" },
+    { "term": "LORD", "file": "^src/reader/text\\.ts$", "match": "", "why": "the reader's divine-name filter (code): it turns the editions' LORD / JEHOVAH / 耶和华 into Yahweh / 雅伟" },
+    { "term": "LORD", "file": "^dist(?:-shell)?/assets/session-[^/]+\\.js$", "match": "Yahweh", "why": "the reader's divine-name filter: the code that turns the editions' LORD / JEHOVAH / 耶和华 into Yahweh / 雅伟" },
+    { "term": "Jehovah", "file": "^(?:src/reader/text\\.ts|dist(?:-shell)?/assets/session-[^/]+\\.js)$", "match": "", "why": "the same divine-name filter" },
+    { "term": "耶和华", "file": "^(?:src/reader/text\\.ts|dist(?:-shell)?/assets/session-[^/]+\\.js)$", "match": "", "why": "the same divine-name filter (耶和华 → 雅伟)" },
+    { "term": "耶和华", "file": "^data/events/all-events\\.json$", "match": "无「耶和华」", "why": "meta note that the shipped JSON carries no 耶和华: a mention of the word, and not shipped (build-events-payload drops meta)" },
+    { "term": "Jehovah", "file": "^(?:src/reader/catalogue\\.gen\\.ts|(?:public|dist(?:-shell)?)/data/reader/catalogue\\.json|dist(?:-shell)?/assets/[^/]+\\.js)$", "match": "ASV", "why": "the American Standard Version's own name and licence note, which say 'Jehovah' because that edition prints it" },
+    { "term": "trinity", "file": "^data/gallery/caption-overrides\\.json$", "match": "no Trinity vocabulary, not even to deny it", "why": "the file's own _why note naming the rule; not shipped (build-gallery-data reads only the event entries)" },
+    { "term": "deity/divinity", "file": ".", "match": "Egyptian deity", "why": "Exod 7-12: the plagues and Egypt's gods" },
+    { "term": "божество", "file": ".", "match": "египетских божеств", "why": "Exod 7-12: Egypt's gods" },
+    { "term": "божество", "file": ".", "match": "божество Аккаронское", "why": "2 Kgs 1:2: Baal-zebub, the god of Ekron" },
+    {"term": "LORD", "file": "^dist(?:-shell)?/assets/text-[^/]+\\.js$", "match": ".replace(/耶和华/g,\"雅伟\").replace(/耶和華/g,\"雅偉\")", "why": "Unchanged src/reader/text.ts divine-name filter, now extracted by Rollup because both reader and games use tokenize/tokensToHtml; this exact code maps the forbidden forms away. Source identity is tested in tests/games/builders-unchanged.test.ts."},
+    {"term": "Jehovah", "file": "^dist(?:-shell)?/assets/text-[^/]+\\.js$", "match": ".replace(/耶和华/g,\"雅伟\").replace(/耶和華/g,\"雅偉\")", "why": "Unchanged src/reader/text.ts divine-name filter, now extracted by Rollup because both reader and games use tokenize/tokensToHtml; this exact code maps the forbidden forms away. Source identity is tested in tests/games/builders-unchanged.test.ts."},
+    {"term": "耶和华", "file": "^dist(?:-shell)?/assets/text-[^/]+\\.js$", "match": ".replace(/耶和华/g,\"雅伟\").replace(/耶和華/g,\"雅偉\")", "why": "Unchanged src/reader/text.ts divine-name filter, now extracted by Rollup because both reader and games use tokenize/tokensToHtml; this exact code maps the forbidden forms away. Source identity is tested in tests/games/builders-unchanged.test.ts."}
+  ]
+}

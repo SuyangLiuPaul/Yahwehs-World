@@ -1,0 +1,1262 @@
+{
+ "date": "2026-11-23",
+ "criteria": "grid lit ≥ 95 %, ring dark ≥ 95 %, centroid ≤ 0.10 m desktop / 0.25 m phone",
+ "report": [
+  {
+   "walk": "tabernacle",
+   "tier": "desktop",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "tent door",
+     "gridRays": 25,
+     "ringRays": 20,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    }
+   ]
+  },
+  {
+   "walk": "temple",
+   "tier": "desktop",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "hekhal door",
+     "gridRays": 34,
+     "ringRays": 20,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "window S3",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S4",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S5",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S6",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 0.9,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S7",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N3",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N4",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N5",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N6",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N7",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    }
+   ]
+  },
+  {
+   "walk": "ark",
+   "tier": "desktop",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "door",
+     "gridRays": 0,
+     "ringRays": 18,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S1",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S2",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S3",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S4",
+     "gridRays": 0,
+     "ringRays": 11,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N1",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N2",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N3",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N4",
+     "gridRays": 1,
+     "ringRays": 12,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": false,
+     "verdict": "no sun"
+    }
+   ]
+  },
+  {
+   "walk": "palace",
+   "tier": "desktop",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "clerestory 1",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 2",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 3",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 4",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 5",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 6",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 7",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 8",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 9",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 10",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 11",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 12",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 13",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 14",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 15",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 16",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 17",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 18",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 19",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 20",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 21",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 22",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 23",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 24",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 25",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 26",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 27",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 28",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 29",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 30",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 31",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 32",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 33",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 34",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 35",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 36",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "throne-hall window 1",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "throne-hall window 2",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "throne-hall window 3",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    }
+   ]
+  },
+  {
+   "walk": "tabernacle",
+   "tier": "phone",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "tent door",
+     "gridRays": 25,
+     "ringRays": 20,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    }
+   ]
+  },
+  {
+   "walk": "temple",
+   "tier": "phone",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "hekhal door",
+     "gridRays": 34,
+     "ringRays": 20,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "window S3",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S4",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S5",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S6",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 0.9,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window S7",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N3",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N4",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N5",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N6",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "window N7",
+     "gridRays": 0,
+     "ringRays": 20,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    }
+   ]
+  },
+  {
+   "walk": "ark",
+   "tier": "phone",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "door",
+     "gridRays": 0,
+     "ringRays": 18,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S1",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S2",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S3",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band S4",
+     "gridRays": 0,
+     "ringRays": 11,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N1",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N2",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N3",
+     "gridRays": 0,
+     "ringRays": 12,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "light band N4",
+     "gridRays": 1,
+     "ringRays": 12,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": false,
+     "verdict": "no sun"
+    }
+   ]
+  },
+  {
+   "walk": "palace",
+   "tier": "phone",
+   "shafts": 0,
+   "openings": [
+    {
+     "name": "clerestory 1",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 2",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 3",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 4",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 5",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 6",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 7",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 8",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 9",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 10",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 11",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 12",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 13",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 14",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 15",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 16",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 17",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 18",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 19",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 20",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 21",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 22",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 23",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 24",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 25",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 26",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 27",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 28",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 29",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 30",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 31",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 32",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 33",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 34",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 35",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "clerestory 36",
+     "gridRays": 0,
+     "ringRays": 17,
+     "litShare": null,
+     "darkShare": 1,
+     "centroidErr": null,
+     "sunEnters": false,
+     "verdict": "no sun"
+    },
+    {
+     "name": "throne-hall window 1",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "throne-hall window 2",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    },
+    {
+     "name": "throne-hall window 3",
+     "gridRays": 9,
+     "ringRays": 18,
+     "litShare": 1,
+     "darkShare": 1,
+     "centroidErr": 0,
+     "sunEnters": true,
+     "verdict": "pass"
+    }
+   ]
+  }
+ ]
+}

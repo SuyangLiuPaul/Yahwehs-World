@@ -11,14 +11,117 @@ html[data-surface="gallery"] {
   --r-1: 4px;
   --r-2: 10px;
   --r-3: 18px;
-  --hero-scrim: linear-gradient(180deg, transparent 0%, #0a1e36b3 34%, #0a1e36e6 100%);
+  /* The band the phone hero's words sit in. It stays dark in every surface: those words are over a PICTURE, and the
+     picture does not change colour because the page did. */
+  /* The copy starts after 88px of padding: at that point even white picture pixels must be dark enough for small text. */
+  --hero-scrim: linear-gradient(180deg, transparent 0px, #0a1e36e6 88px, #0a1e36f2 100%);
   --tabbar-h: calc(49px + var(--safe-bottom));
   scroll-padding-top: 72px;
+  /* what used to be written as literals in the rules below, so a surface can move them */
+  --on-gold: #1a1405;        /* text on a gold fill */
+  --plate-mat: #0e2b4b;      /* the matte a picture sits on before and behind it */
+  --plate-mat-hi: #26435f;   /* the centre of the "nothing here yet" plate */
+  --sk-wash: #c6d8ec17;      /* skeleton fill */
+  --sk-shine: #f8d66d29;     /* the pass of light over a skeleton */
+  --field: #0000001a;        /* the search field's inset */
+
+  /* ── redesign 2026-11 (docs/design/world-redesign-spec-2026-11-20.md section 3). Values change and tokens are added here, in the
+     gallery scope only: src/tokens.css is shared with the hidden globe surface and stays as it is. No token is renamed or removed. ── */
+  /* colour: Dark. --ink-3 and --ink-4 come up so captions on a raised row (4.34) and placeholders (3.36, 2.68) reach 4.5:1 */
+  --ink-3: #9fb7cf;
+  --ink-4: #7f9bb8;
+  --gold-text: #f0be49;      /* gold AS TEXT: kickers, pressed chips, links. --gold stays the fill of the one primary button */
+  --edge: #5580b0;           /* the outline of every control: 3:1 against its ground (--line is 1.76 and is for dividers only) */
+  --plate-edge: #335a87;     /* the hairline round a picture: visible against a night sky, decorative */
+  /* shape: a capsule is for buttons, chips and segmented controls only; tiles, fields and plates use --r-2 */
+  --r-pill: 999px;
+  /* type: only the top of the scale moves. --fs-800 is the desktop hero title; below 1024 it is the step below it. */
+  --fs-600: 1.5rem;
+  --fs-700: 2rem;
+  --fs-800: var(--fs-700);
+  --lh-display: 1.15;        /* every Spectral heading (Latin and Cyrillic); CJK takes 1.3 below */
+  /* space */
+  --sp-8: 64px;
+  --gutter: 16px;            /* replaces the literals 16 / 24 / 28 in home.css and scenes-page.css */
+  --section: 32px;           /* replaces the literals 26 / 34 */
+  --row: 52px;               /* a control row: a 44 px button and 4 px above and below */
+  --card-gap-x: var(--sp-5); /* card grid gap, 24 x 12 on a phone */
+  --card-gap-y: var(--sp-3);
+  /* elevation: --e-0 the edge, --e-1 a print lying on the page (Light and Paper only), --e-2 menus and toasts, --e-3 sheets and the palette */
+  --e-0: 0 0 0 1px var(--plate-edge);
+  --e-1: none;
+  --e-2: 0 8px 28px #00000066;
+  --e-3: 0 16px 48px #00000080;
+}
+html[data-surface="gallery"][lang^="zh"] { --lh-display: 1.3; }
+@media (min-width: 768px) {
+  html[data-surface="gallery"] { --gutter: 24px; --section: 48px; --card-gap-x: var(--sp-6); --card-gap-y: var(--sp-5); }
+}
+@media (min-width: 1024px) { html[data-surface="gallery"] { --fs-800: 2.75rem; } }
+@media (min-width: 1100px) { html[data-surface="gallery"] { --gutter: 32px; } }
+/* Increased contrast on the dark ground. tokens.css raises --ink-3 / --ink-4 / --line on :root; the new gallery-scope values above would
+   win over it, so the step up is repeated here, one step above the new defaults, plus --edge. */
+@media (prefers-contrast: more) {
+  html[data-surface="gallery"] { --ink-3: #b3c7dc; --ink-4: #8fa9c4; --line: #4a79a8; --line-gold: #f0be49b3; --edge: #7f9bb8; }
 }
 
-/* ── paper: the reader module paints the reading surfaces itself (data-theme on its root: dark, light, paper, or the
-   system's); html[data-read] only mirrors the choice for the pages' own chrome. The home page and the gallery stay dark
-   because the plates were drawn to sit on dark. */
+/* ── THE READING SURFACE, on every page ──────────────────────────────────
+   html[data-surf] is the RESOLVED surface (src/gallery/chrome.ts writes it, and the first-paint script in
+   scripts/lib/vite-gallery-surface.mjs writes it before anything is drawn, so a reader in Paper never sees a frame of
+   navy). The reader module paints its own column from .yr[data-theme]; these are the same two palettes, so the page
+   and the chapter inside it are one surface and not a light frame around a dark hole.
+
+   A picture is never recoloured. On the light grounds the plate's matte becomes a neutral tint of the ground and its
+   hairline comes up a step, which is what a print frame does: it separates the picture from the paper. */
+html[data-surface="gallery"][data-surf="light"] {
+  --sea: #e4e9f0; --navy: #eceff4; --ground: #f8f9fb; --surface: #ffffff; --surface-hi: #eceff4;
+  --ink: #15212f; --ink-2: #34455a; --ink-3: #55657a; --ink-4: #627082;
+  --gold: #8a5d0c; --gold-bright: #6f4a07; --gold-dim: #7c5409; --gold-text: #8a5d0c;
+  --line: #d3d9e2; --line-gold: #8a5d0c59; --edge: #7e8da2; --plate-edge: #b9c2cf;
+  --panel: linear-gradient(180deg, #ffffff, #f6f8fb);
+  --gold-wash: #8a5d0c14; --tab-hover: #eaeff5;
+  --shadow: 0 12px 40px #1a2a4024;
+  --e-1: 0 1px 2px #1a2a4014, 0 6px 18px #1a2a4012; --e-2: 0 8px 28px #1a2a4022; --e-3: 0 16px 48px #1a2a4030;
+  --scrim: linear-gradient(180deg, #f8f9fbf2 0%, #f8f9fbb8 62%, transparent 100%);
+  --scrim-bottom: linear-gradient(180deg, transparent, #f8f9fbed 34%);
+  --on-gold: #fffaf0;
+  --plate-mat: #e7ebf1; --plate-mat-hi: #d7dde6;
+  --sk-wash: #15212f12; --sk-shine: #15212f14;
+  --field: #15212f05;
+  color-scheme: light;
+}
+html[data-surface="gallery"][data-surf="paper"] {
+  --sea: #ece4d2; --navy: #ece4d2; --ground: #f4efe4; --surface: #fbf8f1; --surface-hi: #ece4d2;
+  --ink: #1e2a3a; --ink-2: #3a4a5e; --ink-3: #4d5d72; --ink-4: #6b6250;
+  --gold: #86590a; --gold-bright: #6b4607; --gold-dim: #7a5209; --gold-text: #86590a;
+  --line: #d8cfba; --line-gold: #86590a59; --edge: #8d8166; --plate-edge: #c3b89f;
+  --panel: linear-gradient(180deg, #fbf8f1, #f4efe4);
+  --gold-wash: #86590a14; --tab-hover: #ebe3d2;
+  --shadow: 0 12px 40px #3a2e1a2a;
+  --e-1: 0 1px 2px #3a2e1a16, 0 6px 18px #3a2e1a14; --e-2: 0 8px 28px #3a2e1a26; --e-3: 0 16px 48px #3a2e1a36;
+  --scrim: linear-gradient(180deg, #f4efe4f2 0%, #f4efe4b8 62%, transparent 100%);
+  --scrim-bottom: linear-gradient(180deg, transparent, #f4efe4ed 34%);
+  --on-gold: #fffaf0;
+  --plate-mat: #e8e0d0; --plate-mat-hi: #dcd2bd;
+  --sk-wash: #1e2a3a12; --sk-shine: #1e2a3a14;
+  --field: #1e2a3a0a;
+  color-scheme: light;
+}
+/* Increased contrast on the light grounds: the same step up the dark ground already gets (tokens.css). */
+@media (prefers-contrast: more) {
+  html[data-surface="gallery"][data-surf="light"], html[data-surface="gallery"][data-surf="paper"] {
+    --ink-3: #3c4c60; --ink-4: #55657a; --line: #93a0b0; --edge: #55657a;
+  }
+}
+/* A page of this surface, whatever the page's own stylesheet wrote for the dark one. */
+html[data-surface="gallery"][data-surf="light"] body,
+html[data-surface="gallery"][data-surf="paper"] body { background: var(--ground); color: var(--ink); }
+/* The one place a gold fill carries text: it needs ink that works on both golds. */
+html[data-surface="gallery"] .gx-btn.primary { color: var(--on-gold); }
+/* The reading column's own root keeps the reader module's palette; it must not inherit the page's. */
+html[data-surface="gallery"] .yr { background: var(--yr-ground); --yr-edge: var(--edge); }
+/* parallel line: the edition tag ends 8 px inside the row, so on the highlighted verse it is not flush with (and read as cut by) the row's edge */
+html[data-surface="gallery"] .yr-pv { padding-inline-end: .5rem; }
 
 /* ── the bar ─────────────────────────────────────────────────────────── */
 html[data-surface="gallery"] .sitenav {
@@ -40,7 +143,7 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"] { color: var(--
 html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 1px; background: var(--gold);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   html[data-surface="gallery"] .sitenav a.tab:hover { color: var(--ink); background: none; border: 0; }
 }
 
@@ -48,14 +151,14 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
 .gx-search {
   pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: var(--sp-2);
   width: clamp(220px, 24vw, 300px); min-height: 38px; padding: 0 var(--sp-3);
-  border: 1px solid var(--line); border-radius: var(--r-2); background: #0000001a;
+  border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--field);
   color: var(--ink-3); font: var(--fs-300)/1 var(--ui); text-align: left; cursor: pointer;
   transition: border-color .16s, color .16s;
 }
 .gx-search .gx-i { flex: none; width: 18px; height: 18px; }
 .gx-search .gx-search-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gx-search kbd { margin-left: auto; font: 500 var(--fs-100) var(--mono); border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 5px; color: var(--ink-3); }
-@media (hover: hover) { .gx-search:hover { border-color: var(--line-gold); color: var(--ink-2); } }
+@media (hover: hover) and (pointer: fine) { .gx-search:hover { border-color: var(--line-gold); color: var(--ink-2); } }
 .gx-search:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* ── the tab bar (phone): three tabs ─────────────────────────────────── */
@@ -69,6 +172,14 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
   .gx-search .gx-search-t, .gx-search kbd { display: none; }
   .gx-search .gx-i { width: 22px; height: 22px; }
   html[data-surface="gallery"] .sitenav .brand .pg { font-size: var(--fs-100); }
+  /* At 200% text on a 320 px phone the wordmark, the search button and the globe no longer fit one row and the bar made the whole page 382 px wide.
+     The brand is the one flexible item: it may shrink and its words wrap (a long word breaks), the two 44 px buttons keep their size. */
+  html[data-surface="gallery"] .sitenav .brand { flex: 0 1 auto; min-width: 0; }
+  html[data-surface="gallery"] .sitenav .brand-words { min-width: 0; }
+  html[data-surface="gallery"] .sitenav .brand .wm, html[data-surface="gallery"] .sitenav .brand .pg { overflow-wrap: anywhere; }
+  html[data-surface="gallery"] .sitenav .spacer { min-width: 0; }
+  html[data-surface="gallery"] .sitenav > * { min-width: 0; }
+  html[data-surface="gallery"] .sitenav .gx-search, html[data-surface="gallery"] .sitenav .lang-menu { flex: none; }
 }
 
 /* between a phone and a wide desktop the bar is crowded (four languages, three tabs): the field collapses to its icon and the
@@ -81,70 +192,124 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
   html[data-surface="gallery"] .sitenav ol { overflow: visible; }
 }
 
+/* ── the language control: one globe, four readings ──────────────────────
+   Four 24x26 px buttons (EN | 简 | 繁 | РУ) used to live here: the smallest targets on a four-language site, with no
+   spacing between them (P1-1). One 44 px button and a menu whose rows name each reading in its own language. */
+.lang-menu { position: relative; flex: none; pointer-events: auto; }
+.lang-btn { color: var(--ink-2); }
+.lang-btn[aria-expanded="true"] { color: var(--gold-bright); background: var(--gold-wash); }
+.lang-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 42;
+  min-width: 190px; display: grid; gap: 2px; padding: 6px;
+  background: var(--panel), var(--ground); border: 1px solid var(--line-gold);
+  border-radius: var(--r-2); box-shadow: var(--e-2);
+  transform-origin: top right;
+  opacity: 1; scale: 1;
+  transition: opacity .16s ease-out, scale .16s ease-out, display .16s allow-discrete;
+}
+.lang-pop[hidden] {
+  display: none; opacity: 0; scale: .96; pointer-events: none;
+  transition: opacity .16s ease-in, scale .16s ease-in, display .16s allow-discrete;
+}
+@starting-style { .lang-pop:not([hidden]) { opacity: 0; scale: .96; } }
+.lang-pop [role="menuitemradio"] {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; width: 100%; padding: 0 10px;
+  background: none; border: 0; border-radius: var(--r-1); color: var(--ink-2);
+  font: var(--fs-400)/1.2 var(--ui); text-align: left; cursor: pointer;
+}
+.lang-pop .lp-n { flex: 1; min-width: 0; }
+.lang-pop .lp-c { flex: none; opacity: 0; color: var(--gold-bright); }
+.lang-pop [aria-checked="true"] { color: var(--ink); font-weight: 600; background: var(--gold-wash); }
+.lang-pop [aria-checked="true"] .lp-c { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .lang-pop [role="menuitemradio"]:hover { background: var(--tab-hover); color: var(--ink); } }
+/* On a phone the bar is narrow and the menu is the width of the screen's gutter, anchored to the same corner. */
+@media (max-width: 480px) {
+  .lang-pop { position: fixed; top: calc(44px + var(--safe-top)); right: calc(var(--sp-2) + var(--safe-right)); left: auto; min-width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-pop, .lang-pop[hidden] { scale: none !important; transition-property: opacity, display !important; transition-duration: .12s !important; }
+}
+
 /* the reader keeps its own plates; its globe chip points at a page this release does not have */
 html[data-surface="gallery"] .bb-globe-chip { display: none !important; }
 
 /* ── type ────────────────────────────────────────────────────────────── */
-.gx-kicker { font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--gold-dim); }
+.gx-kicker { font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--gold-text); }
 html[lang^="zh"] .gx-kicker { text-transform: none; letter-spacing: var(--tr-cjk); }
 .gx-mono { font-family: var(--mono); font-size: var(--fs-200); color: var(--ink-3); letter-spacing: .02em; }
-.gx-h2 { margin: 0; font: 600 var(--fs-600)/1.25 var(--display); color: var(--ink); }
-.gx-h3 { margin: 0; font: 600 var(--fs-500)/1.3 var(--display); color: var(--ink); }
+.gx-h2 { margin: 0; font: 600 var(--fs-600)/var(--lh-display) var(--display); color: var(--ink); }
+.gx-h3 { margin: 0; font: 600 var(--fs-500)/var(--lh-display) var(--display); color: var(--ink); }
 .gx-lede { margin: 0; color: var(--ink-2); font-size: var(--fs-400); line-height: 1.65; }
 
 /* ── buttons and pills ───────────────────────────────────────────────── */
 .gx-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid transparent;
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); border: 1px solid transparent;
   font: 600 var(--fs-400)/1 var(--ui); text-decoration: none; cursor: pointer; background: none; color: var(--ink);
   transition: background .16s, border-color .16s, color .16s;
 }
 .gx-btn.primary { background: var(--gold); color: #1a1405; }
-.gx-btn.quiet { border-color: var(--line); }
+.gx-btn.quiet { border-color: var(--edge); }
 .gx-btn.sm { min-height: 36px; padding: 0 14px; font-size: var(--fs-300); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .gx-btn.primary:hover { background: var(--gold-bright); }
   .gx-btn.quiet:hover { border-color: var(--line-gold); }
 }
 .gx-btn[disabled] { opacity: .5; cursor: default; }
 .gx-pill {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2);
+  border: 1px solid var(--edge); border-radius: var(--r-pill); background: none; color: var(--ink-2);
   font: var(--fs-200)/1 var(--ui); cursor: pointer; text-decoration: none; position: relative;
   transition: background .16s, border-color .16s, color .16s;
 }
 .gx-pill::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
-.gx-pill.gold, .gx-pill[aria-pressed="true"] { border-color: var(--line-gold); background: var(--gold-wash); color: var(--gold-bright); }
-@media (hover: hover) { .gx-pill:hover { border-color: var(--line-gold); color: var(--ink); } }
-.gx-iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: none; color: var(--ink-2); cursor: pointer; text-decoration: none; }
+.gx-pill.gold, .gx-pill[aria-pressed="true"] { border-color: var(--line-gold); background: var(--gold-wash); color: var(--gold-text); }
+@media (hover: hover) and (pointer: fine) { .gx-pill:hover { border-color: var(--line-gold); color: var(--ink); } }
+/* flex: none because these are TAP TARGETS. In a flex row the default flex-shrink: 1 let them be squeezed below
+   44 px by whatever text sits beside them — the picture page's reference line measured 42 px wide buttons once the
+   bundled IBM Plex Mono (a little wider than the system mono it replaced) made that line longer. A target's size is
+   not a hint the layout may negotiate away. */
+.gx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.gx-iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 0; background: none; color: var(--ink-2); cursor: pointer; text-decoration: none; }
 .gx-iconbtn svg { width: 20px; height: 20px; }
-@media (hover: hover) { .gx-iconbtn:hover { color: var(--ink); background: var(--gold-wash); } }
+@media (hover: hover) and (pointer: fine) { .gx-iconbtn:hover { color: var(--ink); background: var(--gold-wash); } }
 .gx-iconbtn[disabled], .gx-iconbtn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
 
 /* ── plates ──────────────────────────────────────────────────────────── */
-/* Always a 1 px --line edge and a 10 px radius; never any text over the picture except the home hero's band. */
+/* Always a 1 px --plate-edge hairline and a 10 px radius (--r-2: NOT raised, the small emblem some square pictures carry in a corner must not be cropped
+   any further); on Light and Paper the plate also lies on the page (--e-1). Never any text over the picture except the home hero's band. */
 .gx-plate {
   position: relative; display: block; width: 100%; padding: 0; margin: 0; overflow: hidden;
-  border: 1px solid var(--line); border-radius: var(--r-2); aspect-ratio: 16 / 9;
-  background: #0e2b4b; color: inherit; font: inherit; text-align: left;
+  border: 1px solid var(--plate-edge); border-radius: var(--r-2); aspect-ratio: 16 / 9; box-shadow: var(--e-1);
+  background: var(--plate-mat); color: inherit; font: inherit; text-align: left;
 }
 .gx-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .22s ease-out; }
 .gx-plate.is-loaded img { opacity: 1; }
 /* a picture that is not served (held by the gate, or excluded): the plain plate and a line of words as HTML */
-.gx-plate.is-pending { background: radial-gradient(ellipse at 50% 42%, #26435f, #0e2b4b 70%); }
+.gx-plate.is-pending { background: radial-gradient(ellipse at 50% 42%, var(--plate-mat-hi), var(--plate-mat) 70%); }
 .gx-plate .gx-pending {
   position: absolute; inset: 0; display: grid; place-content: center; padding: var(--sp-3); text-align: center;
   color: var(--ink-2); font: var(--fs-200)/1.4 var(--ui); letter-spacing: var(--tr-cjk);
 }
-.gx-plate.is-failed::after {
-  content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #26435f, #0e2b4b 70%);
+/* A thumbnail plate that failed has nothing to show: the plain plate. A FULL plate that failed keeps its thumbnail
+   (its own background, src/gallery/media.ts) and says so in a line under it, .gx-plate-note: never over the picture. */
+.gx-plate.is-failed:not(.has-thumb)::after {
+  content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, var(--plate-mat-hi), var(--plate-mat) 70%);
 }
+.gx-plate.is-failed img { display: none; }
+.gx-plate-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) calc(var(--sp-4) + var(--safe-right)) var(--sp-1) calc(var(--sp-4) + var(--safe-left));
+  color: var(--ink-3); font: var(--fs-200)/1.45 var(--ui);
+}
+.gx-plate-note > span { flex: 1 1 14rem; min-width: 0; }
+@media (min-width: 768px) { .gx-plate-note { padding-inline: 0; } }
 
 /* ── skeletons: the shape of what is coming, never a spinner ───────── */
-.gx-sk { display: block; position: relative; overflow: hidden; background: #c6d8ec17; border-radius: var(--r-1); }
+.gx-sk { display: block; position: relative; overflow: hidden; background: var(--sk-wash); border-radius: var(--r-1); }
 .gx-sk::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(105deg, transparent 30%, #f8d66d29 50%, transparent 70%);
+  background: linear-gradient(105deg, transparent 30%, var(--sk-shine) 50%, transparent 70%);
   animation: gx-shimmer 2.2s ease-in-out infinite;
 }
 @keyframes gx-shimmer { to { transform: translateX(100%); } }
@@ -159,7 +324,7 @@ html[lang^="zh"] .gx-kicker { text-transform: none; letter-spacing: var(--tr-cjk
 /* ── sheets: a bottom sheet on a phone, a popover under the bar on wider screens ─── */
 dialog.gx-sheet {
   box-sizing: border-box; padding: 10px calc(16px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(16px + var(--safe-left)); border: 0;
-  color: var(--ink); background: var(--panel), var(--ground); box-shadow: var(--shadow);
+  color: var(--ink); background: var(--panel), var(--ground); box-shadow: var(--e-3);
   margin: auto 0 0 0; width: 100%; max-width: none; max-height: 78dvh; overflow: auto; overscroll-behavior: contain;
   border-radius: var(--r-3) var(--r-3) 0 0;
   opacity: 1; translate: 0 0;
@@ -181,7 +346,7 @@ dialog.gx-sheet:not([open])::backdrop { opacity: 0; }
 .gx-grab { width: 36px; height: 4px; border-radius: 2px; background: var(--ink-4); margin: 0 auto 12px; }
 @media (min-width: 768px) { .gx-grab { display: none; } }
 .gx-sheet-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-.gx-sheet-head h2 { flex: 1; margin: 0; font: 600 var(--fs-500)/1.3 var(--display); }
+.gx-sheet-head h2 { flex: 1; margin: 0; font: 600 var(--fs-500)/var(--lh-display) var(--display); }
 .gx-group { margin: var(--sp-3) 0 var(--sp-1); font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--ink-3); }
 html[lang^="zh"] .gx-group { text-transform: none; letter-spacing: var(--tr-cjk); }
 .gx-opt {
@@ -193,12 +358,12 @@ html[lang^="zh"] .gx-group { text-transform: none; letter-spacing: var(--tr-cjk)
 .gx-opt .chk { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--ink-4); }
 .gx-opt[aria-checked="true"] .chk { background: var(--gold); border-color: var(--gold); box-shadow: inset 0 0 0 4px var(--ground); }
 .gx-opt .lic { font: 500 var(--fs-100) var(--mono); letter-spacing: .08em; color: var(--ink-3); text-transform: uppercase; border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 5px; }
-@media (hover: hover) { .gx-opt:hover .n { color: var(--gold-bright); } }
+@media (hover: hover) and (pointer: fine) { .gx-opt:hover .n { color: var(--gold-bright); } }
 
 /* a quiet confirmation (copied, link copied) */
 .gx-toast {
   position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 24px); z-index: 90; translate: -50% 8px; opacity: 0; pointer-events: none;
-  max-width: min(92vw, 420px); padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px;
+  max-width: min(92vw, 420px); padding: 9px 16px; border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--e-2);
   background: var(--panel), var(--ground); color: var(--ink); font-size: var(--fs-200); text-align: center;
   transition: opacity .22s, translate .22s;
 }
@@ -207,7 +372,8 @@ html[lang^="zh"] .gx-group { text-transform: none; letter-spacing: var(--tr-cjk)
 
 /* ── the search palette ──────────────────────────────────────────────── */
 dialog.gx-sheet.gx-pal { padding-top: 12px; }
-.gx-pal-field { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-3); border: 1px solid var(--line-gold); border-radius: var(--r-2); background: #0000001f; }
+.gx-pal-field { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-3); border: 1px solid var(--edge); border-radius: var(--r-2); background: var(--field); }
+.gx-pal-field:focus-within { border-color: var(--gold-text); }
 .gx-pal-field svg { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
 .gx-pal-field input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: none; color: var(--ink); font: var(--fs-500)/1 var(--ui); }
 .gx-pal-field input::placeholder { color: var(--ink-4); }
@@ -215,7 +381,7 @@ dialog.gx-sheet.gx-pal { padding-top: 12px; }
 .gx-pal-list li { margin: 0; }
 .gx-pal-row { display: grid; grid-template-columns: 72px 1fr; gap: var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-1); border-radius: var(--r-2); text-decoration: none; color: inherit; min-height: 56px; }
 .gx-pal-row[aria-selected="true"] { background: var(--gold-wash); }
-@media (hover: hover) { .gx-pal-row:hover { background: var(--gold-wash); } }
+@media (hover: hover) and (pointer: fine) { .gx-pal-row:hover { background: var(--gold-wash); } }
 .gx-pal-row .gx-plate { border-radius: var(--r-1); }
 .gx-pal-row .t { display: block; font: 600 var(--fs-300)/1.3 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gx-pal-row .r { display: block; font: var(--fs-100)/1.4 var(--mono); color: var(--ink-3); }
@@ -226,8 +392,8 @@ dialog.gx-sheet.gx-pal { padding-top: 12px; }
 .gx-update {
   position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: calc(var(--tabbar-h) + 16px); z-index: 91;
   display: flex; align-items: center; gap: var(--sp-2); max-width: min(94vw, 460px); padding: 6px 6px 6px 16px;
-  border: 1px solid var(--line-gold); border-radius: 999px; background: var(--panel), var(--ground); color: var(--ink);
-  box-shadow: var(--shadow); font-size: var(--fs-200); line-height: 1.35;
+  border: 1px solid var(--line-gold); border-radius: var(--r-pill); background: var(--panel), var(--ground); color: var(--ink);
+  box-shadow: var(--e-2); font-size: var(--fs-200); line-height: 1.35;
   animation: gx-update-in .22s ease-out;
 }
 .gx-update .u-t { flex: 1; min-width: 0; }
@@ -248,3 +414,15 @@ dialog.gx-sheet.gx-pal { padding-top: 12px; }
    with the safe-area insets (tokens.css), which is what keeps them clear of the status bar and the home indicator. */
 html[data-display="standalone"] { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
 html[data-display="standalone"] #hm-install { display: none; }
+
+/* Touch scrolling keeps the bars opaque; blur is reserved for desktop pointers. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  html[data-surface="gallery"] .sitenav, html[data-surface="gallery"] .tabbar {
+    background: var(--ground);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+
+/* Links inside a sheet (licences, credits): the page's own ink with a quiet underline, not the browser's blue and purple. */
+.gx-lic a, .gx-credit a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); overflow-wrap: anywhere; }
+.gx-lic a:hover, .gx-credit a:hover { text-decoration-color: currentColor; }

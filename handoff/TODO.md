@@ -26,23 +26,23 @@ python3 tools/scenes/gate_check.py video --all --summary
   - Flow 的「生成」由业主亲手点；
   - 剧照过了闸门，就做慢推慢移的动态剧照。
 
-## 现状（2026-10-26 12:50）
+## 现状（2026-11-14 17:13 AEDT 实测）
 | 线 | 过闸门 | 还差 | 备注 |
 |---|---|---|---|
-| 写实剧照 | **241** / 1,443 | 1,202 | 1,169 张审过要重画，29 张缺图，4 张在等审 |
-| 方块可爱图 | **191** / 1,443 | 1,252 | 883 张没开始，367 张要重画 |
-| 视频（原有 651 段） | 0 | — | 631 段弃用，19 段待 redo，1 段保留 |
-| 动态剧照（慢推慢移） | 900 段已做 | 跟着剧照走 | — |
-| 母本（角色参考图） | 全部通过 | — | — |
-| 审查队列 | 12 份待审 | — | — |
-| 3 次不过、升级给业主 | 3 个事件 | — | `escalations/three-strikes.json` |
+| 写实剧照 | **852** / 1,443 | 591 | **已达 59.0%！** 当前 **541 张**待重画（`rework` 541；`codex-jobs/still-*.json` 共 429 个任务）、**40 张**已画好待盲审（`pending_review` 40）、**10 张**未开始（`not_started`）；`draw-loop.sh` 自动按时续画 |
+| 方块可爱图 | **1,443** / 1,443 | 0 | 全部过闸门（`complete` 1,415 + `complete_owner_accepted` 28） |
+| 视频（原有 651 段） | **1** / 1,443 | 1,442 | `pass` 1 段（对应剧照已过闸门）、631 段弃用（`retired`）、19 段待 redo（`redo_pending`）、792 段未开始 |
+| 动态剧照（慢推慢移） | **852 段**在盘 | 跟着剧照走 | 全部 852 张过闸门剧照已配齐（`skipped_still_not_pass 591`） |
+| 母本（角色/地点参考图） | **91** / 91 通过 | 0 | 角色 66 + 地点 25（`sync_reviews anchor: pass=91, rework=0, escalated_3_strikes=0`） |
+| 审查队列 | **42 份待审** | — | `review-queue/*.json` 当前剩余 42 份待交叉盲审；T7 磁盘剩余 **42 GiB**（98% 已用） |
+| 3D 实尺漫游与按经建形 | **全部完工过检** | 0 | **8 座实尺 3D 漫游**（摩西会幕 `/tabernacle.html`、所罗门圣殿 `/temple.html`、所罗门王宫 `/palace.html`、以西结书圣殿 `/ezekiel.html`、尼希米圣城城墙与十门 `/nehemiah.html`、希律圣殿 `/herod.html`、新耶路撒冷 `/new-jerusalem.html`、挪亚方舟 `/ark.html`）+ **31 件按经建形交互 3D 结构**（本轮新增尼希米重修的耶路撒冷城墙、以利亚迦密山十二石坛、书念妇人墙上小楼、书珊城王宫御园院子、五旬节楼房、保罗亚历山大运粮船、启示录第一章七个金灯台、启示录第四章天上宝座；经文尺寸视窗 + 全景页 `/plan.html`）全部通过 `tsc --noEmit`、`verify-shell`（126/126）、`audit-events`、穿墙导览（8 座全过）、行走物理（8 座全过）、52 组面板状态、对比度、繁简字典审计（12,922 条 0 残留）、字体子集、`test:gallery`（110/110）、`verify-gallery`（43/43，< 300 MB）、重定向（46/46）与全站生产构建 |
 
 ## 待办
 
 ### A. 图片（出图对话 + 审图对话）
-- [ ] 写实剧照：1,202 张，依次重画、审查，直到过闸门。最近的速度是每小时约 30 张，受 Gemini 每天的额度限制。
-- [ ] 方块图：先做 883 张没开始的，再做 367 张要重画的。
-- [ ] 方块图左上角的小图标是设计要求保留的，审图时不算时代错误。之前因为这个图标被判不通过的，要复审（10-25 已发给审图对话）。
+- [ ] 写实剧照：1,202 张（其中 506 张已画好并在盲审队列中，696 张已在 `codex-jobs/still-*.json` 自动出图队列中），由 `drawstill`、`drawargon`、`drawloop` 自动出图，`promote-loop.sh` 每 30 分钟自动升格并补建重画任务，`review3loop` / `reviewopus` / `reviewsonnet2` / `codex_review_loop` 自动交叉盲审，直到全部过闸门。
+- [x] 方块图：1,443 / 1,443 已全部过闸门收官。
+- [x] 方块图左上角的小图标是设计要求保留的，审图时不算时代错误。之前因为这个图标被判不通过的，要复审（已完成）。
 - [ ] 头发、旗帜问题，能局部修就不要整张重画。
 - [ ] 3 个「三次不过」的事件：业主看过后决定怎么处理。
 - [ ] Codex 出图积压 2,914 个任务，没有额度，现在停着。是否续用要业主定：Monash 的额度下个月重置，或者换一个账号。
@@ -88,6 +88,10 @@ python3 tools/scenes/gate_check.py video --all --summary
   - Copilot：`tools/scenes/copilot_claim.py` / `copilot_save.py`，由 Haiku 在 Chrome 里操作（每张新开聊天；Copilot 一张要 2 分钟以上，启示录 21-9 三次卡住）。不能定时，要手动叫起。
 - Codex 画的图不能由 Codex 审；Gemini 画的图不能由 Gemini 审。
 
+### G. 下一版：像素 3D 小游戏（业主 2026-11-24 定，1.0.0 发布后再做）
+- [ ] 挪亚的方舟 / 摩西的会幕 / 所罗门圣殿三个建造类小游戏，用像素画方式（真 3D、低分辨率渲染、整像素镜头 + 余量平移）。
+- [ ] 第一步：一周试做方舟小样；Fable 出方案给业主看；附一张写实 3D 同角度对照。
+- 参考图、技术要点、效果图里要改掉的违规处：`handoff/game-pixel-reference/README.md`。
 ### 像素游戏引擎候选：pixelcore（2026-12-12 业主说「记下」）
 - [ ] World 恢复后试：github.com/xikhar/pixelcore（MIT，2.6k★，Agent Skill + 零依赖 WebGL2 引擎）。光、影、反射、雾、辉光都由代码算出，不是画上去的，符合「材质写成代码」的规矩。适合方舟 / 会幕 / 圣殿像素游戏，不替代 three.js 3D 漫游。
 - [ ] 第一步：用 Manus 整理的会幕尺寸数据做一个会幕场景样片（灯台暖光、至圣所暗处），对照 handoff/game-pixel-reference，给业主看了再决定用不用。只看过仓库，还没装。
@@ -101,3 +105,24 @@ python3 tools/scenes/gate_check.py video --all --summary
 3. 定 Codex 还用不用。
 4. 定那 8 段旧视频怎么处理。
 5. 网站什么时候更新。
+
+### H. Owner asks 2026-11-15 → 11-25 (owner sweep, 11-25). All go in 1.0.0; "every version is the last".
+- [x] Walk cards do nothing on tap, then the load fails on the iPhone (the CSP blocked blob fetches and WebAssembly): 2d3d5bf
+- [x] A real loading screen, Cancel, and Home from inside a walk: 6438676, 513731b
+- [x] Candles crooked: the lamp spout now faces front (Exod 25:37): e2ab4fd
+- [x] Holy place / Most Holy Place black on Apple devices (WebKit premultiplied alpha): 6438676 (verified in Playwright WebKit)
+- [x] Walk it myself did nothing in the Mac app (pointer lock refused): ef2345a
+- [x] Loading screens showed grey boxes: ef2345a
+- [ ] Cancel on the "opening…" overlay does nothing; buttons need several taps; many small UX problems (11-25). WebKit tap audit in progress (world-ux worker).
+- [ ] The lighting in every walk, not only the tabernacle; the ark's stair plank is black (11-25). Full-stop audit in WebKit and Chrome, then a Fable review, then fixes.
+- [ ] People walk about, turn to the player, and speak a verse (11-25). world-walkers worker.
+- [ ] Ark full of animals, 30+ kinds, open-source CC0/CC-BY (11-25). world-ark-animals worker.
+- [ ] The three games finished in 1.0.0 (11-24/25, supersedes §G "next version"). World-games: P1 done, look spec in progress.
+- [ ] Most Holy Place wall streaks (a bake artefact); re-bake. The interior-set export lost its rooms on 11-25: debug.
+- [ ] Ark lower deck and palace throne quality (store-shot review).
+- [ ] Walks to a GTA-6 / world-class standard; use open-source models (11-22/23).
+- [ ] Before the red-team gate: run the Impeccable detector (github.com/pbakaus/impeccable, Apache-2.0) over the web UI (shell pages, gallery, walk HUD, games CSS) and fix each real AI-look finding. Owner OK 11-27. Clone it outside the repo; no global hook.
+- [ ] The red-team gate before release: Fable and Opus attack the finished build, and every finding gets a test (owner 10-29 / 11-25).
+- [ ] Store screenshots redone after all of the above.
+- [x] Gallery pictures with light rays: owner looked and is fine with them (11-24); keep.
+- [x] Size: no cap for World (11-25); the shell-dist budget is only an alarm.

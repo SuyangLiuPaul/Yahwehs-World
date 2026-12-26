@@ -1,0 +1,24 @@
+{
+  "before": {
+    "quests": 18,
+    "boxes": 18,
+    "subjectBoxes": 0,
+    "momentsWithTempleGeometry": 0
+  },
+  "after": {
+    "quests": 18,
+    "boxes": 4145,
+    "subjectBoxes": 18,
+    "momentsWithTempleGeometry": 6,
+    "counts": {
+      "storeys": 3,
+      "cherubim": 2,
+      "pillars": 2,
+      "pomegranates": 400,
+      "oxen": 12,
+      "lavers": 10,
+      "lampstands": 10,
+      "tables": 10
+    }
+  }
+}

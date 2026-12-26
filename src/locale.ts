@@ -1,4 +1,4 @@
-import { nameZh } from './config/site.ts';
+import { nameZh, productName } from './config/site.ts';
 
 // One locale for the whole site, remembered between visits.
 //
@@ -44,11 +44,38 @@ function fromSystem(): Locale {
   return 'en';
 }
 
+/** A BCP-47 tag as this site reads it. Deliberately as lenient as the reader module's own matchUiTag(): the two
+ *  used to disagree, and a link carrying `#lang=zh-TW` (or `zh_Hant`, or `ru-RU`) then switched the Bible text to
+ *  繁體 / Russian while the chrome, the title and the captions around it stayed in English (P1-3). One acceptance
+ *  rule, one answer. */
+export function localeFromTag(tag: string | null | undefined): Locale | null {
+  if (!tag) return null;
+  const parts = tag.replace(/_/g, '-').split('-');
+  const l = parts[0]!.toLowerCase();
+  if (l === 'en') return 'en';
+  if (l === 'ru') return 'ru';
+  if (l !== 'zh') return null;
+  let script: string | undefined, region: string | undefined;
+  for (const p of parts.slice(1)) {
+    if (p.length === 4) script = p.toLowerCase();
+    else if (p.length === 2 || p.length === 3) region = p.toUpperCase();
+  }
+  if (script === 'hant') return 'zh-Hant';
+  if (script === 'hans') return 'zh-Hans';
+  if (region === 'TW' || region === 'HK' || region === 'MO') return 'zh-Hant';
+  return 'zh-Hans';
+}
+
+/** The language a link carries: `#lang=` anywhere in the hash, in any spelling the reader module accepts. */
+export const langFromHash = (hash: string): Locale | null => {
+  try { return localeFromTag(new URLSearchParams(hash.replace(/^#/, '')).get('lang')); } catch { return null; }
+};
+
 function initial(): Locale {
   // A shared link can carry its language (#lang=ru): it wins for this visit and is not saved.
   try {
-    const m = /(?:^|[#&])lang=(en|zh-Hans|zh-Hant|ru)(?:&|$)/.exec(location.hash);
-    if (m) return m[1] as Locale;
+    const l = langFromHash(location.hash);
+    if (l) return l;
   } catch { /* no location (never in a browser) */ }
   try {
     const saved = localStorage.getItem(KEY);
@@ -128,11 +155,18 @@ export function hant(s: string): string {
   });
 }
 
-/** The Chinese product name for this reader: Simplified only while reading 简体, Traditional in English, Russian and 繁體
- *  (owner rule, 2026-11-04; the two spellings live in config/site.ts). */
+/** The CHINESE spelling of the name for this reader — Simplified only while reading 简体 — for a string that is Chinese
+ *  anyway. It is not the name an English or Russian page shows; `brand()` below is. (Two spellings: config/site.ts.) */
 export const brandZh = (): string => nameZh(htmlLang(current));
 
-/** Puts the product name inside a string into this reader's spelling (a bilingual <title> is authored once). */
+/** THE PRODUCT NAME IN THIS READER'S LANGUAGE: the Chinese spelling on a Chinese page, the Latin "Yahweh's World" on an
+ *  English or a Russian one. Everything a reader sees the name in goes through this one function — the bar, a <title>,
+ *  the hero, the install note, a sheet — so a page's title and the bar above it cannot disagree (P1-2) and no reader
+ *  meets the name in a script they do not read (owner, 2026-11-04). The bar's own copy of it is in the markup, in all
+ *  four readings, so that it is also right before this module exists (scripts/lib/product-name.mjs). */
+export const brand = (): string => productName(htmlLang(current));
+
+/** Puts the Chinese name inside an authored Chinese string into this reader's spelling (a <title> is authored once). */
 const withBrand = (s: string): string => s.replace(/雅[伟偉]之界/g, brandZh());
 
 /** Picks the reading, and puts Chinese into the reader's script. */
@@ -142,10 +176,12 @@ export const t = <T>(en: T, zh: T, ru?: T): T => {
   return (typeof zh === 'string' ? hant(zh) as unknown as T : zh);
 };
 
-export async function setLocale(l: Locale) {
+/** `save` false for a language that came from a link rather than from the reader pressing something: it holds for
+ *  this visit and does not overwrite what they chose last time. */
+export async function setLocale(l: Locale, save = true) {
   if (l === current) return;
   current = l;
-  try { localStorage.setItem(KEY, l); } catch { /* nothing to do */ }
+  if (save) { try { localStorage.setItem(KEY, l); } catch { /* nothing to do */ } }
   document.documentElement.lang = htmlLang(l);
   // The table has to be in hand before anything re-renders, or the first
   // paint after the switch is the wrong script.
@@ -160,8 +196,10 @@ export const onLocale = (fn: (l: Lang) => void) => { listeners.add(fn); };
  *  readings it hides two of them behind a state the reader has to discover
  *  by pressing — and 繁體 is exactly the one a 简体 reader would never think
  *  to look for. */
-export function bindSwitch(root: HTMLElement) {
+export function bindSwitch(root: HTMLElement | null) {
   document.documentElement.lang = htmlLang(current);
+  // The gallery surface has a globe menu instead (src/gallery/lang.ts); its pages still call this for the <html lang>.
+  if (!root) return;
   const mark = () => {
     root.querySelectorAll<HTMLButtonElement>('[data-locale]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.locale === current));
@@ -214,14 +252,26 @@ const narrow = typeof matchMedia === 'function'
   ? matchMedia('(max-width: 480px)')
   : null;
 
+/** Russian for static markup that carries only [data-en]/[data-zh] (the five walk pages' gate, dialogs and bars), keyed by
+ *  the exact English text so the page's HTML need not change. An element's own data-ru always wins; a string with no entry
+ *  here shows English, never Chinese. Registered by src/walk/ru-static/*.ts before the first applyStatic. */
+const staticRu = new Map<string, string>();
+export const registerStaticRu = (m: Record<string, string>) => { for (const k in m) staticRu.set(k, m[k]!); };
+/** What is registered for one English string (read by the walk checks). */
+export const staticRuFor = (en: string): string | undefined => staticRu.get(en);
+
 /** Applies [data-en]/[data-zh] pairs anywhere in the document. */
 export function applyStatic(root: ParentNode = document) {
-  if (root === document && authoredTitle) document.title = withBrand(hant(authoredTitle));
+  // A page may write its <title> four ways, like any other string: <title data-en data-zh data-ru>. The generic
+  // [data-en] pass below then sets it, so the tab, history and anything that unfurls the title all carry ONE
+  // language instead of the bilingual "Bible · Yahweh's World | 圣经 · 雅偉之界" — which also put 圣经 (简体) next
+  // to 雅偉之界 (繁體) in one string (P1-2). A page with a plain <title> keeps the old behaviour.
+  if (root === document && authoredTitle && !document.querySelector('title[data-en]')) document.title = withBrand(hant(authoredTitle));
   const small = narrow?.matches ?? false;
   root.querySelectorAll<HTMLElement>('[data-en]').forEach((el) => {
     const en = (small && el.dataset.enNarrow) || el.dataset.en || '';
     const zh = (small && el.dataset.zhNarrow) || el.dataset.zh || en;
-    const ru = el.dataset.ru || en;
+    const ru = el.dataset.ru || staticRu.get(el.dataset.en || '') || en;
     // A canvas has no text: its words are its accessible name (its children would be read as well).
     if (el instanceof HTMLCanvasElement) el.setAttribute('aria-label', t(en, zh, ru));
     else el.textContent = t(en, zh, ru);
@@ -230,12 +280,31 @@ export function applyStatic(root: ParentNode = document) {
   // the gallery applies a nav to itself.
   const named = [...(root instanceof Element && root.matches('[data-aria-en]') ? [root as HTMLElement] : []), ...Array.from(root.querySelectorAll<HTMLElement>('[data-aria-en]'))];
   named.forEach((el) => el.setAttribute('aria-label', t(el.dataset.ariaEn || '', el.dataset.ariaZh || el.dataset.ariaEn || '', el.dataset.ariaRu || el.dataset.ariaEn || '')));
-  // The wordmark: the product name in the page language's spelling (Simplified only for 简体), set here so it is never a literal.
-  root.querySelectorAll<HTMLElement>('[data-brand]').forEach((el) => { el.textContent = brandZh(); });
+  // THE WORDMARK. The lockup in the markup carries all four readings and html[lang] shows one of them in CSS
+  // (scripts/lib/product-name.mjs, the .tri rules inline in every head), so the name is right in the FIRST paint and
+  // nothing here may touch it — writing it from a module is what gave an English reader a frame of the Chinese name.
+  // A page written before the lockup existed carries a bare [data-brand] with no readings; that one still gets the
+  // name for this language written in, which is `brand()` — the Latin wordmark on an English or Russian page.
+  root.querySelectorAll<HTMLElement>('[data-brand]').forEach((el) => {
+    if (!el.firstElementChild) el.textContent = brand();
+  });
   // Chinese written straight into an element rather than paired with an English original.
   root.querySelectorAll<HTMLElement>('[data-zh-text]').forEach((el) => {
     el.textContent = withBrand(hant(el.dataset.zhText ?? ''));
   });
+}
+
+// A `#lang=` that arrives AFTER the page is up — a shared link pasted into the address bar of an open tab, a
+// reader link from another page, Back onto an entry whose hash carried one — used to reach only whatever module
+// parsed the hash for itself. On the Bible page that was the reader: the verses changed language and the bar, the
+// title, the captions and the footer did not. The language of a page is one thing, so it is read in one place.
+if (typeof window !== 'undefined') {
+  const follow = () => {
+    const l = langFromHash(location.hash);
+    if (l && l !== current) void setLocale(l, false);
+  };
+  window.addEventListener('hashchange', follow);
+  window.addEventListener('popstate', follow);
 }
 
 // Crossing the threshold — rotating a tablet does it — has to re-render, or

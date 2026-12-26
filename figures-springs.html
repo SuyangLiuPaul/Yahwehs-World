@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Springs · figures — Yahweh's World</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <!-- A review page, not a destination: it is built (so it can be looked at
-       on dev) but it is not in the nav. It stands two copies of one figure side by side —
-       the file as it was skinned to the body alone, and the file with spring
-       bones swung by src/walk/springs.ts — playing the same clip in step, so
-       whether the cloth now MOVES LIKE CLOTH can be judged by eye, and what
-       it costs can be read off the counter.
-         ?glb=/models/springs/man.glb        the figure with spring bones
-         ?base=/models/springs/man-base.glb  the same figure without (optional)
-         ?clip=walk                          which clip to start on -->
+  <!-- Review the far and near cast meshes in step. For an older file
+       with live spring bones, pass ?glb=...&base=... to compare rigs.
+       ?clip=walk selects a starting clip. -->
   <style>
     :root { color-scheme: dark; }
     html, body { margin: 0; background: #060d16; color: #e8dcc4; font: 14px Inter, system-ui, sans-serif; }

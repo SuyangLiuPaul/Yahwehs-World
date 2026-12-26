@@ -20,11 +20,11 @@ This is deliverable 2 of 最终方案 §三. The scripture, section titles and n
 | `bible/asv-yhwh.json` | ASV 1901 (Yahweh) | 31,086 | 6,393,312 |
 | `bible/web-yhwh.json` | World English Bible (Yahweh) | 31,098 | 6,280,513 |
 | `bible/kjv.json` | KJV 1611/1769 | 31,102 | 7,604,330 |
-| `bible/jps.json` | JPS 1917 (OT only) | 23,145 | 4,894,751 |
-| `bible/brenton.json` | Brenton's English Septuagint 1851 (OT only) | 22,780 | 4,867,385 |
+| `bible/jps.json` | JPS 1917 (Hebrew Bible only) | 23,145 | 4,894,751 |
+| `bible/brenton.json` | Brenton's English Septuagint 1851 (Hebrew Bible only) | 22,780 | 4,867,385 |
 | `bible/rst.json` | Синодальный перевод 1876 (plain, public domain) | 31,102 | 9,445,478 |
 | `bible/wlc.json` | Westminster Leningrad Codex (Hebrew) | 23,142 | 7,048,527 |
-| `bible/wh.json` | Westcott–Hort Greek NT 1881 | 7,940 | 2,067,661 |
+| `bible/wh.json` | Westcott–Hort Greek Bible 1881 | 7,940 | 2,067,661 |
 | `bible/sblgnt.json` | SBL Greek New Testament 2010 (CC BY 4.0) | 7,957 | 2,680,087 |
 | `section_titles.json` | 小标题＋导语，四套（cuv、cuv-tr、english-classic、ru），每套 2,597 段 | — | 3,199,925 |
 | `versification-ru.json` | 俄文 Synodal 与英文（KJV/BSB）章节编号对照 | — | ~190 KB |
@@ -69,8 +69,8 @@ tp.ru_ref("Psalms", 23, 1)                  # 'Psalms 22:1' (the Synodal number)
 
 - `verse()` 默认返回**显示用文字**：先套神名规则，再去掉所有标记（见第 3、4 节）。只在要逐字核对时才用 `raw=True`。
   By default, `verse()` returns **display text**: it applies the divine-name rule and then strips all markup (§3, §4). Use `raw=True` only for byte-level checks.
-- 没有这一节时返回 `None`，例如旧约专用的版本，或 BSB 省掉的 16 节（`versification-ru.json` 的 `bsbOmits`）。
-  It returns `None` when the edition has no such verse, for example in an OT-only edition or for the 16 verses the BSB omits (`bsbOmits` in `versification-ru.json`).
+- 没有这一节时返回 `None`，例如希伯来圣经专用的版本，或 BSB 省掉的 16 节（`versification-ru.json` 的 `bsbOmits`）。
+  It returns `None` when the edition has no such verse, for example in an edition that has only the Hebrew Bible or for the 16 verses the BSB omits (`bsbOmits` in `versification-ru.json`).
 - 导语和小标题都从 `section_titles.json` 取：中文简体 `cuv`、繁体 `cuv-tr`、英文 `english-classic`、俄文 `ru`。英文提示词用 `english-classic` 的导语。
   Titles and notes come from `section_titles.json`: `cuv` (Simplified), `cuv-tr` (Traditional), `english-classic` (English), `ru` (Russian). English prompts use the `english-classic` notes.
 - 标题或导语有错，**不要在 globe 这边改**：退回 Words 的标题流水线（`tools/build_section_titles.py`、`docs/headings/`），改好以后重跑本包的构建脚本，SHA 会跟着变。
@@ -204,7 +204,7 @@ The globe's output appears on web pages, in images and in videos. That is a furt
 | LEB | 可以免费赠送，但每次引用都要署名，还有数量报告义务。 / Free to give away, but every quotation needs its credit line, and there are reporting duties. | 只在 app 内 / app only |
 | NET（英文） | 是业主转达的决定，不是出版方的书面授权。 / The owner relayed a decision; there is no written publisher grant. | 只在 app 内 / app only |
 | CNET / CNET-tr | 来源索引记有许可，但没有书面文件。 / The source index records permission, but there is no written document. | 只在 app 内 / app only |
-| CSB | 授权给 Raymond Suen 个人，只限一部指定作品，而且只在免费发行时有效；Words 也不许把它放上图片。 / Granted to Raymond Suen personally for one named work, valid only while distributed free; Words already bars it from images. | 只在 app 内 / app only |
+| CSB | 授权给 一位弟兄个人，只限一部指定作品，而且只在免费发行时有效；Words 也不许把它放上图片。 / Granted to one person only for one named work, valid only while distributed free; Words already bars it from images. | 只在 app 内 / app only |
 | NASB | 授权未解决，Words 里已全面隐藏。 / Licence unresolved; fully hidden in Words. | 完全不用 / not used |
 | LXX（希腊文） | 校勘本不明，授权未定（归 Peter 判断）；Words 不许上图片。 / The critical edition is unknown and the licence is undecided (Peter's call); Words bars it from images. | 完全不用 / not used |
 | 吕振中 LZZ / LZZ-tr | 只有口头许可。 / Oral permission only. | 完全不用 / not used |

@@ -1,0 +1,273 @@
+
+> yahwehsworld@1.0.0 test:games
+> node --test "tests/games/*.test.ts"
+
+✔ M4 protected paths are byte-unchanged against 06c072c (99.538375ms)
+✔ all three shipped bake manifests match the protected base byte for byte (93.077417ms)
+✔ unchanged measured builder is adapted to one opaque MRT material under its cap (99.801041ms)
+✔ S8 manualChunks function is unchanged; games cannot change the walk chunk naming policy (21.961417ms)
+✔ shared reader normalization code is byte-unchanged; the extracted text chunk exception is code only (16.729084ms)
+✖ ark: generated cards match regenerated output and edition bytes (2.309167ms)
+✖ tabernacle: generated cards match regenerated output and edition bytes (3.765208ms)
+✖ temple: generated cards match regenerated output and edition bytes (1.08025ms)
+✖ missing, ambiguous and overlapping Take matches fail the build (1.604916ms)
+✔ ark: card wording and every edition-specific range (23.7085ms)
+✔ tabernacle: card wording and every edition-specific range (10.402667ms)
+✔ temple: card wording and every edition-specific range (4.8585ms)
+✖ Q1 only allows the exact reviewed edition and ref, never neighbouring verses or editions (0.2355ms)
+✔ all game UI, quest strings and Learn notes follow church wording and S5 (72.681542ms)
+✔ S5 catches every forbidden typology spelling, including Russian inflections (0.100583ms)
+✔ ark: encoded stages validate; the correct choice of every quest passes and the save replays (1.640084ms)
+✔ ark/bsb-yhwh: tapping every take on the cards, in card order, solves each quest (0.713542ms)
+✔ ark/cuvs-yhwh: tapping every take on the cards, in card order, solves each quest (0.241084ms)
+✔ ark/cuvs-yhwh-tr: tapping every take on the cards, in card order, solves each quest (0.182584ms)
+✔ ark/rst-yhwh: tapping every take on the cards, in card order, solves each quest (0.160792ms)
+✔ ark: each stage ends on its named moment, text-only final card is byte-exact (0.129375ms)
+✔ tabernacle: encoded stages validate; the correct choice of every quest passes and the save replays (0.93725ms)
+✔ tabernacle/bsb-yhwh: tapping every take on the cards, in card order, solves each quest (0.294125ms)
+✔ tabernacle/cuvs-yhwh: tapping every take on the cards, in card order, solves each quest (0.19825ms)
+✔ tabernacle/cuvs-yhwh-tr: tapping every take on the cards, in card order, solves each quest (0.207375ms)
+✔ tabernacle/rst-yhwh: tapping every take on the cards, in card order, solves each quest (0.174458ms)
+✔ tabernacle: each stage ends on its named moment, text-only final card is byte-exact (0.065417ms)
+✔ temple: encoded stages validate; the correct choice of every quest passes and the save replays (0.317542ms)
+✔ temple/bsb-yhwh: tapping every take on the cards, in card order, solves each quest (0.252917ms)
+✔ temple/cuvs-yhwh: tapping every take on the cards, in card order, solves each quest (0.229292ms)
+✔ temple/cuvs-yhwh-tr: tapping every take on the cards, in card order, solves each quest (1.557875ms)
+✔ temple/rst-yhwh: tapping every take on the cards, in card order, solves each quest (0.199ms)
+✔ temple: each stage ends on its named moment, text-only final card is byte-exact (0.045792ms)
+✖ ark: frozen schema, numeric frame, all refs exist in all editions (2.726125ms)
+✖ tabernacle: frozen schema, numeric frame, all refs exist in all editions (1.558917ms)
+✖ temple: frozen schema, numeric frame, all refs exist in all editions (5.252542ms)
+✔ all eight mechanics have a validator shape and every malformed boundary fails (2.00975ms)
+✔ every title, prompt, Learn note, interp note and take comes from CONTENT.md, with no TODO-CONTENT left (13.586542ms)
+✔ palette stays within 64 keys, five hue-shifted steps, asymmetric edges (0.808917ms)
+✔ only camera-facing faces are emitted, the sun-facing side takes ramp step 2 and the other step 1 (0.220167ms)
+✔ person is 4 cubits at near LOD, two boxes far; all animal kinds are boxes with palette keys (0.450167ms)
+✔ ambient clock requests exactly 8 Hz and stops on reduced motion, visibility and dispose (0.14075ms)
+✔ ark world: every stage builds, the household is eight, stage 4 holds the 32 animals of LOOK-SPEC §3.3, nothing sticks out of the measured hull (18.395208ms)
+✔ three game pages, table, shell entries, placeholder stills, walks and reader links agree (27.802ms)
+✔ game-only pages/assets are lazy on the web when a dist exists (22.62975ms)
+✔ gallery transformation retains the full game document and executable entry (1.306125ms)
+✔ game shaders declare no GLSL reserved word as a variable (75.912667ms)
+✔ half-cubit snap, rotations, full footprints and overlap are deterministic (5.414125ms)
+(node:60706) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Ark numeric expectations equal specs.ts and unchanged walk counters (2.7275ms)
+✔ runtime games never import the 270 KiB specs.ts array (33.592417ms)
+✔ no presence effects or mostHoly content exists in the slice; engine has no prohibited pass (25.576166ms)
+✔ P2b unchanged ark and seven-branched lampstand builders become opaque palette voxels under the phone triangle budget (165.923125ms)
+✔ P2a regression: the newly taken household group walks in; earlier groups stay inside; ending is exact (2.617875ms)
+✔ P2a regression: pitch wave reaches both ends and the flood hides every outside person (2.5705ms)
+✔ time-lapse Skip restores the entire save and calls its completion exactly once (0.535375ms)
+✔ k=2: 1,000-step pan has whole-texel geometry shifts, positive remainder and device-pixel slide (1.980917ms)
+✔ k=4: 1,000-step pan has whole-texel geometry shifts, positive remainder and device-pixel slide (0.220375ms)
+✔ k=5: 1,000-step pan has whole-texel geometry shifts, positive remainder and device-pixel slide (0.180375ms)
+✔ k=7: 1,000-step pan has whole-texel geometry shifts, positive remainder and device-pixel slide (0.113125ms)
+✔ 375×812@3 pipeline meets internal pixel budget including border (0.112333ms)
+✔ 768×1024@2 pipeline meets internal pixel budget including border (0.036333ms)
+✔ 1440×900@2 pipeline meets internal pixel budget including border (0.033875ms)
+✔ 844×390@3 pipeline meets internal pixel budget including border (0.0385ms)
+✔ four yaws frame the same target with finite matrices and integer zooms (1.764958ms)
+✔ Pixel and dev Smooth have identical camera matrices at the same viewport/quest (1.023458ms)
+✔ save round-trip is a replay under 20 KiB; future/corrupt versions are backed up (2.907375ms)
+✔ oversized saves reject; queued writes snapshot values and preserve order (0.558375ms)
+✔ nested malformed replay choices are preserved in backup and never reach the reducer (0.182833ms)
+✔ scripted Ark Take → Build → Reveal run builds 300 × 50 × 30, 3 decks, door, roof opening (3.2055ms)
+✔ all seven actions plus watch finish through the same reducer for each game id (1.845084ms)
+✔ wrong Takes visibly build the wrong dimensions; Undo is one event; Show me after two misses (0.654875ms)
+✔ reducer is pure and replay rebuilds identical boxes, invalid suffix is discarded (2.948958ms)
+temple island: 4974 boxes, 41094 conservative triangles
+✔ P2c bsb-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (117.597583ms)
+✔ P2c cuvs-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (13.888083ms)
+✔ P2c cuvs-yhwh-tr: all 18 quests complete by actual takes; every saved prefix resumes the same scene (10.475334ms)
+✔ P2c rst-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (10.481875ms)
+✔ P2c: measured parts and automatic chip-counted furnishings replace every placeholder (8.789375ms)
+✔ P2c: wrong measures/counts/orientations visibly change their own parts (0.957917ms)
+✔ P2c: six moments have changed geometry, final stills and exact camera subjects (3.063834ms)
+✔ P2c: on-site silence allows only quarry tools and procession footsteps (0.127416ms)
+✔ P2c: Readings use the six reviewed edition excerpts exactly; only pillar height has a wire comparison (13.853417ms)
+✔ P2c: actual subject corners and moment/quest end subjects fit all required aspect ratios (5.126542ms)
+✔ P2c: compact unchanged-builder forms stay under the geometry budget (0.12425ms)
+✔ P2c: separate 44px side-storey handles fit the same UI-safe rectangles without overlap (0.732792ms)
+✔ P2c: actual scene Skip and reduced-motion methods keep the ending, restore the save and complete once (336.828459ms)
+✔ P2c: materialized island geometry, including all repeated furnishings, stays below 120k triangles (73.499792ms)
+✔ measure: accepts the stated answer and rejects another (0.622958ms)
+✔ place: accepts the stated answer and rejects another (0.152334ms)
+✔ count: accepts the stated answer and rejects another (0.046ms)
+✔ order: accepts the stated answer and rejects another (0.035916ms)
+✔ gather: accepts the stated answer and rejects another (0.046125ms)
+✔ orient: accepts the stated answer and rejects another (0.027916ms)
+✔ choose: accepts the stated answer and rejects another (0.033375ms)
+✔ watch: accepts the stated answer and rejects another (0.024334ms)
+✔ interpretive placement accepts every complete in-zone footprint (0.093291ms)
+✔ coverage counts unique allowed 1-cubit face cells only (0.267792ms)
+✔ cover validator requires each whole-cubit face cell and ignores duplicates/outside cells (0.500458ms)
+✔ Ark game measures equal the real walk builder counts, including decks, door and opening (681.469625ms)
+ℹ tests 98
+ℹ suites 0
+ℹ pass 90
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.457834
+
+✖ failing tests:
+
+test at tests/games/cards-exact.test.ts:8:5
+✖ ark: generated cards match regenerated output and edition bytes (2.309167ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/1.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:20:16
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:127
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:108
+      at Array.map (<anonymous>)
+      at cardsFor (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:67)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-exact.test.ts:8:208) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/1.json'
+  }
+
+test at tests/games/cards-exact.test.ts:8:5
+✖ tabernacle: generated cards match regenerated output and edition bytes (3.765208ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/2.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:20:16
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:127
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:108
+      at Array.map (<anonymous>)
+      at cardsFor (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:67)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-exact.test.ts:8:208) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/2.json'
+  }
+
+test at tests/games/cards-exact.test.ts:8:5
+✖ temple: generated cards match regenerated output and edition bytes (1.08025ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/11.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:20:16
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:127
+      at Array.map (<anonymous>)
+      at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:108
+      at Array.map (<anonymous>)
+      at cardsFor (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:67)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-exact.test.ts:8:208) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/11.json'
+  }
+
+test at tests/games/cards-exact.test.ts:18:1
+✖ missing, ambiguous and overlapping Take matches fail the build (1.604916ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Overlapping/. Input:
+  
+  "Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/1.json'"
+  
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-exact.test.ts:18:473)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/1.json'
+        at readFileSync (node:fs:441:20)
+        at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+        at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:20:16
+        at Array.map (<anonymous>)
+        at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:127
+        at Array.map (<anonymous>)
+        at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:108
+        at Array.map (<anonymous>)
+        at cardsFor (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:67)
+        at file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-exact.test.ts:18:486,
+    expected: /Overlapping/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/games/cards-wording.test.ts:15:1
+✖ Q1 only allows the exact reviewed edition and ref, never neighbouring verses or editions (0.2355ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/rst-yhwh/1.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/cards-wording.test.ts:15:189)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/rst-yhwh/1.json'
+  }
+
+test at tests/games/data-shape.test.ts:8:5
+✖ ark: frozen schema, numeric frame, all refs exist in all editions (2.726125ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/1.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/data-shape.test.ts:11:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/1.json'
+  }
+
+test at tests/games/data-shape.test.ts:8:5
+✖ tabernacle: frozen schema, numeric frame, all refs exist in all editions (1.558917ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/2.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/data-shape.test.ts:11:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/2.json'
+  }
+
+test at tests/games/data-shape.test.ts:8:5
+✖ temple: frozen schema, numeric frame, all refs exist in all editions (5.252542ms)
+  Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/11.json'
+      at readFileSync (node:fs:441:20)
+      at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/games/data-shape.test.ts:11:27)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: './public/data/reader/text/bsb-yhwh/11.json'
+  }

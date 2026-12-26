@@ -2,12 +2,17 @@
 //
 //   node scripts/reader-editions.mjs [--words <path>] [--check] [--update-lock]
 //
-// The editions the gallery release may serve (owner, 2026-11-03: the first few we hold rights to;
+// The editions the gallery release serves (owner, 2026-11-03: the first few we hold rights to;
 // languages Chinese (Simplified and Traditional), English and Russian; no church packs, no beta
-// languages, nothing online):
-//   bsb-yhwh, kjv, web-yhwh, asv-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst
+// languages, nothing online. Narrowed to six on 2026-11-20 — "only the most reliable few" — by
+// docs/store-listing/world-editions-decision-2026-11-20.md):
+//   bsb-yhwh, web-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst
 // (rst and rst-yhwh are the plain eBible.org Synodal 1876, public domain; the Strong's-tagged LIO text is
 // licensed, test-only, and is not read here.)
+// Cut on 2026-11-20, with the reasons in that decision: `kjv` (its Textus Receptus base interpolates
+// 1 John 5:7, and the UK Crown letters patent make even its licence less clear than the rest) and
+// `asv-yhwh` (Words' copy, the one pinned here, lost the ASV's supplied-word brackets in 3,592 verses
+// that Sword's copy keeps; the WEB is a revision of the same 1901 text and stays).
 //
 // The bytes are Words' bytes. This script never re-imports a text: it reads
 // <words>/assets/<id>.json, checks its SHA-256 against src/reader/sources.lock.json
@@ -36,11 +41,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyFixes } from './lib/church-wording-fixes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const flag = (n) => process.argv.includes(n);
-const WORDS = resolve(arg('--words') ?? process.env.WORDS_PATH ?? '/Volumes/androidbuild/Words-184');
+// WORDS_ROOT and WORDS_PATH are the same thing; both are accepted so the runbook's wording works either way.
+const WORDS = resolve(arg('--words') ?? process.env.WORDS_ROOT ?? process.env.WORDS_PATH ?? '/Volumes/androidbuild/Words-184');
 const CHECK = flag('--check');
 const UPDATE_LOCK = flag('--update-lock');
 const OUT = join(ROOT, 'public/data/reader');
@@ -74,44 +81,16 @@ const EDITIONS = [
     },
   },
   {
-    id: 'kjv', language: 'en', headingSet: 'english-classic',
-    copyName: 'KJV',
-    credit: { en: 'KJV · King James Version (1611 / 1769 revision), public domain; the divine name (LORD) is shown as Yahweh.' },
-    licence: {
-      kind: 'public-domain', holder: 'Public domain', url: 'https://www.gutenberg.org/',
-      note: {
-        en: 'Public domain. The divine name (LORD in capitals) is shown as Yahweh, as in Yahweh’s Words.',
-        'zh-Hans': '公有领域。神名（大写的 LORD）显示为 Yahweh，与雅伟之言一致。',
-        'zh-Hant': '公有領域。神名（大寫的 LORD）顯示為 Yahweh，與雅偉之言一致。',
-        ru: 'Общественное достояние. Божье имя (LORD заглавными буквами) показано как Yahweh, как в «Слове Яхве».',
-      },
-    },
-  },
-  {
     id: 'web-yhwh', language: 'en', headingSet: 'english-classic',
     copyName: 'WEB, Yahweh edition',
-    credit: { en: 'WEB · World English Bible, public domain; the divine name as Yahweh; supplied by Yahwehdehua (from eBible.org).' },
+    credit: { en: 'WEB · World English Bible, public domain; the divine name as Yahweh; supplied by Yahweh De Hua Ministry (from eBible.org).' },
     licence: {
       kind: 'public-domain', holder: 'eBible.org', url: 'https://worldenglish.bible/',
       note: {
-        en: 'Public domain. The World English Bible with the divine name as Yahweh; supplied by Yahwehdehua (from eBible.org). The Apocrypha is not included.',
+        en: 'Public domain. The World English Bible with the divine name as Yahweh; supplied by Yahweh De Hua Ministry (from eBible.org). The Apocrypha is not included.',
         'zh-Hans': '公有领域。World English Bible，神名作 Yahweh；雅伟的话提供（来自 eBible.org）。不含次经。',
         'zh-Hant': '公有領域。World English Bible，神名作 Yahweh；雅偉的話提供（來自 eBible.org）。不含次經。',
-        ru: 'Общественное достояние. World English Bible с Божьим именем Yahweh; предоставлено Yahwehdehua (с eBible.org). Неканонические книги не включены.',
-      },
-    },
-  },
-  {
-    id: 'asv-yhwh', language: 'en', headingSet: 'english-classic',
-    copyName: 'ASV, Yahweh edition',
-    credit: { en: 'ASV (Yahweh) · American Standard Version (1901), public domain; Jehovah restored as Yahweh by Yahweh De Hua Ministry.' },
-    licence: {
-      kind: 'public-domain', holder: 'Yahweh De Hua Ministry (editorial restoration)', url: 'https://yahwehdehua.net/en/bible',
-      note: {
-        en: 'Public domain (1901). The divine name is Yahweh where the ASV printed Jehovah, an editorial restoration by Yahweh De Hua Ministry.',
-        'zh-Hans': '1901 年版本属公有领域。神名由 Jehovah 还原为 Yahweh，为雅伟的话事工的编辑成果。',
-        'zh-Hant': '1901 年版本屬公有領域。神名由 Jehovah 還原為 Yahweh，為雅偉的話事工的編輯成果。',
-        ru: 'Общественное достояние (1901). Божье имя — Yahweh там, где в ASV напечатано Jehovah; редакторское восстановление служения Yahweh De Hua Ministry.',
+        ru: 'Общественное достояние. World English Bible с Божьим именем Yahweh; предоставлено Yahweh De Hua Ministry (с eBible.org). Неканонические книги не включены.',
       },
     },
   },
@@ -161,10 +140,10 @@ const EDITIONS = [
     licence: {
       kind: 'public-domain', holder: 'eBible.org (russyn); name restored by Yahweh\u2019s Words', url: 'https://ebible.org/rus/',
       note: {
-        en: "The Russian Synodal translation (1876, public domain). In this edition the name Яхве (Yahweh) is restored where the Hebrew has יהוה; אֲדֹנָי יְהוִה is «Владыка Яхве». Otherwise the text is unchanged, and «Господь» in the New Testament stays as printed. The list of changed verses is public: yahwehword.com/rst-yhwh/changes.csv",
-        'zh-Hans': "俄文 Synodal 译本（1876，公有领域）。本版在希伯来原文为 יהוה 之处恢复神的名字「Яхве」；אֲדֹנָי יְהוִה 作 «Владыка Яхве»。其余文字未改，新约的 «Господь» 保持原样。改动清单公开：yahwehword.com/rst-yhwh/changes.csv",
-        'zh-Hant': "俄文 Synodal 譯本（1876，公有領域）。本版在希伯來原文為 יהוה 之處恢復神的名字「Яхве」；אֲדֹנָי יְהוִה 作 «Владыка Яхве»。其餘文字未改，新約的 «Господь» 保持原樣。改動清單公開：yahwehword.com/rst-yhwh/changes.csv",
-        ru: "Синодальный перевод 1876 г. (общественное достояние). В этом издании имя Божие Яхве восстановлено там, где в еврейском тексте стоит יהוה; в сочетании אֲדֹנָי יְהוִה оно передано как «Владыка Яхве». В остальном текст не изменён; в Новом Завете «Господь» оставлено как в оригинале. Список изменённых стихов открыт: yahwehword.com/rst-yhwh/changes.csv",
+        en: "The Russian Synodal translation (1876, public domain). In this edition the name Яхве (Yahweh) is restored where the Hebrew has יהוה; אֲדֹנָי יְהוִה is «Владыка Яхве». Otherwise the text is unchanged, and «Господь» in the Greek Bible stays as printed. The list of changed verses is public: yahwehword.com/rst-yhwh/changes.csv",
+        'zh-Hans': "俄文 Synodal 译本（1876，公有领域）。本版在希伯来原文为 יהוה 之处恢复神的名字「Яхве」；אֲדֹנָי יְהוִה 作 «Владыка Яхве»。其余文字未改，希腊圣经部分的 «Господь» 保持原样。改动清单公开：yahwehword.com/rst-yhwh/changes.csv",
+        'zh-Hant': "俄文 Synodal 譯本（1876，公有領域）。本版在希伯來原文為 יהוה 之處恢復神的名字「Яхве」；אֲדֹנָי יְהוִה 作 «Владыка Яхве»。其餘文字未改，希臘聖經部分的 «Господь» 保持原樣。改動清單公開：yahwehword.com/rst-yhwh/changes.csv",
+        ru: "Синодальный перевод 1876 г. (общественное достояние). В этом издании имя Божие Яхве восстановлено там, где в еврейском тексте стоит יהוה; в сочетании אֲדֹנָי יְהוִה оно передано как «Владыка Яхве». В остальном текст не изменён; в Греческой Библии «Господь» оставлено как в оригинале. Список изменённых стихов открыт: yahwehword.com/rst-yhwh/changes.csv",
       },
     },
   },
@@ -189,7 +168,7 @@ const EDITIONS = [
 const UI = ['en', 'zh-Hans', 'zh-Hant', 'ru'];
 
 // ── read Words ─────────────────────────────────────────────────────────────
-if (!existsSync(join(WORDS, 'assets/kjv.json'))) fail(`no Words checkout at ${WORDS} (use --words <path>)`);
+if (!existsSync(join(WORDS, `assets/${EDITIONS[0].id}.json`))) fail(`no Words checkout at ${WORDS} (use --words <path>)`);
 let wordsHead = 'unknown';
 try { wordsHead = execFileSync('git', ['-C', WORDS, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a git dir */ }
 let wordsCommit = wordsHead;
@@ -303,14 +282,22 @@ for (const e of EDITIONS) {
   verseArrays[e.id] = books;
   stats[e.id] = { verses: n };
 }
-// chapter counts and per-chapter verse counts must agree across the six (the alignment rule is "same numbering")
-const chapters = verseArrays['kjv'].map((b) => b.length);
-const vcount = verseArrays['kjv'].map((b) => b.map((c) => c.length));
+// Chapter counts and per-chapter verse counts must agree across the six (the alignment rule is "same numbering").
+// The shape comes from one reference edition, which must number every verse so that an edition with holes can
+// never narrow it. That used to be the KJV; since the KJV is no longer served (2026-11-20) it is the church's own
+// 和合本雅伟版, which prints all 31,102. The guard below is the point: if Words ever stops numbering every verse in
+// the reference, the build stops instead of quietly cutting the catalogue's verse counts down to it.
+const SHAPE = 'cuvs-yhwh';
+const shapeLabel = EDITIONS.find((e) => e.id === SHAPE)?.copyName ?? SHAPE;
+if (!verseArrays[SHAPE]) fail(`the shape reference ${SHAPE} is not one of the editions`);
+if (stats[SHAPE].verses !== 31102) fail(`${SHAPE} is the shape reference and must number all 31,102 verses, it has ${stats[SHAPE].verses}`);
+const chapters = verseArrays[SHAPE].map((b) => b.length);
+const vcount = verseArrays[SHAPE].map((b) => b.map((c) => c.length));
 for (const e of EDITIONS) {
   const bk = verseArrays[e.id];
   for (let i = 0; i < 66; i++) {
-    if (bk[i].length !== chapters[i]) fail(`${e.id}: ${BOOKS_EN[i]} has ${bk[i].length} chapters, KJV ${chapters[i]}`);
-    for (let c = 0; c < chapters[i]; c++) if (bk[i][c].length > vcount[i][c]) fail(`${e.id}: ${BOOKS_EN[i]} ${c + 1} has more verses than KJV`);
+    if (bk[i].length !== chapters[i]) fail(`${e.id}: ${BOOKS_EN[i]} has ${bk[i].length} chapters, ${shapeLabel} ${chapters[i]}`);
+    for (let c = 0; c < chapters[i]; c++) if (bk[i][c].length > vcount[i][c]) fail(`${e.id}: ${BOOKS_EN[i]} ${c + 1} has more verses than ${shapeLabel}`);
   }
 }
 
@@ -350,6 +337,12 @@ const catalogue = {
 
 // ── headings ───────────────────────────────────────────────────────────────
 const titles = JSON.parse(readBuf('assets/section_titles.json').toString('utf8'));
+// Words' heading notes still name the canon 旧约/新约 in a few places; the church-wording fixes
+// (data/church-wording-fixes.json, target `headings`) rewrite them here so the shipped headings follow the rule.
+// This is a documented post-step on top of the pinned data: the inputs are still byte-identical to the lock (Words
+// e79ace71, checked above), and --check reports how many heading strings the post-step changed, so "equal to a
+// fresh build" means "equal to e79ace71 + these fixes", never a hand-patched file.
+const headingFixes = applyFixes('headings', titles);
 const sets = ['cuv', 'cuv-tr', 'english-classic', 'ru'];
 for (const s of sets) if (!titles.sets[s]) fail(`section_titles.json has no set ${s}`);
 
@@ -389,7 +382,8 @@ if (CHECK) {
   }
   if (!existsSync(GEN) || readFileSync(GEN, 'utf8') !== genTs) { bad++; console.error('differs: src/reader/catalogue.gen.ts'); }
   if (bad) fail(`${bad} file(s) differ from a fresh build`);
-  console.log(`reader-editions --check: ${files.size} files and catalogue.gen.ts equal a fresh build from Words ${wordsCommit.slice(0, 8)}`);
+  console.log(`reader-editions --check: ${files.size} files and catalogue.gen.ts equal a fresh build from Words ${wordsCommit.slice(0, 8)}` +
+    ` (inputs byte-identical to src/reader/sources.lock.json; post-step: ${headingFixes.length} heading strings rewritten by data/church-wording-fixes.json)`);
   process.exit(0);
 }
 

@@ -1,0 +1,15 @@
+  image 0: 18 kB -> 1 kB  (map, 128px)
+  image 1: 355 kB -> 20 kB  (base colour, 256px)
+  image 2: 33 kB -> 3 kB  (map, 128px)
+/Volumes/androidbuild/offload-work/world-walkers/handoff/walkers/man.glb 1273 kB -> /Volumes/androidbuild/offload-work/world-walkers/public/models/walkers/man.glb 892 kB  (30% smaller)
+  image 0: 14 kB -> 1 kB  (map, 128px)
+  image 1: 304 kB -> 24 kB  (base colour, 256px)
+  image 2: 47 kB -> 5 kB  (map, 128px)
+/Volumes/androidbuild/offload-work/world-walkers/handoff/walkers/priest.glb 1308 kB -> /Volumes/androidbuild/offload-work/world-walkers/public/models/walkers/priest.glb 973 kB  (26% smaller)
+  image 0: 21 kB -> 1 kB  (map, 128px)
+  image 1: 527 kB -> 23 kB  (base colour, 256px)
+  image 2: 40 kB -> 5 kB  (map, 128px)
+/Volumes/androidbuild/offload-work/world-walkers/handoff/walkers/woman.glb 1521 kB -> /Volumes/androidbuild/offload-work/world-walkers/public/models/walkers/woman.glb 962 kB  (37% smaller)
+man: 1,304,460 -> 483,248 bytes; 14 animated node/path pairs kept
+priest: 1,340,240 -> 529,100 bytes; 14 animated node/path pairs kept
+woman: 1,558,432 -> 521,080 bytes; 14 animated node/path pairs kept

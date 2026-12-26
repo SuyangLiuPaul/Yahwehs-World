@@ -7,7 +7,7 @@ export interface TauriDeps {
   core?: Pick<typeof import('@tauri-apps/api/core'), 'convertFileSrc'>;
   path?: Pick<typeof import('@tauri-apps/api/path'), 'appLocalDataDir' | 'join'>;
   fs?: Pick<typeof import('@tauri-apps/plugin-fs'), 'writeFile' | 'readDir' | 'exists' | 'remove' | 'mkdir' | 'stat'> & Partial<Pick<typeof import('@tauri-apps/plugin-fs'), 'readFile'>>;
-  store?: { load(file: string): Promise<SettingsStore> };
+  store?: { getStore(file: string): Promise<SettingsStore | null> };
   opener?: Pick<typeof import('@tauri-apps/plugin-opener'), 'openUrl'>;
   os?: { platform(): string; version(): string; arch(): string; locale(): Promise<string | null> };
   app?: Pick<typeof import('@tauri-apps/api/app'), 'getVersion'>;
@@ -26,7 +26,9 @@ export async function createTauriPlatform(deps: TauriDeps = {}): Promise<Platfor
     deps.opener ?? import('@tauri-apps/plugin-opener'), deps.os ?? import('@tauri-apps/plugin-os'),
     deps.app ?? import('@tauri-apps/api/app'), deps.deepLink ?? import('@tauri-apps/plugin-deep-link'),
   ]);
-  const [root, store, appVersion, locale] = await Promise.all([path.appLocalDataDir(), storeModule.load('yw-settings.json'), app.getVersion(), os.locale()]);
+  const [root, nativeStore, appVersion, locale] = await Promise.all([path.appLocalDataDir(), storeModule.getStore('yw-settings.json'), app.getVersion(), os.locale()]);
+  if (!nativeStore) throw new Error('Native settings store unavailable');
+  const store = nativeStore;
   const fetcher = deps.fetch ?? globalThis.fetch;
   const shareWeb = deps.shareWeb ?? globalThis.navigator ?? {};
   const channel = deps.channel ?? 'direct';
@@ -65,16 +67,17 @@ export async function createTauriPlatform(deps: TauriDeps = {}): Promise<Platfor
   return {
     kind: 'tauri',
     info: { kind: 'tauri', os: osName, osVersion: os.version(), arch: os.arch(), appVersion, locale: locale ?? 'en', channel, formFactor: mobile ? deps.isTablet ? 'tablet' : 'phone' : 'desktop' },
-    capabilities: { files: true, share: !!(shareWeb.share || shareWeb.clipboard), notifications: false, deepLinks: true, updates: channel === 'direct', persistentStorage: true },
+    capabilities: { files: false, share: !!(shareWeb.share || shareWeb.clipboard), notifications: false, deepLinks: true, updates: channel === 'direct', persistentStorage: true },
     storage: {
       async get(key) { return await store.get<string>(key) ?? null; },
       async set(key, value) { await store.set(key, value); await store.save(); },
       async remove(key) { await store.delete(key); await store.save(); },
     },
     files: {
-      async download(url, dest, progress, signal) {
+      async download(url, dest, progress, signal, integrity) {
         const target = await filePath(dest);
-        const { data } = await downloadBytes(fetcher, url, progress, signal);
+        const { data } = await downloadBytes(fetcher, url, progress, signal, integrity?.limit);
+        await integrity?.verify(data.buffer);
         abortCheck(signal);
         const parent = await path.join(root, ...dest.split('/').slice(0, -1));
         await fs.mkdir(parent, { recursive: true });

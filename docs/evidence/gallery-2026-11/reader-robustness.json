@@ -1,28 +1,28 @@
 {
- "when": "2026-11-03T08:55:31.009Z",
- "chrome": "156.0.8078.80",
- "passed": 169,
+ "when": "2026-11-22T10:44:45.505Z",
+ "chrome": "157.0.8103.79",
+ "passed": 171,
  "failed": 0,
  "numbers": {
   "slow": {
    "phone": {
-    "firstTextMs": 1441,
-    "kbTransferred": 103,
+    "firstTextMs": 1465,
+    "kbTransferred": 106,
     "skeletonBeforeText": true,
     "cls": 0
    },
    "desktop": {
-    "firstTextMs": 1420,
-    "kbTransferred": 103,
+    "firstTextMs": 1458,
+    "kbTransferred": 106,
     "skeletonBeforeText": true,
     "cls": 0
    }
   },
   "long": {
    "phone": {
-    "frames": 182,
+    "frames": 181,
     "p50": 16.7,
-    "p95": 16.8,
+    "p95": 16.7,
     "over33pct": 0
    },
    "desktop": {
@@ -496,10 +496,10 @@
   },
   {
    "ok": true,
-   "msg": "slow (1.6 Mbit/s, 150 ms RTT, 4x CPU) phone: first verse readable in 1441 ms (budget 6000), 103 KB over the wire",
+   "msg": "slow (1.6 Mbit/s, 150 ms RTT, 4x CPU) phone: first verse readable in 1465 ms (budget 6000), 106 KB over the wire",
    "data": {
-    "firstTextMs": 1441,
-    "kbTransferred": 103,
+    "firstTextMs": 1465,
+    "kbTransferred": 106,
     "skeletonBeforeText": true,
     "cls": 0
    }
@@ -514,14 +514,14 @@
   },
   {
    "ok": true,
-   "msg": "slow phone: first-view transfer 103 KB <= 125 KB budget (measured 102 KB + 20%)"
+   "msg": "slow phone: first-view transfer 106 KB <= 125 KB budget (measured 102 KB + 20%)"
   },
   {
    "ok": true,
-   "msg": "slow (1.6 Mbit/s, 150 ms RTT, 4x CPU) desktop: first verse readable in 1420 ms (budget 6000), 103 KB over the wire",
+   "msg": "slow (1.6 Mbit/s, 150 ms RTT, 4x CPU) desktop: first verse readable in 1458 ms (budget 6000), 106 KB over the wire",
    "data": {
-    "firstTextMs": 1420,
-    "kbTransferred": 103,
+    "firstTextMs": 1458,
+    "kbTransferred": 106,
     "skeletonBeforeText": true,
     "cls": 0
    }
@@ -536,7 +536,7 @@
   },
   {
    "ok": true,
-   "msg": "slow desktop: first-view transfer 103 KB <= 125 KB budget (measured 102 KB + 20%)"
+   "msg": "slow desktop: first-view transfer 106 KB <= 125 KB budget (measured 102 KB + 20%)"
   },
   {
    "ok": true,
@@ -554,7 +554,7 @@
    "ok": true,
    "msg": "degraded: parallel with one edition unreachable shows the main edition and names the missing one",
    "data": {
-    "status": "This chapter could not be loaded. (KJV)"
+    "status": "This chapter could not be loaded. (WEB)"
    }
   },
   {
@@ -616,24 +616,25 @@
    "ok": true,
    "msg": "long phone: Psalm 119 in 3 editions, 176 rows / 528 lines",
    "data": {
-    "renderMs": 3.0999999046325684,
+    "renderMs": 3.299999952316284,
     "verses": 176,
+    "plates": 0,
     "uid": "yr1",
-    "nodes": 2964,
+    "nodes": 2967,
     "lines": 528
    }
   },
   {
    "ok": true,
-   "msg": "long phone: Psalm 119 x3 renders in 3.1 ms after data (< 120)"
+   "msg": "long phone: Psalm 119 x3 renders in 3.3 ms after data (< 120)"
   },
   {
    "ok": true,
-   "msg": "long phone: scrolling Psalm 119 x3 for 3 s: median frame 16.7 ms, p95 16.8 ms, 0.0% over 33 ms",
+   "msg": "long phone: scrolling Psalm 119 x3 for 3 s: median frame 16.7 ms, p95 16.7 ms, 0.0% over 33 ms",
    "data": {
-    "frames": 182,
+    "frames": 181,
     "p50": 16.7,
-    "p95": 16.8,
+    "p95": 16.7,
     "over33pct": 0
    }
   },
@@ -645,16 +646,17 @@
    "ok": true,
    "msg": "long desktop: Psalm 119 in 3 editions, 176 rows / 528 lines",
    "data": {
-    "renderMs": 3.100000023841858,
+    "renderMs": 3.6999999284744263,
     "verses": 176,
+    "plates": 0,
     "uid": "yr1",
-    "nodes": 2964,
+    "nodes": 2967,
     "lines": 528
    }
   },
   {
    "ok": true,
-   "msg": "long desktop: Psalm 119 x3 renders in 3.1 ms after data (< 120)"
+   "msg": "long desktop: Psalm 119 x3 renders in 3.7 ms after data (< 120)"
   },
   {
    "ok": true,
@@ -672,7 +674,7 @@
   },
   {
    "ok": true,
-   "msg": "long: Genesis 1 paragraph 0.9 ms, 1 Chronicles 1 (54 verses of names) 0.5 ms"
+   "msg": "long: Genesis 1 paragraph 1.0 ms, 1 Chronicles 1 (54 verses of names) 0.5 ms"
   },
   {
    "ok": true,
@@ -756,10 +758,10 @@
   },
   {
    "ok": true,
-   "msg": "language: the edition changes to the language default only when the reader has not chosen one (KJV kept for English)",
+   "msg": "language: the edition changes to the language default only when the reader has not chosen one (WEB kept for English)",
    "data": {
     "zhEd": "和合本雅伟版",
-    "enEd": "KJV"
+    "enEd": "WEB"
    }
   },
   {
@@ -841,7 +843,7 @@
   },
   {
    "ok": true,
-   "msg": "deep link #ref=Genesis 15:5-6&par=kjv,cuvs-yhwh&m=parallel -> Genesis 15 verses 5,6 in view",
+   "msg": "deep link #ref=Genesis 15:5-6&par=web-yhwh,cuvs-yhwh&m=parallel -> Genesis 15 verses 5,6 in view",
    "data": {
     "got": {
      "title": "Genesis 15",
@@ -851,7 +853,7 @@
      ],
      "edition": "2 editions",
      "parallel": 2,
-     "docTitle": "Genesis 15 · KJV",
+     "docTitle": "Genesis 15 · WEB",
      "inView": true
     },
     "errs": []
@@ -874,14 +876,14 @@
   },
   {
    "ok": true,
-   "msg": "deep link #ed=asv-yhwh&ref=Psalm 23 -> Psalms 23",
+   "msg": "deep link #ed=web-yhwh&ref=Psalm 23 -> Psalms 23",
    "data": {
     "got": {
      "title": "Psalms 23",
      "hl": [],
-     "edition": "ASV (Yahweh)",
+     "edition": "WEB",
      "parallel": 0,
-     "docTitle": "Psalms 23 · ASV (Yahweh)",
+     "docTitle": "Psalms 23 · WEB",
      "inView": null
     },
     "errs": []
@@ -1147,14 +1149,14 @@
    "ok": true,
    "msg": "copy zh-Hans: heading \"创世记 1:1–2（和合本雅伟版）\", numbered verses, credit line, link",
    "data": {
-    "first": "创世记 1:1–2（和合本雅伟版） | 1 起初，神创造天地。"
+    "first": "创世记 1:1–2（和合本雅伟版） | 1 起初神创造天地。"
    }
   },
   {
    "ok": true,
    "msg": "copy zh-Hant: heading \"創世記 1:1–2（和合本雅偉版）\", numbered verses, credit line, link",
    "data": {
-    "first": "創世記 1:1–2（和合本雅偉版） | 1 起初，神創造天地。"
+    "first": "創世記 1:1–2（和合本雅偉版） | 1 起初神創造天地。"
    }
   },
   {
@@ -1211,15 +1213,38 @@
   },
   {
    "ok": true,
-   "msg": "editions: KJV -> pill, en text, title \"Genesis 1\", the same verse stays at the top (1019 -> 1019)"
+   "msg": "copy: every reading container is selectable (no user-select:none, no -webkit-touch-callout:none)",
+   "data": {
+    "bad": "",
+    "got": "For God so loved the world that He gave "
+   }
+  },
+  {
+   "ok": true,
+   "msg": "copy: a tap on the verse text selects it; the bar carries Copy and Share and makes room for itself",
+   "data": {
+    "acts": "copySel,shareSel,linkSel,clearSel",
+    "padded": "72px"
+   }
+  },
+  {
+   "ok": true,
+   "msg": "copy: a second tap extends the run, Escape clears it",
+   "data": {
+    "extended": 3,
+    "after": 0
+   }
+  },
+  {
+   "ok": true,
+   "msg": "copy: the chapter links on to Yahweh’s Words at the same chapter",
+   "data": {
+    "words": "https://yahwehword.com/#/john/3?v=bsb-yhwh"
+   }
   },
   {
    "ok": true,
    "msg": "editions: WEB -> pill, en text, title \"Genesis 1\", the same verse stays at the top (1019 -> 1019)"
-  },
-  {
-   "ok": true,
-   "msg": "editions: ASV (Yahweh) -> pill, en text, title \"Genesis 1\", the same verse stays at the top (1019 -> 1019)"
   },
   {
    "ok": true,
@@ -1267,9 +1292,9 @@
   },
   {
    "ok": true,
-   "msg": "parallel: at three editions the four other listed rows (the other Chinese script is folded away) are disabled with the reason, and a fourth is refused",
+   "msg": "parallel: at three editions the two other listed rows (the other Chinese script is folded away) are disabled with the reason, and a fourth is refused",
    "data": {
-    "disabledRows": 4,
+    "disabledRows": 2,
     "set": 3
    }
   },
@@ -1280,7 +1305,7 @@
     "order": [
      "cuvs-yhwh",
      "bsb-yhwh",
-     "kjv"
+     "web-yhwh"
     ]
    }
   },

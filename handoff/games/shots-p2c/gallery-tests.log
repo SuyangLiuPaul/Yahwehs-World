@@ -1,0 +1,240 @@
+
+> yahwehsworld@1.0.0 test:gallery
+> node --test "tests/gallery/*.test.ts"
+
+✔ stable fonts cache for a year without an immutable promise (1.756333ms)
+✔ stable pictures cache and revalidate while worker and page updates remain immediate (0.382167ms)
+✔ no app-written text in the sources, the tracked data or the reader data breaks the church rules (3311.668875ms)
+﹣ the built app (dist-shell/), when present, is clean too (0.0685ms) # SKIP
+✖ every allow entry still allows something (an unused one is a hole waiting for the wrong sentence) (2786.940084ms)
+✔ the tracked inputs already carry every fix (scripts/apply-church-wording.mjs has been run) (204.0525ms)
+✔ the word list: catches app prose, leaves verse text and listed quotations alone (2.066125ms)
+✔ the home page table lists exactly the reader catalogue’s six editions, in order, with the same label and licence chip (0.767833ms)
+✔ the default edition of each reading is the reader’s (0.089666ms)
+✔ the church’s Union Version is (c), used with permission, never public domain (Words’ record) (0.207417ms)
+✔ a good report is mailed once, to FEEDBACK_TO, from FEEDBACK_FROM, with the reader’s address as reply-to (86.48375ms)
+✔ the payload shape: the mail carries the picture, the reference, the page, the language, the edition, the theme, the user agent, the time, the text and the reasons (0.55625ms)
+✔ an empty report is allowed: no text, no reasons, no address; the picture id is the report (0.574042ms)
+✔ validation: bad JSON, a non-object, an unknown picture id, a bad address, an over-long message (3.702958ms)
+✔ size cap: a body over 12 KB is 413 and is never parsed or mailed (0.279875ms)
+✔ fields are cut to size and cleaned: unknown reasons dropped, at most four, line breaks stripped from anything that reaches a header (0.172208ms)
+✔ the honeypot: a filled `website` field is answered ok and sends nothing (0.581ms)
+✔ rate limit, per minute: the fourth report from one address inside a minute is 429 (0.926292ms)
+✔ rate limit, per day: the eleventh report from one address today is 429; the counter holds a salted hash, never the address (2.423625ms)
+✔ a counter store that is down does not lose a reader’s note (0.73575ms)
+✔ the origin rule: this site may post, another site’s page may not, a script with no Origin may (as in Words) (0.711084ms)
+✔ methods: OPTIONS is 204 with CORS, GET is 405 (0.178042ms)
+✔ not configured: without RESEND_API_KEY or FEEDBACK_TO the answer is 503 not_configured (the page then offers mailto:) (0.772459ms)
+✔ the mail service failing is 502 with a generic message: the upstream’s own words and the key never reach the reader (0.46175ms)
+✔ the environment variables are the ones Words names: RESEND_API_KEY, FEEDBACK_TO, FEEDBACK_FROM, ERROR_IP_SALT (1.002625ms)
+✔ the native shells may post from their own origins; a local web page may not (1.109417ms)
+✔ all gallery pages build desktop and phone bars in Home, Bible, Scenes order (3.455959ms)
+✔ inside a walk no tab is current (D14) (0.323125ms)
+✔ committed root bars and fallback page links keep the same order (15.326042ms)
+public/data/reader is not built here (npm run reader:data): the verse text was not scanned
+✔ no gallery page, source or stylesheet writes 1919 (141.101833ms)
+✔ no caption in any reading writes 1919 (titles and summaries: en, zh, ru; the editorial overrides) (64.98325ms)
+✔ no edition text, heading, paragraph table or credit line in the reader data writes 1919 (0.395667ms)
+✔ POST feedback bypasses the worker (0.723667ms)
+✔ GET feedback bypasses the worker even as a navigation or precache entry (0.147791ms)
+✔ Netlify functions bypass the worker (0.055083ms)
+✔ Range requests bypass even a normally cached picture (0.688625ms)
+✔ another HTTPS host bypasses the worker (0.117792ms)
+✔ Google Fonts hosts bypass the worker: nothing is fetched from them any more (0.156875ms)
+✔ our own font stylesheet is font-css and our own faces are font-file (0.292666ms)
+✔ a font file in the precache is served from the shell cache, not the byte-budgeted one (0.072625ms)
+✔ the home page is a navigation (0.055708ms)
+✔ the scenes page is a navigation (0.090791ms)
+✔ the Bible page is a navigation (0.04675ms)
+✔ a picture share stub is a navigation (0.068166ms)
+✔ a sitemap navigation bypasses the worker (0.274542ms)
+✔ a full picture opened as a navigation bypasses the worker (0.0665ms)
+✔ a full picture requested in no-cors mode is picture (0.032ms)
+✔ a thumbnail is thumb (0.089292ms)
+✔ gallery JSON is data (0.072709ms)
+✔ hashed scripts are static (0.035292ms)
+✔ PWA icons are static (0.029375ms)
+✔ the brand image is static only when precached (0.03775ms)
+✔ the version probe bypasses the worker (0.025334ms)
+✔ our fonts are still only served for a plain GET without a Range (0.036291ms)
+✔ root and index.html use the home shell (0.102791ms)
+✔ scenes and gallery aliases, including trailing slashes, use the scenes shell (0.042583ms)
+✔ Bible aliases use the Bible shell (0.280875ms)
+✔ a page without a saved shell returns null (0.061708ms)
+✔ picture share IDs survive trailing slash and index.html (0.134792ms)
+✔ empty or nested picture share paths have no ID (0.040333ms)
+✔ each request kind selects its runtime cache or has none (0.050791ms)
+✔ eviction removes the least recently used entries first (0.488458ms)
+✔ eviction stops as soon as incoming bytes fit (0.067583ms)
+✔ an index that already fits evicts nothing (0.107334ms)
+✔ an incoming entry over budget returns null without touching the index (0.086334ms)
+✔ keep is never evicted, even when it is the oldest (0.052417ms)
+✔ equal last-use times break ties by URL regardless of insertion order (0.06025ms)
+✔ an exact fit evicts nothing (0.0275ms)
+✔ 200 seeded indexes fit after evicting a minimal prefix ordered by used and URL (6.181334ms)
+✔ withEntry replaces an existing URL and keeps unrelated entries unchanged (0.103833ms)
+✔ withEntry adds a missing URL with both timestamps set to now (0.039666ms)
+✔ touched changes only used, preserving stored bytes and other entries (0.0595ms)
+✔ touching a missing URL leaves the index unchanged (0.023375ms)
+✔ exactly the TTL is fresh, and TTL plus one millisecond is stale (0.029208ms)
+✔ a missing entry is stale (0.019792ms)
+✔ reconcile drops missing URLs, sizes new URLs and preserves existing entries (0.082083ms)
+✔ a different waiting build offers an update (0.023083ms)
+✔ the page build already matching the worker offers no update (0.017667ms)
+✔ no waiting build offers no update (0.018ms)
+✔ cache names include the build shell and six distinct owned caches (0.106791ms)
+✔ runtime budgets are 60, 30, 40 and 20 MiB (0.030833ms)
+✔ platformOf: iPhone Safari (0.232416ms)
+✔ platformOf: iPhone Chrome (0.087ms)
+✔ platformOf: iPad desktop Safari (0.018083ms)
+✔ platformOf: macOS Safari 17 (0.532625ms)
+✔ platformOf: macOS Chrome (0.086042ms)
+✔ platformOf: macOS Firefox (0.027041ms)
+✔ platformOf: Windows Edge (0.053417ms)
+✔ platformOf: Android Chrome (0.070833ms)
+✔ platformOf: iPhone WeChat (0.072833ms)
+✔ the four manifest filenames are distinct and start with manifest (0.160667ms)
+✔ manifestFor(en) carries the exact identity, install settings and real icons (0.425833ms)
+✔ manifestFor(zh-Hans) carries the exact identity, install settings and real icons (0.297ms)
+✔ manifestFor(zh-Hant) carries the exact identity, install settings and real icons (0.115459ms)
+✔ manifestFor(ru) carries the exact identity, install settings and real icons (0.119666ms)
+✔ collectPrecache sorts paths, hashes bytes and includes only the JS and CSS the shell pages reach (163.464792ms)
+✔ collectPrecache permits an absent optional reader catalogue (15.819ms)
+✔ collectPrecache rejects a missing mandatory shell file (13.566334ms)
+✔ collectPrecache rejects a shell over four MiB (21.107875ms)
+✔ the worker is never HTTP cached and has a JavaScript content type (0.29375ms)
+✔ worker-specific rules preserve the global security headers (0.1525ms)
+✔ default and translated manifests have the manifest JSON content type (0.059917ms)
+✔ hashed JavaScript is immutable for a year (0.041917ms)
+✔ index.html and the root revalidate on every request (0.036042ms)
+✔ gallery data must revalidate (0.02425ms)
+✔ the version probe is no-cache (0.02125ms)
+✔ no API-specific header block sets Cache-Control on feedback responses (0.044875ms)
+✔ search matches creation in canonical order with a 12-row cap (1.441042ms)
+✔ search matches 创造 in canonical order with a 12-row cap (0.154792ms)
+✔ search matches 創造 in canonical order with a 12-row cap (0.056ms)
+✔ search matches Сотворение in canonical order with a 12-row cap (0.05025ms)
+✔ search matches GENESIS beginning in canonical order with a 12-row cap (0.088083ms)
+✔ search matches Бытие начало in canonical order with a 12-row cap (0.044917ms)
+✔ search matches 创世记 起初 in canonical order with a 12-row cap (0.042875ms)
+✔ all terms required, blank and unmatched queries empty (0.0675ms)
+✔ title matches outrank book and summary matches; ties use scene index (0.089792ms)
+✔ CSP hashes exact inline block bytes, with no permission for inline handlers (2.157375ms)
+✔ only remote world images are exempted from CSP violations (0.17225ms)
+✔ all generated root pages and offline markup contain no inline event handlers (150.648917ms)
+✔ summaries line up with the scenes (0.58275ms)
+✔ every scene has a en summary of at least 8 words that the page does not hide (98.795709ms)
+✔ every scene has a ru summary of at least 8 words that the page does not hide (90.745291ms)
+✔ P2b bsb-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (132.53575ms)
+✔ P2b cuvs-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (62.922625ms)
+✔ P2b cuvs-yhwh-tr: all 17 quests complete from actual card takes, and every saved prefix resumes identically (21.027458ms)
+✔ P2b rst-yhwh: all 17 quests complete from actual card takes, and every saved prefix resumes identically (9.160542ms)
+✔ P2b: measured frame, coverings, furnishings, gate and court are real parts with exact counts (8.607542ms)
+✔ P2b: partial counts build progressively; wrong measures and chosen placements remain visible (3.127875ms)
+✔ P2b: all five moments change geometry and the lamps shot omits the space behind the closed veil (2.444459ms)
+✔ P2b: all subject corners fit at the actual ladder, FOV and three reader viewports (3.860625ms)
+{"files":32,"texels":178257920,"nonopaque":0,"hiddenRGB":0}
+✔ every shipped light/ground atlas is opaque, with paired opaque greyscale visibility (5489.421333ms)
+✔ every stop caption is "Name — one fact" in en, zh and ru, with no reference inside (18.697125ms)
+✔ every walk lists its stops as "n / N · caption" (23.6075ms)
+✔ the palace hall is the House of the Forest of Lebanon in every language (D16) (1.7755ms)
+✔ capture mode is off without ?capture=1 (0.450625ms)
+✔ a cam override replaces only the fields it gives (0.526041ms)
+✔ nothing the app ships links to capture mode (558.680125ms)
+(node:58563) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ concurrent decodes upload one per frame and wait for GPU completion before resolving or starting another (4.191625ms)
+✔ unsupported or ignored bitmap options fall back to the image-element path (0.835542ms)
+✔ the bake does not resolve before every exterior and interior upload finishes (1.403667ms)
+✔ a failed atlas still waits for its sibling uploads before the bake falls back (2.553084ms)
+✔ a failed GPU upload releases the queue, closes its bitmap, and can be retried (0.714541ms)
+✔ variant preloading includes the interior and ground atlases before it completes (0.886709ms)
+✔ a lightmapOff mesh batched into a baked set keeps the bake's layout but takes no atlas (16.325542ms)
+✔ an unbatched lightmapOff mesh keeps its plain material and the rest of the set is baked (3.513042ms)
+✔ without the flag nothing is split off and every target takes the atlas (1.700583ms)
+✔ desktop: separate visibility binds exterior/interior/ground, survives variant changes and reuses the upload cache (3.379958ms)
+✔ phone: separate visibility binds exterior/interior/ground, survives variant changes and reuses the upload cache (63.744708ms)
+✔ separate visibility is also preloaded for every set (1.452708ms)
+✔ progress advances only on completed work, stays monotonic when more assets appear, and reserves handover (0.707209ms)
+✔ first-paint guard shows cached art without inline attributes, and only completed work resets the watchdog (3.563916ms)
+✔ every walk page's loading screen has en / 简体 / 繁體 / ru on each line, and keeps the church rules (14.430375ms)
+✔ all eight walk entries have visible artwork, real progress, capture suppression and no card placeholders (5.919208ms)
+✔ all five walks open synchronously from any delegated link, with still/name/status/cancel in all four languages (26.324208ms)
+✔ cancel before navigation prevents stale callbacks; cancel after starting stops navigation; BFCache clears the overlay (2.073209ms)
+✔ modified, download, external and new-tab links retain native behavior (0.513125ms)
+✔ loading can cancel to an internal predecessor; direct/external entry goes Home, including custom app schemes (21.562542ms)
+✔ persistent Home survives intro/tour/free/finished and modal overlays; Escape leaves independently of walk module (46.941584ms)
+✔ capture suppresses navigation UI; critical styles guarantee safe-area/44px controls without idle fading (0.560708ms)
+✔ full and gallery shells install navigation before walk modules; gallery walk loads keep round-1 still/progress (1.568875ms)
+✔ the five walks' sources are found and carry references (35.625083ms)
+✔ intro stat cards of all five walks are scanned and use the HUD reference formatter (32.84425ms)
+✔ every walk reference reads in each language: no English book in Chinese or Russian, no Chinese in English (10.734375ms)
+✔ the walk cards' references are in their own language (0.108584ms)
+walk-warmup programs=1 before=1
+walk-warmup programs=0 before=0 failed
+(node:58601) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sprite mask conversion preserves every alpha value in opaque RGB for WebKit (1.080959ms)
+✔ warm-up restores hidden objects between async variants and renders shadows and post before handover (3.977292ms)
+✔ moving between lamps keeps the shader light count fixed and turns distant slots off (0.389292ms)
+✔ failed compilation and drawing still restore the scene and renderer (0.203792ms)
+(node:58623) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every altar uses a low drifting smoke volume, and shared smoke caps legacy tall/wide callers (6.6425ms)
+✔ phone and desktop horizon cards preserve soft alpha with linear/mipmap filtering and no larger textures (36.2395ms)
+✔ the gallery ships exactly the five walks the owner approved, and the build and the pages agree (0.887334ms)
+✔ every picture a walk names exists, and no picture points into two walks (1.828167ms)
+✔ the build publishes the files the walks load and still none of the rest (0.178708ms)
+✔ every smaller copy stands in for a file the walks load, and is smaller (46.23125ms)
+ℹ tests 174
+ℹ suites 0
+ℹ pass 172
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 7035.138833
+
+✖ failing tests:
+
+test at tests/gallery/church-wording.test.ts:33:1
+✖ every allow entry still allows something (an unused one is a hole waiting for the wrong sentence) (2786.940084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     file: '.',
+  +     match: '所立的新约',
+  +     term: '新约',
+  +     why: 'Luke 22:20 / 1 Cor 11:25 (「用我血所立的新约」): a quotation'
+  +   },
+  +   {
+  +     file: '.',
+  +     match: '所立的新約',
+  +     term: '新约',
+  +     why: 'Luke 22:20 / 1 Cor 11:25, Traditional'
+  +   },
+  +   {
+  +     file: '.',
+  +     match: 'божество Аккаронское',
+  +     term: 'божество',
+  +     why: '2 Kgs 1:2: Baal-zebub, the god of Ekron'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Volumes/androidbuild/offload-work/world-games-temple/tests/gallery/church-wording.test.ts:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { term: '新约', file: '.', match: '所立的新约', why: 'Luke 22:20 / 1 Cor 11:25 (「用我血所立的新约」): a quotation' }, { term: '新约', file: '.', match: '所立的新約', why: 'Luke 22:20 / 1 Cor 11:25, Traditional' }, { term: 'божество', file: '.', match: 'божество Аккаронское', why: '2 Kgs 1:2: Baal-zebub, the god of Ekron' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

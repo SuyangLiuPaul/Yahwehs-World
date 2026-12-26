@@ -71,7 +71,7 @@ html, body {
   transition: background 150ms, border-color 150ms;
 }
 
-@media (hover: hover) { .sg-quick-link:hover {
+@media (hover: hover) and (pointer: fine) { .sg-quick-link:hover {
   background: rgba(248, 214, 109, 0.24);
   border-color: var(--gold-bright);
 } }
@@ -106,7 +106,7 @@ html, body {
   transition: border-color 150ms, background 150ms, transform 150ms;
 }
 
-@media (hover: hover) { .sg-stat-btn:hover {
+@media (hover: hover) and (pointer: fine) { .sg-stat-btn:hover {
   border-color: var(--line-gold);
   background: var(--surface-hi);
 } }
@@ -185,7 +185,7 @@ html, body {
   white-space: nowrap;
 }
 
-@media (hover: hover) { .sg-pill-btn:hover {
+@media (hover: hover) and (pointer: fine) { .sg-pill-btn:hover {
   background: var(--gold-wash);
   border-color: var(--gold);
 } }
@@ -213,7 +213,7 @@ html, body {
   transition: border-color 140ms, color 140ms, background 140ms;
 }
 
-@media (hover: hover) { .sg-book-chip:hover {
+@media (hover: hover) and (pointer: fine) { .sg-book-chip:hover {
   color: var(--ink);
   border-color: var(--line-gold);
 } }
@@ -258,10 +258,12 @@ html, body {
   border-radius: 12px;
   background: var(--surface);
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
   transition: border-color 160ms, transform 160ms, box-shadow 160ms;
 }
 
-@media (hover: hover) { .sg-card:hover {
+@media (hover: hover) and (pointer: fine) { .sg-card:hover {
   border-color: var(--line-gold);
   transform: translateY(-2px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
@@ -303,7 +305,7 @@ html, body {
   .sg-card-media img { transition: none; }
 }
 
-@media (hover: hover) { .sg-card:hover .sg-card-media img {
+@media (hover: hover) and (pointer: fine) { .sg-card:hover .sg-card-media img {
   transform: scale(1.03);
 } }
 
@@ -397,7 +399,7 @@ html, body {
   gap: 4px;
 }
 
-@media (hover: hover) { .sg-card-btn:hover {
+@media (hover: hover) and (pointer: fine) { .sg-card-btn:hover {
   background: rgba(232, 197, 90, 0.2);
 } }
 
@@ -407,7 +409,7 @@ html, body {
   background: transparent;
 }
 
-@media (hover: hover) { .sg-card-globe:hover {
+@media (hover: hover) and (pointer: fine) { .sg-card-globe:hover {
   color: var(--gold-bright);
   border-color: var(--line-gold);
 } }
@@ -428,7 +430,7 @@ html, body {
   cursor: pointer;
 }
 
-@media (hover: hover) { .sg-load-more:hover {
+@media (hover: hover) and (pointer: fine) { .sg-load-more:hover {
   background: rgba(232, 197, 90, 0.26);
 } }
 

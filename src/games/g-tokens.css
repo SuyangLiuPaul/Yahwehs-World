@@ -1,0 +1,15 @@
+/* Shared palette: the games AND the Home shelf (B4 P1-6). --g-* used to exist only under .game-page, so the shelf on Home resolved to cream on cream. */
+.game-page,.g-collection,.g-collection-dialog{ /* light + paper; the shelf carries its own palette on Home too (B4 P1-6) */
+  --gold:#e6ac32; --gold-bright:#f8d66d; --gold-dim:#b68422; --navy:#0e2b4b;           /* app tokens (src/tokens.css) */
+  --g-cream:#f8f0dc; --g-cream-hi:#fffaf0; --g-cream-lo:#eadfc4; --g-parch:#f4e7c4; --g-parch-lo:#e6d3a3;
+  --g-wood:#7a5230; --g-wood-hi:#96683e; --g-wood-lo:#553720; --g-line:#c9b58c;
+  --g-ink:#2b2118; --g-ink-2:#5b4a38; --g-ink-3:#7d6a52; --g-on-wood:#fdf3dc; --g-on-gold:#3a2607;
+  --g-green:#2f7d55; --g-green-hi:#3d946a; --g-green-lo:#1c5237; --g-focus:var(--navy); --g-focus-halo:#fff;
+  --g-shadow:0 6px 18px #2b211838; --g-r:14px; --g-r-sm:10px; --g-gap:12px;
+  }
+html[data-surf=dark] .game-page,html[data-surf=dark] .g-collection,html[data-surf=dark] .g-collection-dialog{
+  --g-cream:#14304f; --g-cream-hi:#1a406b; --g-cream-lo:#0e2640; --g-parch:#17365a; --g-parch-lo:#102a47;
+  --g-wood:#3b2a1c; --g-wood-hi:#523a26; --g-wood-lo:#20150c; --g-line:#f0be4947;
+  --g-ink:#f9f3e6; --g-ink-2:#c6d8ec; --g-ink-3:#8fa9c4; --g-on-wood:#f9f3e6;
+  --g-green:#2f7d55; --g-green-hi:#3d946a; --g-green-lo:#143d29; --g-focus:var(--gold-bright); --g-focus-halo:#0a1e36;
+  --g-shadow:0 8px 24px #00000073}

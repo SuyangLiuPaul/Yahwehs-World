@@ -14,8 +14,7 @@ What it sets:
         -PywKeystorePath=/path/to/upload-keystore.jks   (or ORG_GRADLE_PROJECT_ywKeystorePath)
         -PywKeyAlias=<alias>                            (or ORG_GRADLE_PROJECT_ywKeyAlias)
         YW_KEYSTORE_PASSWORD, YW_KEY_PASSWORD           environment variables (the key password defaults to the store password)
-     The legacy key.properties file (tools/build_apk.sh, GitHub APK) is still honoured when present. With none of these set the
-     release build is simply unsigned.
+     Unsigned builds have no keystore path.
   4. the name under the icon in English, 简, 繁 (zh-TW, zh-HK, zh-MO and the script qualifier) and Russian, and the launch theme colour.
   5. light status-bar and navigation-bar icons. The app draws edge to edge under bars that sit on the navy header and tab bar; the
      template's enableEdgeToEdge() picks the icon colour from the PHONE's day/night mode, so on a phone in the light theme the clock
@@ -30,16 +29,14 @@ root = pathlib.Path(sys.argv[1])
 gradle = root / "app/build.gradle.kts"
 text = gradle.read_text()
 
-MARK = "// yw-shell-patch v1"
+if "// yw-shell-patch v1" in text:
+    sys.exit("Regenerate the legacy Android project before building")
+MARK = "// yw-shell-patch v2"
 if MARK not in text:
     # --- header: signing properties -------------------------------------------------------------------------------
     loader = f'''{MARK}
-val ywLegacyKeys = Properties().apply {{
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use {{ load(it) }}
-}}
-val ywKeystorePath: String? = (project.findProperty("ywKeystorePath") as String?) ?: ywLegacyKeys.getProperty("storeFile")
-val ywStorePassword: String? = System.getenv("YW_KEYSTORE_PASSWORD") ?: ywLegacyKeys.getProperty("password")
+val ywKeystorePath: String? = (project.findProperty("ywKeystorePath") as String?)
+val ywStorePassword: String? = System.getenv("YW_KEYSTORE_PASSWORD")
 '''
     anchor = "android {"
     assert anchor in text, "no android block"
@@ -66,7 +63,7 @@ val ywStorePassword: String? = System.getenv("YW_KEYSTORE_PASSWORD") ?: ywLegacy
             if (ywKeystorePath != null) {
                 storeFile = file(ywKeystorePath)
                 storePassword = ywStorePassword
-                keyAlias = (project.findProperty("ywKeyAlias") as String?) ?: ywLegacyKeys.getProperty("keyAlias")
+                keyAlias = (project.findProperty("ywKeyAlias") as String?)
                 keyPassword = System.getenv("YW_KEY_PASSWORD") ?: ywStorePassword
             }
         }
@@ -86,13 +83,15 @@ else:
 res = root / "app/src/main/res"
 # A string resource carries a literal apostrophe inside double quotes (&apos; is valid XML and AAPT still refuses it).
 NAMES = [
-    ("values", '"Yahweh\'s World"'),
-    ("values-zh", '"雅偉之界"'),
+    # The SHORT label per language (owner, 2026-11-04: named like Words). A launcher truncates at about eleven
+    # characters and "Yahweh's World" came back as "Yahweh's W…"; values-zh is 简体 and gets the 简体 spelling.
+    ("values", '"World"'),
+    ("values-zh", '"雅伟之界"'),
     ("values-zh-rTW", '"雅偉之界"'),
     ("values-zh-rHK", '"雅偉之界"'),
     ("values-zh-rMO", '"雅偉之界"'),
     ("values-b+zh+Hant", '"雅偉之界"'),
-    ("values-ru", '"Мир Яхве"'),
+    ("values-ru", '"Мир"'),
 ]
 for values, label in NAMES:
     d = res / values
@@ -165,3 +164,7 @@ else:
                           "import androidx.activity.SystemBarStyle\nimport androidx.activity.enableEdgeToEdge\nimport androidx.core.view.WindowCompat\n", 1)
         activity.write_text(src)
         print("   MainActivity.kt -> light status-bar and navigation-bar icons")
+
+# The launcher icon: the Lion & Lamb mark from src-tauri/icons/android (init writes the Tauri default).
+import subprocess
+subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("icons_patch.py")), "android", str(root)], check=True)

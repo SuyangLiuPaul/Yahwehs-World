@@ -1,3 +1,4 @@
+import { SITE_HOST } from '../config/site.ts';
 import type { Platform } from '../platform/types.ts';
 import { relativePath } from '../platform/web.ts';
 
@@ -11,7 +12,7 @@ export interface PackStatus {
 export interface PackManager {
   info(): PackInfo[];
   status(id: PackId): Promise<PackStatus>;
-  download(id: PackId, opts?: { onProgress?(s: PackStatus): void; signal?: AbortSignal; verify?: boolean }): Promise<PackStatus>;
+  download(id: PackId, opts?: { onProgress?(s: PackStatus): void; signal?: AbortSignal }): Promise<PackStatus>;
   remove(id: PackId): Promise<void>;
   usage(): Promise<{ usedBytes: number; quotaBytes: number | null }>;
   /** Answered synchronously from the full-file names discovered by refresh(). */
@@ -24,13 +25,14 @@ export function parseManifest(json: unknown): PacksManifest {
   if (!json || typeof json !== 'object') return fail();
   const m = json as Record<string, unknown>;
   if (m.v !== 1 || typeof m.version !== 'string' || typeof m.host !== 'string' || !Array.isArray(m.packs)) return fail();
-  try { const host = new URL(m.host); if (host.protocol !== 'https:' || host.username || host.password || host.search || host.hash) return fail(); } catch { return fail(); }
+  if (m.host !== SITE_HOST || !/^[a-zA-Z0-9.-]{1,80}$/.test(m.version)) return fail();
   const ids = new Set<string>();
   const size = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
   const packs = m.packs.map((value: unknown): PackInfo => {
     if (!value || typeof value !== 'object') return fail();
     const p = value as Record<string, unknown>;
     if (typeof p.id !== 'string' || !['thumbs', 'full', 'editions'].includes(p.id) || ids.has(p.id) || typeof p.bundled !== 'boolean' || typeof p.path !== 'string' || !size(p.bytes) || !Array.isArray(p.files)) return fail();
+    if (p.path !== ({ full: 'pictures/full', thumbs: 'pictures/thumb', editions: 'data/reader' } as Record<string, string>)[p.id]) return fail();
     ids.add(p.id);
     try { relativePath(p.path); } catch { return fail(); }
     const names = new Set<string>();
@@ -52,7 +54,8 @@ export function formatBytes(n: number, _locale?: string): string {
 }
 
 export function createPackManager(deps: { platform: Platform; manifest: PacksManifest; sha256?: (b: ArrayBuffer) => Promise<string>; concurrency?: number }): PackManager {
-  const { platform, manifest } = deps;
+  const { platform } = deps;
+  const manifest = parseManifest(deps.manifest);
   const concurrency = Math.max(1, Math.floor(deps.concurrency ?? 4) || 1);
   const fullFiles = new Set<string>();
   const states = new Map<PackId, PackStatus>();
@@ -63,18 +66,31 @@ export function createPackManager(deps: { platform: Platform; manifest: PacksMan
   });
   function pack(id: PackId) { const p = manifest.packs.find(p => p.id === id); if (!p) throw new Error(`Unknown pack: ${id}`); return p; }
   const bundled = (p: PackInfo) => p.bundled && platform.kind !== 'web';
-  /** Names stored for a flat pack (pictures); nested packs (Bible data) have no listing and are checked file by file. */
-  async function stored(p: PackInfo): Promise<{ has(name: string): boolean }> {
-    if (p.files.some(([name]) => name.includes('/'))) {
-      const present = new Set<string>();
-      for (const [name] of p.files) if (await platform.files.exists(`${p.path}/${name}`)) present.add(name);
-      return present;
+  const receipt = (dest: string) => 'pack.verified.' + dest;
+  const stamp = (digest: string) => manifest.version + ':' + digest;
+  async function verify(data: ArrayBuffer, [name, size, digest]: PackInfo['files'][number]) {
+    if (data.byteLength !== size) throw Error('Size mismatch: ' + name);
+    if ((await hash(data)).toLowerCase() !== digest.toLowerCase()) throw Error('SHA-256 mismatch: ' + name);
+  }
+  async function stored(p: PackInfo) {
+    const present = new Set<string>();
+    if (!platform.files.read) return present;
+    for (const file of p.files) {
+      const [name, , digest] = file;
+      const dest = p.path + '/' + name;
+      try {
+        if (await platform.storage.get(receipt(dest)) === stamp(digest)) {
+          await verify(await platform.files.read(dest), file);
+          present.add(name);
+          continue;
+        }
+      } catch { /* absent or changed since verification */ }
+      if (p.id === 'full') fullFiles.delete(name);
     }
-    return new Set(await platform.files.list(p.path));
+    return present;
   }
   async function scan(p: PackInfo): Promise<PackStatus> {
     let doneFiles = 0; let doneBytes = 0;
-    // one directory listing, not one existence check per file (1,443 IPC calls in a native shell)
     const have = bundled(p) ? null : await stored(p);
     for (const [name, bytes] of p.files) if (!have || have.has(name)) { doneFiles++; doneBytes += bytes; }
     return { state: bundled(p) ? 'bundled' : doneFiles === p.files.length ? 'complete' : doneFiles ? 'partial' : 'absent', doneFiles, doneBytes, totalFiles: p.files.length, totalBytes: p.bytes };
@@ -105,15 +121,17 @@ export function createPackManager(deps: { platform: Platform; manifest: PacksMan
         const dest = `${p.path}/${name}`;
         for (let attempt = 0; attempt < 2 && !opts.signal?.aborted; attempt++) {
           try {
-            await platform.files.download(`${manifest.host.replace(/\/$/, '')}/${dest}`, dest, progress => {
+            if (!platform.files.read) throw Error('File verification unavailable');
+            if (p.id === 'full') fullFiles.delete(name);
+            await platform.storage.remove(receipt(dest));
+            await platform.files.download(`${SITE_HOST}/${dest}`, dest, progress => {
               inflight.set(name, Math.min(size, progress.loaded)); emit();
-            }, opts.signal);
-            if (opts.verify) {
-              try {
-                if (!platform.files.read) throw new Error('File verification unavailable: platform has no readback');
-                if ((await hash(await platform.files.read(dest))).toLowerCase() !== expected.toLowerCase()) throw new Error(`SHA-256 mismatch: ${name}`);
-              } catch (e) { await platform.files.remove(dest); throw e; }
-            }
+            }, opts.signal, { limit: size, verify: data => verify(data, file) });
+            try {
+              await verify(await platform.files.read(dest), file);
+              await platform.storage.set(receipt(dest), stamp(expected));
+              if (await platform.storage.get(receipt(dest)) !== stamp(expected)) throw Error('Cannot record verified file');
+            } catch (e) { await platform.files.remove(dest); throw e; }
             inflight.delete(name); s.doneFiles++; s.doneBytes += size; emit();
             break;
           } catch (e) {
@@ -148,11 +166,11 @@ export function createPackManager(deps: { platform: Platform; manifest: PacksMan
       const p = pack(id);
       if (bundled(p)) return;
       if (running.has(id)) throw new Error('Cancel the download before removing a pack');
-      for (const [name] of p.files) { await platform.files.remove(`${p.path}/${name}`); if (p.id === 'full') fullFiles.delete(name); }
+      for (const [name] of p.files) { await platform.storage.remove(receipt(`${p.path}/${name}`)); await platform.files.remove(`${p.path}/${name}`); if (p.id === 'full') fullFiles.delete(name); }
       states.delete(id);
     },
     async usage() { const [usedBytes, estimate] = await Promise.all([platform.files.bytesUsed(), platform.files.estimate()]); return { usedBytes, quotaBytes: estimate.quota }; },
     localFullUrl(id) { const name = `${id}.webp`; return fullFiles.has(name) ? platform.files.url(`pictures/full/${name}`) : null; },
-    async refresh() { const names = await platform.files.list('pictures/full'); fullFiles.clear(); for (const name of names) fullFiles.add(name); },
+    async refresh() { fullFiles.clear(); const names = await stored(pack('full')); for (const name of names) fullFiles.add(name); },
   };
 }

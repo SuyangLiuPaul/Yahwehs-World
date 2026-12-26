@@ -2,7 +2,7 @@
 // parallel_copy_test.dart) and the clipboard fallback.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCopy, buildParallelCopy, COPY_VERSE_CAP, copyText, CUT_NOTICE, defaultLink, formatParallelCopy, heading, legacyCopy } from '../../src/reader/copy.ts';
+import { buildCopy, buildParallelCopy, COPY_VERSE_CAP, copyText, CUT_NOTICE, defaultLink, formatParallelCopy, heading, legacyCopy, prefersLegacyClipboard, shareOrCopy } from '../../src/reader/copy.ts';
 import { editionById } from '../../src/reader/books.ts';
 import { text as bookText } from './_data.ts';
 
@@ -36,29 +36,29 @@ test('single edition, Chinese: the heading is in the edition’s language with f
   assert.ok(!hant.text.includes('公有'));
   assert.match(hant.text, /— 雅偉之界/);
   // a Chinese reader copying the BSB gets an English heading and credit, with the Chinese site line
-  const mixed = buildCopy({ book: 43, chapter: 3, verses: [16], text: textOf('kjv', 43, 3), edition: ed('kjv'), ui: 'zh-Hans' })!;
-  assert.equal(mixed.text.split('\n')[0], 'John 3:16 (KJV)');
+  const mixed = buildCopy({ book: 43, chapter: 3, verses: [16], text: textOf('web-yhwh', 43, 3), edition: ed('web-yhwh'), ui: 'zh-Hans' })!;
+  assert.equal(mixed.text.split('\n')[0], 'John 3:16 (WEB, Yahweh edition)');
   assert.match(mixed.text, /— 雅伟之界/);
-  assert.match(mixed.text, /KJV · King James Version \(1611 \/ 1769 revision\), public domain/);
+  assert.match(mixed.text, /WEB · World English Bible, public domain/);
 });
 
 test('the copy text shows the divine name as the reader sees it, and carries no markup', () => {
-  const r = buildCopy({ book: 19, chapter: 23, verses: [1], text: textOf('kjv', 19, 23), edition: ed('kjv'), ui: 'en' })!;
-  assert.match(r.text, /^Psalms 23:1 \(KJV\)\n1 Yahweh is my shepherd; I shall not want\./);
+  const r = buildCopy({ book: 19, chapter: 23, verses: [1], text: textOf('web-yhwh', 19, 23), edition: ed('web-yhwh'), ui: 'en' })!;
+  assert.match(r.text, /^Psalms 23:1 \(WEB, Yahweh edition\)\n1 A Psalm by David\. Yahweh is my shepherd; I shall lack nothing\./);
   const cuv = buildCopy({ book: 1, chapter: 4, verses: [1], text: textOf('cuvs-yhwh', 1, 4), edition: ed('cuvs-yhwh'), ui: 'zh-Hans' })!;
   assert.ok(!/<note|耶和华/.test(cuv.text));
 });
 
 test('short passages only: more than the cap is cut, and the copy says so', () => {
   const all = Array.from({ length: 176 }, (_v, i) => i + 1);
-  const r = buildCopy({ book: 19, chapter: 119, verses: all, text: textOf('kjv', 19, 119), edition: ed('kjv'), ui: 'en' })!;
+  const r = buildCopy({ book: 19, chapter: 119, verses: all, text: textOf('web-yhwh', 19, 119), edition: ed('web-yhwh'), ui: 'en' })!;
   assert.equal(COPY_VERSE_CAP, 100);
   assert.equal(r.count, 100);
   assert.equal(r.cut, true);
   assert.ok(r.text.includes(CUT_NOTICE.en(100)));
-  assert.equal(r.text.split('\n')[0], 'Psalms 119:1–100 (KJV)');
+  assert.equal(r.text.split('\n')[0], 'Psalms 119:1–100 (WEB, Yahweh edition)');
   assert.ok(!r.text.includes('\n101 '));
-  const small = buildCopy({ book: 19, chapter: 119, verses: all.slice(0, 100), text: textOf('kjv', 19, 119), edition: ed('kjv'), ui: 'en' })!;
+  const small = buildCopy({ book: 19, chapter: 119, verses: all.slice(0, 100), text: textOf('web-yhwh', 19, 119), edition: ed('web-yhwh'), ui: 'en' })!;
   assert.equal(small.cut, false);
   assert.ok(!small.text.includes('limited'));
   const zh = buildCopy({ book: 19, chapter: 119, verses: all, text: textOf('cuvs-yhwh', 19, 119), edition: ed('cuvs-yhwh'), ui: 'zh-Hans' })!;
@@ -75,8 +75,8 @@ test('a verse the edition does not have is not invented; if none is there, nothi
 });
 
 test('heading and link helpers', () => {
-  assert.equal(heading(1, 1, [1, 2, 3, 5], ed('kjv')), 'Genesis 1:1–3, 5 (KJV)');
-  assert.equal(defaultLink({ book: 62, chapter: 1, v1: 1 }, 'kjv', 'https://x.test'), 'https://x.test/bible.html#ref=1%20John%201%3A1&ed=kjv');
+  assert.equal(heading(1, 1, [1, 2, 3, 5], ed('web-yhwh')), 'Genesis 1:1–3, 5 (WEB, Yahweh edition)');
+  assert.equal(defaultLink({ book: 62, chapter: 1, v1: 1 }, 'web-yhwh', 'https://x.test'), 'https://x.test/bible.html#ref=1%20John%201%3A1&ed=web-yhwh');
 });
 
 // ── parallel (ported from Words' parallel_copy_test.dart) ────────────────────
@@ -109,8 +109,9 @@ test('parallel: by edition, main only, English padding, a gap is left out, credi
   assert.ok(t.includes('\n\n梁家铿译本\n8:5 不过'));
   assert.ok(t.endsWith('8:6 但如今耶稣所得的职任是更超越的'));
   assert.equal(formatParallelCopy({ heading: '希伯来书 8:5–6', editions: zh, rows, layout: 'mainOnly' }), '希伯来书 8:5–6\n\n8:5\n他们供奉的事本是天上事的形状和影像\n\n8:6\n如今耶稣所得的职任是更美的');
-  const en = ['BSB-Y', 'KJV', 'LEB', 'NET', 'ASV-Y'].map((l) => ({ label: l, fullName: l }));
-  assert.equal(formatParallelCopy({ heading: 'Hebrews 8:5', editions: en, rows: [{ ref: '8:5', texts: ['a', 'b', null, 'd', 'e'] }] }), 'Hebrews 8:5\n\n8:5\nBSB-Y  a\nKJV    b\nNET    d\nASV-Y  e');
+  // five labels of different widths: a column-padding fixture, not the shipped list
+  const en = ['BSB-Y', 'WEB', 'LEB', 'NET', 'RST-Y'].map((l) => ({ label: l, fullName: l }));
+  assert.equal(formatParallelCopy({ heading: 'Hebrews 8:5', editions: en, rows: [{ ref: '8:5', texts: ['a', 'b', null, 'd', 'e'] }] }), 'Hebrews 8:5\n\n8:5\nBSB-Y  a\nWEB    b\nNET    d\nRST-Y  e');
   const lic = [{ label: 'A', fullName: 'A' }, { label: 'B', fullName: 'B', credit: 'B credit line.' }];
   const c = formatParallelCopy({ heading: 'X', editions: lic, rows: [{ ref: '1:1', texts: ['x', 'y'] }, { ref: '1:2', texts: ['x2', 'y2'] }] });
   assert.ok(c.endsWith('\n\nB credit line.'));
@@ -118,13 +119,13 @@ test('parallel: by edition, main only, English padding, a gap is left out, credi
 });
 
 test('parallel copy of real verses: three editions, an omitted verse is a missing line not a shifted one, every credit once', () => {
-  const eds = ['kjv', 'bsb-yhwh', 'cuvs-yhwh'].map(ed);
+  const eds = ['web-yhwh', 'bsb-yhwh', 'cuvs-yhwh'].map(ed);
   const cell = (v: number, k: number) => bookText(eds[k]!.id, 40)[16]?.[v - 1] ?? null;
   const r = buildParallelCopy({ book: 40, chapter: 17, verses: [20, 21], editions: eds, cell, ui: 'en', origin: 'https://x.test' })!;
   const lines = r.text.split('\n');
   assert.equal(lines[0], 'Matthew 17:20–21');
   const v21 = r.text.slice(r.text.indexOf('17:21'));
-  assert.match(v21, /KJV\s+Howbeit this kind/);
+  assert.match(v21, /WEB\s+But this kind/);
   assert.ok(!/BSB-Y\s+Howbeit/.test(v21), 'the BSB has no verse 21');
   assert.match(r.text, /雅伟版/);
   for (const e of eds) assert.equal(r.text.split(e.credit[e.language]).length - 1, 1, e.id);
@@ -171,18 +172,92 @@ test('Russian: heading in Synodal names with ASCII brackets, the Russian credit,
   const lines = r.text.split('\n');
   assert.equal(lines[0], 'От Иоанна 3:16 (Синодальный перевод, издание Яхве)');
   assert.equal(lines[3], 'СП (Яхве) · Синодальный перевод (1876), общественное достояние; имя Божие восстановлено как Яхве по еврейскому тексту (Yahweh’s Words).');
-  assert.match(lines[4]!, /^— Мир Яхве · https:\/\/world\.yahwehword\.com\/bible\.html#ref=John/);
+  assert.match(lines[4]!, /^— Yahweh’s World · https:\/\/world\.yahwehword\.com\/bible\.html#ref=John/);
   const long = buildCopy({ book: 19, chapter: 119, verses: Array.from({ length: 176 }, (_v, i) => i + 1), text: textOf('rst', 19, 119), edition: ed('rst'), ui: 'ru' })!;
   assert.ok(long.text.includes('(Копирование ограничено 100 стихами; остальное не скопировано.)'));
 });
 
 test('a passage that crosses a chapter: one heading from the first verse to the last, chapter-numbered lines, a link to the first chapter', () => {
-  const r = buildCopy({ book: 1, verses: [15020, 15021, 16001, 16002], text: (v, c) => bookText('kjv', 1)[c - 1]?.[v - 1] ?? null, edition: ed('kjv'), ui: 'en', origin: 'https://x.test' })!;
+  const r = buildCopy({ book: 1, verses: [15020, 15021, 16001, 16002], text: (v, c) => bookText('web-yhwh', 1)[c - 1]?.[v - 1] ?? null, edition: ed('web-yhwh'), ui: 'en', origin: 'https://x.test' })!;
   const lines = r.text.split('\n');
-  assert.equal(lines[0], 'Genesis 15:20\u201316:2 (KJV)');
+  assert.equal(lines[0], 'Genesis 15:20\u201316:2 (WEB, Yahweh edition)');
   assert.match(lines[1]!, /^15:20 /);
   assert.match(lines[3]!, /^16:1 Now Sarai/);
   assert.equal(r.count, 4);
   assert.deepEqual(r.ref, { book: 1, chapter: 15, v1: 20, v2: undefined });
-  assert.ok(r.text.endsWith('https://x.test/bible.html#ref=Genesis%2015%3A20&ed=kjv'));
+  assert.ok(r.text.endsWith('https://x.test/bible.html#ref=Genesis%2015%3A20&ed=web-yhwh'));
+});
+
+// ── which clipboard path runs first (the owner's "World cannot copy-paste") ──────────────────────────────
+
+const UA = {
+  iosSafari: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  iosWebView: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+  macSafari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15',
+  macWebView: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+  androidWebView: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.0.0 Mobile Safari/537.36',
+  chrome: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+};
+
+test('clipboard order: an embedded WKWebView (a shell, or a home-screen app) takes the synchronous path first', () => {
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.iosWebView }), true);
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.macWebView }), true);
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.iosSafari }, true), true, 'installed to the home screen');
+  // and everything that is a real browser keeps the async API first
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.iosSafari }), false);
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.macSafari }), false);
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.androidWebView }), false);
+  assert.equal(prefersLegacyClipboard({ userAgent: UA.chrome }), false);
+  assert.equal(prefersLegacyClipboard(null), false);
+});
+
+test('clipboard: in a WKWebView the text reaches the clipboard through execCommand, not through a promise that resolves having written nothing', async () => {
+  const { doc, log } = fakeDoc(true);
+  let async_ = 0;
+  const out = await copyText('verse', {
+    doc,
+    nav: { userAgent: UA.iosWebView, clipboard: { writeText: async () => { async_++; } } as unknown as Clipboard },
+  });
+  assert.equal(out, 'fallback');
+  assert.equal(async_, 0, 'the async API was not relied on');
+  assert.deepEqual(log, ['append', 'focus', 'select', 'copy', 'remove', 'restore']);
+});
+
+test('clipboard: if execCommand fails in a WKWebView the async API is still tried', async () => {
+  const { doc } = fakeDoc(false);
+  let got = '';
+  const out = await copyText('verse', { doc, nav: { userAgent: UA.iosWebView, clipboard: { writeText: async (s: string) => { got = s; } } as unknown as Clipboard } });
+  assert.equal(out, 'ok');
+  assert.equal(got, 'verse');
+});
+
+// ── share ───────────────────────────────────────────────────────────────────────────────────────────────
+
+test('share: the platform sheet when there is one', async () => {
+  let seen: ShareData | null = null;
+  const out = await shareOrCopy({ title: 'John 3:16', text: 'For God so loved…', url: 'https://x.test/a' }, {
+    nav: { share: async (d: ShareData) => { seen = d; } } as never,
+  });
+  assert.equal(out, 'shared');
+  assert.deepEqual(seen, { title: 'John 3:16', text: 'For God so loved…', url: 'https://x.test/a' });
+});
+
+test('share: a reader who closes the sheet has not failed, and nothing is copied behind their back', async () => {
+  let copied = 0;
+  const out = await shareOrCopy({ text: 'x' }, {
+    nav: { share: async () => { const e = new Error('cancel'); e.name = 'AbortError'; throw e; }, clipboard: { writeText: async () => { copied++; } } } as never,
+  });
+  assert.equal(out, 'cancelled');
+  assert.equal(copied, 0);
+});
+
+test('share: with no share API the passage is copied instead, url appended once', async () => {
+  let got = '';
+  const out = await shareOrCopy({ text: 'For God so loved…', url: 'https://x.test/a' }, { nav: { clipboard: { writeText: async (s: string) => { got = s; } } } as never });
+  assert.equal(out, 'copied');
+  assert.equal(got, 'For God so loved…\nhttps://x.test/a');
+  // a text that already ends with the link is not given it twice
+  const out2 = await shareOrCopy({ text: '— World · https://x.test/a', url: 'https://x.test/a' }, { nav: { clipboard: { writeText: async (s: string) => { got = s; } } } as never });
+  assert.equal(out2, 'copied');
+  assert.equal(got, '— World · https://x.test/a');
 });

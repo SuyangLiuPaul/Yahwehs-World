@@ -1,0 +1,365 @@
+[
+  {
+    "label": {
+      "en": "Kings gives the porch's length and depth but not its height; Chronicles gives a height.",
+      "zh": "列王纪记了廊子的长和阔，没有记高；历代志记了高度。",
+      "ru": "Книга Царств даёт длину и ширину притвора, но не высоту; в Паралипоменон высота есть."
+    },
+    "cards": {
+      "bsb-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 6,
+            "v": [
+              3,
+              3
+            ],
+            "role": "card"
+          },
+          "text": "The portico at the front of the main hall of the temple was twenty cubits long, extending across the width of the temple and projecting out ten cubits in front of the temple.",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              4,
+              4
+            ],
+            "role": "card"
+          },
+          "text": "The portico at the front, extending across the width of the temple, was twenty cubits long and twenty cubits high. He overlaid the inside with pure gold.",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 6,
+            "v": [
+              3,
+              3
+            ],
+            "role": "card"
+          },
+          "text": "殿前的廊子长二十肘，与殿的宽窄一样，阔十肘；",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              4,
+              4
+            ],
+            "role": "card"
+          },
+          "text": "殿前的廊子长二十肘，与殿的宽窄一样，高一百二十肘；里面贴上精金。",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh-tr": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 6,
+            "v": [
+              3,
+              3
+            ],
+            "role": "card"
+          },
+          "text": "殿前的廊子長二十肘，與殿的寬窄一樣，闊十肘；",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              4,
+              4
+            ],
+            "role": "card"
+          },
+          "text": "殿前的廊子長二十肘，與殿的寬窄一樣，高一百二十肘；裏面貼上精金。",
+          "takes": []
+        }
+      ],
+      "rst-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 6,
+            "v": [
+              3,
+              3
+            ],
+            "role": "card"
+          },
+          "text": "и притвор пред храмом в двадцать локтей длины, соответственно ширине храма, и в десять локтей ширины пред храмом.",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              4,
+              4
+            ],
+            "role": "card"
+          },
+          "text": "и притвор, который пред домом, длиною по ширине дома в двадцать локтей, а вышиною во сто двадцать. И обложил его внутри чистым золотом.",
+          "takes": []
+        }
+      ]
+    }
+  },
+  {
+    "label": {
+      "en": "Kings gives each pillar eighteen cubits; Chronicles gives thirty-five.",
+      "zh": "列王纪说每根柱子高十八肘；历代志说高三十五肘。",
+      "ru": "В Книге Царств каждый столб — восемнадцать локтей; в Паралипоменон — тридцать пять."
+    },
+    "cards": {
+      "bsb-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "He cast two pillars of bronze, each eighteen cubits high and twelve cubits in circumference.",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "In front of the temple he made two pillars, which together were thirty-five cubits high, each with a capital on top measuring five cubits.",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "他制造两根铜柱，每根高十八肘，围十二肘。",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "在殿前造了两根柱子，高三十五肘；每柱顶高五肘。",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh-tr": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "他製造兩根銅柱，每根高十八肘，圍十二肘。",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "在殿前造了兩根柱子，高三十五肘；每柱頂高五肘。",
+          "takes": []
+        }
+      ],
+      "rst-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "и сделал он два медных столба, каждый в восемнадцать локтей вышиною, и снурок в двенадцать локтей обнимал окружность того и другого столба;",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              15,
+              15
+            ],
+            "role": "card"
+          },
+          "text": "И сделал пред храмом два столба, длиною по тридцати пяти локтей, и капитель на верху каждого в пять локтей.",
+          "takes": []
+        }
+      ]
+    }
+  },
+  {
+    "label": {
+      "en": "Kings counts two hundred pomegranates; Chronicles counts a hundred.",
+      "zh": "列王纪记石榴二百；历代志记一百。",
+      "ru": "В Книге Царств двести гранатовых яблок; в Паралипоменон — сто."
+    },
+    "cards": {
+      "bsb-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              20,
+              20
+            ],
+            "role": "card"
+          },
+          "text": "On the capitals of both pillars, just above the rounded projection next to the network, were the two hundred pomegranates in rows encircling each capital.",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              16,
+              16
+            ],
+            "role": "card"
+          },
+          "text": "He made interwoven chains and put them on top of the pillars. He made a hundred pomegranates and fastened them into the chainwork.",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              20,
+              20
+            ],
+            "role": "card"
+          },
+          "text": "两柱顶的鼓肚上挨着网子，各有两行石榴环绕，两行共有二百。",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              16,
+              16
+            ],
+            "role": "card"
+          },
+          "text": "又照圣所内链子的样式做链子，安在柱顶上；又做一百石榴，安在链子上。",
+          "takes": []
+        }
+      ],
+      "cuvs-yhwh-tr": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              20,
+              20
+            ],
+            "role": "card"
+          },
+          "text": "兩柱頂的鼓肚上挨着網子，各有兩行石榴環繞，兩行共有二百。",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              16,
+              16
+            ],
+            "role": "card"
+          },
+          "text": "又照聖所內鏈子的樣式做鏈子，安在柱頂上；又做一百石榴，安在鏈子上。",
+          "takes": []
+        }
+      ],
+      "rst-yhwh": [
+        {
+          "ref": {
+            "b": 11,
+            "c": 7,
+            "v": [
+              20,
+              20
+            ],
+            "role": "card"
+          },
+          "text": "и венцы на обоих столбах вверху, прямо над выпуклостью, которая подле сетки; и на другом венце, рядами кругом, двести гранатовых яблок.",
+          "takes": []
+        },
+        {
+          "ref": {
+            "b": 14,
+            "c": 3,
+            "v": [
+              16,
+              16
+            ],
+            "role": "card"
+          },
+          "text": "И сделал цепочки, как во святилище, и положил на верху столбов, и сделал сто гранатовых яблок и положил на цепочки.",
+          "takes": []
+        }
+      ]
+    }
+  }
+]

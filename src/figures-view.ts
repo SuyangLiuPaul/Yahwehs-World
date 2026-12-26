@@ -17,6 +17,30 @@ const loader = new GLTFLoader();
 let renderer: THREE.WebGLRenderer | null = null;
 let raf = 0;
 let token = 0;
+let release: (() => void) | undefined;
+
+// The portrait viewer has a fixed camera. Choose once at load time,
+// keeping the smaller mesh and maps on narrow or data-saving devices.
+function portraitUrl(url: string) {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return connection?.saveData || matchMedia('(max-width: 480px)').matches
+    ? url.replace(/\/models\/springs\/([^/]+\.glb)$/, '/models/springs/far/$1')
+    : url;
+}
+
+function dispose(root: THREE.Object3D) {
+  const textures = new Set<THREE.Texture>();
+  root.traverse(o => {
+    if (!(o instanceof THREE.Mesh)) return;
+    if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose();
+    o.geometry.dispose();
+    for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const map of Object.values(material)) if (map instanceof THREE.Texture) textures.add(map);
+      material.dispose();
+    }
+  });
+  textures.forEach(t => t.dispose());
+}
 
 export interface Shown { token: number; clips: string[]; playing: string | null }
 
@@ -36,6 +60,9 @@ export function play(name: string) {
 
 export async function show(canvas: HTMLCanvasElement, url: string, height: number): Promise<Shown> {
   const mine = ++token;
+  release?.();
+  release = undefined;
+  current = null;
   renderer ??= new THREE.WebGLRenderer({ canvas, antialias: true });
   const w = canvas.clientWidth || 480, h = canvas.clientHeight || 520;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -44,20 +71,50 @@ export async function show(canvas: HTMLCanvasElement, url: string, height: numbe
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
 
+  const portrait = url.includes('/models/springs/');
+  renderer.shadowMap.enabled = portrait;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b1622);
   scene.add(new THREE.HemisphereLight(0xdce8ff, 0x2a2318, 1.5));
   const key = new THREE.DirectionalLight(0xfff2dd, 2.4); key.position.set(2.4, 3.4, 2.8);
   const fill = new THREE.DirectionalLight(0xbfd4ff, 0.8); fill.position.set(-2.6, 1.6, -1.4);
   const rim = new THREE.DirectionalLight(0xffe6b8, 1.3); rim.position.set(-0.6, 2.2, -3.4);
+  if (portrait) {
+    key.castShadow = true;
+    key.target.position.y = height * .5;
+    key.shadow.mapSize.setScalar(w < 400 ? 512 : 1024);
+    Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .2, far: 9 });
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.normalBias = .003;
+    key.shadow.bias = -.00015;
+    key.shadow.radius = 3;
+    scene.add(key.target);
+  }
   scene.add(key, fill, rim);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48),
     new THREE.MeshStandardMaterial({ color: 0x16283a, roughness: 1 }));
-  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = portrait; scene.add(floor);
+  release = () => { key.shadow.dispose(); dispose(scene); };
 
-  const gltf = await loader.loadAsync(url);
-  if (mine !== token) return { token: 0, clips: [], playing: null };   // a second card was opened
+  const gltf = await loader.loadAsync(portraitUrl(url));
+  if (mine !== token) {
+    dispose(gltf.scene);
+    return { token: 0, clips: [], playing: null };
+  }   // a second card was opened
   const root = gltf.scene;
+  if (portrait) {
+    let shared: THREE.Skeleton | undefined;
+    root.traverse(o => {
+      if (!(o instanceof THREE.SkinnedMesh)) return;
+      o.castShadow = o.receiveShadow = true;
+      o.frustumCulled = false;
+      // The whole outfit shares one skin. Avoid one bone texture per part.
+      if (!shared) shared = o.skeleton;
+      else if (o.skeleton.bones.length === shared.bones.length &&
+        o.skeleton.bones.every((b: THREE.Bone, i: number) => b === shared!.bones[i])) o.skeleton = shared;
+    });
+  }
   // The same measuring loadFigure() does, because what this page claims about
   // a model is its size and that claim has to be the one the walks use.
   let box = new THREE.Box3().setFromObject(root);
@@ -83,9 +140,7 @@ export async function show(canvas: HTMLCanvasElement, url: string, height: numbe
   const first = gltf.animations.find((a) => a.name === 'idle') ?? gltf.animations[0];
   current = mixer ? { mixer, clips: gltf.animations, action: null } : null;
   if (first) play(first.name);
-  // Cloth that swings: the figures built here carry spring bones in the hem,
-  // the girdle, the veil and the beard. A model without them returns null
-  // and nothing is added.
+  // Legacy rigs may have live springs. The tailored cast bakes drape into each clip.
   const springs = SpringRig.from(root);
 
   const clock = new THREE.Clock();
@@ -107,5 +162,11 @@ export async function show(canvas: HTMLCanvasElement, url: string, height: numbe
 }
 
 export function stop(t: number) {
-  if (t === token) { token++; cancelAnimationFrame(raf); }
+  if (t === token) {
+    token++;
+    cancelAnimationFrame(raf);
+    release?.();
+    release = undefined;
+    current = null;
+  }
 }

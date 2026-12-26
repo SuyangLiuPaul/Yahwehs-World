@@ -1,0 +1,66 @@
+gate wait 10.501953125 1256.81
+gate wait 9.26318359375 1264.81
+gate wait 9.93798828125 1312.81
+gate wait 9.64501953125 1408.81
+gate wait 8.81396484375 1504.81
+gate wait 15.96240234375 1520.81
+gate wait 13.1064453125 1680.81
+gate wait 21.77880859375 749.75
+gate wait 22.921875 886.00
+gate wait 30.26171875 1134.00
+gate wait 28.22021484375 1302.00
+gate wait 21.71337890625 1470.62
+gate wait 31.0234375 1494.62
+gate wait 33.92236328125 1381.75
+gate wait 23.4638671875 1755.75
+gate wait 14.84326171875 1324.25
+gate wait 11.3427734375 1620.25
+gate wait 13.6416015625 988.69
+gate wait 20.77685546875 1156.69
+gate wait 20.82080078125 1436.69
+gate wait 18.44287109375 1532.75
+gate wait 16.01025390625 741.94
+gate wait 15.4970703125 805.94
+gate wait 15.0595703125 829.94
+gate wait 23.9833984375 941.94
+gate wait 15.13525390625 1045.94
+gate wait 12.75927734375 1093.94
+gate wait 11.72900390625 808.19
+gate wait 17.833984375 848.19
+gate wait 12.4853515625 856.19
+gate wait 20.83154296875 880.19
+gate wait 17.27294921875 952.19
+gate wait 16.123046875 1088.19
+gate wait 11.40869140625 1088.19
+gate wait 15.10302734375 1118.06
+gate wait 21.20361328125 1174.06
+gate wait 18.90966796875 1110.69
+gate wait 13.005859375 1166.69
+gate wait 17.61474609375 1190.69
+gate wait 22.10302734375 683.75
+gate wait 11.33349609375 739.75
+gate wait 8.92919921875 827.75
+gate wait 22.7470703125 859.75
+gate wait 12.24267578125 891.75
+gate wait 8.10986328125 915.75
+{"tag":"ark-390x844-zh-Hans","lightmap":"ready","walk":[{"id":"family-man","kind":"man","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.751},{"id":"family-woman","kind":"woman","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.675},{"id":"family-son","kind":"man","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.751},{"id":"family-wife","kind":"woman","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.675}],"patrolHits":0,"speak":{"shown":false,"trials":[[0,2.5],[2.5,0],[0,-2.5],[-2.5,0],[0,1.8],[1.8,0],[0,-1.8],[-1.8,0]],"state":{"near":false,"spoken":false,"cooldown":0},"matchesEdition":false,"liveOk":false},"leave":{"bubbleHidden":true},"info":{"render":{"frame":1752,"calls":361,"triangles":3956364,"points":228,"lines":4},"memory":{"geometries":135,"textures":188},"stats":{"mixers":4,"updatedMixers":0,"culledMixers":4,"collisionStops":0,"patrolHits":0}},"errors":[]}
+gate wait 15.30029296875 1654.75
+gate wait 13.12841796875 1726.81
+{"tag":"ark-1440x900-en","lightmap":"ready","walk":[{"id":"family-man","kind":"man","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.751},{"id":"family-woman","kind":"woman","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.675},{"id":"family-son","kind":"man","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.751},{"id":"family-wife","kind":"woman","walkingSamples":0,"maxHeadingErrDeg":0,"meanSpeed":null,"clipPace":0.675}],"patrolHits":0,"speak":{"shown":false,"trials":[[0,2.5],[2.5,0],[0,-2.5],[-2.5,0],[0,1.8],[1.8,0],[0,-1.8],[-1.8,0]],"state":{"near":false,"spoken":false,"cooldown":0},"matchesEdition":false,"liveOk":false},"leave":{"bubbleHidden":true},"info":{"render":{"frame":1762,"calls":386,"triangles":4186680,"points":228,"lines":16},"memory":{"geometries":135,"textures":188},"stats":{"mixers":4,"updatedMixers":0,"culledMixers":4,"collisionStops":0,"patrolHits":0}},"errors":[]}
+gate wait 32.35400390625 1453.38
+gate wait 22.75244140625 1501.38
+gate wait 21.673828125 1557.38
+gate wait 19.962890625 757.69
+gate wait 18.09423828125 773.69
+gate wait 13.0908203125 821.69
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browser.newContext: Target page, context or browser has been closed
+    at async open (/Volumes/androidbuild/offload-work/world-walkers/scripts/verify-walkers-dist.mjs:36:19)
+    at async file:///Volumes/androidbuild/offload-work/world-walkers/scripts/verify-walkers-dist.mjs:45:37 {
+  log: []
+}
+
+Node.js v24.15.0

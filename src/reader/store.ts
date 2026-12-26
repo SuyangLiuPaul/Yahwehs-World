@@ -1,8 +1,7 @@
 // Fetching the reader's data (one small file per book), with the states a slow or absent network needs.
 //
 //   * a book already fetched this session is served from memory; a FAILED fetch is never remembered;
-//   * a copy kept in Cache Storage (named for the Words commit, so a data update purges it) serves
-//     offline, and serves at once on a slow line while a fresh one is fetched behind it;
+//   * offline books come from the service worker or native bundle; retire the old independent cache;
 //   * a request times out (default 20 s) instead of waiting for ever, and is tried twice;
 //   * the error says what happened (`offline`, `http`, `parse`), so the view can say it too.
 import type { BookHeadings, BookPara, BookText, HeadingSet } from './types.ts';
@@ -43,7 +42,10 @@ export class DataStore {
     this.timeoutMs = o.timeoutMs ?? 20000;
     this.attempts = o.attempts ?? 2;
     this.cacheName = o.cacheName ?? 'yr-data-v1';
-    this.persist = o.persist ?? true;
+    this.persist = o.persist ?? false;
+    try {
+      if (!this.persist && typeof caches !== 'undefined') void caches.delete('yr-data-v1').catch(() => {});
+    } catch { /* storage may be disabled */ }
     this.onRequest = o.onRequest;
   }
 
@@ -101,7 +103,7 @@ export class DataStore {
           if (res.status === 404) break; // retrying a missing file does not help
           continue;
         }
-        const keep = cache ? res.clone() : null;
+        const keep = cache && !/\b(private|no-store)\b/i.test(res.headers.get('cache-control') ?? '') ? res.clone() : null;
         let json: unknown;
         try { json = await res.json(); } catch { throw new LoadError('parse', `${url}: not JSON`); }
         if (cache && keep) { try { await cache.put(url, keep); } catch { /* quota: not fatal */ } }

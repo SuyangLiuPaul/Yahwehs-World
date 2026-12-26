@@ -285,7 +285,7 @@ python3 tools/scenes/init_realistic_cinema.py      # 重写 prompts/*.json 和 m
 
 | 时间（本地） | 通道 | 规模 | 现在还能用吗 |
 |---|---|---|---|
-| 10/17 12:00 – 10/18 约 12:00 | Antigravity `image-generator`（底层 Nano Banana 2.1），只用文字提示词。开了 6 个子 agent，之后一直用 send_message 给它们派活 | 母本、试点 12 张、创世记到旧约中段的一部分 | **能用**（消耗配额） |
+| 10/17 12:00 – 10/18 约 12:00 | Antigravity `image-generator`（底层 Nano Banana 2.1），只用文字提示词。开了 6 个子 agent，之后一直用 send_message 给它们派活 | 母本、试点 12 张、创世记到希伯来圣经中段的一部分 | **能用**（消耗配额） |
 | 10/17 23:19 – 10/18 约 12:50（和上一行同时进行） | **付费 Gemini API** `gemini-3.1-flash-image-preview:generateContent`，用的是业主贴的那把 key。从 `/tmp/api_<id>.png` 复制进 raw 和 live。期间还试过 `veo-3.1-generate-preview:predictLongRunning` | transcript 里的 API 命令共约 55 次，涉及至少 215 个事件 id（出埃及记到列王纪、诗篇等） | **不能用**。最终方案不许付费 API；key 要作废。业主要去 Cloud 账单里看有没有超出赠金的费用 |
 | 10/18 15:00–21:30 | 新派了 94 个 `image-generator` 子 agent | 马可福音等 | 能用 |
 | 10/18 约 23:20 | 第一次试用 Flow 的 Nano Banana 2.1（页面显示 0 点）出剧照，用脚本点击提交 | 马可福音末尾 5 张，**没有出图**，提交没被接受 | 现在只能人点，见第 3 节 |

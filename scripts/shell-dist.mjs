@@ -4,7 +4,9 @@
 //      (service worker, offline page, manifests, install icons): a service worker must never be registered under tauri://localhost
 //   2. writes data/packs.json: the offline-pack manifest (src/core/packs.ts reads it): the bundled thumbnails and Bible data
 //      (so the app can say how much it already carries) and the full pictures the site serves (byte count and SHA-256 per file)
-//   3. prints the size table and fails when the bundle is over the budget (docs/gallery-shells.md: 100 MiB for shell + thumbnails + Bible data)
+//   3. prints the size table and fails when the bundle is over the budget (docs/gallery-shells.md: 145 MiB for shell + thumbnails + Bible data
+//      + the walks' material library, models, bakes and sound; raised from 100 MiB on 2026-11-22 for the world-class walks, ruling in
+//      docs/design/walks-world-class-spec-2026-11-22.md §8)
 //
 // Reads public/pictures/full (the same files the site serves, built by scripts/build-pictures.mjs) for the pack; writes only dist-shell/.
 import { createHash } from 'node:crypto';
@@ -16,7 +18,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, process.env.VITE_OUT_DIR || 'dist-shell');
 const SITE_HOST = /export const SITE_HOST = '([^']+)'/.exec(readFileSync(join(ROOT, 'src/config/site.ts'), 'utf8'))?.[1];
 if (!SITE_HOST) throw new Error('src/config/site.ts: SITE_HOST not found');
-export const BUDGET_BYTES = 100 * 1024 * 1024;
+// raised to 145 MiB on 2026-11-25 for the ark's animals, the games and the walkers; lead's ruling
+export const BUDGET_BYTES = 145 * 1024 * 1024;
 
 const MiB = (n) => `${(n / 1048576).toFixed(1)} MiB`;
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -35,7 +38,7 @@ function walk(dir, base = dir) {
 if (!existsSync(join(OUT, 'index.html'))) throw new Error(`${OUT} has no index.html: run npm run app:dist`);
 
 // 1. what only the website needs
-const REMOVE = ['p', 'sitemap.xml', 'robots.txt', '_redirects', 'sw.js', 'offline.html', 'pwa', 'version.json.map'];
+const REMOVE = ['p', 'sitemap.xml', 'robots.txt', '_redirects', '_headers', 'sw.js', 'offline.html', 'pwa', 'version.json.map'];
 for (const name of readdirSync(OUT)) {
   if (REMOVE.includes(name) || /^manifest.*\.webmanifest$/.test(name)) rmSync(join(OUT, name), { recursive: true, force: true });
 }

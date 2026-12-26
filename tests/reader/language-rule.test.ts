@@ -33,11 +33,11 @@ test('the edition names the book; the interface names it when no edition is give
   assert.equal(referenceLabel({ book: 1, chapter: 17, v1: 9 }, 'zh-Hans'), '创世记 17:9');
   assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'zh-Hant'), '羅馬書 12');
   assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'en'), 'Romans 12');
-  assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'zh-Hant', 'kjv'), 'Romans 12', 'a Chinese reader on the KJV sees English book names over the text');
+  assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'zh-Hant', 'web-yhwh'), 'Romans 12', 'a Chinese reader on the WEB sees English book names over the text');
   assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'en', 'cuvs-yhwh-tr'), '羅馬書 12');
   assert.equal(referenceLabel({ book: 40, chapter: 5 }, 'en', 'rst-yhwh'), 'От Матфея 5', 'Words: Matthew 5 in the Synodal');
   assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'ru'), 'Римлянам 12');
-  assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'ru', 'kjv'), 'Romans 12');
+  assert.equal(referenceLabel({ book: 45, chapter: 12 }, 'ru', 'web-yhwh'), 'Romans 12');
   assert.equal(bookName(12, 'en', 'rst'), '4 Царств', 'the Synodal numbers the Kings 3 and 4');
   assert.equal(labelLanguage('zh-Hans', 'bsb-yhwh'), 'en');
   assert.equal(labelLanguage('en'), 'en');
@@ -46,7 +46,7 @@ test('the edition names the book; the interface names it when no edition is give
 });
 
 test('a range is printed with an en dash and is not narrowed', () => {
-  assert.equal(referenceLabel({ book: 1, chapter: 1, v1: 1, v2: 3 }, 'en', 'kjv'), 'Genesis 1:1–3');
+  assert.equal(referenceLabel({ book: 1, chapter: 1, v1: 1, v2: 3 }, 'en', 'web-yhwh'), 'Genesis 1:1–3');
   assert.equal(formatVerseRange([3, 4, 5, 7]), '3–5, 7');
   assert.equal(formatVerseRange([7, 3, 4, 4, 5]), '3–5, 7');
   assert.equal(formatVerseRange([]), '');

@@ -17,6 +17,13 @@ export const OUT_DIR = process.env.VITE_OUT_DIR || 'dist';
 export const SHELL_EXCLUDE = ['pictures/full'];
 export const isShellExcluded = (rel) => TARGET === 'shell' && SHELL_EXCLUDE.some((x) => rel === x || rel.startsWith(`${x}/`));
 
+/** ...and what the website leaves out: nothing since 2026-12-26. From 2026-11-22 the walks' textures, models, baked light, sound and people were
+ *  app-only to stay under a 300 MiB cap; the owner wants the walks online and has no size cap (2026-11-25), and without them a walk is flat and unlit. */
+export const WEB_EXCLUDE = [];
+export const isWebExcluded = (rel) => TARGET === 'web' && WEB_EXCLUDE.some((x) => rel === x || rel.startsWith(`${x}/`));
+/** WORLD_TEST_SITE=1: the same build for the test address, which search engines must not index. */
+export const TEST_SITE = process.env.WORLD_TEST_SITE === '1';
+
 export const FONT_ONLOAD = `onload="this.media='all'"`;
 
 export function shellHtml(html) {

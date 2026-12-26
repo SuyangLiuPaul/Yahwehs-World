@@ -1,0 +1,124 @@
+{
+  "status": "Eleven m4a one-shots shipped (mono, 44.1 kHz, AAC 56k, peak under -6 dBFS, 5 ms fade in and 10 ms fade out): three Wikimedia Commons recordings (sheep, elephant, dove) cleaned with scripts/audio/synth-foley.py, and eight original foley cues synthesised by that script to REVIEW-B4R1 4.2. ox, camel and raven have NO file: a synthetic animal voice is worse than a silent one, so each plays only if a recording is present at its path. When a file is added, change its row below to status shipped with source, author, licence and a credit line; Settings lists the credit of every shipped animal row.",
+  "limitBytes": 122880,
+  "limitFiles": 14,
+  "sounds": [
+    {
+      "id": "take",
+      "file": "take.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "knock",
+      "file": "knock.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "page",
+      "file": "page.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "chime",
+      "file": "chime.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "saw",
+      "file": "saw.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "cloth",
+      "file": "cloth.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "stone",
+      "file": "stone.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "water",
+      "file": "water.m4a",
+      "source": "original synthesised cue (scripts/audio/synth-foley.py, B4R1 4.2 table)",
+      "author": "Paul Liu / Claude (generated)",
+      "licence": "CC0 1.0 (original work)",
+      "status": "shipped"
+    },
+    {
+      "id": "sheep",
+      "file": "sheep.m4a",
+      "source": "https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg (upload.wikimedia.org/wikipedia/commons/2/28/Sheep_bleat.ogg), trimmed to 0.5 s",
+      "author": "Eviatar Bach",
+      "licence": "CC0 1.0",
+      "status": "shipped"
+    },
+    {
+      "id": "ox",
+      "file": "ox.m4a",
+      "source": "none yet: a CC0, public-domain or CC BY recording of a real ox / cow lowing from a Wikimedia Commons file page, fetched in a browser session",
+      "author": "",
+      "licence": "",
+      "status": "awaiting-recording",
+      "expectedPath": "public/games/sound/ox.m4a",
+      "credit": ""
+    },
+    {
+      "id": "camel",
+      "file": "camel.m4a",
+      "source": "none yet: a CC0, public-domain or CC BY recording of a real camel groan from a Wikimedia Commons file page, fetched in a browser session",
+      "author": "",
+      "licence": "",
+      "status": "awaiting-recording",
+      "expectedPath": "public/games/sound/camel.m4a",
+      "credit": ""
+    },
+    {
+      "id": "elephant",
+      "file": "elephant.m4a",
+      "source": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg (upload.wikimedia.org/wikipedia/commons/4/40/Elephant_voice_-_trumpeting.ogg), trimmed to 0.8 s, low-passed at 3.2 kHz for a soft, distant call",
+      "author": "தகவலுழவன்",
+      "licence": "CC0 1.0",
+      "status": "shipped"
+    },
+    {
+      "id": "dove",
+      "file": "dove.m4a",
+      "source": "https://commons.wikimedia.org/wiki/File:Dove_cooing.ogg (upload.wikimedia.org/wikipedia/commons/0/05/Dove_cooing.ogg), trimmed to 0.7 s",
+      "author": "mary905",
+      "licence": "Public domain",
+      "status": "shipped"
+    },
+    {
+      "id": "raven",
+      "file": "raven.m4a",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_Raven_Grand_Teton_National_Park.ogg (https://upload.wikimedia.org/wikipedia/commons/a/ad/Common_Raven_Grand_Teton_National_Park.ogg), mono, trimmed to 0.80 s from 4.36 s, 80 Hz high-pass, RMS -20 dBFS, peak <= -6 dBFS, 5/10 ms fades, AAC 56k",
+      "author": "National Park Service",
+      "licence": "Public domain",
+      "status": "shipped",
+      "credit": "Raven sound: National Park Service, Public domain (Wikimedia Commons)"
+    }
+  ]
+}

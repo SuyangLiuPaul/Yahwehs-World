@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Manual-signing export of the iOS archive to an .ipa (no upload). Used by tools/shell/build_store.sh. Names and ids only. -->
+<plist version="1.0">
+<dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>export</string>
+  <key>teamID</key><string>TEAMID_PLACEHOLDER</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>Apple Distribution</string>
+  <key>uploadSymbols</key><true/>
+  <key>provisioningProfiles</key>
+  <dict><key>com.yahwehword.world</key><string>YW World iOS AppStore v2</string></dict>
+</dict>
+</plist>

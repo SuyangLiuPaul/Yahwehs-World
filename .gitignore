@@ -23,7 +23,22 @@ __pycache__/
 # scripts/build-pictures.mjs, so never committed (about 260 MB). The small
 # index of them, public/data/gallery/pictures.json, IS committed.
 public/pictures/
+/public/pictures
 
 # Reader data copied from Words by scripts/reader-editions.mjs (npm run reader:data); never committed.
 public/data/reader/
+/public/data/reader
 dist-reader/
+
+# Blender bake work dirs (scripts/bake-walk.mjs); the results live in public/walks/bake/.
+/bake/
+
+# Generated App Store screenshots.
+store-shots/
+
+# Generated framed App Store screenshots (scripts/store-frames.mjs).
+store-frames/
+
+# scratch pre-games baseline build (size comparison only)
+/dist-games-baseline/
+node_modules

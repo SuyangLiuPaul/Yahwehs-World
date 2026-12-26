@@ -5,7 +5,7 @@
 // Two parts.
 //  DATA   every scene has a Russian title and a Russian caption in Cyrillic; the Russian book names cover 66 books; the Russian
 //         heading set (Words' docs/headings/ru) has an entry wherever the English set does and all of them are Cyrillic; the two
-//         Synodal editions (rst, rst-yhwh) have 66 books, the same chapter and verse shape as the KJV, Cyrillic text, and the only
+//         Synodal editions (rst, rst-yhwh) have 66 books, the same chapter and verse shape as the 和合本, Cyrillic text, and the only
 //         empty verses are the Synodal merges (a verse folded into the one before it).
 //  PAGES  with the language set to Russian, every page and sheet a reader can open (home, edition sheet, licences sheet,
 //         gallery, search, picture page with its passage / 对照 / edition sheet / feedback sheet, Bible page) is scanned
@@ -53,11 +53,11 @@ const json = (f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));
   for (const ed of ['rst', 'rst-yhwh']) {
     let shape = 0, noCyr = 0, empty = [];
     for (let b = 1; b <= 66; b++) {
-      const j = load(ed, b), k = load('kjv', b);
+      const j = load(ed, b), k = load('cuvs-yhwh', b);
       if (j.length !== k.length || j.some((c, i) => c.length !== k[i].length)) shape++;
       j.forEach((c, i) => c.forEach((v, n) => { if (!v?.trim()) empty.push(`${b}:${i + 1}:${n + 1}`); else if (!CYR.test(v)) noCyr++; }));
     }
-    check(shape === 0, `${ed}: 66 books, same chapter and verse shape as the KJV`, `${ed}: ${shape} books differ in shape`);
+    check(shape === 0, `${ed}: 66 books, same chapter and verse shape as the 和合本`, `${ed}: ${shape} books differ in shape`);
     check(noCyr === 0, `${ed}: every verse is Cyrillic`, `${ed}: ${noCyr} verses without Cyrillic`);
     // the Synodal text folds these verses into the one before (Acts 19:41 into 19:40, 2 Cor 11:33 into 11:32 ...): Words' bytes, pinned by SHA-256
     check(empty.length <= 8, `${ed}: only the ${empty.length} Synodal merged verses are empty (${empty.join(' ')})`, `${ed}: ${empty.length} empty verses (${empty.join(' ')})`);
@@ -68,14 +68,18 @@ const json = (f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));
 // What may stay non-Russian on a Russian page, and why. Each rule is a decision, not a convenience.
 const ALLOW = [
   /^(EN|简|繁|РУ)$/,                                                      // the language switch names each language in its own script
-  /^(Yahweh's World|雅伟之界|雅偉之界)$/,                                 // the brand lockup carries the name in Chinese and English on every page
+  /^Yahweh's World$/,                                                     // the product name, which on a Russian page is the LATIN wordmark and never Chinese (owner, 2026-11-04)
   /^Языки: English, 中文/,                                                // the home note names the three languages in their own script
-  /和合本|简体中文|繁體中文|繁体中文|雅伟之|雅偉之/,                        // the Chinese editions and the sister apps are listed by their own names
+  /和合本|简体中文|繁體中文|繁体中文|雅[伟偉]之[言劍剑]/,                   // the Chinese editions, and the two SISTER apps, which are listed by their own Chinese names
+  //   ...note what is NOT in that list: 雅[伟偉]之界, this app's own name. A Russian page shows it as "Yahweh's World"
+  //   (the rule above), so any CJK spelling of it reaching a Russian page is the build-3 fault and must fail here.
   /^[\u0400-\u04FF][\u0400-\u04FF\s\d]*\d+:\d+.*·\s[A-Z0-9][A-Za-z0-9 ]+\d+:\d+/, // "Бытие 15:1–21 · Genesis 15:1–21": the English reference stays beside the Russian one on purpose
   /^(BSB|KJV|WEB|ASV|CUVS?|СП)[\w-]* ?(\(.*?\))? · /,                      // an edition's credit line is written in the edition's own language, as in Words (it travels with the copied text)
   /^[\s\d:.,;\-–—·©()+/#›‹•«»…]*$/,                                      // numbers, references, punctuation
 ];
-const ALLOW_WORDS = new Set(['BSB', 'KJV', 'WEB', 'ASV', 'CUVS', 'CUV', 'RST', 'CC0', 'PD', 'Words', 'Sword', 'Yahweh', "Yahweh's", 'Yahweh’s', 'YHWH', 'Resend', 'e-mail', 'iPhone', 'Android', 'GitHub', 'Netlify', 'cookie', 'English', 'King', 'James', 'Version', 'Berean', 'Standard', 'Bible', 'World', 'American', 'Revised', 'LORD', 'bereanbible.com', 'ebible.org', 'Public', 'Domain', 'BSB-Y', 'CUVS-Y', 'KJV-Y', 'Yahweh', 'De', 'Hua', 'Ministry', 'eBible.org', 'gutenberg.org', 'www.gutenberg.org', 'russyn', 'Gutenberg', 'Project']);
+const ALLOW_WORDS = new Set(['BSB', 'KJV', 'WEB', 'ASV', 'CUVS', 'CUV', 'RST', 'CC0', 'PD', 'Words', 'Sword', 'Yahweh', "Yahweh's", 'Yahweh’s', 'YHWH', 'Resend', 'e-mail', 'iPhone', 'Android', 'GitHub', 'Netlify', 'cookie', 'English', 'King', 'James', 'Version', 'Berean', 'Standard', 'Bible', 'World', 'American', 'Revised', 'LORD', 'bereanbible.com', 'ebible.org', 'Public', 'Domain', 'BSB-Y', 'CUVS-Y', 'KJV-Y', 'Yahweh', 'De', 'Hua', 'Ministry', 'eBible.org', 'gutenberg.org', 'www.gutenberg.org', 'russyn', 'Gutenberg', 'Project',
+  // the church's own legal names, which are proper nouns and are not translated in any listing
+  'Christian', 'Disciples', 'Church']);
 const stripLegit = (t) => t.replace(/\S+@\S+/g, '').replace(/\b[\w.-]+\.(?:com|org|net|bible)(?:\/\S*)?/g, '').replace(/\bv\d+(?:\.\d+)+\b/g, '').replace(/\b[\w.-]+\.net\/\S+/g, '').replace(/e-mail/gi, '');
 
 async function scan(page) {
@@ -142,7 +146,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
   await visit('picture, edition sheet', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', async (p) => { await p.click('.yr-passage [data-act="edition"]'); await p.waitForSelector('dialog.yr-sheet[open] .yr-opt'); });
   await visit('picture, feedback sheet', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', async (p) => { await p.click('#pc-feedback'); await p.waitForSelector('dialog.gx-fb[open] form.fb'); });
   await visit('picture, feedback failed', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', async (p) => { await p.route('**/api/feedback', (r) => r.fulfill({ status: 503, body: '{"error":"not_configured"}' })); await p.click('#pc-feedback'); await p.waitForSelector('dialog.gx-fb[open] form.fb'); await p.fill('dialog.gx-fb textarea', 'тест'); await p.click('dialog.gx-fb [data-send]'); await p.waitForSelector('dialog.gx-fb .fb-fallback:not([hidden])'); });
-  await visit('picture, feedback thanks', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', async (p) => { await p.route('**/api/feedback', (r) => r.fulfill({ status: 200, body: '{"ok":true}' })); await p.click('#pc-feedback'); await p.waitForSelector('dialog.gx-fb[open] form.fb'); await p.click('dialog.gx-fb [data-send]'); await p.waitForSelector('dialog.gx-fb .fb-done:not([hidden])'); });
+  await visit('picture, feedback thanks', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', async (p) => { await p.route('**/api/feedback', (r) => r.fulfill({ status: 200, body: '{"ok":true}' })); await p.click('#pc-feedback'); await p.waitForSelector('dialog.gx-fb[open] form.fb'); await p.click('dialog.gx-fb [data-r="other"]'); await p.click('dialog.gx-fb [data-send]'); await p.waitForSelector('dialog.gx-fb .fb-done:not([hidden])'); });
   await visit('Bible page', vp, '/bible.html#ref=Genesis%2015%3A5-6', '.yr-chapter .yr-v');
   await visit('Bible page, 对照', vp, '/bible.html#ref=Psalm%20119&m=parallel', '.yr-chapter .yr-pv');
   await visit('Bible page, reader settings', vp, '/bible.html#ref=Genesis%2015%3A5-6', '.yr-chapter .yr-v', async (p) => { await p.click('[data-act="settings"], [data-act="display"], .yr-pill[data-act="text"]'); await p.waitForSelector('dialog.yr-sheet[open]'); });

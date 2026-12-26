@@ -1,0 +1,180 @@
+// The tour's interface as a caption, not a dashboard (walks spec §2.12, §1 quality 8).
+//
+//  · a title card as each stop begins — the place in the display serif, the verse reference small and italic beneath,
+//    lower-left third, 0.6 s in, 3.5 s hold, then out (the HUD's one-line caption carries on);
+//  · at the walk's start, the walk's name with its hour ("Early morning — the morning offering");
+//  · one contextual prompt at a time, letter-spaced small caps, bottom centre; keyboard hints only with a keyboard;
+//  · idle fade: 2.5 s without input and all chrome but the caption line fades out; any touch, key or pointer move
+//    brings it back in 0.2 s;
+//  · a SOUND toggle in the HUD's one quiet row (off by default; ui/sound.ts).
+//
+// Timing runs on the stage's clock, so a review capture at `shot=1` and t = 1.5 s / 8 s is repeatable.
+import { onLocale, t, fullLocale, hant } from '../../locale.ts';
+import { refIn } from '../ru.ts';
+import type { Stage } from '../render/stage.ts';
+import { WalkSound, type SoundOptions } from './sound.ts';
+
+interface Text { en: string; zh: string; ru?: string }
+interface StopLike extends Text { ref: string; title?: Text }
+
+export interface TourUiOptions {
+  stage: Stage;
+  title: Text;
+  sound?: Omit<SoundOptions, 'camera'>;
+  /** the element whose visibility means "walking" (default #hud) */
+  hud?: HTMLElement | null;
+}
+
+const IN = 0.6, HOLD = 3.5, OUT = 0.6, IDLE = 2.5;
+
+/** The place line of a caption: the part before its first " — " / " · " / ": ", and short (spec 2.12; the review found
+ *  five-line cards over the subject): past ~36 Latin / 16 CJK characters it stops at the first comma or bracket. */
+export function placeLine(s: string): string {
+  let m = s.split(/\s+—\s+|\s·\s|：|: /)[0]!.trim();
+  const cjk = /[\u3000-\u9fff]/.test(m);
+  if (m.length > (cjk ? 16 : 36)) {
+    const cut = m.split(cjk ? /[，、（(；]/ : /,\s|\s\(|;\s|\s—\s/)[0]!.trim();
+    if (cut.length >= 4) m = cut;
+    if (m.length > (cjk ? 16 : 40)) {
+      if (cjk) m = m.slice(0, 16);
+      else { const w = m.slice(0, 40); m = w.slice(0, Math.max(w.lastIndexOf(' '), 24)); }
+      m = m.replace(/[\s,;:—-]+$/, '') + '…';
+    }
+  }
+  return m;
+}
+
+/** A stop's reference in the reader's language only: "王上 7:15 · 1 Kgs 7:15" shows "1 Kgs 7:15" in English,
+ *  "王上 7:15" in Chinese (Traditional for zh-Hant) and "3 Цар 7:15" in Russian (ru.ts `refIn`). */
+export function refFor(ref: string): string {
+  const loc = fullLocale();
+  const r = refIn(ref, loc);
+  return loc === 'zh-Hans' || loc === 'zh-Hant' ? hant(r) : r;
+}
+
+export function installTourUi(opts: TourUiOptions) {
+  const { stage } = opts;
+  const hud = opts.hud ?? document.getElementById('hud');
+  const root = document.documentElement;
+  root.classList.add('walk-ui');
+
+  const card = document.createElement('div');
+  card.id = 'walk-card';
+  card.setAttribute('aria-hidden', 'true');
+  card.innerHTML = '<p class="wc-place"></p><p class="wc-ref"></p>';
+  const prompt = document.createElement('div');
+  prompt.id = 'walk-prompt';
+  prompt.setAttribute('aria-hidden', 'true');
+  document.body.append(card, prompt);
+  if (hud && typeof ResizeObserver !== 'undefined') {
+    const measure = () => { if (hud.offsetHeight) root.style.setProperty('--walk-hud-h', `${hud.offsetHeight}px`); };
+    new ResizeObserver(measure).observe(hud);
+  }
+  const placeEl = card.querySelector('.wc-place') as HTMLElement;
+  const refEl = card.querySelector('.wc-ref') as HTMLElement;
+
+  let cardText: { place: () => string; ref: () => string } | null = null;
+  let since = 1e9;          // seconds since the card was raised
+  let idle = 0;             // seconds since the last input
+  let promptKind: string | null = null;
+  let startedAt: number | null = null;
+  let keyboard = !matchMedia('(pointer: coarse)').matches;
+
+  const render = () => {
+    if (!cardText) return;
+    placeEl.textContent = cardText.place();
+    refEl.textContent = cardText.ref();
+  };
+  const showCard = (place: () => string, ref: () => string) => {
+    cardText = { place, ref };
+    since = 0;
+    render();
+  };
+
+  const PROMPTS: Record<string, () => string> = {
+    look: () => keyboard ? t('Drag · look around   W A S D · walk on', '拖动 · 环顾   W A S D · 自己走', 'Перетащите · осмотреться   W A S D · идти самому')
+      : t('Drag · look around', '拖动 · 环顾四周', 'Проведите · осмотреться'),
+    walk: () => keyboard ? t('W A S D · walk   Mouse · look', 'W A S D · 行走   鼠标 · 环顾', 'W A S D · идти   Мышь · смотреть')
+      : t('Left thumb · walk   Right · look', '左手 · 行走   右手 · 环顾', 'Левый палец · идти   правый · смотреть'),
+  };
+  const setPrompt = (kind: string | null) => { promptKind = kind; prompt.textContent = kind ? PROMPTS[kind]?.() ?? '' : ''; };
+
+  // ── sound toggle in the quiet row ──
+  let sound: WalkSound | null = null;
+  let soundBtn: HTMLButtonElement | null = null;
+  if (opts.sound) {
+    sound = new WalkSound({ ...opts.sound, camera: stage.camera });
+    soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.id = 'walk-sound';
+    const label = () => {
+      soundBtn!.textContent = t('Sound', '声音', 'Звук');
+      soundBtn!.setAttribute('aria-pressed', String(sound!.on));
+      soundBtn!.setAttribute('aria-label', sound!.on ? t('Sound on — turn off', '声音已开 · 点按关闭', 'Звук включён — выключить') : t('Sound off — turn on', '声音已关 · 点按开启', 'Звук выключен — включить'));
+    };
+    sound.onChange = label;
+    label();
+    soundBtn.addEventListener('click', () => sound!.toggle());
+    const side = document.querySelector('.hud-side');
+    const anchor = document.getElementById('model-info');
+    if (anchor?.parentElement === side) anchor!.after(soundBtn); else side?.append(soundBtn);
+    onLocale(label);
+  }
+
+  // ── idle ──
+  const wake = (e?: Event) => {
+    if (e && (e.type === 'keydown')) keyboard = true;
+    if (e && e.type === 'touchstart') keyboard = false;
+    idle = 0;
+  };
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, wake, { passive: true, capture: true });
+
+  stage.onShot((tt) => { since = tt; idle = tt; });
+
+  stage.onFrame((dt) => {
+    since += dt;
+    idle += dt;
+    const walking = !hud || !hud.hidden;
+    // card
+    let a = 0;
+    if (walking && cardText) {
+      if (since < IN) a = since / IN;
+      else if (since < IN + HOLD) a = 1;
+      else if (since < IN + HOLD + OUT) a = 1 - (since - IN - HOLD) / OUT;
+    }
+    card.style.opacity = a.toFixed(3);
+    card.style.visibility = a > 0 ? 'visible' : 'hidden';
+    // a phone's caption line repeats the card's words a hand's width under them: it waits for the card to go (style.css)
+    root.classList.toggle('walk-card-up', a > 0);
+    // prompt: one at a time, after the card has landed, gone before the chrome goes
+    const p = walking && promptKind && since > 0.8 && since < 6 ? Math.min(1, (since - 0.8) / 0.4, (6 - since) / 0.4) : 0;
+    prompt.style.opacity = p.toFixed(3);
+    prompt.style.visibility = p > 0 ? 'visible' : 'hidden';
+    // idle fade of the chrome (CSS does the easing: 0.4 s out, 0.2 s in)
+    root.classList.toggle('walk-idle', walking && idle > IDLE && !document.querySelector('dialog[open]'));
+    sound?.update();
+  });
+
+  onLocale(() => { render(); setPrompt(promptKind); });
+
+  return {
+    sound,
+    /** a tour stop begins */
+    stop(s: StopLike, index = 1) {
+      if (index === 0 && startedAt !== null && since < 0.5) { setPrompt('look'); return; }
+      const title = s.title;
+      showCard(() => (title ? t(title.en, title.zh, title.ru) : placeLine(t(s.en, s.zh, s.ru ?? s.en))), () => refFor(s.ref));
+      setPrompt('look');
+    },
+    /** the walk begins: its name and hour */
+    start() {
+      startedAt = 0;
+      const look = stage.look;
+      showCard(() => t(opts.title.en, opts.title.zh, opts.title.ru), () => t(look.hour.en, look.hour.zh, look.hour.ru));
+      setPrompt(null);
+    },
+    /** free walking begins */
+    free() { since = 0; cardText = null; setPrompt('walk'); },
+    prompt: setPrompt,
+  };
+}

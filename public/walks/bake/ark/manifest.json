@@ -1,0 +1,98 @@
+{
+ "walk": "ark",
+ "atlas": 2048,
+ "density": 7.236835426781039,
+ "meshes": [
+  {
+   "name": "Batched · Pitched gopher hull",
+   "vertices": 7308,
+   "hash": "a6ce02cf",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior structural timber",
+   "vertices": 126246,
+   "hash": "1c8d04a7",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Hull frame",
+   "vertices": 15900,
+   "hash": "e84c2475",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior gopher timber",
+   "vertices": 2037,
+   "hash": "f65d49f0",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Forged bronze",
+   "vertices": 1800,
+   "hash": "23802c73",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Pitched gopher hull (interior)",
+   "vertices": 5292,
+   "hash": "3f0b0d7c",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior pitched timber",
+   "vertices": 5400,
+   "hash": "6574e2a7",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior structural timber (interior)",
+   "vertices": 572154,
+   "hash": "c034c83",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Hull frame (interior)",
+   "vertices": 9300,
+   "hash": "c8c92449",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior gopher timber (interior)",
+   "vertices": 2754663,
+   "hash": "ae03d796",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Forged bronze (interior)",
+   "vertices": 900,
+   "hash": "a88267da",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior deck planking",
+   "vertices": 22500,
+   "hash": "60551b7f",
+   "set": "int"
+  }
+ ],
+ "scale": 3.1301131719803736,
+ "encoding": "cube",
+ "version": 2,
+ "layout": 3,
+ "ground": {
+  "vertices": 154449,
+  "hash": "dc22935a",
+  "x0": -91.75,
+  "z0": -56.125,
+  "size": 183.5,
+  "scale": 0.9140361708611184
+ },
+ "int": {
+  "atlas": 4096,
+  "density": 5.757663413604849,
+  "scale": 7.366091317872765
+ },
+ "variant": null,
+ "vis": "separate"
+}

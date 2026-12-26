@@ -1,0 +1,72 @@
+{
+  "note": "Controlled 06c072c JS source-graph baseline: game entries removed and original Home supplied to Vite by a read-only load hook; existing sources and manualChunks unchanged. This is not a second checkout. Page shell HTML still contains the new navigation entries, which do not affect JS chunk contents. Exact S8 hashes/sizes are not preserved.",
+  "firstViewJS": [
+    {
+      "page": "index",
+      "before": 15123,
+      "after": 15960
+    },
+    {
+      "page": "bible",
+      "before": 42655,
+      "after": 42927
+    },
+    {
+      "page": "scenes",
+      "before": 16066,
+      "after": 16143
+    }
+  ],
+  "before": [
+    {
+      "file": "assets/walk-three-CHQywG7I.js",
+      "bytes": 902742
+    },
+    {
+      "file": "assets/walk-ark-jC37Wp9Z.js",
+      "bytes": 63327
+    },
+    {
+      "file": "assets/walk-nehemiah-BHLDiYO9.js",
+      "bytes": 98661
+    },
+    {
+      "file": "assets/walk-palace-CFdJdzRu.js",
+      "bytes": 59765
+    },
+    {
+      "file": "assets/walk-tabernacle-CsjZMmKZ.js",
+      "bytes": 41104
+    },
+    {
+      "file": "assets/walk-temple-DISo8vgh.js",
+      "bytes": 56974
+    }
+  ],
+  "after": [
+    {
+      "file": "assets/walk-three-nkAdKsl3.js",
+      "bytes": 902787
+    },
+    {
+      "file": "assets/walk-ark-wuGMp2Ta.js",
+      "bytes": 63327
+    },
+    {
+      "file": "assets/walk-nehemiah-DPK9jVQz.js",
+      "bytes": 98661
+    },
+    {
+      "file": "assets/walk-palace-B2uO0wba.js",
+      "bytes": 59766
+    },
+    {
+      "file": "assets/walk-tabernacle-P-CFb5B1.js",
+      "bytes": 41108
+    },
+    {
+      "file": "assets/walk-temple-H0G3FWZS.js",
+      "bytes": 56977
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/pliu0036/Library/Caches/ms-playwright/webkit-2359/pw_run.sh --inspector-pipe --headless --no-startup-window
+<launched> pid=60710
+[pid=60710][err] /Users/pliu0036/Library/Caches/ms-playwright/webkit-2359/pw_run.sh: line 7: 60716 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"
+Call log:
+[2m  - <launching> /Users/pliu0036/Library/Caches/ms-playwright/webkit-2359/pw_run.sh --inspector-pipe --headless --no-startup-window[22m
+[2m  - <launched> pid=60710[22m
+[2m  - [pid=60710][err] /Users/pliu0036/Library/Caches/ms-playwright/webkit-2359/pw_run.sh: line 7: 60716 Abort trap: 6           DYLD_FRAMEWORK_PATH="$DYLIB_PATH" DYLD_LIBRARY_PATH="$DYLIB_PATH" "$PLAYWRIGHT" "$@"[22m
+[2m  - [pid=60710] <gracefully close start>[22m
+[2m  - [pid=60710] <kill>[22m
+[2m  - [pid=60710] <will force kill>[22m
+[2m  - [pid=60710] exception while trying to kill process: Error: kill ESRCH[22m
+[2m  - [pid=60710] <process did exit: exitCode=134, signal=null>[22m
+[2m  - [pid=60710] starting temporary directories cleanup[22m
+[2m  - [pid=60710] finished temporary directories cleanup[22m
+[2m  - [pid=60710] <gracefully close end>[22m
+

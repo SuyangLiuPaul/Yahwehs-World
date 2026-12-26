@@ -281,7 +281,7 @@ LOCATION_ANCHORS = [
      "desc": "Sunlit stony dry brook bed running between two terraced limestone hillsides in Judah, with Israelite and Philistine battle lines on opposite ridges."},
     {"id": "jerusalem-city-of-david", "zh": "耶路撒冷大卫城", "en": "Jerusalem (City of David)", "ref": "2 Samuel 5–7",
      "desc": "Limestone ridge of ancient Jerusalem (Ophel and Mount Zion), stepped stone structure, cedar palace of David, overlooking the Kidron Valley."},
-    {"id": "solomons-temple", "zh": "所罗门圣殿与院落（1:1实尺）", "en": "Solomon's Temple (1:1 Measured)", "ref": "1 Kings 6–7; 2 Chronicles 3–4",
+    {"id": "solomons-temple", "zh": "所罗门的圣殿与院落（1:1实尺）", "en": "Solomon's Temple (1:1 Measured)", "ref": "1 Kings 6–7; 2 Chronicles 3–4",
      "desc": "Exact 1 Kings 6–7 measured First Temple on Mount Moriah: white Jerusalem limestone exterior, two freestanding bronze pillars Jachin and Boaz at the porch, cast bronze Sea resting on 12 bronze oxen, ten bronze wheeled lavers, great bronze altar, and gold-lined cedar sanctuary."},
     {"id": "mount-carmel", "zh": "迦密山祭坛", "en": "Mount Carmel Altar", "ref": "1 Kings 18:30–38",
      "desc": "Wind-swept rocky ridge of Mount Carmel overlooking the Mediterranean Sea, an altar rebuilt of 12 uncut field stones surrounded by a water-filled trench."},

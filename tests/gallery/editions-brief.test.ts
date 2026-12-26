@@ -7,9 +7,9 @@ import { CATALOGUE } from '../../src/reader/catalogue.gen.ts';
 
 const chip = (kind: string) => (kind === 'cc0' ? 'CC0' : kind === 'permission' ? '©' : 'PD');
 
-test('the home page table lists exactly the reader catalogue’s eight editions, in order, with the same label and licence chip', () => {
+test('the home page table lists exactly the reader catalogue’s six editions, in order, with the same label and licence chip', () => {
   assert.deepEqual(BRIEFS.map((b) => b.id), CATALOGUE.editions.map((e) => e.id));
-  assert.deepEqual(BRIEFS.map((b) => b.id), ['bsb-yhwh', 'kjv', 'web-yhwh', 'asv-yhwh', 'cuvs-yhwh', 'cuvs-yhwh-tr', 'rst-yhwh', 'rst']);
+  assert.deepEqual(BRIEFS.map((b) => b.id), ['bsb-yhwh', 'web-yhwh', 'cuvs-yhwh', 'cuvs-yhwh-tr', 'rst-yhwh', 'rst']);
   for (const b of BRIEFS) {
     const e = CATALOGUE.editions.find((x) => x.id === b.id)!;
     assert.equal(b.label, e.label, b.id);

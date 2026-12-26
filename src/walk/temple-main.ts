@@ -1,5 +1,11 @@
+import { HEKHAL_POOL_RADIUS, lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
+import { arkTermOf } from './render/ark-term.ts';
+import { installTourFraming } from './tour-framing.ts';
+import { addWalkers } from './render/walkers.ts';
+import './ru-static/common.ts';
+import { installCapture } from './capture.ts';
+import './ru-static/temple.ts';
 import * as THREE from 'three';
-import { desertSky } from './textures.ts';
 import './style.css';
 import { buildTemple } from './temple.ts';
 import { pressCloth } from './craft.ts';
@@ -7,97 +13,99 @@ import { Walker } from './controls.ts';
 import { bindInputUi } from './hud-input.ts';
 import { Tour } from './tour.ts';
 import { TEMPLE_TOUR } from './temple-tour.ts';
-import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale.ts';
+import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
-import { installMeasures } from '../structures/panel.ts';
-import { structuresFor } from '../structures/specs.ts';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { installWalkMeasures } from '../structures/walk-measures.ts';
 import { materialsReady as loadMaterials } from './materials.ts';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { libraryReady } from './library/materials.ts';
+import { createStage } from './render/stage.ts';
+import { installTourUi, refFor } from './ui/tour-ui.ts';
+import { addFire, addSmoke } from './render/atmosphere.ts';
+import { addAnimals, addBirds } from './render/life.ts';
+import { addJerusalemFar } from './terrain/jerusalem.ts';
+import { TEMPLE_FRAME } from './jerusalem-terrain.ts';
+import { yieldToUI } from './yield.ts';
 
 const CUBIT = 0.445;   // the common cubit; the card feed carries the argument
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.info.autoReset = false;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The shared stage (src/walk/render/stage.ts): physical sky and its image light, one sun with cascaded shadows, height
+// fog, AgX and the grade — the temple's mid-morning look (spec §2.1: sun 38° from 125°, SE).
+const stage = createStage({ canvas, walk: 'temple' });
+await yieldToUI(); // the module's set-up is seconds of synchronous work on a phone: let a tap on Cancel/Home through (yield.ts)
+const { renderer, scene, camera } = stage;
 
-const scene = new THREE.Scene();
-
-// Same desert sky as the tabernacle walk: background AND the light that
-// bounces off the ashlar. No HDRI file, nothing to license.
-const sky = desertSky();
-scene.background = sky;
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromEquirectangular(sky).texture;
-scene.environmentIntensity = 0.7;
-// Haze belongs to the hills beyond the platform, not to the house forty
-// metres away.
-scene.fog = new THREE.Fog(0xc8c2b4, 220, 900);
-
-const camera = new THREE.PerspectiveCamera(
-  65, Math.max(1, innerWidth) / Math.max(1, innerHeight), 0.04, 1200);
-
-const sun = new THREE.DirectionalLight(0xfff0d6, 2.5);
-// The sun stands in the SOUTH. Both walks put east at +x and north at +z, and
-// the sun was at +z — north — which at the latitude of Jerusalem (31.8°N) it
-// never is: the sun's declination never exceeds 23.4°, so the midday sun is
-// south of the zenith every day of the year. It also left the whole south
-// side in shade, which is the side the molten sea, the lavers and the door of
-// the side chambers are on.
-sun.position.set(60, 44, -34);
-sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
-// The house is 60 × 20 × 30 cubits (~27 × 9 × 13 m); the court furnishings
-// spread wider. Frustum sized to the built area, not the hills.
-sun.shadow.camera.left = -45;
-sun.shadow.camera.right = 45;
-sun.shadow.camera.top = 40;
-sun.shadow.camera.bottom = -40;
-sun.shadow.camera.near = 25;
-sun.shadow.camera.far = 160;
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.006;
-sun.shadow.radius = 3;
-scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x9fc2e0, 0xb9a377, 0.28));
-
-const { group, colliders, platforms, floorY, counts, veilCanvas, summit, veil } = buildTemple(CUBIT);
-const ready = Promise.resolve(true);
-group.traverse((o) => {
-  if (!(o as THREE.Mesh).isMesh) return;
-  o.receiveShadow = true;
-  o.castShadow = o.userData.noCast !== true;
-});
+const { group, colliders, platforms, floorY, counts, veilCanvas, summit, veil, anchors, life, ready } = buildTemple(CUBIT, { time: () => stage.time });
+await yieldToUI(); // the module's set-up is seconds of synchronous work on a phone: let a tap on Cancel/Home through (yield.ts)
 scene.add(group);
+stage.addStatic(group);
+scene.add(life);
+stage.addDynamic(life);
+// Far layers: the same hills to the Mount of Olives and the wilderness ridges, baked into haze-separated cards.
+addJerusalemFar(stage, TEMPLE_FRAME, CUBIT);
 
-// Broad educational fill inside the hekal so the gold overlay and the
-// lampstand read; disclosed in Evidence. Not a claim about divine light.
-RectAreaLightUniformsLib.init();
-const roomFill = new THREE.RectAreaLight(0xffe6c4, 3.2, 10, 5);
-roomFill.position.set(CUBIT * 8, CUBIT * 10, 0);
-roomFill.lookAt(CUBIT * 0, 0, 0);
-scene.add(roomFill);
+// Exposure zones (spec §3.2): the eye adapts going in — the porch a little, the hekhal lit by its ten lampstands; the
+// oracle deepest, with no light of its own. No fog indoors.
+// Zone ev is the eye opening in a darker room (the stage multiplies exposure by 2^ev): positive, and less than the room's
+// real drop in light, so an interior still reads darker than the day outside. The spec's "−1.6 stops" is that drop.
+const inHouse = (p: THREE.Vector3) => Math.abs(p.z) < CUBIT * 10 && p.y < CUBIT * 30;
+stage.setZones([
+  { name: 'oracle', ev: 0.05, bake: 1, sunless: true, fog: false, env: 0.15, test: (p) => inHouse(p) && p.x < CUBIT * -10 && p.x > CUBIT * -30 },
+  { name: 'hekhal', ev: 0.4, bake: 1, sunless: true, fog: false, env: 0.15, test: (p) => inHouse(p) && p.x >= CUBIT * -10 && p.x < CUBIT * 30 },
+  { name: 'porch', ev: 0.2, test: (p) => inHouse(p) && p.x >= CUBIT * 30 && p.x < CUBIT * 40 },
+  { name: 'court', ev: 0 },
+]);
+
+// The altar's fire (2 Chr 4:1; Lev 6:13) and its smoke drifting across the morning sun; embers.
+addFire(stage, { position: anchors.altarFire, size: 1.4, intensity: 14, distance: 16, name: 'Altar fire' });
+addSmoke(stage, { sources: [anchors.altarFire.clone().add(new THREE.Vector3(0, 0.8, 0))], height: 3.5, puffs: 16, width: 1.8, opacity: 0.14, shear: [-0.7, 0.25], speed: 0.6 });
+// Shaft volumes are off in every walk for 1.0 (owner's ruling 2026-11-23: no light-beam forms anywhere); the sun patches
+// on floors and walls through the real openings are the shadows' own work and stay.
+// The house's real openings, registered for the sun-patch test (scripts/walk-sunpatch.mjs).
+{
+  const d = anchors.hekhalDoor;
+  stage.registerOpening('hekhal door', [new THREE.Vector3(d.x, 0.15, -d.w / 2), new THREE.Vector3(d.x, 0.15, d.w / 2), new THREE.Vector3(d.x, d.h, d.w / 2), new THREE.Vector3(d.x, d.h, -d.w / 2)]);
+  const w = anchors.windows;
+  for (const side of [-1, 1]) for (let i = 0; i < w.n; i++) {
+    const cx = w.rearX + (i + 0.5) * w.pitch;
+    if (cx < anchors.oracleFront) continue;
+    const zi = side * (w.z - CUBIT);   // the inner face, where the light leaves the reveal for the room
+    stage.registerOpening(`window ${side < 0 ? 'S' : 'N'}${i + 1}`, [new THREE.Vector3(cx - w.w / 2, w.y0, zi), new THREE.Vector3(cx + w.w / 2, w.y0, zi), new THREE.Vector3(cx + w.w / 2, w.y0 + w.h, zi), new THREE.Vector3(cx - w.w / 2, w.y0 + w.h, zi)]);
+  }
+}
+// Lampstand anchors are real oil-lamp locations, outside the oracle. Cycles casts their
+// shadows through the veil; shadowless runtime points used to light the rear wall.
+for (const position of anchors.lampstands) stage.bakeLamps.push({ position, intensity: 1.8, color: new THREE.Color('#fff0d2') });
+{ const { zone, keepOut } = lampBoxes('temple', CUBIT); stage.setLampTerm({ lamps: anchors.lampstands.map((p) => p.clone()), intensity: LAMP_INTENSITY.temple, zone, keepOut, contacts: anchors.contacts, figureFeet: anchors.figureFeet, poolRadius: HEKHAL_POOL_RADIUS, figureReach: .30 * CUBIT, flameOffsets: anchors.flameOffsets, incense: anchors.incense, wisps: anchors.wisps, floorTop: CUBIT * 0.15 + 0.05 }); }
+// and the chest sits on its floor and its panels part by relief (render/ark-term.ts): two darkening terms, no light, no lamp weight.
+stage.setArkTerm(arkTermOf(group, CUBIT));
+// Incense haze at the golden altar before the oracle (2 Chr 2:4).
+// The low, normal-blended wisps live in temple.ts; no luminous incense particles.
+// Ambient life (spec §3.2 SHOULD): doves along the court wall and the porch cornice, swallows over the roof, sheep and a
+// donkey outside the court gate on the road up.
+addBirds(stage, { kind: 'dove', count: 5, centre: new THREE.Vector3(CUBIT * 20, 0, 0), radius: CUBIT * 70, height: CUBIT * 12 });
+addBirds(stage, { kind: 'swallow', count: 7, centre: new THREE.Vector3(0, 0, 0), radius: CUBIT * 60, height: CUBIT * 42 });
+const dressingJobs: Promise<unknown>[] = [];
+dressingJobs.push(addAnimals(stage, {
+  url: '/walks/assets/oga-sheep.glb', height: 0.85, tint: '#cfc6b2', tintAmount: 0.6, ground: floorY, name: 'Sheep',
+  spots: Array.from({ length: 6 }, (_, i) => ({ x: CUBIT * (90 + Math.sin(i * 2.1) * 6), z: CUBIT * (-62 - i * 3.2 + Math.cos(i * 1.4) * 3), yaw: i * 1.1 })),
+}));
+dressingJobs.push(addAnimals(stage, {
+  url: '/walks/assets/qt-donkey.glb', height: 1.3, tint: '#8a7a68', tintAmount: 0.2, ground: floorY, name: 'Donkey',
+  clips: ['Idle', 'Eating'], spots: [{ x: CUBIT * 98, z: CUBIT * -72, yaw: 2.4 }],
+}));
+
+dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: floorY, colliders: () => colliders, touring: () => tour.running }).ready);
 
 const materialsReady = loadMaterials();
-const sceneReady = Promise.all([materialsReady, ready]).then(([ok]) => {
-  document.body.dataset.materials = ok ? 'ready' : 'fallback';
-  renderer.shadowMap.needsUpdate = true;
-  const target = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
-  const probe = new THREE.CubeCamera(0.08, 80, target);
-  probe.position.set(CUBIT * 8, CUBIT * 9, 0);
-  probe.update(renderer, scene);
-  const bake = new THREE.PMREMGenerator(renderer);
-  const room = bake.fromCubemap(target.texture);
+const sceneReady = Promise.all([materialsReady, ready, ...dressingJobs]).then(async ([ok]) => {
+  const libraryOk = await libraryReady();
+  document.body.dataset.materials = ok && libraryOk ? 'ready' : 'fallback';
+  stage.markShadowsDirty();
+  // The Cycles bake (public/walks/bake/temple/) before the room probe, so the probe sees the baked room.
+  await stage.useBake();
+  // the hekhal's own reflection probe, captured without the sky, twice so the gold sees lit gold (stage.ts)
   const materials = new Set<THREE.MeshStandardMaterial>();
   group.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
@@ -106,11 +114,20 @@ const sceneReady = Promise.all([materialsReady, ready]).then(([ok]) => {
       if (m instanceof THREE.MeshStandardMaterial && m.name.includes('gold')) materials.add(m);
     }
   });
-  materials.forEach((m) => { m.envMap = room.texture; m.envMapIntensity = 1.25; m.needsUpdate = true; });
-  target.dispose(); bake.dispose();
+  materials.forEach((m) => stage.probeMaterials.add(m));
+  // the house's two rooms each get their own probe (render/probes.ts), box-projected to the room
+  {
+    const box = (x0: number, x1: number, h: number) => new THREE.Box3(new THREE.Vector3(CUBIT * x0, 0, CUBIT * -10), new THREE.Vector3(CUBIT * x1, CUBIT * h, CUBIT * 10));
+    await stage.addProbes([
+      { name: 'hekhal', zone: 'hekhal', position: new THREE.Vector3(CUBIT * 8, CUBIT * 9, 0), box: box(-10, 30, 30), neutral: 0.7, gold: { floor: .36, ceiling: .50, west: .85, east: .70, joint: CUBIT * 2.5 } }   /* gold on every side; panelled walls, doors at the ends */,
+      { name: 'oracle', zone: 'oracle', position: new THREE.Vector3(CUBIT * -20, CUBIT * 9, 0), box: box(-30, -10, 20), neutral: 0.7, gold: { floor: .36, ceiling: .50, west: 1, east: .85, joint: CUBIT * 2.5 } },
+    ]);
+  }
+  await stage.precompile();
   document.body.dataset.reflections = 'ready';
   return ok;
 });
+stage.waitFor(sceneReady);
 
 // Three milestones before this page is anything: the geometry is written, the
 // materials are painted, the first frame is drawn.
@@ -118,23 +135,17 @@ loadingSteps(3);
 loadingStep();
 let handover: 'waiting' | 'ready' | 'done' = 'waiting';
 void sceneReady.then(() => { loadingStep(); handover = 'ready'; });
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
-void ready.then(() => { renderer.shadowMap.needsUpdate = true; });
-pmrem.dispose();
+const ui = installTourUi({
+  stage,
+  title: { en: "Solomon's temple", zh: '所罗门的圣殿', ru: 'Храм Соломона' },
+  sound: {
+    bed: '/walks/sound/temple.m4a',
+    sources: [{ url: '/walks/sound/fire.m4a', position: anchors.altarFire.clone(), radius: 14, gain: 0.8 }],
+  },
+});
 
 const walker = new Walker(camera, canvas, colliders, { platforms, floorY });
 scene.add(walker.yaw);
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 }));
-composer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-composer.addPass(new RenderPass(scene, camera));
-const ao = new GTAOPass(scene, camera, 1, 1);
-ao.updateGtaoMaterial({ radius: 0.8, distanceExponent: 1.3, thickness: 0.2, distanceFallOff: 1, samples: 8 });
-ao.updatePdMaterial({ radius: 4, rings: 2, samples: 8 });
-ao.blendIntensity = 0.85;
-composer.addPass(ao);
-composer.addPass(new OutputPass());
-
 // Inside the gate and north of the axis, looking at the porch. One place,
 // named once: the free walk starts here and every handover from the tour
 // comes back here.
@@ -150,22 +161,22 @@ spawn();
 
 // Where the visitor is, now that "where" includes how high. The first two
 // entries are places the walk could not reach at all before this pass.
-const ZONES: { test: (x: number, z: number, y: number) => boolean; zh: string; en: string; ref: string }[] = [
-  { zh: '旁屋顶上', en: 'On the roof of the side chambers', ref: '王上 6:6、6:8 · 1 Kgs 6:6, 6:8',
+const ZONES: { test: (x: number, z: number, y: number) => boolean; zh: string; en: string; ru: string; ref: string }[] = [
+  { zh: '旁屋顶上', en: 'On the roof of the side chambers', ru: 'На крыше боковых пристроек', ref: '王上 6:6、6:8 · 1 Kgs 6:6, 6:8',
     test: (_x, _z, y) => y > CUBIT * 13 },
-  { zh: '铜坛上', en: 'On the bronze altar', ref: '代下 4:1；出 20:26 · 2 Chr 4:1; Ex 20:26',
+  { zh: '铜坛上', en: 'On the bronze altar', ru: 'На медном жертвеннике', ref: '代下 4:1；出 20:26 · 2 Chr 4:1; Ex 20:26',
     test: (x, z, y) => y > CUBIT * 8 && Math.abs(x - CUBIT * 61) < CUBIT * 12 && Math.abs(z) < CUBIT * 12 },
-  { zh: '至圣所', en: 'The most holy place', ref: '王上 6:16–20 · 1 Kgs 6:16–20',
+  { zh: '至圣所', en: 'The most holy place', ru: 'Святое святых', ref: '王上 6:16–20 · 1 Kgs 6:16–20',
     test: (x, z) => x < CUBIT * -10 && x > CUBIT * -30 && Math.abs(z) < CUBIT * 10 },
-  { zh: '圣所', en: 'The holy place', ref: '王上 6:17 · 1 Kgs 6:17',
+  { zh: '圣所', en: 'The holy place', ru: 'Святилище', ref: '王上 6:17 · 1 Kgs 6:17',
     test: (x, z) => x < CUBIT * 30 && x >= CUBIT * -10 && Math.abs(z) < CUBIT * 10 },
-  { zh: '廊', en: 'The porch', ref: '王上 6:3 · 1 Kgs 6:3',
+  { zh: '廊', en: 'The porch', ru: 'Притвор', ref: '王上 6:3 · 1 Kgs 6:3',
     test: (x, z) => x >= CUBIT * 30 && x < CUBIT * 42 && Math.abs(z) < CUBIT * 10 },
-  { zh: '铜坛前', en: 'By the bronze altar', ref: '代下 4:1 · 2 Chr 4:1',
+  { zh: '铜坛前', en: 'By the bronze altar', ru: 'У медного жертвенника', ref: '代下 4:1 · 2 Chr 4:1',
     test: (x, z) => x > CUBIT * 48 && Math.abs(z) < CUBIT * 12 && Math.abs(x - CUBIT * 60) < CUBIT * 12 },
-  { zh: '铜海旁', en: 'By the molten sea', ref: '王上 7:23 · 1 Kgs 7:23',
+  { zh: '铜海旁', en: 'By the molten sea', ru: 'У медного моря', ref: '王上 7:23 · 1 Kgs 7:23',
     test: (x, z) => z < CUBIT * -12 && x > CUBIT * 40 },
-  { zh: '院内', en: 'In the court', ref: '王上 6:36 · 1 Kgs 6:36',
+  { zh: '院内', en: 'In the court', ru: 'Во дворе', ref: '王上 6:36 · 1 Kgs 6:36',
     test: (x, z) => Math.abs(x) < CUBIT * 55 && Math.abs(z) < CUBIT * 28 },
 ];
 
@@ -184,20 +195,20 @@ const verseEl = document.getElementById('verse')!;
 // Every line is a number the text gives and the builder counted while
 // building. There is no "39 side chambers" here any more: 6:5–10 count
 // storeys, not rooms, and a tally that says more than the verse is a claim.
-const TALLY: [number, string, string, string][] = [
-  [counts.pillars, 'bronze pillars', '铜柱', '1 Kgs 7:15'],
-  [counts.pomegranates, 'pomegranates on the two capitals', '两柱顶的石榴', '1 Kgs 7:42'],
-  [counts.oxen, 'oxen under the sea', '铜海下的牛', '1 Kgs 7:25'],
-  [counts.gourds, 'gourds cast under its brim', '海边的野瓜', '1 Kgs 7:24'],
-  [counts.lavers, 'lavers on wheeled bases', '盆座与盆', '1 Kgs 7:38'],
-  [counts.lampstands, 'lampstands of gold', '金灯台', '1 Kgs 7:49'],
-  [counts.tables, 'tables', '桌子', '2 Chr 4:8'],
-  [counts.cherubim, 'cherubim in the oracle', '至圣所基路伯', '1 Kgs 6:23'],
-  [counts.storeys, 'storeys of side chambers', '旁屋层数', '1 Kgs 6:6'],
+const TALLY: [number, string, string, string, string][] = [
+  [counts.pillars, 'bronze pillars', '铜柱', '王上 7:15 · 1 Kgs 7:15', 'медные столбы'],
+  [counts.pomegranates, 'pomegranates on the two capitals', '两柱顶的石榴', '王上 7:42 · 1 Kgs 7:42', 'гранатовые яблоки на двух венцах'],
+  [counts.oxen, 'oxen under the sea', '铜海下的牛', '王上 7:25 · 1 Kgs 7:25', 'волы под морем'],
+  [counts.gourds, 'gourds cast under its brim', '海边的野瓜', '王上 7:24 · 1 Kgs 7:24', 'огурцы под краем моря'],
+  [counts.lavers, 'lavers on wheeled bases', '盆座与盆', '王上 7:38 · 1 Kgs 7:38', 'умывальницы на колёсных подставах'],
+  [counts.lampstands, 'lampstands of gold', '金灯台', '王上 7:49 · 1 Kgs 7:49', 'золотые светильники'],
+  [counts.tables, 'tables', '桌子', '代下 4:8 · 2 Chr 4:8', 'столы'],
+  [counts.cherubim, 'cherubim in the oracle', '至圣所基路伯', '王上 6:23 · 1 Kgs 6:23', 'херувимы в давире'],
+  [counts.storeys, 'storeys of side chambers', '旁屋层数', '王上 6:6 · 1 Kgs 6:6', 'ярусы боковых пристроек'],
 ];
 function renderTally() {
   document.getElementById('tally')!.innerHTML = TALLY
-    .map(([n, en, zh, ref]) => `<div><b>${n}</b><span>${t(en, zh)}</span><i>${hant(ref)}</i></div>`)
+    .map(([n, en, zh, ref, ru]) => `<div><b>${n}</b><span>${t(en, zh, ru)}</span><i>${refFor(ref)}</i></div>`)
     .join('');
 }
 
@@ -216,6 +227,7 @@ setGate(true);
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hud.hidden = !locked;
+  if (locked && !tour.running) ui.free();
 };
 
 // Plan viewBox maps the court extent (110 × 56 cubits plus margin).
@@ -224,6 +236,8 @@ const PLAN = { x0: 1, y0: 1, w: 130, h: 72 };
 const COURT_L = CUBIT * 110, COURT_W = CUBIT * 56;
 
 const tour = new Tour(CUBIT, TEMPLE_TOUR);
+installTourFraming(tour, camera, 'temple', TEMPLE_TOUR, () => CUBIT, () => colliders);
+tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
 const tourToggle = document.getElementById('tour-toggle')!;
@@ -264,19 +278,21 @@ function releaseVeil() {
   veilFade.style.opacity = '0';
 }
 
-let tourCaption: { zh: string; en: string; ref: string } | null = null;
+let tourCaption: { zh: string; en: string; ru?: string; ref: string } | null = null;
 
 tour.onStop = (stop, i, total) => {
   tourCaption = stop;
-  whereEl.textContent = t(stop.en, stop.zh);
-  verseEl.textContent = stop.ref;
+  whereEl.textContent = t(stop.en, stop.zh, stop.ru);
+  verseEl.textContent = refFor(stop.ref);
   tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
   lastZone = '__tour';
   stopSelect.value = String(i);
+  ui.stop(stop, i);
+  stage.setZone(stop.zone ?? null);
 };
 tour.onEnd = () => {
   tourToggle.textContent = '↺';
-  tourToggle.setAttribute('aria-label', t('Replay the tour', '重新导览'));
+  tourToggle.setAttribute('aria-label', t('Replay the tour', '重新导览', 'Повторить экскурсию'));
 };
 
 walker.onManualInput = () => { if (tour.running || tour.paused) endTour(); };
@@ -287,10 +303,11 @@ function startTour() {
   tourBar.hidden = false;
   tourToggle.hidden = false;
   tourToggle.textContent = '❚❚';
-  tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览'));
+  tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览', 'Приостановить экскурсию'));
   const first = TEMPLE_TOUR[0]!;
   walker.moveTo(first.x * CUBIT, first.z * CUBIT,
     Math.atan2(-(first.at.x - first.x), -(first.at.z - first.z)));
+  ui.start();
   tour.start(walker.pose);
 }
 /** A tour can end in the air, or over the side of the mountain. Handing the
@@ -309,6 +326,7 @@ function landIfAirborne() {
 }
 function endTour() {
   tour.stop();
+  stage.setZone(null);
   landIfAirborne();
   tourCaption = null;
   tourToggle.hidden = true;
@@ -319,10 +337,10 @@ document.getElementById('tour')!.addEventListener('click', startTour);
 tourToggle.addEventListener('click', () => {
   if (tour.running) {
     tour.pause(); tourToggle.textContent = '▶';
-    tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览'));
+    tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览', 'Продолжить экскурсию'));
   } else if (tour.paused) {
     tour.resume(); tourToggle.textContent = '❚❚';
-    tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览'));
+    tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览', 'Приостановить экскурсию'));
   } else startTour();
 });
 function inspectStop(index: number) {
@@ -332,9 +350,11 @@ function inspectStop(index: number) {
   tourBar.hidden = false;
   tour.pause(); walker.setPose(tour.goTo(index)); tourToggle.hidden = false;
   tourToggle.textContent = '▶';
-  tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览'));
+  tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览', 'Продолжить экскурсию'));
 }
 stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)));
+// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
+installCapture({ tour, stops: TEMPLE_TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
 document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
 document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
 function exitWalk() { endTour(); walker.exit(); setGate(true); hud.hidden = true; }
@@ -353,8 +373,8 @@ document.getElementById('model-info')!.addEventListener('click', () => {
 // The measurements this walk was generated from, as the cards that used to be
 // a page of their own. Which cards belong here is decided in specs.ts by where
 // the thing physically stands, not by a list kept on this page.
-installMeasures({
-  cards: structuresFor('temple'),
+installWalkMeasures({
+  walk: 'temple',
   dialog: document.getElementById('measures-panel') as HTMLDialogElement,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
   beforeOpen: () => { if (tour.running) { tour.pause(); tourToggle.textContent = '▶'; } },
@@ -370,25 +390,12 @@ function updateHud() {
   if (tourCaption) return;
 
   const zone = ZONES.find((zn) => zn.test(x, z, walker.position.y - 1.65));
-  const name = zone ? t(zone.en, zone.zh) : t('In the court', '院内');
+  const name = zone ? t(zone.en, zone.zh, zone.ru) : t('In the court', '院内', 'Во дворе');
   if (name === lastZone) return;
   lastZone = name;
   whereEl.textContent = name;
-  verseEl.textContent = zone?.ref ?? '';
+  verseEl.textContent = zone ? refFor(zone.ref) : '';
 }
-
-function fit() {
-  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-  camera.aspect = w / h;
-  camera.fov = w < h ? 84 : 65;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  ao.setSize(Math.ceil(w * 0.6), Math.ceil(h * 0.6));
-}
-addEventListener('resize', fit);
-new ResizeObserver(fit).observe(document.body);
-fit();
 
 bindSwitch(document.querySelector('.lang-switch') as HTMLElement);
 installUpdateChecker();
@@ -399,24 +406,28 @@ function applyLocale() {
   stopSelect.replaceChildren(...TEMPLE_TOUR.map((s, i) => {
     const option = document.createElement('option');
     option.value = String(i);
-    option.textContent = `${i + 1} / ${TEMPLE_TOUR.length} · ${t(s.en, s.zh)}`;
+    option.textContent = `${i + 1} / ${TEMPLE_TOUR.length} · ${t(s.en, s.zh, s.ru)}`;
     return option;
   }));
   if (tour.currentIndex >= 0) stopSelect.value = String(tour.currentIndex);
-  document.getElementById('tour-prev')!.setAttribute('aria-label', t('Previous stop', '上一站'));
-  document.getElementById('tour-next')!.setAttribute('aria-label', t('Next stop', '下一站'));
+  document.getElementById('tour-prev')!.setAttribute('aria-label', t('Previous stop', '上一站', 'Предыдущая остановка'));
+  document.getElementById('tour-next')!.setAttribute('aria-label', t('Next stop', '下一站', 'Следующая остановка'));
   lastZone = '';
   if (tourCaption) {
-    whereEl.textContent = t(tourCaption.en, tourCaption.zh);
-    verseEl.textContent = tourCaption.ref;
+    whereEl.textContent = t(tourCaption.en, tourCaption.zh, tourCaption.ru);
+    verseEl.textContent = refFor(tourCaption.ref);
   }
 }
 onLocale(applyLocale);
 applyLocale();
 
-const clock = new THREE.Clock();
+const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement | null;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const dt = stage.clock();
+  // Nothing is drawn behind the opaque loading screen: such a frame compiles whatever the half-dressed scene needs on the
+  // thread the screen's Cancel and Home need. stage.precompile() does that work in pieces (src/walk/yield.ts).
+  if (handover === 'waiting') return;
+  if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
   const pose = tour.update(dt);
   // A paused tour still owns the camera. Without this the walker's own
   // physics ran under a posed camera, and every stop above head height fell
@@ -427,8 +438,7 @@ renderer.setAnimationLoop(() => {
   if (tour.crossing === 'veil') crossVeil(fade);
   else { veilFade.style.opacity = String(fade); releaseVeil(); }
   updateHud();
-  renderer.info.reset();
-  composer.render();
+  stage.render(dt);
   // The loading screen comes off when there is something behind it: after the
   // materials and the generated figures have arrived AND one frame has
   // actually been drawn with them. Handing over at the promise alone shows an

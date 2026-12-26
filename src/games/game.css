@@ -1,0 +1,558 @@
+@import '../tokens.css';
+@import './icons.css';
+@import './g-tokens.css';
+.game-page{font:400 15px/1.45 var(--ui);color:var(--g-ink);-webkit-font-smoothing:antialiased}
+.g-ui *{box-sizing:border-box}
+
+:lang(zh){letter-spacing:.02em}
+
+/* ── buttons ─────────────────────────────────────────────────────────── */
+.g-btn{--bg:var(--g-cream);--hi:var(--g-cream-hi);--lip:var(--g-line);--fg:var(--g-ink);--bd:var(--g-wood);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:48px;padding:0 16px;
+  font:600 17px/1 var(--display);color:var(--fg);background:linear-gradient(var(--hi),var(--bg));border:2px solid var(--bd);border-radius:var(--g-r);
+  box-shadow:inset 0 1px 0 #ffffff59,0 4px 0 var(--lip),0 8px 14px #2b211833;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:transform .08s ease-out,box-shadow .08s ease-out,filter .12s}
+@media(hover:hover){.g-btn:hover{filter:brightness(1.05)}}
+.g-btn:active,.g-btn.is-pressed{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff40,0 1px 0 var(--lip),0 2px 4px #2b211833}
+.g-btn:focus-visible,.g-icon:focus-visible,.take:focus-visible,.g-socket:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px;box-shadow:0 0 0 7px var(--g-focus-halo)}
+.g-btn[disabled]{opacity:.5;filter:saturate(.4);cursor:default}
+.g-btn--go{--bg:var(--g-green);--hi:var(--g-green-hi);--lip:var(--g-green-lo);--fg:#fff;--bd:var(--g-green-lo)}
+.g-btn--wood{--bg:var(--g-wood);--hi:var(--g-wood-hi);--lip:var(--g-wood-lo);--fg:var(--g-on-wood);--bd:var(--g-wood-lo)}
+.g-btn--gold{--bg:var(--gold);--hi:var(--gold-bright);--lip:var(--gold-dim);--fg:var(--g-on-gold);--bd:var(--gold-dim)}
+.g-btn--quiet{min-height:44px;background:none;border-color:transparent;box-shadow:none;font:500 15px/1 var(--ui);color:var(--g-ink-2);text-decoration:underline;text-underline-offset:3px}
+.g-btn .ico{width:24px;height:24px}
+.g-icon{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;color:var(--g-ink);background:none;border:0;border-radius:var(--g-r-sm);cursor:pointer}
+.g-icon:active{transform:translateY(1px);background:var(--g-cream-lo)}@media(hover:hover){.g-icon:hover{background:var(--g-cream-lo)}}
+.g-plate{background:var(--g-cream);border:2px solid var(--g-wood);border-radius:var(--g-r);box-shadow:var(--g-shadow)}
+
+/* ── top bar ─────────────────────────────────────────────────────────── */
+.g-top{position:absolute;z-index:20;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.g-top>*{pointer-events:auto}
+.g-sign{display:flex;align-items:center;height:44px;min-width:0;padding-right:14px;color:var(--g-on-wood);background:linear-gradient(var(--g-wood-hi),var(--g-wood));
+  border:2px solid var(--g-wood-lo);border-radius:var(--g-r);box-shadow:inset 0 1px 0 #ffffff33,0 3px 0 var(--g-wood-lo),0 6px 12px #2b211840;text-decoration:none}
+.g-sign .ico{width:22px;height:22px;margin:0 9px 0 10px}
+.g-sign b{font:600 18px/1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px;border-left:1px solid #ffffff40;line-height:26px}
+.g-top .sp{flex:1}
+.g-prog{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;font:600 14px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--g-ink);cursor:pointer}
+.g-pips{display:flex;gap:4px}
+.g-pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--g-wood);background:var(--g-cream-hi)}
+.g-pips i.done{background:var(--gold);border-color:var(--gold-dim)}
+.g-pips i.now{background:conic-gradient(var(--gold) var(--p,34%),var(--g-cream-hi) 0);border-color:var(--gold-dim);box-shadow:0 0 0 2px var(--g-cream),0 0 0 3.5px var(--gold-dim)}
+html[data-surf=dark] .g-pips i{border-color:var(--g-ink-3)}
+.g-top .g-plate.g-icon{width:44px;height:44px;background:var(--g-cream)}
+
+/* ── verse scroll ────────────────────────────────────────────────────── */
+.g-card{position:absolute;z-index:10;display:flex;flex-direction:column;padding:16px 16px 12px;background:linear-gradient(var(--g-parch) 0,var(--g-cream) 26px,var(--g-cream) calc(100% - 26px),var(--g-parch-lo) 100%);
+  border-inline:2px solid var(--g-line);box-shadow:var(--g-shadow)}
+.g-card::before,.g-card::after{content:'';position:absolute;left:-9px;right:-9px;height:12px;border-radius:6px;background:linear-gradient(var(--g-wood-hi),var(--g-wood) 55%,var(--g-wood-lo));box-shadow:0 2px 0 #2b211826}
+.g-card::before{top:-6px}.g-card::after{bottom:-6px}
+.g-stage{font:600 11.5px/1.3 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood)}
+html[data-surf=dark] .g-stage,html[data-surf=dark] .g-ref,html[data-surf=dark] .g-socket small,html[data-surf=dark] .g-q-head .ico{color:var(--gold)}
+.g-card h2{font:600 20px/1.22 var(--display);margin-top:3px}
+.g-prompt{margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--g-ink-2)}
+.g-ref{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--g-line);font:600 12.5px/1 var(--ui);letter-spacing:.04em;color:var(--g-wood)}
+.g-ref a{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-block:-14px;padding:0 4px;color:inherit;text-decoration:none}
+.g-ref a .ico{width:14px;height:14px}
+.g-verse{margin-top:4px;font:500 19px/1.72 var(--display);color:var(--g-ink);overflow:auto;text-wrap:pretty}
+.g-verse:lang(zh){font-size:19px;line-height:1.9}
+/* a take is ordinary text until it is taken: nothing marks it on first read (M1) */
+.take .g-edge{font:inherit;color:inherit}
+.take{position:relative;display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
+.take::after{content:'';position:absolute;inset:-6px -2px}                 /* 44 pt reach without moving a glyph */
+.take[aria-pressed=true]{padding:.06em .34em;margin:0 .04em;border-radius:.38em;color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));
+  box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 var(--gold-dim),0 1px 2px #2b211840;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+.take.hint{text-decoration:underline dotted var(--gold-dim) 2px;text-underline-offset:5px}
+.g-sockets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.g-socket{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:48px;min-width:104px;padding:5px 12px;text-align:left;color:var(--g-ink);background:var(--g-cream-hi);border:2px dashed var(--g-line);border-radius:var(--g-r-sm);font:inherit;cursor:pointer}
+.g-socket small{font:600 10.5px/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood)}
+.g-socket span{font:600 15.5px/1.1 var(--display);color:var(--g-ink-3)}
+.g-socket[aria-pressed=true]{border:2px solid var(--gold-dim);box-shadow:0 0 0 3px #e6ac3240}
+.g-socket.full{border:2px solid var(--gold-dim);background:linear-gradient(var(--gold-bright),var(--gold))}
+.g-socket.full small,.g-socket.full span{color:var(--g-on-gold)}
+.g-status{margin-top:8px;font-size:13px;color:var(--g-ink-2);min-height:18px}
+.g-roll{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:1;width:56px;height:28px;display:grid;place-items:center;color:var(--g-on-wood);background:var(--g-wood);border:0;border-radius:0 0 12px 12px;cursor:pointer}
+.g-roll::after{content:'';position:absolute;inset:-8px -4px}.g-roll .ico{width:18px;height:18px}
+
+/* ── quest list ──────────────────────────────────────────────────────── */
+.g-quests{position:absolute;z-index:10;padding:6px}
+.g-q-head{display:flex;align-items:center;gap:8px;padding:8px 10px 10px;font:600 17px/1 var(--display)}
+.g-q-head .ico{width:20px;height:20px;color:var(--g-wood)}.g-q-head span{margin-left:auto;font:600 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--g-ink-2)}
+.g-q{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-top:1px solid var(--g-line);border-radius:0}
+.g-q b{font:600 15px/1.25 var(--display)}.g-q small{display:block;font-size:12px;line-height:1.3;color:var(--g-ink-2)}
+.g-q em{font:600 13px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--g-ink-2)}
+.g-box{width:22px;height:22px;display:grid;place-items:center;border:2px solid var(--g-wood);border-radius:6px;background:var(--g-cream-hi);color:transparent}
+.g-box .ico{width:16px;height:16px}
+.g-q.done .g-box{background:var(--g-green);border-color:var(--g-green-lo);color:#fff}
+.g-q.now{background:var(--g-cream-hi);border-radius:8px}
+.g-q.later b,.g-q.later small{color:var(--g-ink-3)}
+.g-q-all{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin-top:6px;font:600 13.5px/1 var(--ui);color:var(--g-ink);background:var(--g-cream-lo);border:0;border-radius:var(--g-r-sm);width:100%;cursor:pointer}
+.g-q-all .ico{width:16px;height:16px}
+
+/* ── action bar, camera, scene handles ───────────────────────────────── */
+.g-actions{position:absolute;z-index:15;display:grid;grid-auto-flow:column;gap:10px}
+.g-actions .g-btn{min-height:56px}
+.g-cam{position:absolute;z-index:12;display:grid;grid-template-columns:repeat(3,44px);padding:3px;gap:0}
+.g-cam .g-icon{border-radius:8px}.g-cam .g-icon[aria-pressed=true]{background:var(--gold);color:var(--g-on-gold)}
+.g-cam-fab{position:absolute;z-index:12;width:48px;height:48px}
+.g-handle{position:absolute;z-index:5;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;font:600 13px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:14px;color:var(--g-ink);background:var(--g-cream);border:2px solid var(--g-wood);box-shadow:0 2px 0 var(--g-wood-lo)}
+.g-handle.full{color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));border-color:var(--gold-dim);box-shadow:0 2px 0 var(--gold-dim)}
+.g-handle.aim{border-style:dashed}
+.g-fly{position:absolute;z-index:99;padding:3px 10px;border-radius:9px;font:600 18px/1.4 var(--display);color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));box-shadow:inset 0 -2px 0 var(--gold-dim),0 10px 18px #2b211859;transform:rotate(-4deg) scale(1.08);pointer-events:none}
+.g-trail{position:absolute;z-index:98;width:6px;height:6px;border-radius:2px;background:var(--gold-bright);opacity:.8}
+
+/* ── moment card and finish ──────────────────────────────────────────── */
+.g-moment,.g-finish{position:absolute;z-index:50;padding:20px;text-align:center}
+.g-moment h2,.g-finish h2{font:600 26px/1.15 var(--display)}
+.g-finish h2{font-size:38px}
+.g-eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;font:600 12px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--g-wood)}
+html[data-surf=dark] .g-eyebrow{color:var(--gold)}
+.g-moment .g-q{text-align:left;min-height:40px}.g-moment-list{margin-top:12px;min-height:0}
+.g-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.g-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.g-stat{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font:600 13.5px/1 var(--ui);font-variant-numeric:tabular-nums;background:var(--g-cream-lo);color:var(--g-ink)}
+.g-stat .ico{width:16px;height:16px;color:var(--g-wood)}.g-stat.gold{background:linear-gradient(var(--gold-bright),var(--gold));color:var(--g-on-gold)}.g-stat.gold .ico{color:inherit}
+.g-finish .g-btn--gold{min-height:64px;padding:0 26px;font-size:20px}
+
+
+/* ── page, canvas, root ─────────────────────────────────────────────── */
+.game-page{overflow:hidden;margin:0;background:#0a1e36}
+.game-page .sitenav,.game-page .tabbar{display:none!important}
+.game-page #loading{z-index:2000}.game-page #loading-cancel{display:inline-flex}
+.game-canvas{position:fixed;left:0;top:0;z-index:0;image-rendering:pixelated;touch-action:none}.game-canvas.smooth{image-rendering:auto}
+.g-ui{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);position:fixed;inset:0;z-index:10;pointer-events:none}
+.g-ui>*{pointer-events:auto}.g-ui>.g-top{pointer-events:none}.g-ui>.g-handles{pointer-events:none}
+.g-ui [hidden]{display:none!important}
+.g-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g-ui button{font-family:inherit}
+.g-ui,.g-sheet,.g-scrim{-webkit-tap-highlight-color:transparent}
+.g-top .g-sign{flex:0 1 auto}
+.g-sign.game-home{position:static;min-height:44px;padding:0 14px 0 0;margin:0;color:var(--g-on-wood);border:2px solid var(--g-wood-lo);font-weight:inherit;display:flex}
+.g-ui .g-sign:focus-visible,.g-ui .g-prog:focus-visible,.g-ui .g-settings:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px;box-shadow:0 0 0 7px var(--g-focus-halo)}
+.g-prog{border:2px solid var(--g-wood);font-family:var(--ui)}
+.g-top .g-icon.g-plate{border:2px solid var(--g-wood)}
+.g-plate{color:var(--g-ink)}
+.g-top{top:calc(var(--sat) + 14px);left:calc(var(--sal) + 20px);right:calc(var(--sar) + 20px)}
+.g-sign{height:48px}.g-sign b{font-size:21px}
+.g-prog .ico{display:none}
+.g-prog{height:48px}.g-top .g-plate.g-icon{width:48px;height:48px}
+
+/* ── scroll card: roll-up body, d-pad, order ─────────────────────────── */
+.g-card{max-height:calc(100dvh - 84px - 110px);transition:none}
+.g-card h2{margin-block:3px 0}
+.g-body{display:grid;grid-template-rows:1fr;min-height:0;transition:grid-template-rows .22s ease}
+.g-body>div{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.g-card.rolled .g-body{grid-template-rows:0fr}
+.g-verse{flex:1 1 auto;min-height:0;position:relative}
+.g-more{margin-top:6px;font-size:13px}.g-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--g-wood);font-weight:600}
+html[data-surf=dark] .g-more summary{color:var(--gold)}
+.g-more .g-verse{font-size:15px;line-height:1.6}
+.g-note{margin-top:6px;font-size:13px;line-height:1.4;color:var(--g-ink-2)}
+.g-pad{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.g-pad .g-icon{background:var(--g-cream-hi);border:2px solid var(--g-line);border-radius:var(--g-r-sm)}
+.g-items{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.g-item{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px 0 12px;font:600 14px/1 var(--display);background:var(--g-cream-hi);border:2px solid var(--g-line);border-radius:var(--g-r-sm);color:var(--g-ink)}
+.g-item .g-icon{width:36px;height:36px}
+.g-step{display:inline-flex;gap:2px;margin-left:auto}
+.g-step .g-icon{width:44px;height:44px}
+.g-socket{position:relative}
+.g-socket-row{display:flex;align-items:center;gap:2px}
+.g-socket.full small{opacity:.85}
+.g-card.rolled .g-roll .ico{transform:rotate(180deg)}
+.g-roll .ico{transition:transform .22s}
+.g-tap{position:fixed;z-index:60;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--g-ink);opacity:.5;pointer-events:none;animation:g-tap .16s ease-out forwards}
+@keyframes g-tap{to{opacity:0}}
+
+/* ── quest panel (iPad / desktop) and the quest sheet ───────────────── */
+.g-quests{right:calc(var(--sar) + 20px);top:calc(var(--sat) + 76px);width:320px;max-height:calc(100dvh - 76px - 230px);overflow:auto}
+.g-top~.g-quests{top:calc(var(--sat) + 76px)}
+.g-quests.rolled .g-q:not(.now){display:none}
+.g-q[role=button]{cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit}
+.g-q[disabled]{cursor:default}
+.g-q.now{border-radius:8px}
+@media(hover:hover){.g-q.done:hover{background:var(--g-cream-lo)}}
+.g-stage-h{font:600 11.5px/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood);margin:14px 0 4px}
+html[data-surf=dark] .g-stage-h{color:var(--gold)}
+
+/* ── actions, camera, toast ──────────────────────────────────────────── */
+.g-actions{left:calc(409px + (100% - 409px)/2);transform:translateX(-50%);bottom:calc(var(--sab) + 24px);gap:14px;width:max-content;max-width:calc(100% - 420px)}
+.g-actions .g-btn{min-height:56px;min-width:150px}.g-actions .g-btn--go{min-width:190px}
+.g-actions .g-btn--quiet{min-width:0;background:var(--g-cream);border:2px solid var(--g-wood);color:var(--g-ink);text-decoration:none;box-shadow:inset 0 1px 0 #ffffff59,0 4px 0 var(--g-line),0 8px 14px #2b211833}
+.g-pulse{animation:g-pulse .24s ease-out}
+@keyframes g-pulse{50%{transform:scale(1.04)}}
+.take.nudge{animation:g-nudge .6s ease-out 2}
+@keyframes g-nudge{50%{outline:2px solid var(--g-gold,#d9a441);outline-offset:3px}}
+.g-cam{right:calc(var(--sar) + 20px);bottom:calc(var(--sab) + 112px)}
+.g-cam-fab{display:none}
+.g-cam-fab.g-plate{display:none;place-items:center;color:var(--g-ink)}
+.g-toast{display:none}
+.g-handles{position:absolute;inset:0;z-index:5;overflow:hidden}
+.g-handle{pointer-events:auto;min-height:28px;cursor:pointer;border-style:solid}
+.g-handle::after{content:'';position:absolute;inset:-8px -6px}
+.g-handle.land{animation:g-land .14s steps(2)}
+@keyframes g-land{50%{transform:translate(-50%,-50%) scale(1.12,.88)}}
+.g-fly{position:fixed}.g-trail{position:fixed}
+.g-skip{position:absolute;right:calc(var(--sar) + 16px);bottom:calc(var(--sab) + 20px);z-index:60}
+.g-ui.moment-on>:not(.g-top):not(.g-skip):not(.g-handles){opacity:0;pointer-events:none;transition:opacity .16s}
+.g-ui.moment-on .g-prog,.g-ui.moment-on .g-settings{opacity:0;pointer-events:none;transition:opacity .16s}
+.g-moment,.g-finish,.g-start{animation:g-rise .22s ease-out}
+@keyframes g-rise{from{opacity:0;transform:translateY(12px)}}
+.desk .g-moment{animation-name:g-rise-x}
+.g-start{z-index:50;padding:22px 24px 20px;text-align:center;position:absolute;width:min(420px,calc(100% - 24px))}
+.g-start h2{font:600 30px/1.15 var(--display);margin-bottom:6px}.g-start p{margin:4px 0 0;color:var(--g-ink-2)}
+.g-moment,.g-finish,.g-start{left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 24px)}
+.g-moment{width:520px;max-width:calc(100% - 24px);max-height:calc(100dvh - 120px);overflow:auto}
+.g-finish{width:860px;max-width:calc(100% - 40px);bottom:calc(var(--sab) + 28px);padding:22px 28px 24px}
+.g-start{top:auto}
+@keyframes g-rise-x{from{opacity:0;transform:translate(-50%,12px)}}
+.g-moment,.g-finish,.g-start{animation-name:g-rise-x}
+.g-back{left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 24px);position:absolute}
+.g-row .g-btn,.g-row a.g-btn{min-height:56px}
+
+/* ── sheets ──────────────────────────────────────────────────────────── */
+.g-scrim{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#2b211866;padding:calc(var(--sat,0px) + 16px) 16px 16px}
+html[data-surf=dark] .g-scrim{background:#00000080}
+.g-scrim[hidden]{display:none}
+.g-sheet{position:relative;width:100%;max-width:560px;max-height:min(86dvh,720px);overflow:auto;padding:20px;color:var(--g-ink);background:var(--g-cream);border:2px solid var(--g-wood);border-radius:16px;box-shadow:var(--g-shadow);font:400 15px/1.5 var(--ui)}
+.g-sheet h2{font:600 22px/1.2 var(--display);margin:0 56px 10px 0}
+.g-sheet .g-icon.sheet-close{position:absolute;right:10px;top:10px}
+.g-sheet p{margin:8px 0}.g-sheet a.g-link{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--g-ink);text-decoration:none;border-top:1px solid var(--g-line);font-weight:600}
+/* B4R4 item 15 (R3-P2-9): a row's icon takes the row's own text colour in every theme (it was wood, dark brown on navy in dark) */
+.g-sheet a.g-link .ico{width:20px;height:20px;color:currentColor}
+.g-set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--g-line);font-weight:500}
+.g-set:first-of-type{border-top:0}
+.g-set select{min-height:44px;max-width:60%;padding:0 10px;font:inherit;color:var(--g-ink);background:var(--g-cream-hi);border:2px solid var(--g-line);border-radius:var(--g-r-sm)}
+.g-switch{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:13px;background:var(--g-line);cursor:pointer;margin:9px 0}
+.g-switch::before{content:'';position:absolute;inset:-9px -0px}
+.g-switch::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .12s}
+.g-switch[aria-checked=true]{background:var(--gold)}.g-switch[aria-checked=true]::after{transform:translateX(18px)}
+.g-switch:focus-visible,.g-sheet select:focus-visible,.g-sheet a:focus-visible,.g-q:focus-visible,.g-roll:focus-visible,.g-more summary:focus-visible,.g-handle:focus-visible,.g-q-all:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px;box-shadow:0 0 0 7px var(--g-focus-halo)}
+.g-confirm{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* ── reduced motion ──────────────────────────────────────────────────── */
+@media(prefers-reduced-motion:reduce){.g-body,.g-roll .ico,.g-btn,.g-switch::after{transition:none!important}.g-pulse,.g-handle.land,.g-tap,.take.nudge{animation:none!important}.g-moment,.g-finish,.g-start{animation:none!important}}
+html[data-motion=reduced] .g-body,html[data-motion=reduced] .g-btn,html[data-motion=reduced] .g-roll .ico,html[data-motion=reduced] .g-switch::after{transition:none!important}
+html[data-motion=reduced] .g-pulse,html[data-motion=reduced] .g-handle.land,html[data-motion=reduced] .g-tap,html[data-motion=reduced] .g-moment,html[data-motion=reduced] .g-finish,html[data-motion=reduced] .g-start{animation:none!important}
+
+/* ── layouts: iPad is the base; desktop, phone, landscape override ───── */
+@media(min-width:1100px){
+.g-card{width:380px;padding:20px 20px 14px}.g-card h2{font-size:24px}.g-verse{font-size:21px}.g-prompt{font-size:14.5px}
+.g-sign b{font-size:21px}
+.g-actions{left:calc(429px + (100% - 429px)/2);max-width:calc(100% - 440px)}
+.g-actions .g-btn{min-height:64px;min-width:150px;padding:0 24px;font-size:20px}.g-actions .g-btn .ico{width:28px;height:28px}.g-actions .g-btn--go{min-width:210px}
+.g-moment{left:calc(429px + (100% - 429px)/2)}
+.g-finish{left:50%}
+}
+@media(max-width:1099px){.g-card{left:calc(var(--sal) + 29px)}}
+.g-card{left:calc(var(--sal) + 29px);top:calc(var(--sat) + 84px);width:360px}
+@media(min-width:1100px){.g-card{width:380px}}
+@media(min-width:768px) and (max-width:1099px){.g-moment{left:calc(409px + (100% - 409px)/2)}.g-finish{left:50%}}
+@media(max-width:767px) and (orientation:portrait){
+.g-top{top:calc(var(--sat) + 8px);left:calc(var(--sal) + 8px);right:calc(var(--sar) + 8px)}
+.g-sign,.g-prog,.g-top .g-plate.g-icon{height:44px}.g-top .g-plate.g-icon{width:44px}.g-sign b{font-size:18px}
+/* Reserve 88px within the 40% budget for the wooden ends, roll control, hit area and scene gap.
+   The body already scrolls internally; every take remains reachable without hiding the scene. */
+.g-card{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);top:calc(var(--sat) + 66px);width:auto;max-height:min(calc(40dvh - 88px),310px);min-height:0;padding:14px 16px 12px}
+.g-card h2{font-size:19px}.g-verse{font-size:17.5px;line-height:1.6}.g-verse:lang(zh){font-size:18px;line-height:1.7}.g-prompt{font-size:13px}
+.g-sockets,.g-card .g-status{display:none}
+.g-toast{display:block;position:absolute;z-index:14;left:calc(var(--sal) + 12px);bottom:calc(var(--sab) + 92px);max-width:calc(100% - 84px);padding:7px 14px;border-radius:16px;font:500 13px/1.3 var(--ui);color:var(--g-ink);background:var(--g-cream);border:1px solid var(--g-line);box-shadow:var(--g-shadow)}
+.g-toast:empty{display:none}
+.g-quests{display:none}
+.g-actions{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);bottom:calc(var(--sab) + 16px);transform:none;width:auto;max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.g-actions.n3{grid-template-columns:1fr 1.5fr 1fr}
+.g-actions .g-btn{min-height:56px;min-width:0;padding:0 8px;font-size:17px;gap:6px}.g-actions .g-btn .ico{width:22px;height:22px}
+html[lang=ru] .g-actions .g-btn{font-size:14px}
+.g-actions.n4 .g-btn:not(.g-btn--go) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.g-cam-fab.g-plate{display:grid;position:absolute;right:calc(var(--sar) + 12px);bottom:calc(var(--sab) + 88px);width:48px;height:48px;padding:0}
+.g-cam{right:calc(var(--sar) + 12px);bottom:calc(var(--sab) + 144px)}
+.g-cam.closed{display:none}
+.g-moment{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);bottom:calc(var(--sab) + 16px);width:auto;max-width:none;transform:none;animation-name:g-rise}
+.g-finish{left:0;right:0;bottom:0;width:auto;max-width:none;transform:none;padding:22px 16px calc(20px + var(--sab));border-radius:22px 22px 0 0;border-width:2px 0 0;animation-name:g-rise}
+.g-finish h2{font-size:32px}.g-finish .g-btn--gold{width:100%}.g-row{flex-direction:column;align-items:stretch}.g-row .g-btn{width:100%}
+.g-moment .g-row{flex-direction:row}.g-moment .g-row .g-btn{width:auto;flex:1}
+.g-finish .g-row .g-btn--quiet{align-self:center;width:auto}
+.g-start{bottom:calc(var(--sab) + 16px);animation-name:g-rise-x}
+.g-back{bottom:calc(var(--sab) + 16px)}
+.g-skip{bottom:calc(var(--sab) + 16px)}
+.g-sheet-wrap,.g-scrim{align-items:end;padding:0}.g-scrim .g-sheet{max-width:none;max-height:86dvh;border-radius:22px 22px 0 0;border-width:2px 0 0;padding:20px 16px calc(20px + var(--sab))}
+}
+@media(max-height:540px) and (orientation:landscape){
+.g-top{top:calc(var(--sat) + 6px);left:calc(var(--sal) + 8px);right:calc(var(--sar) + 8px)}
+.g-sign,.g-prog,.g-top .g-plate.g-icon{height:44px}.g-top .g-plate.g-icon{width:44px}.g-sign b{font-size:18px}
+.g-card{left:calc(var(--sal) + 12px);top:calc(var(--sat) + 60px);bottom:calc(var(--sab) + 14px);width:300px;max-height:none;padding:14px 16px 8px}
+.g-card h2{font-size:17px}.g-prompt{display:none}.g-verse{font-size:17px}.g-sockets,.g-card .g-status{display:flex}
+.g-card .g-status{display:block}
+.g-card .g-socket{min-width:84px}
+.g-toast{display:none}.g-quests{display:none}
+.g-actions{left:calc(324px + (100% - 324px - 64px)/2);bottom:calc(var(--sab) + 10px);gap:8px;max-width:calc(100% - 324px - 80px)}
+.g-actions .g-btn{min-height:48px;min-width:0;padding:0 14px;font-size:16px}.g-actions .g-btn .ico{width:22px;height:22px}
+.g-cam-fab.g-plate{display:grid;position:absolute;right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 10px);width:48px;height:48px;padding:0}
+.g-cam{right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 66px)}.g-cam.closed{display:none}
+.g-moment{left:calc(324px + (100% - 324px)/2);width:480px;bottom:calc(var(--sab) + 10px);padding:12px 16px}
+.g-moment h2{font-size:20px}.g-moment .g-q{min-height:32px;padding-block:2px}.g-moment .g-row{margin-top:8px}.g-moment .g-btn{min-height:44px}.g-moment .g-eyebrow{margin-bottom:2px}
+.g-finish{left:50%;width:760px;bottom:calc(var(--sab) + 8px);padding:12px 20px 14px}.g-finish h2{font-size:28px}.g-finish .g-btn{min-height:48px}.g-finish .g-btn--gold{min-height:52px;font-size:17px}.g-finish .g-stats,.g-finish .g-row{margin-top:8px}
+.g-start{bottom:calc(var(--sab) + 10px);left:calc(324px + (100% - 324px)/2)}
+.g-skip{bottom:calc(var(--sab) + 10px)}
+.g-scrim .g-sheet{max-height:92dvh}
+.g-scrim{padding:8px}
+}
+button.g-q{width:100%;margin:0;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--g-line);border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+button.g-q:disabled{cursor:default;opacity:1}
+button.g-q.now{background:var(--g-cream-hi);border-radius:8px}
+button.g-q b{font:600 15px/1.25 var(--display)}
+.g-sheet .g-q:first-of-type{border-top:0}
+.g-body>div{overflow-y:auto;overscroll-behavior:contain}
+.g-verse{flex:0 0 auto;overflow:visible}
+.g-cam.top{bottom:auto;top:calc(var(--sat) + 76px)}
+@media(max-width:767px) and (orientation:portrait){.g-prog{padding:0 10px;gap:6px}.g-sign{padding-right:10px}.g-sign .ico{margin:0 7px 0 9px}.g-sign b{padding-left:8px}.g-top{gap:6px}}
+.g-skip.g-btn--quiet{min-height:48px;padding:0 20px;background:var(--g-cream);border:2px solid var(--g-wood);color:var(--g-ink);text-decoration:none;box-shadow:inset 0 1px 0 #ffffff59,0 4px 0 var(--g-line),0 8px 14px #2b211833}
+
+/* ── nothing sits on top of anything else (scripts/check-game-layout.mjs) ── */
+.g-ui:has(.g-moment,.g-finish,.g-start,.g-final) :is(.g-cam,.g-cam-fab){display:none}
+@media(min-width:768px) and (max-width:1099px){
+.g-actions{left:409px;transform:none;width:calc(100% - 409px - 20px - var(--sar));max-width:none;grid-auto-columns:minmax(0,1fr);gap:8px}
+.g-actions .g-btn,.g-actions .g-btn--go{min-width:0;padding:0 8px;font-size:17px}
+.g-actions.n4 .g-btn:not(.g-btn--go) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+.g-sheet h2{margin:0 56px 18px 0;min-height:30px}
+.g-card{padding-bottom:22px}
+/* Verse taps take priority over the title/prompt and the former 40vh cap.
+   Preserve type size; the safe camera rectangle follows the measured card height. */
+@media(max-width:767px) and (orientation:portrait){
+.g-card--taps:not(.rolled){max-height:none}
+.g-card--taps.tight:not(.rolled){padding:6px 12px 20px}
+.g-card--taps.tight:not(.rolled) :is(.g-stage,h2,.g-prompt,.g-note,.g-more){display:none}
+.g-card--taps:not(.rolled) .g-body>div{overflow:visible}
+.g-card--taps:not(.rolled) .g-ref{margin-top:2px;padding-top:2px;min-height:44px}
+.g-card--taps:not(.rolled) .g-ref a{margin-block:0}
+.g-card--taps:not(.rolled) .g-verse{margin-top:0}
+.g-reading-all{align-self:flex-start;min-height:44px;min-width:44px;padding:0 8px;color:var(--g-ink);background:transparent;border:0;text-decoration:underline;font:600 13px var(--ui)}
+}
+/* the ref row's 44pt "Read" reach reaches 14px below the row: the verse starts below it, so a take on the first line never sits under the link */
+.g-card .g-ref+.g-verse,.g-card--taps:not(.rolled) .g-ref+.g-verse{margin-top:14px}
+/* P1-2: the sheet wrapper is outside .g-ui; without border-box its 100% width plus padding ran 32px past the screen */
+.g-scrim,.g-scrim *{box-sizing:border-box}
+/* the safe-area vars were only defined under .g-ui, so calc(20px + var(--sab)) was invalid on the sheet and dropped ALL its padding (the real cause of the 0-inset text) */
+.g-scrim{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+/* P1-3: Russian phone action bar. Undo is icon-only (label kept for screen readers) so «Сведения» and «Отменить» fit at 375 */
+@media(max-width:767px) and (orientation:portrait){
+html[lang=ru] .g-actions.n3{grid-template-columns:56px 1fr 1fr}
+html[lang=ru] .g-actions .g-btn{font-size:15px;padding:0 8px}
+html[lang=ru] .g-actions [data-k=undo] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+/* P3-1: no gold stripe; the current row's checkbox carries a 2px gold border and a 6px gold dot */
+.g-q.now .g-box{border-color:var(--gold-dim);background:radial-gradient(circle,var(--gold) 0 3px,var(--g-cream-hi) 3.5px)}
+html[data-surf=dark] .g-q.now .g-box{border-color:var(--gold)}
+/* P2-1: white on the old gradient top was 3.7:1; these stops are 5.0:1 at the top and 6.3:1 at the bottom, both themes */
+.g-btn--go{--hi:#2f7d55;--bg:#286c49;--lip:#1c5237;--bd:#1c5237}
+/* B4 step 8: quest rows are the same height in WebKit and Chromium (P2-5); verses and sheet prose wrap alike, never balanced (P3-2, P3-6); no synthesised bold on CJK titles (P3-3) */
+.g-sheet .g-q,button.g-q{min-height:48px;height:auto;padding:8px 10px;line-height:1.3;-webkit-appearance:none;appearance:none}
+.g-verse,.g-sheet p,.g-collection-dialog p,.g-collection-dialog .g-verse{text-wrap:pretty}
+:lang(zh) :is(h2,h3,b),:is(h2,h3,b):lang(zh){font-weight:500;font-synthesis:none}
+
+/* B4 P1-7 finish card: eyebrow, title, stats, Walk / Replay / Look / Collection, Start again. Nothing else. */
+.g-finish .g-collection-open{--bg:var(--g-cream);justify-content:space-between}
+.g-finish .g-again{display:flex;margin:6px auto 0}
+@media(min-width:768px){.g-finish .g-row{flex-wrap:nowrap;margin-top:14px}.g-finish .g-row .g-btn{min-width:0;padding:0 16px;font-size:17px;white-space:nowrap}.g-finish .g-again{display:inline-flex;margin:8px 0 0}}
+@media(max-width:767px) and (orientation:portrait){
+.g-finish{padding:14px 16px calc(14px + var(--sab))}
+.g-finish h2{font-size:28px;margin:4px 0}
+.g-finish .g-stats{margin-top:8px}
+.g-finish .g-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.g-finish .g-row .g-btn--gold{grid-column:1/-1;min-height:56px;font-size:19px}
+.g-finish .g-row .g-btn{min-height:48px;padding:0 8px;font-size:16px}
+.g-finish .g-collection-open{grid-column:1/-1}
+.g-finish .g-again{width:100%;min-height:44px;margin-top:4px}
+}
+/* a finished loading overlay must not keep its Cancel link hit-testable: it sat invisibly over the shelf sheet's cards */
+#loading.done,#loading.done *{visibility:hidden!important;pointer-events:none!important}
+/* the sheet's title and close icon stay put; only the body scrolls (the close icon used to scroll away under long shelves) */
+.g-sheet{display:flex;flex-direction:column;overflow:hidden}
+.g-sheet h2{flex:none}
+.g-sheet-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(min-width:768px){.g-finish{padding:16px 24px 14px}.g-finish h2{font-size:32px;margin:6px 0 0}.g-finish .g-stats{margin-top:10px}.g-finish .g-row{margin-top:12px}.g-finish .g-again{margin-top:4px;min-height:40px}}
+@media(max-height:540px) and (orientation:landscape){.g-finish .g-again{display:none}}
+/* B4 P2-2: the title card's one reference line */
+.g-startref{margin:2px 0 0;font:500 13px/1.3 var(--ui);color:var(--g-ink-2);text-align:center}
+
+/* B4 P2-10: "More verses" and "Reading" are one control: --ui 12.5px 600, wood, a chevron after, 44px high, no underline */
+.g-more summary,.g-reading-all{font:600 12.5px/1 var(--ui);color:var(--g-wood);min-height:44px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:0 8px;cursor:pointer;list-style:none}
+.g-more summary::-webkit-details-marker{display:none}
+.g-more summary::after,.g-reading-all::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-left:2px}
+.g-more[open] summary::after{transform:rotate(45deg)}
+html[data-surf=dark] .g-more summary,html[data-surf=dark] .g-reading-all{color:var(--gold)}
+.g-readings-h{font:600 11.5px/1.3 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood);margin:16px 0 4px}
+html[data-surf=dark] .g-readings-h{color:var(--gold)}
+/* B4 P2-4: iPad portrait has no quest panel (it nearly touched the card); the progress chip opens the sheet, as on the phone */
+@media(min-width:768px) and (max-width:1099px) and (orientation:portrait){.g-quests{display:none}}
+
+/* B4 P3-4 Settings controls; P3-9 the empty socket's dash */
+.g-seg{display:inline-flex;padding:3px;gap:2px;background:var(--g-cream-lo);border:2px solid var(--g-line);border-radius:var(--g-r-sm)}
+.g-seg-opt{min-height:40px;padding:0 12px;font:600 13.5px/1 var(--ui);color:var(--g-ink-2);background:none;border:0;border-radius:7px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.g-seg-opt.on{color:var(--g-on-wood);background:linear-gradient(var(--g-wood-hi),var(--g-wood));box-shadow:inset 0 1px 0 #ffffff33,0 2px 0 var(--g-wood-lo)}
+.g-set--seg{flex-wrap:wrap}
+.g-set--link{width:100%;background:none;border:0;border-top:1px solid var(--g-line);font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.g-set--link .ico{width:18px;height:18px;margin-left:auto;color:var(--g-wood)}
+.g-set-value{margin-left:auto;color:var(--g-ink-2);font-weight:600}
+.g-lang-list .g-set--link.on{font-weight:700;color:var(--g-wood)}
+.g-socket span{color:var(--g-ink-3);font-size:15.5px}
+.g-set--seg{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0}
+.g-seg{display:flex;width:100%}.g-seg-opt{flex:1 1 0;min-width:0;padding:0 6px;font-size:13px}
+.g-set--link{padding:0}
+/* B4 final checks: three layout faults the new checks found.
+   1. Landscape phones at 768-1099 wide took the iPad action-bar rule, which ran under the camera button (Learn covered it by 38 px). */
+@media(max-height:540px) and (orientation:landscape){.g-actions{left:calc(var(--sal) + 336px);right:calc(var(--sar) + 76px);width:auto;max-width:none;transform:none}}
+/* 2. Russian labels were clipped by 6-9 px at 768 wide. */
+@media(min-width:768px) and (max-width:1099px){html[lang=ru] .g-actions .g-btn{font-size:14px;padding:0 4px;gap:4px}}
+/* 3. The finish card on a small phone (667 high) was 51% of the screen; it must stay under 46%. */
+@media(max-width:767px) and (orientation:portrait) and (max-height:700px){
+.g-finish{padding:10px 16px calc(10px + var(--sab))}.g-finish h2{font-size:24px;margin:2px 0}.g-finish .g-eyebrow{margin-bottom:2px}
+.g-finish .g-stats{margin-top:6px}.g-finish .g-stat{height:28px}
+.g-finish .g-row{gap:6px;margin-top:8px}.g-finish .g-row .g-btn--gold{min-height:48px;font-size:17px}.g-finish .g-row .g-btn{min-height:44px}
+.g-finish .g-again{min-height:36px;margin-top:2px}
+}
+
+/* B4R1 step 3 (P1-7): the finish row wraps. Under 900 px wide, Walk takes its own row, then Replay, Look around and Collection are three equal columns.
+   Landscape phones (height under 480): the card docks right, 360 px wide, full height under the top bar. */
+.g-finish .g-btn{min-width:0}
+.g-finish .g-btn span{min-width:0}
+@media(min-width:768px) and (max-width:899px) and (min-height:481px){
+.g-finish .g-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g-finish .g-row .g-btn--gold{grid-column:1/-1}
+.g-finish .g-collection-open{grid-column:auto}
+.g-finish .g-again{display:flex;width:100%;justify-content:center;min-height:36px;margin-top:2px}
+.g-finish{padding-block:12px 10px}.g-finish h2{font-size:28px;margin:2px 0 0}.g-finish .g-stats{margin-top:6px}.g-finish .g-row{gap:6px;margin-top:8px}
+.g-finish .g-row .g-btn{min-height:44px}.g-finish .g-row .g-btn--gold{min-height:50px}
+}
+@media(max-height:480px) and (orientation:landscape){
+.g-finish{left:auto;right:calc(var(--sar) + 12px);top:calc(var(--sat) + 56px);bottom:calc(var(--sab) + 12px);width:360px;max-width:calc(100% - 24px);transform:none;padding:10px 14px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;animation-name:g-rise}
+.g-finish h2{font-size:24px;margin:2px 0}
+.g-finish .g-stats{margin-top:6px}.g-finish .g-stat{height:28px}
+.g-finish .g-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.g-finish .g-row .g-btn--gold{grid-column:1/-1;min-height:48px;font-size:17px}
+.g-finish .g-row .g-btn{min-height:44px;padding:0 8px;font-size:15px}
+.g-finish .g-collection-open{grid-column:1/-1}
+.g-finish .g-again{display:flex;width:100%;justify-content:center;min-height:36px;margin-top:4px}
+}
+
+/* B4R1 step 5 (N-P2-1): under 420 px the progress chip is the ring and the count; the sign takes the room, so the whole game name shows */
+.g-ring{display:none}
+@media(max-width:419px){
+.g-ring{display:block;flex:none;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--gold-dim);background:conic-gradient(var(--gold) var(--f,0%),var(--g-cream-hi) 0)}
+.g-prog .g-pips{display:none}
+.g-prog{gap:6px;padding:0 9px}
+.g-top .g-sign{flex:1 1 auto;min-width:0}
+.g-top .sp{display:none}
+}
+/* the finish row at 900 px and wider: Walk gets the room, the other three their own columns; no label is ever cut */
+@media(min-width:900px) and (min-height:481px){
+.g-finish{width:min(1000px,calc(100% - 40px))}
+.g-finish .g-row{display:grid;grid-template-columns:2.3fr 1fr 1.3fr 1.6fr;gap:10px}
+.g-finish .g-row .g-btn{padding:0 12px;font-size:16px;white-space:nowrap}
+.g-finish .g-row .g-btn--gold{font-size:18px;padding:0 16px}
+}
+@media(max-width:899px){.g-finish .g-collection-open .ico{display:none}.g-finish .g-collection-open{justify-content:center}}
+@media(max-height:480px) and (orientation:landscape){.g-finish .g-row .g-btn--gold{white-space:normal;line-height:1.1;font-size:14px;text-align:left}.g-finish .g-row .g-btn--gold span{white-space:normal;overflow:visible}}
+
+/* B4R1 step 16 (N-P2-8): dark stat-pill icons are legible and a disabled Undo keeps at least 55% of its plate */
+html[data-surf=dark] .g-stat .ico{color:var(--g-ink-2)}
+.g-btn[disabled]{opacity:.6}
+html[data-surf=dark] .g-btn[disabled]{opacity:.65}
+
+/* B4R1 step 17: N-P2-5 phone bar with Show me: Undo icon, Show me labelled, Build labelled, Learn icon (56px 1fr 1fr 56px); N-P2-7 labelled Turn; N-P2-14 landscape card drops its note */
+@media(max-width:767px) and (orientation:portrait){
+.g-actions.n4{grid-template-columns:56px 1fr 1fr 56px}
+.g-actions.n4 .g-btn--gold span{position:static;width:auto;height:auto;clip:auto;overflow:hidden;white-space:nowrap}
+.g-actions.n4 .g-btn--gold{padding:0 6px}
+}
+.g-pad .g-btn{min-height:44px;padding:0 14px;font-size:14px}
+@media(max-height:480px) and (orientation:landscape){.g-card .g-note{display:none}.g-card .g-body{max-height:calc(100dvh - 150px);overflow:auto}}
+/* N-P2-6: at a larger root text size the card never passes 60% of the screen; verse fragments stay inline and left-aligned */
+@media(max-width:767px) and (orientation:portrait){.g-card--taps .g-body{max-height:60dvh;overflow:auto}}
+.g-card .g-verse{text-align:left}
+/* B4R1 4.5: the final text card is text only and shows all of its verses (scrolls inside itself when long); no animation hides it */
+
+/* B4R1 step 22 (P3): the collection dialog's Close shows a focus ring for the keyboard only (N-P3-4); shelf cards line their references up at the bottom (N-P3-6) */
+.g-collection-dialog button:focus:not(:focus-visible),.g-collection-close:focus:not(:focus-visible){outline:none;box-shadow:none}
+.g-collection-card{display:flex;flex-direction:column}
+.g-collection-card .g-collection-ref{margin-top:auto}
+
+/* B4R3 item 1 (R2-P1-3): no finish label is ever cut. A label that does not fit wraps; it is never clipped and never ends in an ellipsis.
+   B4R4 item 2 (R3-P2-3): under 480 px wide the gold Walk button takes its height from its text: 52 px with a one-line label, about 64 px when the
+   label wraps (min-height 52, padding-block 8, line-height 1.2). One rule for every phone; the 56 px case for a 667-high phone is gone. */
+.g-finish .g-btn{white-space:normal;height:auto}
+.g-finish .g-btn span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.2;text-align:center}
+.g-finish .g-btn .ico{flex:none;align-self:center}
+@media(max-width:479px){
+.g-finish .g-row .g-btn--gold{min-height:52px;padding:8px 12px;line-height:1.2}
+.g-finish .g-row .g-btn{padding-block:4px}
+}
+/* a phone up to 760 px high takes the tight card (the 667 rules) so that the card stays under 46 % at 360 x 740 too */
+@media(max-width:479px) and (min-height:701px) and (max-height:760px){
+.g-finish{padding:10px 16px calc(10px + var(--sab))}.g-finish h2{margin:2px 0}.g-finish .g-eyebrow{margin-bottom:2px}
+.g-finish .g-stats{margin-top:6px}.g-finish .g-row{gap:6px;margin-top:8px}.g-finish .g-again{min-height:36px;margin-top:2px}
+}
+
+/* B4R3 item 2 (R2-P1-4): the stage-end card on a landscape phone (height under 480). It docks right like the finish card: 360 px wide, from under
+   the top bar to 8 px above the safe area. The list scrolls inside it; Replay and Next are pinned at its bottom, always whole. The piece row is
+   the first thing to go. The scene frames into the rectangle to its left (computeSafe). */
+@media(max-height:480px) and (orientation:landscape){
+.g-ui .g-moment,.g-ui .g-moment:has(.g-collection){left:auto;right:calc(var(--sar) + 12px);top:calc(var(--sat) + 56px);bottom:calc(var(--sab) + 8px);width:min(360px,calc(100% - 24px));max-width:none;max-height:none;transform:none;padding:10px 14px;display:flex;flex-direction:column;overflow:hidden;animation-name:g-rise}
+.g-ui .g-moment>.g-eyebrow,.g-ui .g-moment>h2,.g-ui .g-moment>.g-row{flex:none}
+.g-ui .g-moment-list{flex:1 1 auto;min-height:0;margin-top:6px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.g-ui .g-moment .g-collection{display:none}
+.g-ui .g-moment .g-row{flex-direction:row;flex-wrap:nowrap;margin-top:8px}
+.g-ui .g-moment .g-row .g-btn{flex:1 1 0;width:auto;min-width:0;min-height:44px;padding:0 10px}
+}
+
+/* B4R3 item 3 (R2-P1-5): the final text card. Text only: no picture, no light. The card is centred on the screen above Next, min(560px, 100% - 32px)
+   wide; it grows to its text and scrolls inside itself (with a fade while more follows) when the text is taller than the room. Verse 22px/1.5 from
+   768 px, 19px on a phone. Light and paper: the screen behind is the game's cream paper; dark: navy. Home stays top left; nothing else. */
+.g-ui.final-on{background:var(--g-cream-lo)}
+html[data-surf=dark] .g-ui.final-on{background:#0a1e36}
+/* A blank page with one card read as an error (2026-12-22). Two hanging-cloth bands frame it: a selvedge, twisted blue, purple and scarlet on linen (Ex 26:31).
+   Cloth only. Still no picture and no light, and nothing that stands for the glory the verse speaks of. */
+.g-ui.final-on::before,.g-ui.final-on::after{content:"";position:absolute;left:0;right:0;height:clamp(10px,2.4vh,20px);pointer-events:none;
+background:repeating-linear-gradient(115deg,#0000 0 3px,#00000026 3px 4px),repeating-linear-gradient(90deg,#26406f 0 26px,#e6dcc4 26px 29px,#5b2c5e 29px 55px,#e6dcc4 55px 58px,#8e2a2c 58px 84px,#e6dcc4 84px 87px)}
+.g-ui.final-on::before{bottom:calc(var(--sab) + 0px)}
+.g-ui.final-on::after{top:0;height:calc(var(--sat) + clamp(6px,1.2vh,10px))}
+@media(max-height:480px){.g-ui.final-on::before,.g-ui.final-on::after{display:none}}
+.g-ui.final-on .g-top .g-sign{flex:0 1 auto}
+.g-final-wrap{position:absolute;z-index:10;inset:0;padding:calc(var(--sat) + 96px) calc(var(--sar) + 16px) calc(var(--sab) + 96px) calc(var(--sal) + 16px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.g-ui .g-card.g-final{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:0 1 auto;width:min(560px,100%);max-height:100%;min-height:0;padding:18px 22px 16px;display:flex;flex-direction:column}
+.g-final-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline-offset:4px}
+.g-final-scroll:focus-visible{outline:3px solid var(--g-focus)}
+.g-final.more .g-final-scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+.g-final .g-ref{margin-top:14px;padding-top:12px}
+.g-final .g-ref:first-child{margin-top:0;padding-top:0;border-top:0}
+.g-final .g-verse,.g-final .g-verse:lang(zh){margin-top:8px;font-size:19px;line-height:1.5;overflow:visible;max-height:none;text-align:left}
+@media(min-width:768px) and (min-height:481px){.g-final .g-verse,.g-final .g-verse:lang(zh){font-size:22px}.g-ui .g-card.g-final{padding:24px 28px 22px}}
+.g-final-next{position:absolute;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 20px);width:calc(100% - 32px);max-width:343px}
+.g-final-next .g-btn{width:100%;min-height:56px}
+.g-final-next.wait{visibility:hidden}
+@media(min-width:768px){.g-final-next{max-width:320px}}
+@media(max-height:480px) and (orientation:landscape){
+.g-final-wrap{padding-top:calc(var(--sat) + 60px);padding-bottom:calc(var(--sab) + 64px)}
+.g-final-next{bottom:calc(var(--sab) + 10px);max-width:320px}.g-final-next .g-btn{min-height:44px}
+.g-ui .g-card.g-final{padding:14px 18px 10px}   /* B4R4 item 16 (R3-P3-1): the first line clears the rod: 14 px or more at every size */
+}
+/* B4R4 item 16 (R3-P3-1): from 768 px the card and Next are one centred group, Next 32 px under the card (it sat at the foot of the screen, about
+   240 px away). */
+@media(min-width:768px) and (min-height:481px){
+.g-final-wrap{padding-bottom:calc(var(--sab) + 40px)}
+.g-final-next{position:static;transform:none;flex:none;margin-top:32px;width:100%}
+}
+
+/* B4R3 item 6 (R2-P2-11): the pill of a group to turn (the oxen of s5.2): the measuring handle's pill with the turn icon; the selected one is dashed, a turned one gold */
+.g-handle--group{height:32px;min-height:32px;padding:0 12px 0 8px}
+.g-handle--group .ico{width:16px;height:16px;flex:none}
+.g-handle--group[aria-pressed=true]{border-style:dashed;box-shadow:0 2px 0 var(--g-wood-lo),0 0 0 3px #e6ac3240}
+
+/* B4R4 item 1 (R3-P1-3): the stage-end card on a tablet (768 to 1099 wide). Upright, the verse card is not on screen during the stage card, so the
+   card is centred on the screen and never wider than the screen less 48 px. On its side it keeps its place right of the verse card and is never
+   wider than the room there. (Landscape under 541 px high has its own rules above.) */
+@media(min-width:768px) and (max-width:1099px) and (orientation:portrait){.g-moment{left:50%;width:min(520px,calc(100% - 48px))}}
+@media(min-width:768px) and (max-width:1099px) and (orientation:landscape) and (min-height:541px){.g-moment{left:calc(409px + (100% - 409px)/2);width:min(520px,calc(100% - 409px - 24px))}}
+/* B4R4 item 7 (R3-P1-6): in the bow's quest (a6.4) the verse card opens short on a portrait phone: at most 30 % of the viewport, and short enough
+   that 300 px of scene stay between it and the action bar (66 px to the card, 34 px under it, 12 px and the 90 px bar below: 502 px). The body
+   scrolls inside the card as it does everywhere. */
+@media(max-width:767px) and (orientation:portrait){.g-card.g-card--short,.g-card--taps.g-card--short:not(.rolled){max-height:max(120px,min(30dvh,calc(100dvh - 502px)))}}

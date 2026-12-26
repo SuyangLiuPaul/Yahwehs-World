@@ -1,0 +1,771 @@
+{
+  "beforeCommit": "4ee368b6c410e480d53335a3870cdf241dbee3d8",
+  "framing": {
+    "390x844": {
+      "tabernacle": {
+        "before": [
+          0,
+          1,
+          2,
+          10
+        ],
+        "after": []
+      },
+      "temple": {
+        "before": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          9,
+          10,
+          11,
+          12
+        ],
+        "after": []
+      },
+      "ark": {
+        "before": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14
+        ],
+        "after": []
+      },
+      "palace": {
+        "before": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12
+        ],
+        "after": []
+      },
+      "nehemiah": {
+        "before": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          11,
+          13
+        ],
+        "after": []
+      }
+    },
+    "1440x900": {
+      "tabernacle": {
+        "before": [
+          10
+        ],
+        "after": []
+      },
+      "temple": {
+        "before": [
+          1,
+          2,
+          3,
+          4,
+          9,
+          10
+        ],
+        "after": []
+      },
+      "ark": {
+        "before": [
+          3,
+          13,
+          14
+        ],
+        "after": []
+      },
+      "palace": {
+        "before": [
+          2,
+          5,
+          7,
+          9,
+          10
+        ],
+        "after": []
+      },
+      "nehemiah": {
+        "before": [
+          0,
+          1,
+          2,
+          5,
+          7,
+          8,
+          13
+        ],
+        "after": []
+      }
+    },
+    "375x812": {
+      "tabernacle": {
+        "before": [
+          0,
+          1,
+          2,
+          10
+        ],
+        "after": []
+      },
+      "temple": {
+        "before": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          9,
+          10,
+          11,
+          12
+        ],
+        "after": []
+      },
+      "ark": {
+        "before": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14
+        ],
+        "after": []
+      },
+      "palace": {
+        "before": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12
+        ],
+        "after": []
+      },
+      "nehemiah": {
+        "before": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          11,
+          13
+        ],
+        "after": []
+      }
+    },
+    "768x1024": {
+      "tabernacle": {
+        "before": [
+          0,
+          1,
+          2,
+          10
+        ],
+        "after": []
+      },
+      "temple": {
+        "before": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          9,
+          10,
+          11,
+          12
+        ],
+        "after": []
+      },
+      "ark": {
+        "before": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14
+        ],
+        "after": []
+      },
+      "palace": {
+        "before": [
+          0,
+          2,
+          3,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12
+        ],
+        "after": []
+      },
+      "nehemiah": {
+        "before": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          11,
+          13
+        ],
+        "after": []
+      }
+    }
+  },
+  "ark": {
+    "390x844": {
+      "before": [
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 3,
+          "animals": 6
+        },
+        {
+          "kinds": 13,
+          "animals": 45
+        },
+        {
+          "kinds": 2,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 16
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 11,
+          "animals": 70
+        },
+        {
+          "kinds": 15,
+          "animals": 58
+        },
+        {
+          "kinds": 9,
+          "animals": 30
+        },
+        {
+          "kinds": 22,
+          "animals": 114
+        },
+        {
+          "kinds": 4,
+          "animals": 29
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        }
+      ],
+      "after": [
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 9,
+          "animals": 42
+        },
+        {
+          "kinds": 7,
+          "animals": 25
+        },
+        {
+          "kinds": 5,
+          "animals": 15
+        },
+        {
+          "kinds": 5,
+          "animals": 20
+        },
+        {
+          "kinds": 6,
+          "animals": 36
+        },
+        {
+          "kinds": 12,
+          "animals": 43
+        },
+        {
+          "kinds": 14,
+          "animals": 54
+        },
+        {
+          "kinds": 10,
+          "animals": 35
+        },
+        {
+          "kinds": 9,
+          "animals": 42
+        },
+        {
+          "kinds": 3,
+          "animals": 18
+        },
+        {
+          "kinds": 3,
+          "animals": 7
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        }
+      ]
+    },
+    "1440x900": {
+      "before": [
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 4,
+          "animals": 7
+        },
+        {
+          "kinds": 26,
+          "animals": 81
+        },
+        {
+          "kinds": 5,
+          "animals": 26
+        },
+        {
+          "kinds": 8,
+          "animals": 24
+        },
+        {
+          "kinds": 2,
+          "animals": 4
+        },
+        {
+          "kinds": 19,
+          "animals": 102
+        },
+        {
+          "kinds": 19,
+          "animals": 88
+        },
+        {
+          "kinds": 18,
+          "animals": 96
+        },
+        {
+          "kinds": 26,
+          "animals": 160
+        },
+        {
+          "kinds": 7,
+          "animals": 62
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        }
+      ],
+      "after": [
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 13,
+          "animals": 50
+        },
+        {
+          "kinds": 20,
+          "animals": 76
+        },
+        {
+          "kinds": 4,
+          "animals": 13
+        },
+        {
+          "kinds": 7,
+          "animals": 19
+        },
+        {
+          "kinds": 11,
+          "animals": 58
+        },
+        {
+          "kinds": 21,
+          "animals": 93
+        },
+        {
+          "kinds": 20,
+          "animals": 87
+        },
+        {
+          "kinds": 14,
+          "animals": 76
+        },
+        {
+          "kinds": 17,
+          "animals": 87
+        },
+        {
+          "kinds": 5,
+          "animals": 22
+        },
+        {
+          "kinds": 8,
+          "animals": 64
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        }
+      ]
+    },
+    "375x812": {
+      "before": [
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 3,
+          "animals": 6
+        },
+        {
+          "kinds": 13,
+          "animals": 45
+        },
+        {
+          "kinds": 2,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 16
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 11,
+          "animals": 70
+        },
+        {
+          "kinds": 15,
+          "animals": 58
+        },
+        {
+          "kinds": 9,
+          "animals": 30
+        },
+        {
+          "kinds": 22,
+          "animals": 114
+        },
+        {
+          "kinds": 4,
+          "animals": 28
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        }
+      ],
+      "after": [
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 9,
+          "animals": 42
+        },
+        {
+          "kinds": 7,
+          "animals": 25
+        },
+        {
+          "kinds": 5,
+          "animals": 15
+        },
+        {
+          "kinds": 5,
+          "animals": 20
+        },
+        {
+          "kinds": 6,
+          "animals": 36
+        },
+        {
+          "kinds": 12,
+          "animals": 43
+        },
+        {
+          "kinds": 14,
+          "animals": 54
+        },
+        {
+          "kinds": 10,
+          "animals": 35
+        },
+        {
+          "kinds": 9,
+          "animals": 42
+        },
+        {
+          "kinds": 3,
+          "animals": 18
+        },
+        {
+          "kinds": 3,
+          "animals": 7
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        }
+      ]
+    },
+    "768x1024": {
+      "before": [
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 3,
+          "animals": 6
+        },
+        {
+          "kinds": 24,
+          "animals": 68
+        },
+        {
+          "kinds": 2,
+          "animals": 12
+        },
+        {
+          "kinds": 7,
+          "animals": 17
+        },
+        {
+          "kinds": 2,
+          "animals": 4
+        },
+        {
+          "kinds": 18,
+          "animals": 96
+        },
+        {
+          "kinds": 16,
+          "animals": 75
+        },
+        {
+          "kinds": 18,
+          "animals": 96
+        },
+        {
+          "kinds": 26,
+          "animals": 160
+        },
+        {
+          "kinds": 6,
+          "animals": 34
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        },
+        {
+          "kinds": 0,
+          "animals": 0
+        }
+      ],
+      "after": [
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        },
+        {
+          "kinds": 13,
+          "animals": 50
+        },
+        {
+          "kinds": 19,
+          "animals": 72
+        },
+        {
+          "kinds": 10,
+          "animals": 39
+        },
+        {
+          "kinds": 16,
+          "animals": 67
+        },
+        {
+          "kinds": 11,
+          "animals": 58
+        },
+        {
+          "kinds": 21,
+          "animals": 90
+        },
+        {
+          "kinds": 20,
+          "animals": 81
+        },
+        {
+          "kinds": 14,
+          "animals": 75
+        },
+        {
+          "kinds": 16,
+          "animals": 70
+        },
+        {
+          "kinds": 3,
+          "animals": 18
+        },
+        {
+          "kinds": 8,
+          "animals": 64
+        },
+        {
+          "kinds": 6,
+          "animals": 12
+        }
+      ]
+    }
+  }
+}

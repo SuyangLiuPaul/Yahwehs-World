@@ -1,0 +1,14 @@
+import { webkit, chromium, devices } from 'playwright';
+import { gate } from './lib/browser-gate.mjs';
+await gate('one');
+const [,, kind, quest, out, extra=''] = process.argv;
+const b = kind==='desk' ? await chromium.launch({channel:'chrome'}) : await webkit.launch();
+const dev = kind==='desk' ? {viewport:{width:1440,height:900}} : kind==='land' ? {...devices['iPhone 15'],viewport:{width:844,height:390}} : {...devices['iPhone 15'],viewport:{width:390,height:844}};
+const p = await (await b.newContext(dev)).newPage();
+p.on('pageerror',e=>console.log('ERR',e.message)); p.on('console',m=>{if(m.type()==='error')console.log('CERR',m.text())});
+await p.addInitScript(()=>{localStorage.setItem('ydh.locale','en');localStorage.setItem('yr.prefs.v1',JSON.stringify({theme:'light'}))});
+await p.goto(`http://localhost:5190/game-ark.html?game=capture&quest=${quest}${extra}`);
+await p.waitForFunction(()=>document.body.dataset.gameReady==='true',null,{timeout:120000});
+await p.waitForTimeout(1500);
+await p.screenshot({path:out});
+await b.close();

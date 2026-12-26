@@ -10,9 +10,7 @@ import { editionById } from './books.ts';
 /** The same table Words ships, restricted to the six editions this site serves. */
 export const SET_BY_EDITION: Readonly<Record<string, HeadingSet>> = {
   'bsb-yhwh': 'english-classic',
-  kjv: 'english-classic',
   'web-yhwh': 'english-classic',
-  'asv-yhwh': 'english-classic',
   'cuvs-yhwh': 'cuv',
   'cuvs-yhwh-tr': 'cuv-tr',
   // 2026-10-20 in Words: the Synodal reads the Russian set (docs/headings/ru/). Words falls back to english-classic for a verse

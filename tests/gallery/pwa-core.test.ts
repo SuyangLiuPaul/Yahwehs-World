@@ -6,13 +6,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  BUDGETS, MiB, cacheNames, classify, currentCacheNames, isStale, pictureStubId,
+  BUDGETS, MiB, cacheNames, cacheableResponse, classify, currentCacheNames, isStale, pictureStubId,
   planEviction, reconcile, runtimeCacheOf, shellPage, shouldOfferUpdate, touched, withEntry,
 } from '../../src/pwa/core.ts';
 import type { Entry, Index, Kind, RequestInfo } from '../../src/pwa/core.ts';
 import { platformOf } from '../../src/pwa/platform.ts';
 // @ts-expect-error plain ES module without types
-import { collectPrecache, ICONS, LANGS, manifestFor, NAME_FULL } from '../../scripts/lib/pwa-build.mjs';
+import { collectPrecache, ICONS, LANGS, manifestFor } from '../../scripts/lib/pwa-build.mjs';
 // @ts-expect-error plain ES module without types
 import { headersFor, parseNetlifyHeaders } from '../../scripts/lib/dist-server.mjs';
 
@@ -25,6 +25,12 @@ const kind = (path: string, req = get, precache: ReadonlySet<string> = new Set()
 
 test('POST feedback bypasses the worker', () => {
   assert.equal(kind('/api/feedback', { ...get, method: 'POST' }), 'bypass');
+});
+
+test('runtime Cache Storage accepts public responses and respects response opt-outs', () => {
+  const directives = ['public, max-age=0, no-cache', 'no-store', 'private, max-age=120'];
+  assert.deepEqual(directives.map(value => cacheableResponse(new Response('asset', { headers: { 'Cache-Control': value } }))), [true, false, false]);
+  assert.equal(cacheableResponse(new Response(null, { status: 404 })), false);
 });
 test('GET feedback bypasses the worker even as a navigation or precache entry', () => {
   assert.equal(kind('/api/feedback'), 'bypass');
@@ -39,16 +45,21 @@ test('Range requests bypass even a normally cached picture', () => {
 test('another HTTPS host bypasses the worker', () => {
   assert.equal(kind('https://other.test/assets/x-abc.js'), 'bypass');
 });
-test('Google Fonts CSS is font-css', () => {
-  assert.equal(kind('https://fonts.googleapis.com/css2?family=Inter'), 'font-css');
-});
-test('Google Fonts files are font-file', () => {
-  assert.equal(kind('https://fonts.gstatic.com/s/inter/v1/a.woff2'), 'font-file');
-});
-test('HTTP other-host requests bypass, including font hosts', () => {
-  for (const url of ['http://other.test/assets/x.js', 'http://fonts.googleapis.com/css2?family=Inter', 'http://fonts.gstatic.com/s/inter/v1/a.woff2']) {
+// The fonts used to come from Google at runtime and the worker had a path for each host. They are ours now
+// (public/fonts), so those hosts are simply not us: a request to one would be a bug, and bypassing is right.
+test('Google Fonts hosts bypass the worker: nothing is fetched from them any more', () => {
+  for (const url of ['https://fonts.googleapis.com/css2?family=Inter', 'https://fonts.gstatic.com/s/inter/v1/a.woff2',
+    'http://fonts.googleapis.com/css2?family=Inter', 'http://fonts.gstatic.com/s/inter/v1/a.woff2', 'http://other.test/assets/x.js']) {
     assert.equal(kind(url), 'bypass', url);
   }
+});
+test('our own font stylesheet is font-css and our own faces are font-file', () => {
+  assert.equal(kind('/fonts/fonts.css'), 'font-css');
+  assert.equal(kind('/fonts/NotoSerifSC-500-cjk-sc-serif.woff2'), 'font-file');
+});
+test('a font file in the precache is served from the shell cache, not the byte-budgeted one', () => {
+  assert.equal(kind('/fonts/Inter-400-600-latin.woff2', get, new Set(['/fonts/Inter-400-600-latin.woff2'])), 'static');
+  assert.equal(kind('/fonts/fonts.css', get, new Set(['/fonts/fonts.css'])), 'static');
 });
 test('the home page is a navigation', () => {
   assert.equal(kind('/', nav), 'navigate');
@@ -90,10 +101,9 @@ test('the brand image is static only when precached', () => {
 test('the version probe bypasses the worker', () => {
   assert.equal(kind('/version.json'), 'bypass');
 });
-test('font host exceptions still require GET without Range and a CSS endpoint', () => {
-  assert.equal(kind('https://fonts.googleapis.com/not-css'), 'bypass');
-  assert.equal(kind('https://fonts.googleapis.com/css2', { ...get, method: 'POST' }), 'bypass');
-  assert.equal(kind('https://fonts.gstatic.com/a.woff2', { ...get, range: true }), 'bypass');
+test('our fonts are still only served for a plain GET without a Range', () => {
+  assert.equal(kind('/fonts/fonts.css', { ...get, method: 'POST' }), 'bypass');
+  assert.equal(kind('/fonts/Inter-400-600-latin.woff2', { ...get, range: true }), 'bypass');
 });
 
 test('root and index.html use the home shell', () => {
@@ -253,7 +263,9 @@ for (const [name, ua, platform, touches, family, ios, inApp] of platforms) {
   });
 }
 
-const shortNames = { en: "Yahweh's World", 'zh-Hans': '雅偉之界', 'zh-Hant': '雅偉之界', ru: 'Мир Яхве' };
+// The SHORT label under the icon, per language (owner, 2026-11-04: named like Words), and the store title as `name`.
+const shortNames = { en: 'World', 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: 'Мир' };
+const storeNames = { en: "Yahweh's World", 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: "Yahweh's World" };
 test('the four manifest filenames are distinct and start with manifest', () => {
   assert.deepEqual(Object.keys(LANGS).sort(), Object.keys(shortNames).sort());
   const files = Object.values(LANGS).map((lang: { file: string }) => lang.file);
@@ -263,8 +275,7 @@ test('the four manifest filenames are distinct and start with manifest', () => {
 for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
   test(`manifestFor(${key}) carries the exact identity, install settings and real icons`, () => {
     const manifest = manifestFor(key);
-    assert.equal(NAME_FULL, "雅偉之界 / Yahweh's World");
-    assert.equal(manifest.name, "雅偉之界 / Yahweh's World");
+    assert.equal(manifest.name, storeNames[key]);
     assert.equal(manifest.lang, key);
     assert.equal(manifest.short_name, shortNames[key]);
     for (const field of ['id', 'start_url', 'scope']) assert.equal(manifest[field], '/');
@@ -282,7 +293,7 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
     };
     for (const icon of manifest.icons) existsInPublic(icon.src);
     assert.equal(manifest.shortcuts.length, 3);
-    assert.deepEqual(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url), ['/', '/scenes.html', '/bible.html']);
+    assert.deepEqual(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url), ['/', '/bible.html', '/scenes.html']);
     for (const shortcut of manifest.shortcuts) {
       assert.ok(shortcut.icons.some((icon: { sizes: string }) => icon.sizes === '96x96'));
       for (const icon of shortcut.icons) existsInPublic(icon.src);
@@ -296,7 +307,7 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
 function precacheFixture(run: (dist: string) => void) {
   const dist = mkdtempSync(join(root, '.pwa-core-test-'));
   try {
-    for (const path of ['index.html', 'scenes.html', 'bible.html', 'offline.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index.json', 'data/gallery/summaries.json']) {
+    for (const path of ['index.html', 'scenes.html', 'bible.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index.json', 'data/gallery/summaries.json']) {
       const file = join(dist, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, path);
@@ -304,24 +315,31 @@ function precacheFixture(run: (dist: string) => void) {
     run(dist);
   } finally { rmSync(dist, { recursive: true, force: true }); }
 }
-test('collectPrecache sorts paths, hashes bytes and includes only JS and CSS assets', () => {
+test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS the shell pages reach', () => {
   precacheFixture((dist) => {
     mkdirSync(join(dist, 'assets'));
-    for (const name of ['z.js', 'a.css', 'ignored.png', 'ignored.js.map']) writeFileSync(join(dist, 'assets', name), name);
+    for (const name of ['ignored.png', 'ignored.js.map']) writeFileSync(join(dist, 'assets', name), name);
+    // the home page names z.js and a.css; z.js imports lazy.js by its relative name; walk-x.js is reached only from a walk page
+    writeFileSync(join(dist, 'index.html'), '<link rel="stylesheet" href="/assets/a.css"><script type="module" src="/assets/z.js"></script>');
+    writeFileSync(join(dist, 'assets/a.css'), 'a.css');
+    writeFileSync(join(dist, 'assets/z.js'), 'import("./lazy.js")');
+    writeFileSync(join(dist, 'assets/lazy.js'), 'lazy');
+    writeFileSync(join(dist, 'assets/walk-x.js'), 'three');
+    writeFileSync(join(dist, 'tabernacle.html'), '<script type="module" src="/assets/walk-x.js"></script>');
     mkdirSync(join(dist, 'data/reader'), { recursive: true });
     writeFileSync(join(dist, 'data/reader/catalogue.json'), '{}');
     const { list, bytes } = collectPrecache(dist);
     const paths = list.map(([path]: [string, string]) => path);
     assert.deepEqual(paths, [
-      '/apple-touch-icon.png', '/assets/a.css', '/assets/z.js', '/bible.html', '/brand-logo.webp',
+      '/404.html', '/apple-touch-icon.png', '/assets/a.css', '/assets/lazy.js', '/assets/z.js', '/bible.html', '/brand-logo.webp',
       '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
-      '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/scenes.html',
+      '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/privacy.html', '/scenes.html',
     ]);
     let expectedBytes = 0;
-    for (const [path, revision] of list) {
+    for (const [path, integrity] of list) {
       const content = readFileSync(join(dist, path));
       expectedBytes += content.length;
-      assert.equal(revision, createHash('sha256').update(content).digest('hex').slice(0, 12), path);
+      assert.equal(integrity, 'sha256-' + createHash('sha256').update(content).digest('base64'), path);
     }
     assert.equal(bytes, expectedBytes);
     assert.deepEqual(collectPrecache(dist), { list, bytes });
@@ -331,7 +349,7 @@ test('collectPrecache sorts paths, hashes bytes and includes only JS and CSS ass
 });
 test('collectPrecache permits an absent optional reader catalogue', () => {
   precacheFixture((dist) => {
-    assert.equal(collectPrecache(dist).list.length, 10);
+    assert.equal(collectPrecache(dist).list.length, 12);
     assert.ok(!collectPrecache(dist).list.some(([path]: [string, string]) => path === '/data/reader/catalogue.json'));
   });
 });

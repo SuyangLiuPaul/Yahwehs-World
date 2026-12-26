@@ -1,0 +1,72 @@
+@import '../g-tokens.css';
+.g-collection{color:var(--g-ink);text-align:left;margin-top:16px;min-width:0}
+/* the shelf is its own plate, so it reads the same on any page background (B4 P1-6) */
+.g-collection:not(.g-collection--piece){padding:14px 12px;background:var(--g-parch);border:2px solid var(--g-line);border-radius:14px}
+.g-collection h3{font:600 17px/1.3 var(--ui,system-ui);margin:0 0 10px}
+.g-collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:12px;padding:4px}
+.g-collection-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:180px;width:100%;padding:10px 6px;border:2px solid var(--g-line,var(--line,#665039));border-radius:10px;background:var(--g-cream,var(--paper,#fff4dd));color:inherit;cursor:pointer;text-align:left}
+.g-collection-card:focus-visible,.g-collection-close:focus-visible{outline:3px solid var(--g-focus,#26749b);outline-offset:2px}
+.g-collection-card:active{transform:translateY(1px)}
+.g-collection-card b{align-self:stretch;font:600 14px/1.35 var(--display,system-ui);border-bottom:2px solid #c47739;padding-bottom:5px}
+.g-collection-index,.g-collection-ref{align-self:stretch;font:500 11px/1.3 var(--ui,system-ui);font-variant-numeric:tabular-nums}
+.g-collection-index{font-family:var(--mono,monospace)}
+.g-diorama{display:block;width:192px;height:144px;max-width:none;image-rendering:pixelated;flex:none}
+.g-diorama--locked{opacity:.5}
+.g-diorama--large{width:288px;height:216px;margin:12px auto}
+.g-collection-dialog{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:2px solid var(--g-line,var(--line,#665039));border-radius:14px;padding:16px 20px;color:var(--g-ink,var(--ink,#30261c));background:var(--g-cream,var(--paper,#fff4dd));font:16px/1.6 var(--ui,system-ui)}
+.g-collection-dialog::backdrop{background:#151a20b3}
+.g-collection-dialog h2{font:600 22px/1.25 var(--display,system-ui);margin:12px 0}
+.g-collection-dialog .g-verse{overflow:visible;max-height:none;font:500 19px/1.7 var(--display,system-ui)}
+.g-collection-dialog .g-ref{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.g-collection-dialog .g-ref a{margin:0}
+.g-collection-dialog a,.g-collection-close{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.g-collection--piece h3{display:none}
+.g-collection--piece .g-collection-grid{display:block;max-height:none;overflow:visible}
+.g-collection--piece .g-collection-card{display:grid;grid-template-columns:96px 1fr;min-height:84px;gap:4px 12px;padding:6px 10px}
+.g-collection--piece .g-diorama{grid-row:1/4;grid-column:1}
+.g-collection--piece :is(.g-collection-index,b,.g-collection-ref){grid-column:2}
+.g-moment:has(.g-collection){max-height:calc(100dvh - 90px);overflow:auto}
+.g-collection-dialog a{color:var(--g-ink-2)}
+.g-collection-dialog:lang(zh) :is(h2,h3,b),.g-collection:lang(zh) :is(h2,h3,b){font-weight:500;font-synthesis:none}
+
+/* the shelf inside its sheet: the sheet scrolls, the grid does not (B4 P1-7) */
+.g-shelf-sheet .g-collection{margin-top:0;padding:0;background:none;border:0}
+.g-shelf-sheet .g-collection h3{display:none}
+
+/* B4 P2-7: the dialog's close is the sheet's 44px icon at right 10, top 10; index and status share one stage-style line above the title */
+.g-collection-dialog{position:relative;padding-top:20px}
+.g-collection-dialog .g-collection-close{position:absolute;right:10px;top:10px;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;color:var(--g-ink);background:none;border:0;border-radius:10px;cursor:pointer}
+.g-collection-dialog .g-collection-close .ico{width:24px;height:24px}
+.g-collection-stage{display:block;margin-right:56px;font:600 11.5px/1.3 var(--ui,system-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood)}
+html[data-surf=dark] .g-collection-stage{color:var(--gold)}
+.g-collection-dialog h2{margin:6px 56px 12px 0}
+.g-collection-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.g-collection-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+
+.g-collection--piece .g-diorama{width:96px;height:72px}
+/* phone shelf: a one-column list of rows, the picture at integer scale 2 on the left (B4 P1-8) */
+@media(max-width:767px){
+.g-collection:not(.g-collection--piece) .g-collection-grid{grid-template-columns:1fr;gap:10px}
+.g-collection:not(.g-collection--piece) .g-collection-card{display:grid;grid-template-columns:192px 1fr;grid-template-rows:auto 1fr auto;align-items:start;min-height:0;gap:4px 12px;padding:8px}
+.g-collection:not(.g-collection--piece) .g-diorama{grid-row:1/4;grid-column:1}
+.g-collection:not(.g-collection--piece) :is(.g-collection-index,b,.g-collection-ref){grid-column:2}
+.g-collection:not(.g-collection--piece) .g-collection-ref{align-self:end}
+}
+
+/* B4R3 item 17 (R2-P3-2): the heading takes the opening focus; it is not a control, so it shows no ring. Close shows its ring for the keyboard only. */
+.g-collection-dialog h2:focus{outline:none}
+.g-collection-close:focus:not(:focus-visible){outline:none;box-shadow:none}
+
+/* B4R4 item 14 (R3-P2-8): Home. Under 768 px each game's shelf is one row that scrolls sideways: cards 220 px wide with the picture on top, snapping
+   to the card, the next card's edge in view; the heading opens the game's whole collection. From 768 px the grid stays, and the cards of one row
+   take the tallest card's height. */
+.g-collection-all-open{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.g-collection-all-open::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:2px;flex:none}
+.g-collection-all-open:focus-visible{outline:3px solid var(--g-focus,#26749b);outline-offset:2px;border-radius:6px}
+.g-collection-grid>.g-collection-card{align-self:stretch;height:auto}
+.g-collection-all .g-collection-scroll>h2{margin:6px 56px 12px 0}
+@media(max-width:767px){
+.g-collection.g-collection--row .g-collection-grid{display:flex;grid-template-columns:none;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:4px;padding:4px 4px 8px;-webkit-overflow-scrolling:touch}
+.g-collection.g-collection--row .g-collection-card{display:flex;flex-direction:column;flex:0 0 220px;width:220px;min-height:0;gap:6px;padding:10px 6px;scroll-snap-align:start}
+.g-collection.g-collection--row .g-collection-ref{margin-top:auto;align-self:stretch}
+}

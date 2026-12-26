@@ -1,0 +1,125 @@
+
+> yahwehsworld@1.0.0 app:dist
+> VITE_SURFACE=gallery VITE_TARGET=shell VITE_OUT_DIR=dist-shell npm run build && node scripts/shell-dist.mjs
+
+
+> yahwehsworld@1.0.0 build
+> npm run shell && npm run zh && npm run events && npm run bible && npm run gallery-data && npm run walkers:data && node scripts/build-version.mjs && tsc --noEmit && vite build
+
+
+> yahwehsworld@1.0.0 shell
+> node scripts/build-shell.mjs
+
+shell: 13 pages, 0 rewritten
+
+> yahwehsworld@1.0.0 zh
+> node scripts/build-zh-hant.mjs
+
+zh-hant.json: 2357 phrases (44 from the gazetteer, 2313 from OpenCC), 62 gazetteer readings repaired, 877 character fallbacks, 0 load-bearing no-ops, 496.9 kB
+  scanned 14162 Chinese strings
+
+> yahwehsworld@1.0.0 events
+> node scripts/build-events-payload.mjs
+
+events.json: 1443 events (1207 dated, 236 undated), 20 disputed, 309 spine-dated, 898 kB
+
+> yahwehsworld@1.0.0 bible
+> node scripts/build-bible-split.mjs
+
+wrote 265 files to /Volumes/androidbuild/offload-work/world-walkers/public/data/bible/split
+
+> yahwehsworld@1.0.0 gallery-data
+> node scripts/build-gallery-data.mjs
+
+public/data/gallery/index.json: 193 KB
+public/data/gallery/summaries.json: 595 KB
+gallery data: 1443 events, 1443 Russian captions, 1443 with a served picture, 10 journeys placed
+
+> yahwehsworld@1.0.0 walkers:data
+> node scripts/build-walker-lines.mjs
+
+[walker-lines] 15 verses × 4 editions copied; divine-name findings: 1
+obey ru Бытие 6:22
+version.json: 1.0.0
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 225 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /Volumes/androidbuild/offload-work/world-walkers/src/config/site.ts is dynamically imported by /Volumes/androidbuild/offload-work/world-walkers/src/platform/index.ts but also statically imported by /Volumes/androidbuild/offload-work/world-walkers/src/gallery/feedback.ts, /Volumes/androidbuild/offload-work/world-walkers/src/gallery/media.ts, /Volumes/androidbuild/offload-work/world-walkers/src/locale.ts, /Volumes/androidbuild/offload-work/world-walkers/src/reader/copy.ts, /Volumes/androidbuild/offload-work/world-walkers/src/shell/boot.ts, /Volumes/androidbuild/offload-work/world-walkers/src/shell/deeplink.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist-shell/bible.html                             27.11 kB │ gzip:   8.63 kB
+dist-shell/scenes.html                            30.69 kB │ gzip:   9.46 kB
+dist-shell/index.html                             38.54 kB │ gzip:  12.10 kB
+dist-shell/tabernacle.html                        40.00 kB │ gzip:  14.58 kB
+dist-shell/palace.html                            42.39 kB │ gzip:  14.64 kB
+dist-shell/ark.html                               42.54 kB │ gzip:  15.83 kB
+dist-shell/temple.html                            43.63 kB │ gzip:  16.08 kB
+dist-shell/nehemiah.html                          47.38 kB │ gzip:  16.45 kB
+dist-shell/assets/feedback-CsNhMBI2.css            3.92 kB │ gzip:   1.32 kB
+dist-shell/assets/panel-DvY7E0xv.css               7.91 kB │ gzip:   2.21 kB
+dist-shell/assets/session-B1l-OAKc.css            18.22 kB │ gzip:   4.36 kB
+dist-shell/assets/boot-CkOji689.css               19.10 kB │ gzip:   4.65 kB
+dist-shell/assets/bible-BKXQ--gd.css              20.70 kB │ gzip:   4.68 kB
+dist-shell/assets/main-kp5hCtgm.css               29.21 kB │ gzip:   6.28 kB
+dist-shell/assets/scenes-BuguCDST.css             31.60 kB │ gzip:   6.87 kB
+dist-shell/assets/gallery-walk-F0FjIfVq.css       46.92 kB │ gzip:   9.44 kB
+dist-shell/assets/index-DNbo44wJ.js                0.34 kB │ gzip:   0.23 kB
+dist-shell/assets/reader-bridge-dsw6mF4r.js        0.47 kB │ gzip:   0.33 kB
+dist-shell/assets/index-4EX9Sq4h.js                0.55 kB │ gzip:   0.26 kB
+dist-shell/assets/image-DfyZ6glJ.js                0.62 kB │ gzip:   0.33 kB
+dist-shell/assets/index-ZKvNRWyq.js                0.73 kB │ gzip:   0.29 kB
+dist-shell/assets/editions-DogPcbtL.js             0.74 kB │ gzip:   0.46 kB
+dist-shell/assets/bible-whpaCyz1.js                1.38 kB │ gzip:   0.87 kB
+dist-shell/assets/event-Cpyec0CQ.js                1.38 kB │ gzip:   0.67 kB
+dist-shell/assets/app-MjlSaCEa.js                  1.44 kB │ gzip:   0.59 kB
+dist-shell/assets/walks-Dx34Iv7Q.js                1.67 kB │ gzip:   0.80 kB
+dist-shell/assets/index-VLXeZ1eD.js                1.98 kB │ gzip:   0.90 kB
+dist-shell/assets/index-DObbt2gN.js                2.52 kB │ gzip:   0.73 kB
+dist-shell/assets/core-BUhCcD2K.js                 2.70 kB │ gzip:   1.11 kB
+dist-shell/assets/licences-CL7Kk4yb.js             3.52 kB │ gzip:   1.91 kB
+dist-shell/assets/path-BSurzihs.js                 3.77 kB │ gzip:   0.92 kB
+dist-shell/assets/tauri-DOtAIYug.js                4.26 kB │ gzip:   1.99 kB
+dist-shell/assets/packs-CiKyEsRk.js                4.33 kB │ gzip:   2.06 kB
+dist-shell/assets/walk-figures-C1wO9LvD.js         4.36 kB │ gzip:   2.62 kB
+dist-shell/assets/walk-ground-JmKgNXo5.js          4.39 kB │ gzip:   1.86 kB
+dist-shell/assets/web-XNQS8tBb.js                  4.71 kB │ gzip:   2.13 kB
+dist-shell/assets/install-CcnhXTbM.js              5.55 kB │ gzip:   2.99 kB
+dist-shell/assets/data-C1NWluld.js                 5.60 kB │ gzip:   2.65 kB
+dist-shell/assets/index-DRHfsKvR.js                7.07 kB │ gzip:   1.82 kB
+dist-shell/assets/search-BHEqoT-F.js               7.32 kB │ gzip:   3.86 kB
+dist-shell/assets/walk-ark-chest-CIR1Qg1y.js       7.78 kB │ gzip:   3.26 kB
+dist-shell/assets/walk-temple-parts-Ba0jWszy.js    8.13 kB │ gzip:   3.26 kB
+dist-shell/assets/main-CXUB6lC2.js                 8.65 kB │ gzip:   4.02 kB
+dist-shell/assets/feedback-DFWoyhRJ.js             9.91 kB │ gzip:   4.89 kB
+dist-shell/assets/walk-textures-DpKYli3y.js       11.28 kB │ gzip:   3.80 kB
+dist-shell/assets/scenes-DVLHilNb.js              13.03 kB │ gzip:   5.97 kB
+dist-shell/assets/window-CQO0WDyG.js              13.04 kB │ gzip:   3.18 kB
+dist-shell/assets/boot-CY70IDgw.js                19.32 kB │ gzip:   7.91 kB
+dist-shell/assets/walk-jerusalem-C33LRr14.js      35.65 kB │ gzip:  13.55 kB
+dist-shell/assets/index-CxP5oD1t.js               38.94 kB │ gzip:  12.07 kB
+dist-shell/assets/walk-tabernacle-B3IBx7Ji.js     40.92 kB │ gzip:  17.16 kB
+dist-shell/assets/walk-temple-BjKkFF51.js         56.87 kB │ gzip:  22.98 kB
+dist-shell/assets/session-DyQ2fyA5.js             58.75 kB │ gzip:  21.73 kB
+dist-shell/assets/walk-palace-Xj4nedeN.js         59.89 kB │ gzip:  24.24 kB
+dist-shell/assets/walk-ark-BS0godb3.js            63.54 kB │ gzip:  25.97 kB
+dist-shell/assets/walk-nehemiah-CaubNFPc.js       99.52 kB │ gzip:  39.56 kB
+dist-shell/assets/walk-gallery-walk-efOkYxr6.js  135.56 kB │ gzip:  51.72 kB
+dist-shell/assets/walk-specs-smn3Gud-.js         232.32 kB │ gzip:  98.15 kB
+dist-shell/assets/walk-panel-0PwVe4Vm.js         372.44 kB │ gzip: 116.08 kB
+dist-shell/assets/walk-three-DBZnRmeo.js         902.78 kB │ gzip: 237.10 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.63s
+[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (1452 urls), 1443 /p/<id> pages
+[gallery-surface] [pwa] sw.js (11211 B), build 6093b73289f7, precache 68 files 1610 KiB, 4 manifests, offline.html, 404.html, privacy.html
+[shell-dist] pack version 636a431a71b2, host https://world.yahwehword.com
+[shell-dist] thumbnails (pictures/thumb)                 48.9 MiB  1443 files
+[shell-dist] Bible data (data/reader)                    28.6 MiB  727 files
+[shell-dist] code, pages, other                          47.5 MiB  
+[shell-dist] bundle total (dist-shell)                  125.0 MiB  2476 files
+[shell-dist] full pictures (fetched, not bundled)       204.1 MiB  1443 files

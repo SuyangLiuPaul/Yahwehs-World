@@ -13,7 +13,7 @@ test('heading set follows the edition: cuv for 和合本 Simplified, cuv-tr for 
   assert.equal(headingSetFor('cuvs-yhwh-tr'), 'cuv-tr');
   assert.equal(headingSetFor('rst'), 'ru');
   assert.equal(headingSetFor('rst-yhwh'), 'ru');
-  for (const e of ['kjv', 'bsb-yhwh', 'web-yhwh', 'asv-yhwh']) assert.equal(headingSetFor(e), 'english-classic', e);
+  for (const e of ['bsb-yhwh', 'web-yhwh']) assert.equal(headingSetFor(e), 'english-classic', e);
 });
 
 test('the catalogue and the table agree, and every set id exists in the data', () => {
@@ -32,7 +32,7 @@ test('script parity is not crossed: no Traditional edition reads the Simplified 
   }
 });
 
-test('equals Words\' section_title_map.dart for the eight editions (skipped without a Words checkout)', { skip: !hasWords }, () => {
+test('equals Words\' section_title_map.dart for the six editions (skipped without a Words checkout)', { skip: !hasWords }, () => {
   const dart = readFileSync(join(WORDS, 'lib/constants/section_title_map.dart'), 'utf8');
   for (const [id, set] of Object.entries(SET_BY_EDITION)) {
     const m = dart.match(new RegExp(`'${id}':\\s*'([^']+)'`));

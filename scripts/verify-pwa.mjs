@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDist, parseNetlifyHeaders, headersFor } from './lib/dist-server.mjs';
-import { buildPwa, LANGS, manifestFor, PAGES, SHELL_MAX } from './lib/pwa-build.mjs';
+import { buildPwa, LANGS, manifestFor, PAGES, SHELL_MAX, reachableAssets } from './lib/pwa-build.mjs';
 import { BUDGETS, MiB, cacheNames } from '../src/pwa/core.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -101,14 +101,30 @@ if (want('build')) {
   check(ids.size === 1 && [...ids][0] && [...ids][0] !== '__YDH_BUILD__', `the three pages carry one build id (${[...ids][0]})`);
   const sw = readFileSync(join(DIR, 'sw.js'), 'utf8');
   check(sw.includes([...ids][0]) && !/__PWA_(BUILD|PRECACHE)__/.test(sw), 'sw.js carries that id and no unfilled placeholder');
-  const m = /\[\[("\/[^"]+"),"[0-9a-f]{12}"\](?:,\[("\/[^"]+"),"[0-9a-f]{12}"\])*\]/.exec(sw);
-  const list = [...sw.matchAll(/\["(\/[^"]+)","([0-9a-f]{12})"\]/g)].map((x) => x[1]);
+  const ENTRY = /\["(\/[^"]+)","(sha256-[A-Za-z0-9+/]{43}=)"\]/g;
+  const m = /\[\[("\/[^"]+"),"sha256-[A-Za-z0-9+/]{43}="\](?:,\[("\/[^"]+"),"sha256-[A-Za-z0-9+/]{43}="\])*\]/.exec(sw);
+  const entries = [...sw.matchAll(ENTRY)];
+  const list = entries.map((x) => x[1]);
   check(!!m && list.length > 20, `the precache list is in sw.js (${list.length} files)`);
   check(list.every((p) => existsSync(join(DIR, p))), 'every precached file exists in dist');
+  const stale = entries.filter(([, p, integrity]) => !existsSync(join(DIR, p)) || 'sha256-' + createHash('sha256').update(readFileSync(join(DIR, p))).digest('base64') !== integrity).map((x) => x[1]);
+  check(entries.length > 0 && stale.length === 0, 'every precached file matches the integrity value in sw.js (nothing rewrote it after hashing)', stale.join(' '));
   const bytes = list.reduce((a, p) => a + statSync(join(DIR, p)).size, 0);
   check(bytes < SHELL_MAX, `the precache is ${(bytes / 1024).toFixed(0)} KiB, under the ${SHELL_MAX / MiB} MiB limit`);
   check(list.includes('/index.html') && list.includes('/scenes.html') && list.includes('/bible.html') && list.includes('/offline.html'), 'home, scenes, Bible and the offline page are precached');
-  check(list.filter((p) => p.startsWith('/assets/')).length === readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).length, 'every script and style in /assets is precached');
+  // Every script and style the shell pages reach is precached; the five walks' own code (three.js and the walks, 2026-11-22) is not:
+  // a walk is a network page on the web, like its models (docs/gallery-pwa.md). Before the walks the two sets were the same.
+  const reach = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
+  const pre = list.filter((p) => p.startsWith('/assets/'));
+  check(reach.length > 10 && reach.every((p) => pre.includes(p)) && pre.length === reach.length, `every script and style the shell pages reach is precached (${pre.length})`);
+  const walkOnly = readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`).filter((p) => !pre.includes(p));
+  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'game-ark', 'game-tabernacle', 'game-temple'].map((w) => `/${w}.html`));
+  check(walkOnly.length > 0 && walkOnly.every((p) => byWalks.includes(p)), `what is not precached is the walks' and games' own code, left to the network (${walkOnly.length} files, ${(walkOnly.reduce((a, p) => a + statSync(join(DIR, p)).size, 0) / 1024).toFixed(0)} KiB)`, `not precached and not walk code: ${walkOnly.filter((p) => !byWalks.includes(p))}`);
+  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
+  {
+    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
+    check(walkPages.every((h) => id(h) === [...ids][0]), 'the five walk pages carry the same build id (they register the same worker)');
+  }
   check(!list.some((p) => p.startsWith('/pictures/') || p.startsWith('/p/')), 'no picture and no share stub is precached (they are cached on use, with a budget)');
 
   for (const k of LANG_KEYS) {
@@ -116,10 +132,14 @@ if (want('build')) {
     const man = JSON.parse(readFileSync(file, 'utf8'));
     const want_ = manifestFor(k);
     check(JSON.stringify(man) === JSON.stringify(want_), `${LANGS[k].file} is what pwa-build.mjs makes`);
-    check(man.name === "雅偉之界 / Yahweh's World" && man.lang === k && man.display === 'standalone' && man.start_url === '/' && man.scope === '/' && man.id === '/', `${k}: name, lang, display, start_url, scope`);
+    // `name` is the STORE title of that locale and `short_name` the icon label (owner, 2026-11-04: named like
+    // Words). It used to be the combined "雅偉之界 / Yahweh's World" in all four manifests.
+    const WANT = { en: "Yahweh's World", 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: "Yahweh's World" };
+    const SHORT = { en: 'World', 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: 'Мир' };
+    check(man.name === WANT[k] && man.short_name === SHORT[k] && man.lang === k && man.display === 'standalone' && man.start_url === '/' && man.scope === '/' && man.id === '/', `${k}: name "${man.name}", short_name "${man.short_name}", lang, display, start_url, scope`);
     const purposes = man.icons.map((i) => `${i.purpose}:${i.sizes}`);
     check(['any:192x192', 'any:512x512', 'maskable:192x192', 'maskable:512x512', 'monochrome:512x512'].every((x) => purposes.includes(x)), `${k}: icons any 192/512, maskable 192/512, monochrome 512`);
-    check(man.shortcuts.length === 3 && man.shortcuts.map((s) => s.url).join() === '/,/scenes.html,/bible.html', `${k}: shortcuts Home, Scenes, Bible`);
+    check(man.shortcuts.length === 3 && man.shortcuts.map((s) => s.url).join() === '/,/bible.html,/scenes.html', `${k}: shortcuts Home, Bible, Scenes`);
   }
   for (const i of manifestFor('en').icons) {
     const f = join(DIR, i.src);
@@ -233,7 +253,7 @@ if (want('offline')) {
   await page.goto(`${srv.base}/p/${picId}`);
   await page.waitForURL(/\/scenes\.html#p=/, { timeout: 8000 }).then(() => pass('offline: a shared /p/<id> link still lands on the picture'), () => fail(`offline: /p/${picId} ended at ${page.url()}`));
   await page.goto(`${srv.base}/tabernacle.html`);
-  check(/Offline|没有网络|沒有網路|Нет соединения/.test(await page.title()) && (await page.locator('h1').innerText()).length > 3, 'offline: a page that was never saved gets the offline page (with links back to Home, Scenes, Bible)');
+  check(/Offline|没有网络|沒有網路|Нет соединения/.test(await page.title()) && (await page.locator('h1').innerText()).length > 3, 'offline: a page that was never saved (a 3D walk: the web leaves walks to the network) gets the offline page (with links back to Home, Bible, Scenes)');
   check(await page.locator('nav a').count() === 3, 'offline page: three links and a retry button');
   srv.state.down = false;
   check(errs.length === 0, 'no uncaught error on any of those pages', errs.join(' | '));
@@ -298,13 +318,17 @@ if (want('update') || want('never')) {
   const toast = async () => (await A.locator('.gx-update .u-t').innerText()) + ' | ' + (await A.locator('.gx-update .u-go').innerText());
   const words = { en: 'A new version is ready. | Reload', 'zh-Hans': '新版本已准备好。 | 刷新', 'zh-Hant': '新版本已準備好。 | 重新整理', ru: 'Доступна новая версия. | Обновить' };
   for (const l of ['en', 'zh-Hans', 'ru', 'zh-Hant']) {
-    await A.click(`.lang-switch [data-locale="${l}"]`);
+    await A.click('.sitenav .lang-btn');
+    await A.waitForSelector(`.lang-pop:not([hidden]) [data-locale="${l}"]`);
+    await A.click(`.lang-pop [data-locale="${l}"]`);
     await sleep(700);
     const got = await toast();
     // 繁體 text comes from the conversion table: accept any Traditional rendering of the same words
     check(l === 'zh-Hant' ? /^新版本已準備好。 \| .+$/.test(got) : got === words[l], `the notice in ${l}: ${got}`);
   }
-  await A.click('.lang-switch [data-locale="en"]');
+  await A.click('.sitenav .lang-btn');
+  await A.waitForSelector('.lang-pop:not([hidden]) [data-locale="en"]');
+  await A.click('.lang-pop [data-locale="en"]');
   check(await A.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r.waiting && !r.installing)), 'the new worker is installed and WAITING (it did not take over a page that is still running)');
   check((await askSW(A, { type: 'get-build' }))?.build === id1, 'tab A is still under build 1');
 
@@ -394,12 +418,16 @@ if (want('never')) {
   const offlineGet = await page.evaluate(() => fetch('/api/feedback').then(() => 'answered', () => 'failed'));
   check(offlineGet === 'failed', 'offline, a GET of /api/feedback fails too');
   srv.state.down = false;
-  const rangeOk = await page.evaluate(async () => { const r = await fetch(`/pictures/thumb/${(await (await fetch('/data/gallery/index.json')).json()).ev[0][0]}.webp`, { headers: { range: 'bytes=0-99' } }); return r.status; });
-  check(rangeOk === 206 || rangeOk === 200, `a Range request goes through untouched (${rangeOk})`);
+  let rangeUrl = '';
+  const rangeOk = await page.evaluate(async () => { const u = `/pictures/thumb/${(await (await fetch('/data/gallery/index.json')).json()).ev[0][0]}.webp`; const r = await fetch(u, { headers: { range: 'bytes=0-99' } }); return [r.status, new URL(u, location.href).href]; });
+  rangeUrl = rangeOk[1];
+  check(rangeOk[0] === 206 || rangeOk[0] === 200, `a Range request goes through untouched (${rangeOk[0]})`);
   const urls2 = await page.evaluate(async () => { const o = []; for (const q of await (await caches.open('ydh-thumbs-v1')).keys()) o.push(q.url); return o; });
-  check(urls2.length === 0, 'and is not saved');
+  // The home page's full plate now shows the day's thumbnail first (src/gallery/media.ts), and the worker saves a thumbnail the page asked for, as
+  // designed: this was `urls2.length === 0`, which held only while no thumbnail was requested on home. The point is the Range request.
+  check(!urls2.includes(rangeUrl), 'and is not saved');
   // the host's redirects must still work through the worker (a navigation's redirect is handed to the browser untouched)
-  await page.goto(`${srv.base}/tabernacle.html`);
+  await page.goto(`${srv.base}/ezekiel.html`);
   check(new URL(page.url()).pathname === '/', 'online, with the worker in control: a hidden page still 302s to /');
   await page.goto(`${srv.base}/gallery`);
   check(new URL(page.url()).pathname === '/scenes.html', 'online, with the worker in control: /gallery still 301s to /scenes.html');
@@ -525,10 +553,16 @@ if (want('ui')) {
     const steps = await page.locator('dialog.gx-sheet[open] .in-steps li').count();
     const needle = en ? 'Add to Home Screen' : ru ? 'На экран' : lang === 'zh-Hans' ? '添加到主屏幕' : '添加';
     check(steps === 3 && sheet.includes(needle) && (await page.locator('dialog.gx-sheet[open] svg.in-share').count()) === 1, `iPhone Safari, ${lang}: the sheet has the three steps and the Share icon`, `${lang}: steps ${steps}, ${sheet.slice(0, 120)}`);
-    check(/雅伟之界|雅偉之界|Yahweh's World|Мир Яхве/.test(sheet), `iPhone Safari, ${lang}: the sheet names the app (${sheet.match(/雅伟之界|雅偉之界|Yahweh's World|Мир Яхве/)?.[0]})`);
+    // the sheet names the app in THIS reader's language (owner, 2026-11-04): Latin for en and ru, Chinese for a Chinese page
+    const named = { en: "Yahweh's World", 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: "Yahweh's World" }[lang];
+    check(sheet.includes(named), `iPhone Safari, ${lang}: the sheet names the app "${named}"`, `${lang}: ${sheet.slice(0, 160)}`);
+    if (en || ru) check(!/[\u4e00-\u9fff]/.test(sheet.replace(/[\u4e00-\u9fff]+(?=[\s·]*(?:Yahweh's (?:Words|Sword)))/g, '')), `iPhone Safari, ${lang}: no Chinese character in the install sheet of a non-Chinese page`);
     await page.keyboard.press('Escape');
     const label = await page.evaluate(() => document.querySelector('meta[name="apple-mobile-web-app-title"]').content);
-    check(label === { en: "Yahweh's World", 'zh-Hans': '雅偉之界', 'zh-Hant': '雅偉之界', ru: 'Мир Яхве' }[lang], `${lang}: the home-screen label is "${label}"`);
+    // The LABEL under the icon is the short one, per language, and it must be the SAME string the manifest for that
+    // language carries: it used to be written a fourth time in src/gallery/pwa.ts, where Russian came out "Мир Яхве"
+    // while every manifest said "Мир", and 简体 came out 雅偉之界 (繁體) while the manifest said 雅伟之界.
+    check(label === LANGS[lang].short, `${lang}: the home-screen label is the manifest's short_name "${LANGS[lang].short}" ("${label}")`);
     const mlink = await page.evaluate(() => document.getElementById('pwa-manifest').getAttribute('href'));
     check(mlink === `/${LANGS[lang].file}`, `${lang}: manifest link is ${mlink}`);
     check(errs.length === 0, `${lang}: no error`, errs.join(' | '));

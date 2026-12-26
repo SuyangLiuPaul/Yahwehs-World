@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       content_tag:
-        description: 'Release tag that holds dist-shell-<version>.zip (+ .sha256)'
+        description: 'Run on this approval tag carrying the pinned channel archive'
         required: true
         type: string
       sign:
@@ -22,21 +22,24 @@ jobs:
     env:
       VITE_SHELL_CHANNEL: direct
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      - shell: bash
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal
+          rustup override set 1.93.0
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: ./.github/actions/shell-content
         with:
           tag: ${{ inputs.content_tag }}
           token: ${{ github.token }}
       - run: npm ci
+      - run: cargo install tauri-cli --version '=2.11.4' --locked
       # Secret NAMES used when sign is true: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, KEYCHAIN_PASSWORD,
       # APPLE_SIGNING_IDENTITY, APPLE_API_ISSUER, APPLE_API_KEY_ID, APPLE_API_KEY_P8 (base64 .p8).
       - name: Import the certificate
@@ -60,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then unset APPLE_SIGNING_IDENTITY; cfg='{"build":{"beforeBuildCommand":""},"bundle":{"macOS":{"signingIdentity":null}}}'; else cfg='{"build":{"beforeBuildCommand":""}}'; fi
-          npx --yes @tauri-apps/cli@~2.11 build --target universal-apple-darwin --config "$cfg"
+          cargo tauri build --target universal-apple-darwin --config "$cfg"
       - name: Name the DMG, notarise and staple (when signed)
         env:
           SIGN: ${{ inputs.sign }}
@@ -83,7 +86,7 @@ jobs:
             xcrun stapler validate "$out"
           fi
           shasum -a 256 "$out"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: yahwehs-world-macos
           path: dist-app/*.dmg

@@ -1,0 +1,97 @@
+{
+ "date": "2026-11-23",
+ "tier": "desktop",
+ "rows": [
+  {
+   "walk": "temple",
+   "view": "s07",
+   "what": "gold (lampstands, walls)",
+   "cells": 2026,
+   "hue": 36.486486486486456,
+   "sat": 0.9122807017543859,
+   "target": {
+    "hue": [
+     36,
+     54
+    ]
+   },
+   "ok": true
+  },
+  {
+   "walk": "temple",
+   "view": "s11",
+   "what": "gold (oracle)",
+   "cells": 2273,
+   "hue": 36.666666666666686,
+   "sat": 0.9591836734693877,
+   "target": {
+    "hue": [
+     36,
+     54
+    ]
+   },
+   "ok": true
+  },
+  {
+   "walk": "tabernacle",
+   "view": "s11",
+   "what": "gold (holy place)",
+   "cells": 1241,
+   "hue": 39,
+   "sat": 0.9285714285714286,
+   "target": {
+    "hue": [
+     36,
+     54
+    ]
+   },
+   "ok": true
+  },
+  {
+   "walk": "palace",
+   "view": "s11",
+   "what": "gold (throne)",
+   "cells": 394,
+   "hue": 38.18181818181819,
+   "sat": 0.6301369863013698,
+   "target": {
+    "hue": [
+     36,
+     54
+    ]
+   },
+   "ok": true
+  },
+  {
+   "walk": "temple",
+   "view": "s05",
+   "what": "bronze oxen",
+   "cells": 835,
+   "hue": 31.47540983606558,
+   "sat": 0.5555555555555556,
+   "target": {
+    "hue": [
+     20,
+     36
+    ]
+   },
+   "ok": true
+  },
+  {
+   "walk": "nehemiah",
+   "view": "N-A",
+   "what": "limestone",
+   "cells": 492,
+   "hue": 55.71428571428572,
+   "sat": 0.12244897959183673,
+   "target": {
+    "hue": [
+     25,
+     60
+    ],
+    "sat": 0.22
+   },
+   "ok": true
+  }
+ ]
+}

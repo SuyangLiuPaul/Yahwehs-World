@@ -387,8 +387,8 @@ main{max-width:1760px;margin:auto;padding:14px 20px 60px}
     </select>
     <span class="seg" id="testament">
       <button type="button" data-v="" class="on">全部书卷</button>
-      <button type="button" data-v="ot">旧约 (39卷)</button>
-      <button type="button" data-v="nt">新约 (27卷)</button>
+      <button type="button" data-v="ot">希伯来圣经 (39卷)</button>
+      <button type="button" data-v="nt">希腊圣经 (27卷)</button>
     </span>
     <select id="book" aria-label="选择圣经书卷"></select>
     <select id="tier" aria-label="事件重要度与时长分级 (S/A/B)">
@@ -505,7 +505,7 @@ function populateAnchorDropdown() {
 
 function populateBookSelectAndGrid() {
   const booksForTest = BOOKS.filter(b => !state.test || (state.test === 'ot' ? b.b <= 39 : b.b > 39));
-  $('book').innerHTML = `<option value="0">${state.test === 'ot' ? '全部旧约 39 卷' : (state.test === 'nt' ? '全部新约 27 卷' : '全部 66 卷书')}</option>` +
+  $('book').innerHTML = `<option value="0">${state.test === 'ot' ? '全部希伯来圣经 39 卷' : (state.test === 'nt' ? '全部希腊圣经 27 卷' : '全部 66 卷书')}</option>` +
     booksForTest.map(b => {
       const st = bookStats[b.b] || { total: 0, pass: 0 };
       const badge = st.pass > 0 ? ` ✓ ${st.pass}/${st.total}` : ` (${st.total})`;

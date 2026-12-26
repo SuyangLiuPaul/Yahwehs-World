@@ -1,3 +1,4 @@
+import { count, textElement } from './imported.ts';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { installGlobeNavigation } from './globe-navigation.ts';
@@ -28,8 +29,8 @@ import { installSiteMenu, onJourneyPick } from './site-shell.ts';
 import { EventsTrack, type TrackEvent } from './events-track.ts';
 import { installEventsMenu, type EventsMenu } from './events-menu.ts';
 import { eventThumbUrl, eventRawThumbUrl, openEventLightbox } from './event-media.ts';
-import { bridgesFor, eventsInJourney, href as bridgeHref, structureForJourney } from './bridges.ts';
-import { measuresHref } from './structures/specs.ts';
+import { bridgesFor, eventsInJourney, globeHashTarget, href as bridgeHref, structureForJourney } from './bridges.ts';
+import { measuresHref } from './structures/specs-lite.ts';
 import type { Place, PlacesBundle } from './types.ts';
 
 type Locale = 'zh' | 'en';
@@ -224,18 +225,19 @@ function renderPanel() {
   $('p-modern').textContent = [alt, modern].filter(Boolean).join('　·　');
 
   const prec = precisionOf(p.precision);
-  const badges = [`<span class="badge" style="--badge:${prec.color}">${locale === 'zh' ? hant(prec.labelZh) : prec.label}</span>`];
-  badges.push(p.rivals > 1
-    ? `<span class="badge disputed">${T.disputed[locale](p.rivals)}</span>`
-    : `<span class="badge" style="--badge:#7f9c7a">${T.settled[locale]}</span>`);
-  $('p-badges').innerHTML = badges.join('');
+  const precision = textElement('span', locale === 'zh' ? hant(prec.labelZh) : prec.label, 'badge');
+  precision.style.setProperty('--badge', prec.color);
+  const disputed = count(p.rivals) > 1;
+  const certainty = textElement('span', disputed ? T.disputed[locale](p.rivals) : T.settled[locale], disputed ? 'badge disputed' : 'badge');
+  if (!disputed) certainty.style.setProperty('--badge', '#7f9c7a');
+  $('p-badges').replaceChildren(precision, certainty);
 
   const first = p.first !== null ? bookName(bookOf(p.first), locale) : '—';
-  $('p-meta').innerHTML = `
-    <dt>${T.mentions[locale]}</dt><dd>${T.times[locale](p.verseCount)}</dd>
-    <dt>${T.firstIn[locale]}</dt><dd>${first}</dd>
-    <dt>${T.precision[locale]}</dt><dd>${p.precisionNote || prec.label}</dd>
-    <dt>${T.confidence[locale]}</dt><dd>${p.confidence}</dd>`;
+  $('p-meta').replaceChildren(
+    textElement('dt', T.mentions[locale]), textElement('dd', T.times[locale](count(p.verseCount))),
+    textElement('dt', T.firstIn[locale]), textElement('dd', first),
+    textElement('dt', T.precision[locale]), textElement('dd', p.precisionNote || prec.label),
+    textElement('dt', T.confidence[locale]), textElement('dd', String(p.confidence)));
 
   // Illustrated Biblical Events occurring at this place
   const placeEvents = p.id ? (eventsByPlaceId.get(p.id) ?? []) : [];
@@ -1036,24 +1038,20 @@ let eventsMenu: EventsMenu | undefined;
  *  verse it already prints, and downloads nothing to do it.
  *  Anything unresolvable is ignored rather than guessed at. */
 function openEventFromHash() {
-  const hash = location.hash;
-  const id = /(?:^|[#&])event=([^&]+)/.exec(hash)?.[1];
-  if (id) {
-    const ev = eventsTrack.all.find((e) => e.id === decodeURIComponent(id));
+  const target = globeHashTarget(location.hash);
+  if (!target) return;
+  if (target.kind === 'event') {
+    const ev = eventsTrack.all.find((e) => e.id === target.value);
     if (ev) eventsTrack.open(ev);
     return;
   }
   // A journey by name, for the plan page, which lists every one of them and
   // has no payload of its own to hand over.
-  const journey = /(?:^|[#&])journey=([^&]+)/.exec(hash)?.[1];
-  if (journey) {
-    const id = decodeURIComponent(journey);
-    if (journeyData.journeys.some((jr) => jr.id === id)) openRoute(id);
+  if (target.kind === 'journey') {
+    if (journeyData.journeys.some((jr) => jr.id === target.value)) openRoute(target.value);
     return;
   }
-  const ref = /(?:^|[#&])ref=([^&]+)/.exec(hash)?.[1];
-  if (!ref) return;
-  const key = refKey(decodeURIComponent(ref));
+  const key = refKey(target.value);
   if (key === null) return;
   const ev = eventsTrack.all.find((e) => e.s <= key && key <= e.e);
   if (ev) {
@@ -1205,7 +1203,7 @@ function renderRouteStats(jr: Journey) {
   if (jr.merged > 0) stats.push([jr.merged, T.statMerged[locale], true]);
   $('r-stats').innerHTML = stats
     .map(([n, label, caveat]) =>
-      `<div${caveat ? ' class="caveat"' : ''}><b>${n}</b><span>${label}</span></div>`)
+      `<div${caveat ? ' class="caveat"' : ''}><b>${count(n)}</b><span>${label}</span></div>`)
     .join('');
 }
 
@@ -1242,14 +1240,31 @@ onLocale((l) => {
   }
   if (selected) renderPanel();
   updateLayout();
+  wakeGlobe();
 });
 
 // ── loop ──────────────────────────────────────────────────────────────────
+let awakeUntil = performance.now() + 3000;
+let renderedOnce = false;
+function wakeGlobe(ms = 1800) {
+  awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+}
+controls.addEventListener('change', () => wakeGlobe());
+controls.addEventListener('start', () => wakeGlobe());
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'click'] as const) {
+  addEventListener(ev, () => wakeGlobe(ev === 'pointermove' ? 600 : 1800), { passive: true });
+}
+addEventListener('hashchange', () => wakeGlobe(2500));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeGlobe(2000); });
+void terrain.ready.then(() => wakeGlobe(2000));
+
 function fitToViewport() {
   const { w, h } = viewport();
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
+  renderedOnce = false;
+  wakeGlobe();
 }
 addEventListener('resize', () => {
   fitToViewport();
@@ -1265,17 +1280,34 @@ new ResizeObserver(()=>{fitToViewport();updateLayout();}).observe(document.body)
 let cardHeight=0;
 const chromeObserver=new ResizeObserver(()=>{
   updateLayout();
+  wakeGlobe();
   const h=rCard.hidden?0:rCard.getBoundingClientRect().height;
   if(Math.abs(h-cardHeight)>24){cardHeight=h;if(route&&h>0)frameRoute(route.journey);}
 });
 chromeObserver.observe($('timeline'));chromeObserver.observe(rCard);
 
 const clock = new THREE.Clock();
+const lastCamPos = new THREE.Vector3();
+const lastCamQuat = new THREE.Quaternion();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
-  const t = clock.getElapsedTime();
+  if (document.hidden && renderedOnce) return;
   advanceRoute(dt);
   controls.update();
+  const camMoved =
+    !renderedOnce ||
+    lastCamPos.distanceToSquared(camera.position) > 1e-10 ||
+    (1 - Math.abs(lastCamQuat.dot(camera.quaternion))) > 1e-10;
+  if (camMoved || routePlaying || selectionRing.visible || (campPlayback !== null && campPlayback.phase !== 'rest')) {
+    wakeGlobe(1800);
+  }
+  if (performance.now() > awakeUntil && !routePlaying && !selectionRing.visible) return;
+
+  lastCamPos.copy(camera.position);
+  lastCamQuat.copy(camera.quaternion);
+  renderedOnce = true;
+
+  const t = clock.getElapsedTime();
   camera.updateMatrixWorld(true); globe.updateMatrixWorld(true);
   if (route) {
     route.faceCamera(camera.position.length(), GLOBE_RADIUS, innerHeight, camera.fov);

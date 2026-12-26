@@ -28,16 +28,12 @@
 set -euo pipefail
 
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-NETLIFY="${NETLIFY:-$HOME/Documents/CodingProject/SmartHome/node_modules/.bin/netlify}"
-
-if [ ! -x "$NETLIFY" ]; then
-  echo "netlify CLI not found or not executable at:" >&2
-  echo "  $NETLIFY" >&2
-  echo "Restore it with:" >&2
-  echo "  (cd ~/Documents/CodingProject/SmartHome && npm install netlify-cli --no-save --legacy-peer-deps)" >&2
-  echo "or point NETLIFY= at another copy." >&2
-  exit 1
-fi
+cd "$PROJECT"
+npm ci --prefix netlify/functions --ignore-scripts
+(cd netlify/functions && node --input-type=module -e "import { getStore } from '@netlify/blobs'; if (typeof getStore !== 'function') process.exit(1)")
+npm ci --prefix tools/deploy --legacy-peer-deps
+NETLIFY="$PROJECT/tools/deploy/node_modules/.bin/netlify"
+test -x "$NETLIFY"
 
 BUMP=0
 INCLUDE_PROD=0
@@ -76,7 +72,7 @@ verify_site() {
   for attempt in 1 2 3; do
     served="$(curl -fsS --max-time 30 "https://$host/version.json" 2>/dev/null \
       | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
-    if [[ "$served" = "$APP_VERSION" ]]; then
+    if [[ "$served" = "$APP_VERSION" ]] && node scripts/verify-release-headers.mjs "$host"; then
       echo "  ✓ $name — https://$host serves v$APP_VERSION"
       return 0
     fi
@@ -139,6 +135,8 @@ if [ "$VITE_SURFACE" = "gallery" ]; then
 fi
 echo "==> building web bundle ($VITE_SURFACE surface)"
 VITE_DISPLAY_VERSION="$DISPLAY_VERSION" npm run build
+CSP_BUILDS=dist nice -n 15 node --test --test-concurrency=1 tests/gallery/web-csp.test.ts
+CAPTURE_BUILDS=dist SCREENSHOT_BUILD= nice -n 15 node --test --test-concurrency=1 tests/gallery/capture-build.test.ts
 
 # "id:name:host" — the host is what verify_site re-fetches version.json
 # from after the deploy, so it must be the address readers actually

@@ -305,3 +305,15 @@ cubit on a thirty-cubit line, 400 pomegranates because 7:42 says so — and
 where the text gives a count for one thing and a form for nothing, the count
 is exact and the form is the least that reads as the thing named.
 
+
+**D33 — Gold reads as metal; nothing in the Most Holy Place shines of itself.** Owner's ruling, 2026-12-22. The evenness gate, which
+held every block of wall within 12 levels of the mean, had made the sanctuary read as yellow plaster. Gold may now show itself through
+its roughness and through reflections of the room it stands in (`src/walk/render/room-gold.ts`: the room's own walls, floor and
+ceiling, as shares of the wall's level, capped at 1.06 of it). There is still no emission, bloom, halo, beam or blown-out highlight,
+above all at the ark. Two gates hold it: `tests/gallery/walk-room-gold.test.ts` (nothing in the room emits, the reflection is capped
+and knows no light and no ark) and `scripts/measure-mhp-evenness.py` (peak brightness; the wall above and round the ark is never the
+bright place; nothing on the ark outshines the wall).
+
+**D34 — A form replaced after the bake is retired, not deleted.** A walk's lightmap is laid out over its static meshes, so deleting one
+breaks the bake. `userData.retired` keeps the old mesh in the layout and `dropRetired()` folds it away once the bake is matched; the new
+form is `userData.dynamic`. When a walk is baked again, delete its retired meshes first.

@@ -11,9 +11,19 @@
   --yr-panel: #0f2a49; --yr-shadow: 0 12px 40px #00000073; --yr-scrim: #06111fb8;
   --yr-scale: 1;
   --yr-sticky-top: 0px;
-  --yr-ui: -apple-system, "SF Pro Text", "Inter", system-ui, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --yr-read: "Spectral", Georgia, "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "PT Serif", serif;
-  --yr-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The bundled faces come FIRST (public/fonts, built by tools/subset-fonts.sh). They used to come after
+     -apple-system / Songti SC, so the Chinese Bible text rendered in whatever serif the device happened to have —
+     the "字体还是很差" the owner reported. Inter and Spectral carry Latin AND Cyrillic; the Noto subsets carry the
+     Han; Noto Serif/Sans Hebrew carry the pointed Hebrew in the Psalm 119 headings and the divine name; YW Symbols
+     carries the few arrows and enclosed numbers none of the others has. The system names stay as a last resort. */
+  /* "Noto Serif SC" sits at the end of the SANS stack on purpose. The sans CJK subset is cut to the characters the
+     interface and the captions use, not the Bible's; if a verse-only character ever reached a sans element the next
+     stop would otherwise be system-ui, i.e. the fallback this whole change exists to remove. The serif subset has
+     the full set, so it catches it in one of our own faces. verify:fonts proves the case never arises; this is the
+     belt to that pair of braces. */
+  --yr-ui: "Inter", "Noto Sans SC", "Noto Serif SC", "Noto Sans Hebrew", "YW Symbols", -apple-system, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --yr-read: "Spectral", "Noto Serif SC", "Noto Serif Hebrew", "Inter", "YW Symbols", Georgia, "Songti SC", "PT Serif", serif;
+  --yr-mono: "IBM Plex Mono", "Inter", "Noto Sans SC", "YW Symbols", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
   box-sizing: border-box;
   position: relative;
@@ -38,6 +48,13 @@
   --yr-line: #d8cfba; --yr-edge: #a79b80; --yr-gold-wash: #96650f1a; --yr-gold-line: #96650f66;
   --yr-panel: #fbf8f1; --yr-shadow: 0 12px 40px #3a2e1a2a; --yr-scrim: #3a2e1a66; color-scheme: light;
 }
+/* Traditional readers get the TC faces: the SC and TC Notos draw 創 / 虛 / 淵 differently and a zh-Hant reader sees
+   the Mainland forms at once. Same mechanism as src/tokens.css: a custom property resolves where it is USED, so
+   redefining the two stacks here moves every piece of text downstream at once. */
+html[lang="zh-Hant"] .yr, .yr:lang(zh-Hant) {
+  --yr-ui: "Inter", "Noto Sans TC", "Noto Sans SC", "Noto Serif TC", "Noto Serif SC", "Noto Sans Hebrew", "YW Symbols", -apple-system, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --yr-read: "Spectral", "Noto Serif TC", "Noto Serif SC", "Noto Serif Hebrew", "Inter", "YW Symbols", Georgia, "Songti TC", serif;
+}
 /* a host that owns the colours sets data-yr-theme="inherit" on the container and defines the --yr-* tokens itself */
 
 .yr :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
@@ -60,7 +77,7 @@
   font: 600 calc(1.0625rem * var(--yr-scale)) / 1.2 var(--yr-read); text-align: center !important;
 }
 .yr-ib { min-inline-size: 2.75rem; min-block-size: 2.75rem; display: inline-grid; place-items: center; border-radius: 999px; color: var(--yr-ink-2); font-size: calc(1.5rem * var(--yr-scale)); line-height: 1; }
-.yr-ib:hover { background: var(--yr-surface-hi); }
+@media (hover: hover) and (pointer: fine) { .yr-ib:hover { background: var(--yr-surface-hi); } }
 .yr-aa { font: 600 calc(.9375rem * var(--yr-scale)) / 1 var(--yr-read); }
 .yr-caret { font-size: max(.75rem, .7em); color: var(--yr-ink-3); }
 
@@ -86,20 +103,73 @@
 .yr-status.is-on { padding-block: .25rem .5rem; }
 
 /* ── body ─────────────────────────────────────────────────────────────────── */
-.yr-body { padding: .5rem max(1rem, env(safe-area-inset-right, 0px)) 1.5rem max(1rem, env(safe-area-inset-left, 0px)); max-inline-size: 46rem; margin-inline: auto; font-family: var(--yr-read); font-size: calc(1.1875rem * var(--yr-scale)); line-height: 1.8; overflow-wrap: anywhere; }
+/* The reading text is SELECTABLE, said out loud. Nothing in this project sets `user-select: none` on a reading
+   container, and these three declarations are here so nothing ever can by inheritance from a host page: a long
+   press, a drag or a double-click gives the system's own Copy / Look Up / Share menu on every target
+   (scripts/verify-reader-robustness.mjs fails the build if a reading container loses it). */
+.yr-body, .yr-body .yr-t, .yr-plate-cap, .yr-credit, .yr-h, .yr-ctx {
+  user-select: text; -webkit-user-select: text; -webkit-touch-callout: default;
+}
+/* P2-8: measure. 46rem ran ~74 Latin characters a line at 1024 and 78–80 on the iPad shell, over the 60–70 the
+   spec asks for; 40rem lands at ~66. Chinese and Russian are unaffected in practice (a CJK line of this width is
+   well inside its own comfortable count). */
+.yr-body { padding: .5rem max(1rem, env(safe-area-inset-right, 0px)) 1.5rem max(1rem, env(safe-area-inset-left, 0px)); max-inline-size: 40rem; margin-inline: auto; font-family: var(--yr-read); font-size: calc(1.1875rem * var(--yr-scale)); line-height: 1.8; overflow-wrap: anywhere; }
+/* P2-4: the selection bar is sticky at the foot of the reader. Without this it sat ON the last line of the
+   chapter. The body (and the credit under it) make room for it while it is up, so nothing is ever covered. */
+.yr.has-sel .yr-foot { padding-block-end: 4.5rem; }
+.yr.has-sel { scroll-padding-block-end: 5.5rem; }
 .yr-passage .yr-body { padding-block: .25rem 1rem; margin-inline: 0; max-inline-size: none; font-size: calc(1.125rem * var(--yr-scale)); }
 .yr-body :lang(zh) { line-height: 1.95; }
 .yr-title { margin: .75rem 0 .5rem; font: 600 calc(1.625rem * var(--yr-scale)) / 1.25 var(--yr-read); }
 .yr-title:focus { outline: none; }
 .yr-ch { margin: 1.25rem 0 .25rem; font: 600 calc(.8125rem * var(--yr-scale)) / 1.3 var(--yr-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--yr-ink-3); }
 
-.yr-hd { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .25rem; margin-block: 1.25rem .25rem; }
+/* P2-15: the heading and its info button. `flex-wrap: wrap` dropped the button onto its own line at the LEFT on a phone,
+   where it read as a stray glyph with nothing to do with the heading above it. It stays on the heading's line, at
+   the end of it, at every width; the heading shrinks instead. */
+.yr-hd { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: .25rem; margin-block: 1.25rem .25rem; }
+.yr-hd .yr-h { flex: 1 1 auto; min-inline-size: 0; }
+.yr-hd .yr-hi { flex: none; margin-inline-start: auto; }
 .yr-h { margin: 0; flex: 1 1 auto; min-inline-size: 0; font: 600 calc(1.125rem * var(--yr-scale)) / 1.35 var(--yr-read); color: var(--yr-ink); }
 .yr-hd.is-carried .yr-h { color: var(--yr-ink-2); }
 .yr-hi { inline-size: 2.75rem; block-size: 2.75rem; display: inline-grid; place-items: center; margin-block-start: -.35rem; color: var(--yr-ink-3); }
 .yr-hi span { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: 1px solid var(--yr-edge); border-radius: 999px; font: italic 600 calc(.8125rem * var(--yr-scale)) / 1 var(--yr-read); }
 .yr-hi[aria-expanded="true"] span { background: var(--yr-gold-wash); color: var(--yr-gold-text); border-color: var(--yr-gold-line); }
-.yr-ctx { flex-basis: 100%; margin: .25rem 0 .5rem; padding: .5rem .75rem; border-inline-start: 2px solid var(--yr-gold-line); background: var(--yr-surface); color: var(--yr-ink-2); font: 400 calc(.9375rem * var(--yr-scale)) / 1.6 var(--yr-ui); }
+/* The section's own context, under its heading. SERIF (--yr-read), not the UI sans, for two reasons that point the
+   same way: it is a paragraph of prose about the passage, set under a serif heading and above serif verses, so the
+   sans face was the odd one out on the page; and it is the largest body of Chinese prose the SANS stack could ever
+   be asked to draw, which forced ~1,500 Han into the two sans CJK subsets that the serif subsets already carry in
+   full. Moving it costs nothing in the serif files and takes a sizeable bite out of the sans ones
+   (tools/font-coverage.mjs collects the heading `c` field with ui=false to match). */
+.yr-ctx { flex-basis: 100%; margin: .25rem 0 .5rem; padding: .5rem .75rem; border-inline-start: 2px solid var(--yr-gold-line); background: var(--yr-surface); color: var(--yr-ink-2); font: 400 calc(.9375rem * var(--yr-scale)) / 1.65 var(--yr-read); }
+
+/* ── plates ───────────────────────────────────────────────────────────────────
+   The painted scene, standing in the text at the verse its event begins (src/reader/plates.ts). The whole point of
+   the product is that this is NOT a gallery beside a reader: picture and Scripture are one column, one measure.
+   The box is reserved from the image's own width/height + aspect-ratio, so nothing below it moves when the file
+   lands. One level of elevation (surface + a 1px hairline), no gold frame — gold is for the current thing. */
+.yr-plate { margin: 1rem 0 1.25rem; }
+.yr-plate-a {
+  display: block; overflow: hidden; border-radius: 10px; border: 1px solid var(--yr-line); background: var(--yr-surface);
+  /* the colour placeholder is set inline on this element and covered as the picture fades in */
+  background-size: cover;
+}
+.yr-plate-img { display: block; inline-size: 100%; block-size: auto; opacity: 0; transition: opacity .3s ease; }
+/* no :loaded class to keep render.ts pure DOM-free: the decoded image simply fades itself in */
+.yr-plate-img[src] { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .yr-plate-a:hover { border-color: var(--yr-edge); } }
+.yr-plate-cap {
+  margin-block-start: .4rem; font: 400 calc(.8125rem * var(--yr-scale)) / 1.45 var(--yr-ui); color: var(--yr-ink-3);
+}
+/* The plates were painted to sit on the navy ground. On the light and paper surfaces they get a neutral matte so the
+   picture is not a bright rectangle floating on parchment. */
+.yr[data-theme="light"] .yr-plate-a, .yr[data-theme="paper"] .yr-plate-a {
+  padding: 6px; background: var(--yr-surface-hi); border-color: var(--yr-edge);
+}
+.yr[data-theme="light"] .yr-plate-img, .yr[data-theme="paper"] .yr-plate-img { border-radius: 5px; }
+/* 对照: the plate spans both columns, once, above the verses it belongs to */
+.yr-plate + .yr-pv { border-block-start: 0; }
+@media print { .yr-plate-a { break-inside: avoid; } }
 
 /* verse by verse: a 44px number column, the text beside it */
 .yr-v { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: start; margin: 0; padding-block: .125rem; border-radius: 6px; }
@@ -107,7 +177,7 @@
   font: 500 calc(.8125rem * var(--yr-scale)) / 1.8 var(--yr-mono); color: var(--yr-gold-text); user-select: none; -webkit-user-select: none; text-align: center !important;
   min-inline-size: 2.75rem; min-block-size: 2.75rem; padding-block-start: .15rem; align-self: start; border-radius: 6px;
 }
-.yr-vn:hover { background: var(--yr-gold-wash); }
+@media (hover: hover) and (pointer: fine) { .yr-vn:hover { background: var(--yr-gold-wash); } }
 .yr-v .yr-t, .yr-line .yr-t { padding-block: .45rem; }
 .is-sel { background: var(--yr-gold-wash); box-shadow: 0 0 0 1px var(--yr-gold-line); }
 .is-hl { background: var(--yr-gold-wash); }
@@ -136,9 +206,10 @@
 .yr-note { display: block; margin: .25rem 0; padding: .35rem .6rem; border-inline-start: 2px solid var(--yr-gold-line); font: 400 calc(.875rem * var(--yr-scale)) / 1.55 var(--yr-ui); color: var(--yr-ink-2); }
 
 /* ── foot, credit, selection bar ─────────────────────────────────────────── */
-.yr-foot { padding: 0 1rem 1.25rem; max-inline-size: 46rem; margin-inline: auto; }
+.yr-foot { padding: 0 1rem 1.25rem; max-inline-size: 40rem; margin-inline: auto; }
 .yr-passage .yr-foot { padding-inline: 0; margin-inline: 0; max-inline-size: none; }
-.yr-more { margin-block-end: .75rem; }
+/* Same full-width row as "Read the whole chapter" under it, so the two line up on both edges. */
+.yr-foot .yr-more { display: flex; inline-size: 100%; justify-content: flex-start; border-color: var(--yr-line); border-radius: var(--r-2, 10px); margin-block-end: .75rem; }
 .yr-credit { list-style: none; margin: .5rem 0 0; padding: 0; color: var(--yr-ink-3); font: 400 calc(.8125rem * var(--yr-scale)) / 1.55 var(--yr-ui); }
 .yr-credit li + li { margin-block-start: .25rem; }
 .yr-selbar {
@@ -146,6 +217,14 @@
   margin: .5rem; padding: .625rem .75rem; border: 1px solid var(--yr-line); border-radius: 18px; background: var(--yr-panel); box-shadow: var(--yr-shadow);
 }
 .yr-sel-n { flex: 1 1 10rem; font: 500 calc(.8125rem * var(--yr-scale)) / 1.4 var(--yr-ui); color: var(--yr-ink-2); }
+
+/* "Continue in Yahweh's Words": quiet, once, under the credit. */
+.yr-words { margin: .9rem 0 0; }
+.yr-words-a {
+  display: inline-flex; align-items: center; gap: .35rem; min-block-size: 2.75rem; padding-block: .25rem;
+  font: 500 calc(.875rem * var(--yr-scale)) / 1.5 var(--yr-ui); color: var(--yr-gold-text); text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) { .yr-words-a:hover { text-decoration: underline; } }
 
 .yr-state { padding: 2rem 1rem; text-align: center; font-family: var(--yr-ui); color: var(--yr-ink-2); display: grid; gap: 1rem; justify-items: center; }
 .yr-skel { display: grid; gap: .9rem; padding: .5rem 0; }
@@ -172,25 +251,39 @@
 .yr-sheet::backdrop { background: var(--yr-scrim); }
 @keyframes yr-sheet-in { from { transform: translateY(24px); opacity: 0; } }
 @media (min-width: 720px) {
+  /* P2-1: the sheet opens under the control that opened it. Sheet.anchor() in chrome.ts measures that control and
+     writes the two custom properties, clamped inside the window; with none written (a sheet opened from the
+     keyboard, say) it falls back to the old top-right corner. */
   .yr-sheet { margin: 4rem 2rem auto auto; border-block-end: 1px solid var(--yr-line); border-radius: 10px; inline-size: 24rem; max-block-size: 76vh; }
   .yr-sheet[open] { animation: yr-pop-in .16s ease-out; }
+  .yr-sheet[style*="--yr-anchor-x"] {
+    position: fixed; margin: 0;
+    inset-block-start: var(--yr-anchor-y); inset-inline-start: var(--yr-anchor-x);
+    max-block-size: min(76vh, calc(100dvh - var(--yr-anchor-y) - 1rem));
+  }
 }
 @keyframes yr-pop-in { from { transform: translateY(-8px); opacity: 0; } }
 .yr-sheet-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem .5rem 1rem; border-block-end: 1px solid var(--yr-line); flex: none; }
+.yr-sheet-h .yr-ib svg { inline-size: 1.25rem; block-size: 1.25rem; }
 .yr-sheet-t { margin: 0; font: 600 calc(1.0625rem * var(--yr-scale)) / 1.3 var(--yr-read); flex: 1; }
 .yr-sheet-body { overflow: auto; padding: .25rem 1rem 1.25rem; overscroll-behavior: contain; }
 .yr-sheet-f { padding-block-start: 1rem; }
+.yr-sheet-f .yr-btn { padding-inline: 0; justify-content: flex-start; }
 .yr-group { margin: 1rem 0 .25rem; font: 600 calc(.75rem * var(--yr-scale)) / 1.4 var(--yr-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--yr-ink-3); }
 .yr-hint { color: var(--yr-ink-3); font-size: calc(.8125rem * var(--yr-scale)); margin: .5rem 0; }
 .yr-opt { display: flex; align-items: center; gap: .75rem; inline-size: 100%; min-block-size: 3rem; padding-block: .25rem; border-block-end: 1px solid var(--yr-line); }
 .yr-opt[aria-disabled="true"] { opacity: .55; }
 .yr-opt-n { flex: 1; font-size: calc(1rem * var(--yr-scale)); font-family: var(--yr-read); }
 .yr-opt-n small { display: block; font: 400 calc(.75rem * var(--yr-scale)) / 1.4 var(--yr-ui); color: var(--yr-ink-3); }
-.yr-tag { font: 500 calc(.625rem * var(--yr-scale)) / 1 var(--yr-mono); letter-spacing: .02em; color: var(--yr-ink-3); border: 1px solid var(--yr-edge); border-radius: 4px; padding: .15rem .35rem; }
-.yr-radio, .yr-check { flex: none; inline-size: 1.25rem; block-size: 1.25rem; border: 1px solid var(--yr-edge); border-radius: 999px; }
+.yr-tag { font: 400 calc(.75rem * var(--yr-scale)) / 1.4 var(--yr-ui); color: var(--yr-ink-3); white-space: nowrap; }
+.yr-radio, .yr-check { position: relative; flex: none; inline-size: 1.25rem; block-size: 1.25rem; border: 1px solid var(--yr-edge); border-radius: 999px; }
 .yr-check { border-radius: 5px; }
-.yr-opt[aria-checked="true"] .yr-radio, .yr-opt[aria-checked="true"] .yr-check { background: var(--yr-gold); border-color: var(--yr-gold); box-shadow: inset 0 0 0 3px var(--yr-panel); }
-.yr-opt[aria-checked="true"] .yr-check { box-shadow: none; }
+/* One selected state: a solid gold disc with a check mark. No ring inside a ring. */
+.yr-opt[aria-checked="true"] .yr-radio, .yr-opt[aria-checked="true"] .yr-check { background: var(--yr-gold); border-color: var(--yr-gold); }
+.yr-opt[aria-checked="true"] .yr-radio::after, .yr-opt[aria-checked="true"] .yr-check::after {
+  content: ""; position: absolute; inset-inline-start: 50%; inset-block-start: 46%; inline-size: .3rem; block-size: .6rem;
+  border: solid var(--yr-on-gold); border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(45deg);
+}
 .yr-set { list-style: none; margin: .5rem 0 0; padding: 0; }
 .yr-set-row { display: flex; align-items: center; gap: .25rem; min-block-size: 3rem; border-block-end: 1px solid var(--yr-line); }
 .yr-chips, .yr-books, .yr-ch-grid { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
@@ -198,7 +291,13 @@
 .yr-ch-btn { min-inline-size: 2.75rem; padding-inline: .25rem; font-family: var(--yr-mono); }
 .yr-seg + .yr-books, .yr-sheet-body > .yr-seg { margin-block-start: .75rem; }
 .yr-sizes { display: flex; gap: .5rem; margin-block: .5rem; }
-.yr-sizes button { flex: 1; min-block-size: 2.75rem; border: 1px solid var(--yr-edge); border-radius: 10px; font-family: var(--yr-read); }
+.yr-sizes button { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; padding: .25rem; display: inline-flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--yr-edge); border-radius: 10px; font-family: var(--yr-read); line-height: 1; color: var(--yr-ink-2); }
+/* The five steps read as one letter growing: the default (1.0) is the plain, middle "A", with no minus or plus sign to explain. */
+.yr-sizes button span { font-size: calc(1.25rem * var(--yr-sz, 1)); }
+.yr-sizes button:nth-child(1) span { --yr-sz: .8; }
+.yr-sizes button:nth-child(3) span { --yr-sz: 1.2; }
+.yr-sizes button:nth-child(4) span { --yr-sz: 1.4; }
+.yr-sizes button:nth-child(5) span { --yr-sz: 1.7; }
 .yr-sizes button[aria-checked="true"] { background: var(--yr-gold-wash); border-color: var(--yr-gold-line); color: var(--yr-gold-text); font-weight: 700; }
 
 @media (max-width: 300px) {
@@ -217,3 +316,19 @@
 }
 @keyframes yr-fade { from { opacity: 0; } }
 @media print { .yr-bar, .yr-tools, .yr-selbar, .yr-toast, .yr-sheet { display: none !important; } }
+
+/* Chinese reading text draws its curly quotes from the CJK serif face. Spectral is first in the stack and claims “ ” ‘ ’,
+   but its glyphs are narrow Latin marks that sit off the character they close (由。”). fonts.css lets Noto Serif SC/TC claim
+   those four codepoints, so putting that face first for zh-tagged text is all it takes. English never matches :lang(zh). */
+.yr :is(.yr-v, .yr-p, .yr-line, .yr-h, .yr-title, .yr-ctx, .yr-t):lang(zh-Hans) { font-family: "Noto Serif SC", var(--yr-read); }
+.yr :is(.yr-v, .yr-p, .yr-line, .yr-h, .yr-title, .yr-ctx, .yr-t):lang(zh-Hant) { font-family: "Noto Serif TC", "Noto Serif SC", var(--yr-read); }
+
+/* The chapter bar on a narrow or big-text screen: arrows and the chapter on the first row, the edition on a second one.
+   A container query, not a media query: its rem is the page's own root size, so it fires at 320px with the text at 200%
+   (where the four items need ~19rem) and stays out of the way of a 375px phone at the normal size. */
+.yr { container-type: inline-size; }
+@container (max-width: 19rem) {
+  .yr-bar .yr-ib { min-inline-size: 44px; }
+  .yr-bar .yr-pick { flex: 1 1 0; min-inline-size: 0; font-size: calc(.9375rem * var(--yr-scale)); }
+  .yr-bar .yr-pill { order: 5; flex: 1 0 100%; justify-content: center; }
+}

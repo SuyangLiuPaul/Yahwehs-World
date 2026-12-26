@@ -1,14 +1,17 @@
 import './home.css';
-import { applyStatic, bindSwitch, fullLocale, onLocale, t } from '../locale.ts';
-import { NAME_ZH } from '../config/site.ts';
+import { applyStatic, brand, bindSwitch, onLocale, t } from '../locale.ts';
 import { loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
 import { bookTitle, isOldTestament, loadIndex, refText, sceneTitle, type GalleryIndex, type Scene } from './data.ts';
 import { plate } from './media.ts';
 import { BRIEFS, briefOf, choice, defaultFor } from './editions.ts';
 import { readTheme, setReadTheme, type ReadTheme } from './chrome.ts';
+import { WALKS, IMPROVING, IMPROVING_WALKS, isOpenWalk } from './walks.ts';
+import { GAMES, IMPROVING_GAMES, OPEN_GAMES, isOpenGame } from './games.ts';
+import type { GameDef, Save } from '../games/core/contracts.ts';
+import { collectionShelf } from '../games/ui/collection.ts';
 
 loadingSteps(1);
-bindSwitch(document.querySelector('.lang-switch') as HTMLElement);
+bindSwitch(null); // the globe menu is wired by src/gallery/chrome.ts; this is here for <html lang>
 applyStatic();
 // The page is standing as soon as its skeleton is: the plate and the lists arrive into shapes that are already there.
 loadingStep();
@@ -65,10 +68,14 @@ async function paintHero() {
     ? `${t("Today's scene", '今日一幕', 'Сцена дня')} · ${dateOf(0)}`
     : `${t('An earlier scene', '往日一幕', 'Сцена прошлых дней')} · ${dateOf(back)}`;
   $('hm-title').textContent = sceneTitle(sc);
-  $('hm-ref').textContent = fullLocale() === 'zh-Hans' || fullLocale() === 'zh-Hant' ? `${refText(sc)} · ${refText(sc, 'en')}` : refText(sc);
+  // One reference, in the reader's language (P1-8). The English one used to be printed beside it on every
+  // non-English page — twice per picture page — including for a Russian reader reading a Russian edition.
+  $('hm-ref').textContent = refText(sc);
   const link = $<HTMLAnchorElement>('hm-plate');
   link.href = `/scenes.html#p=${sc.id}`;
-  link.replaceChildren(plate(sc, { kind: 'full', eager: true }));
+  link.setAttribute('aria-label', `${sceneTitle(sc)} · ${refText(sc)}`);
+  $('hm-plate-note').replaceChildren();
+  link.replaceChildren(plate(sc, { kind: 'full', eager: true, noteHost: $('hm-plate-note') }));
   $<HTMLAnchorElement>('hm-read').href = `/scenes.html#p=${sc.id}`;
   paintEdition();
   $('hm-day').textContent = back === 0 ? t('Today', '今天', 'Сегодня') : back === 1 ? t('Yesterday', '昨天', 'Вчера') : dateOf(back);
@@ -76,26 +83,124 @@ async function paintHero() {
   $('hm-next').setAttribute('aria-label', t('The day after', '后一天', 'Следующий день'));
   $<HTMLButtonElement>('hm-next').disabled = back === 0;
   $<HTMLButtonElement>('hm-prev').disabled = back >= passed.length - 1;
-  document.title = `${t("Yahweh's World", NAME_ZH.hans, 'Мир Яхве')} · ${sceneTitle(sc)}`;
+  document.title = `${brand()} · ${sceneTitle(sc)}`;
 }
 
 // ── browse by book ──────────────────────────────────────────────────────
+/** The book index's groups: the last book of each (1-based, canonical order). A constant here, no data change.
+ *  Names are the coordinator's, with the zh-Hans / zh-Hant forms the usual church names (律法书 历史书 诗歌智慧书 先知书 / 福音书与使徒行传 书信 启示录)
+ *  and the Russian ones the headings of the Synodal Bible (Закон, Исторические / Учительные / Пророческие книги, Евангелия и Деяния, Послания, Откровение). */
+const GROUPS: { ot: boolean; last: number; name: () => string }[] = [
+  { ot: true, last: 5, name: () => t('Law', '律法书', 'Закон') },
+  { ot: true, last: 17, name: () => t('History', '历史书', 'Исторические книги') },
+  { ot: true, last: 22, name: () => t('Wisdom and Poetry', '诗歌智慧书', 'Учительные книги') },
+  { ot: true, last: 39, name: () => t('Prophets', '先知书', 'Пророческие книги') },
+  { ot: false, last: 44, name: () => t('Gospels and Acts', '福音书与使徒行传', 'Евангелия и Деяния') },
+  { ot: false, last: 65, name: () => t('Letters', '书信', 'Послания') },
+  { ot: false, last: 66, name: () => t('Revelation', '启示录', 'Откровение') },
+];
+
 function paintBrowse() {
   if (!ix) return;
-  const ot = ix.books.slice(0, 39).reduce((a, b) => a + b, 0);
-  const nt = ix.books.slice(39).reduce((a, b) => a + b, 0);
   const seg = document.querySelectorAll<HTMLButtonElement>('.hm-seg button');
-  seg[0]!.textContent = `${t('Old', '旧约', 'Ветхий')} · ${ot.toLocaleString(htmlLang())}`;
-  seg[1]!.textContent = `${t('New', '新约', 'Новый')} · ${nt.toLocaleString(htmlLang())}`;
+  // No counts here: the totals sit side by side and say nothing a reader needs. The per-book counts stay on the tiles.
+  seg[0]!.textContent = t('Hebrew Bible', '希伯来圣经', 'Еврейская Библия');
+  seg[1]!.textContent = t('Greek Bible', '希腊圣经', 'Греческая Библия');
   seg.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === testament)));
-  const list: string[] = [];
-  ix.books.forEach((n, i) => {
-    const b = i + 1;
-    if (!n || isOldTestament(b) !== (testament === 'ot')) return;
-    list.push(`<a href="/scenes.html#b=${b}"><span>${bookTitle(b)}</span><b>${n}</b></a>`);
-  });
-  $('hm-books').innerHTML = list.join('');
+  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  let first = 1;
+  const html: string[] = [];
+  for (const g of GROUPS) {
+    const from = first; first = g.last + 1;
+    if (g.ot !== (testament === 'ot')) continue;
+    const tiles: string[] = [];
+    for (let b = from; b <= g.last; b++) {
+      const n = ix.books[b - 1];
+      if (!n || isOldTestament(b) !== g.ot) continue;
+      tiles.push(`<a href="/scenes.html#b=${b}"><span>${esc(bookTitle(b))}</span><b>${n}</b></a>`);
+    }
+    if (tiles.length) html.push(`<section class="hm-group"><h3 class="hm-group-h">${esc(g.name())}</h3><div class="hm-tiles">${tiles.join('')}</div></section>`);
+  }
+  $('hm-books').innerHTML = html.join('');
 }
+
+// ── walk inside: the five 3D walks ──────────────────────────────────────
+type ShelfCard = Pick<(typeof WALKS)[number], 'href' | 'still' | 'title' | 'ref'> & { progress?: string; closed?: boolean; improving?: boolean };
+function paintCards(host: string, entries: readonly ShelfCard[]) {
+  // DOM, not markup: the app's content-security policy refuses inline handlers, and the still fades in on its own load event
+  $(host).replaceChildren(...entries.map((w) => {
+    const li = document.createElement('li');
+    const a = document.createElement(w.closed ? 'div' : 'a');
+    a.className = w.closed ? 'hm-walk is-closed' : 'hm-walk';
+    if (a instanceof HTMLAnchorElement) a.href = w.href;
+    const plate = document.createElement('span');
+    plate.className = 'gx-plate hm-walk-still';
+    const img = new Image(960, 540);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('load', () => plate.classList.add('is-loaded'), { once: true });
+    img.src = w.still;
+    if (img.complete && img.naturalWidth) plate.classList.add('is-loaded');
+    plate.append(img);
+    const title = document.createElement('span');
+    title.className = 'hm-walk-t';
+    title.textContent = t(w.title.en, w.title.zh, w.title.ru);
+    const ref = document.createElement('span');
+    ref.className = 'hm-walk-r';
+    ref.textContent = t(w.ref.en, w.ref.zh, w.ref.ru);
+    a.append(plate, title, ref);
+    if (w.progress) { const progress = document.createElement('span'); progress.className = 'hm-walk-r'; progress.textContent = w.progress; a.append(progress); }
+    if (w.improving) { const note = document.createElement('span'); note.className = 'hm-walk-r hm-walk-note'; note.textContent = t(IMPROVING.en, IMPROVING.zh, IMPROVING.ru); a.append(note); }
+    li.append(a);
+    return li;
+  }));
+}
+
+function paintWalks() {
+  // the open ones first; the rest keep their tile, say so, and lead nowhere
+  const making = t('In the making', '制作中', 'В работе');
+  paintCards('hm-walks', [...WALKS.filter((w) => isOpenWalk(w.id)).map((w) => ({ ...w, improving: IMPROVING_WALKS.includes(w.id) })),
+    ...WALKS.filter((w) => !isOpenWalk(w.id)).map((w) => ({ ...w, closed: true, progress: making }))]);
+}
+
+// B4R4 item 16 (R3-P3-5): a game's tile is a still of the pixel game itself (public/games/<id>.webp, scripts/capture-game-stills.mjs), not of the
+// 3D walk; the collection below uses live pixel dioramas.
+let gamesSave: Save | null = null;
+let collectionGames: GameDef[] = [], collectionShelves: ReturnType<typeof collectionShelf>[] = [];
+function paintGames() {
+  if (!OPEN_GAMES.length) return;
+  for (const shelf of collectionShelves) shelf.dispose(); collectionShelves = [];
+  let shelf = document.getElementById('hm-games-shelf');
+  if (!shelf) {
+    shelf = document.createElement('section'); shelf.id = 'hm-games-shelf'; shelf.className = 'hm-walks';
+    document.getElementById('hm-walks')?.closest('section')?.after(shelf);
+  }
+  const heading = document.createElement('h2'); heading.id = 'hm-games-h'; heading.className = 'gx-h3';
+  heading.textContent = t('Games', '游戏', 'Игры'); shelf.setAttribute('aria-labelledby', heading.id);
+  const list = document.createElement('ul'); list.id = 'hm-games'; list.className = 'hm-walk-row';
+  shelf.replaceChildren(heading, list);
+  paintCards('hm-games', GAMES.filter((g) => isOpenGame(g.id)).map((game) => {
+    const p = gamesSave?.games[game.id], achievements = gamesSave?.achievements;
+    const progress = achievements?.[`${game.id}.finished`] ? t('Finished','已完成','Завершено') + (achievements[`${game.id}.cubit`] ? ` · ${t('To the cubit','精确到肘','До локтя')}` : '')
+      : p?.replay.length ? t(`${p.replay.length} steps complete`, `已完成 ${p.replay.length} 步`, `Завершено шагов: ${p.replay.length}`) : t('Start','开始','Начать');
+    return {...game, progress, improving: IMPROVING_GAMES.includes(game.id)};
+  }));
+  for (const game of collectionGames.filter((g) => isOpenGame(g.id))) {
+    const collection = collectionShelf(game, gamesSave?.games[game.id], { row: true, reduced: () => gamesSave?.settings.motion === 'reduced' || gamesSave?.settings.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const name = document.createElement('h2'); name.className = 'gx-h3'; name.textContent = t(game.title.en, game.title.zh, game.title.ru);
+    shelf.append(name, collection.root); collectionShelves.push(collection);
+  }
+}
+void Promise.all([import('../platform/index.ts'),import('../games/core/save.ts')]).then(async ([p,s])=>{gamesSave=await s.load((await p.getPlatform()).storage);paintGames();}).catch(()=>{});
+if (OPEN_GAMES.length) void Promise.all([import('../games/data/ark.json'), import('../games/data/tabernacle.json'), import('../games/data/temple.json')]).then(modules => { collectionGames = modules.map(m => m.default as unknown as GameDef); paintGames(); });
+// The home page may survive in bfcache while another game writes the shared save.
+async function refreshGameSave() {
+  const [platform, saves] = await Promise.all([import('../platform/index.ts'), import('../games/core/save.ts')]);
+  gamesSave = await saves.load((await platform.getPlatform()).storage); paintGames();
+}
+window.addEventListener('pageshow', event => { if (event.persisted) void refreshGameSave(); });
+window.addEventListener('storage', event => { if (event.key === 'yw.games.v1') void refreshGameSave(); });
 
 // ── the footer ──────────────────────────────────────────────────────────
 function paintLicences() {
@@ -111,7 +216,7 @@ function paintLicences() {
 
 function paintTheme() {
   const cur = readTheme();
-  document.querySelectorAll<HTMLButtonElement>('[data-read]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.read === cur)));
+  document.querySelectorAll<HTMLButtonElement>('.hm-theme-pills [data-read]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.read === cur)));
 }
 
 function paintNotice() {
@@ -125,7 +230,7 @@ function paintNotice() {
   if (a && target) { a.href = `/scenes.html#p=${target}`; a.textContent = t('See the first scene of that journey', '看这条路线的第一幕', 'Первая сцена этого путешествия'); }
 }
 
-function paintAll() { void paintHero(); paintBrowse(); paintLicences(); paintTheme(); paintNotice(); }
+function paintAll() { void paintHero(); paintWalks(); paintGames(); paintBrowse(); paintLicences(); paintTheme(); paintNotice(); }
 
 // ── wiring ──────────────────────────────────────────────────────────────
 $('hm-prev').addEventListener('click', () => { back++; void paintHero(); });
@@ -138,7 +243,13 @@ $('hm-edition').addEventListener('click', (e) => {
 $('hm-all-licences').addEventListener('click', (e) => openLic(e.currentTarget as HTMLElement));
 $('hm-licences').addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest('[data-lic]'); if (a) { e.preventDefault(); openLic(a as HTMLElement); } });
 document.querySelectorAll<HTMLButtonElement>('.hm-seg button').forEach((b) => b.addEventListener('click', () => { testament = b.dataset.t as 'ot' | 'nt'; paintBrowse(); }));
-document.querySelectorAll<HTMLButtonElement>('[data-read]').forEach((b) => b.addEventListener('click', () => { setReadTheme(b.dataset.read as ReadTheme); paintTheme(); }));
+document.querySelectorAll<HTMLButtonElement>('.hm-theme-pills [data-read]').forEach((b) => b.addEventListener('click', () => { setReadTheme(b.dataset.read as ReadTheme); paintTheme(); }));
+document.addEventListener('gx:read', paintTheme);
+// feedback about the site itself (P1-10): the same sheet the picture page opens, with no picture
+$('hm-feedback').addEventListener('click', (e) => {
+  const from = e.currentTarget as HTMLElement;
+  void import('./feedback.ts').then((m) => m.openFeedback(null, from));
+});
 document.addEventListener('gx:edition', paintEdition);
 onLocale(() => { applyStatic(); paintAll(); });
 window.addEventListener('hashchange', () => location.reload());
@@ -150,7 +261,7 @@ function failed() {
   const btn = books.querySelector('button')!;
   btn.textContent = t('Try again', '重试', 'Повторить');
   btn.addEventListener('click', () => { books.replaceChildren(); void start(); });
-  $('hm-title').textContent = t("Yahweh's World", NAME_ZH.hans, 'Мир Яхве');
+  $('hm-title').textContent = brand();
   $('hm-kicker').textContent = '';
 }
 
@@ -164,6 +275,8 @@ async function start() {
   }).catch(() => {});
 }
 paintTheme();
+paintGames();
+paintWalks();
 paintLicences();
 paintEdition();
 void start();

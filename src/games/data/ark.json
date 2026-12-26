@@ -1,0 +1,1943 @@
+{
+  "id": "ark",
+  "title": {
+    "en": "Noah's Ark",
+    "zh": "挪亚方舟",
+    "ru": "Ноев ковчег"
+  },
+  "world": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": [
+      -172,
+      -44,
+      172,
+      65
+    ],
+    "placements": {
+      "hull": [
+        -150,
+        0,
+        -25
+      ],
+      "family": [
+        0,
+        0,
+        52
+      ]
+    }
+  },
+  "zones": {
+    "side": {
+      "rect": [
+        -85,
+        25,
+        145,
+        26
+      ],
+      "y": [
+        0,
+        20
+      ],
+      "label": {
+        "en": "a door in the side",
+        "zh": "旁边",
+        "ru": "с боку его"
+      }
+    },
+    "hull": {
+      "rect": [
+        -150,
+        -25,
+        150,
+        25
+      ],
+      "label": {
+        "en": "rooms",
+        "zh": "一间一间",
+        "ru": "отделения"
+      }
+    },
+    "ground": {
+      "rect": [
+        -60,
+        30,
+        60,
+        60
+      ],
+      "label": {
+        "en": "an altar",
+        "zh": "一座坛",
+        "ru": "жертвенник"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "timber",
+      "footprint": [
+        6,
+        4
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": true,
+      "palette": [
+        "gopher"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -3,
+          0,
+          -2,
+          6,
+          2,
+          4,
+          "gopher"
+        ]
+      ]
+    },
+    {
+      "id": "hull",
+      "footprint": [
+        300,
+        50
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gopher"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -150,
+          0,
+          -25,
+          300,
+          30,
+          50,
+          "gopher"
+        ]
+      ]
+    },
+    {
+      "id": "decks",
+      "footprint": [
+        300,
+        50
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "deck"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -150,
+          0,
+          -25,
+          300,
+          1,
+          50,
+          "deck"
+        ]
+      ]
+    },
+    {
+      "id": "roomwall",
+      "footprint": [
+        1,
+        48
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "beam"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.5,
+          0,
+          -24,
+          1,
+          10,
+          48,
+          "beam"
+        ]
+      ]
+    },
+    {
+      "id": "loads",
+      "footprint": [
+        4,
+        4
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": true,
+      "palette": [
+        "hay"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -2,
+          0,
+          -2,
+          4,
+          3,
+          4,
+          "hay"
+        ]
+      ]
+    },
+    {
+      "id": "pairs",
+      "footprint": [
+        3,
+        2
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": true,
+      "palette": [
+        "wool"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -1.5,
+          0,
+          -1,
+          3,
+          3,
+          2,
+          "wool"
+        ]
+      ]
+    },
+    {
+      "id": "door",
+      "footprint": [
+        6,
+        1
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "door"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -3,
+          0,
+          -0.5,
+          6,
+          8,
+          1,
+          "door"
+        ]
+      ]
+    },
+    {
+      "id": "opening",
+      "footprint": [
+        300,
+        50
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "beam"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -150,
+          0,
+          -25,
+          300,
+          1,
+          50,
+          "beam"
+        ]
+      ]
+    },
+    {
+      "id": "family",
+      "footprint": [
+        8,
+        2
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "robeBlue"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -4,
+          0,
+          -1,
+          8,
+          2,
+          2,
+          "robeBlue"
+        ]
+      ]
+    },
+    {
+      "id": "leaf",
+      "footprint": [
+        1,
+        1
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "leaf"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.5,
+          0,
+          -0.5,
+          1,
+          1,
+          1,
+          "leaf"
+        ]
+      ]
+    },
+    {
+      "id": "altar",
+      "footprint": [
+        4,
+        4
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "stone"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -2,
+          0,
+          -2,
+          4,
+          3,
+          4,
+          "stone"
+        ]
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "a1",
+      "title": {
+        "en": "The command",
+        "zh": "吩咐",
+        "ru": "Повеление"
+      },
+      "learn": {
+        "en": "Genesis 6:14–15 gives the ark's material and its three measures: gopher wood, 300 cubits long, 50 wide and 30 high. A cubit is about the length of a forearm; the app counts it as 0.445 m, so the ark is about 134 m long. The text gives no drawing, and no shape beyond these numbers.",
+        "zh": "创世记6:14–15记下方舟的材料和三个尺寸：歌斐木，长三百肘，宽五十肘，高三十肘。一肘约是前臂的长度，本应用按0.445米计算，方舟约长134米。经文没有图样，除了这些数字，也没有说明形状。",
+        "ru": "Бытие 6:14–15 называет материал ковчега и три его меры: дерево гофер, длина триста локтей, ширина пятьдесят, высота тридцать. Локоть — примерно длина предплечья; в приложении он равен 0,445 м, так что длина ковчега около 134 м. Чертежа в тексте нет, и форму, кроме этих чисел, он не описывает."
+      },
+      "quests": [
+        {
+          "id": "a1.1",
+          "mech": "gather",
+          "part": "timber",
+          "title": {
+            "en": "Bring gopher wood",
+            "zh": "运来歌斐木",
+            "ru": "Привезите дерево гофер"
+          },
+          "prompt": {
+            "en": "Tap the wood the verse names, then bring the loads to the yard.",
+            "zh": "在经文中点出所用的木头，再把木料运到工地。",
+            "ru": "Коснитесь в стихе названия дерева и свезите брёвна на место стройки."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                14,
+                14
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "gopher wood",
+                "slot": "material",
+                "value": "wood"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "歌斐木",
+                "slot": "material",
+                "value": "wood"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "歌斐木",
+                "slot": "material",
+                "value": "wood"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "дерева гофер",
+                "slot": "material",
+                "value": "wood"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "wood"
+            ]
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say what tree gopher wood is; the timber colour is ours.",
+              "zh": "你的选择：经文没有说歌斐木是什么树；木料的颜色是我们定的。",
+              "ru": "Ваш выбор — в тексте не сказано, что за дерево гофер; цвет брёвен выбран нами."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              35
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a1.2",
+          "mech": "measure",
+          "part": "hull",
+          "title": {
+            "en": "Mark out the length and breadth",
+            "zh": "量出长与宽",
+            "ru": "Отмерьте длину и ширину"
+          },
+          "prompt": {
+            "en": "Tap the length and the breadth in the verse and watch the floor grow.",
+            "zh": "在经文中点出长和宽，看船底一肘一肘地铺开。",
+            "ru": "Коснитесь в стихе длины и ширины — и днище вырастет локоть за локтем."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                15,
+                15
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "300 cubits long",
+                "slot": "length",
+                "value": 300
+              },
+              {
+                "id": "1",
+                "text": "50 cubits wide",
+                "slot": "width",
+                "value": 50
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长三百肘",
+                "slot": "length",
+                "value": 300
+              },
+              {
+                "id": "1",
+                "text": "宽五十肘",
+                "slot": "width",
+                "value": 50
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長三百肘",
+                "slot": "length",
+                "value": 300
+              },
+              {
+                "id": "1",
+                "text": "寬五十肘",
+                "slot": "width",
+                "value": 50
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "триста локтей",
+                "slot": "length",
+                "value": 300
+              },
+              {
+                "id": "1",
+                "text": "пятьдесят локтей",
+                "slot": "width",
+                "value": 50
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 300,
+              "width": 50
+            }
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a1.3",
+          "mech": "measure",
+          "part": "hull",
+          "title": {
+            "en": "Raise the sides to their height",
+            "zh": "把四边立到所定的高",
+            "ru": "Поднимите борта на нужную высоту"
+          },
+          "prompt": {
+            "en": "Tap the height. Then watch Noah and his family walk to the foot of the hull.",
+            "zh": "点出高度，再看挪亚一家走到船身脚下。",
+            "ru": "Коснитесь высоты. Потом семья Ноя подойдёт к подножию борта."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                15,
+                15
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "30 cubits high",
+                "slot": "height",
+                "value": 30
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "高三十肘",
+                "slot": "height",
+                "value": 30
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "高三十肘",
+                "slot": "height",
+                "value": 30
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "тридцать локтей",
+                "slot": "height",
+                "value": 30
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "height": 30
+            }
+          },
+          "interp": [
+            {
+              "en": "The text gives three measures and no shape; the game builds a plain box with no bow or keel.",
+              "zh": "经文只给三个尺寸，没有说形状；游戏造的是没有船头、龙骨的方形。",
+              "ru": "Текст даёт три меры и не описывает форму; игра строит простой короб без носа и киля."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "scale"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "title": {
+        "en": "Decks, rooms and pitch",
+        "zh": "三层、隔间与松香",
+        "ru": "Ярусы, отделения и смола"
+      },
+      "learn": {
+        "en": "The ark is to have rooms, three decks, and pitch inside and out (Genesis 6:14, 16). The text does not say how many rooms there were, how high each deck was, or how the space was divided; the game leaves those to you and marks them.",
+        "zh": "方舟要分一间一间，分上、中、下三层，里外抹上松香（创6:14、16）。经文没有说有多少间、每层多高、怎样分隔；这些由你决定，游戏都会标明。",
+        "ru": "В ковчеге должны быть отделения, три яруса и смола внутри и снаружи (Быт 6:14, 16). Сколько было отделений, какой высоты каждый ярус и как разделялось место, текст не говорит; это решаете вы, и игра это отмечает."
+      },
+      "quests": [
+        {
+          "id": "a2.1",
+          "mech": "count",
+          "part": "decks",
+          "title": {
+            "en": "Lay the three decks",
+            "zh": "铺上三层",
+            "ru": "Настелите три яруса"
+          },
+          "prompt": {
+            "en": "Tap the decks the verse names; they are laid one above another.",
+            "zh": "点出经文所说的几层，一层一层铺上去。",
+            "ru": "Коснитесь в стихе ярусов — они лягут один над другим."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                16,
+                16
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "lower, middle, and upper decks",
+                "slot": "count",
+                "value": 3
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "上、中、下三层",
+                "slot": "count",
+                "value": 3
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "上、中、下三層",
+                "slot": "count",
+                "value": 3
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "нижнее, второе и третье жилье",
+                "slot": "count",
+                "value": 3
+              }
+            ]
+          },
+          "expect": {
+            "count": 3
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not give the height of each deck; the game starts at 10, 10 and 10.",
+              "zh": "你的选择：经文没有说每层多高；游戏先定为各十肘。",
+              "ru": "Ваш выбор — высота ярусов в тексте не указана; игра начинает с 10, 10 и 10 локтей."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a2.2",
+          "mech": "place",
+          "part": "roomwall",
+          "title": {
+            "en": "Divide it into rooms",
+            "zh": "分一间一间",
+            "ru": "Сделайте отделения"
+          },
+          "prompt": {
+            "en": "Tap the rooms in the verse, then draw one wall line; it repeats along every deck.",
+            "zh": "点出经文中的隔间，再画一道隔墙，它会在每一层重复。",
+            "ru": "Коснитесь отделений в стихе и проведите одну стену — она повторится на каждом ярусе."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                14,
+                14
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                21,
+                21
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "rooms",
+                "slot": "kind",
+                "value": "rooms"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "一间一间",
+                "slot": "kind",
+                "value": "rooms"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "一間一間",
+                "slot": "kind",
+                "value": "rooms"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "отделения",
+                "slot": "kind",
+                "value": "rooms"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "hull"
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say how many rooms there were, how large, or which held the stores.",
+              "zh": "你的选择：经文没有说有多少间、多大、哪几间存粮。",
+              "ru": "Ваш выбор — в тексте не сказано, сколько было отделений, какого размера и где хранились припасы."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "rooms": {
+            "line": [
+              [
+                0,
+                -24
+              ],
+              [
+                0,
+                24
+              ]
+            ],
+            "count": 1,
+            "decks": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "id": "a2.3",
+          "mech": "gather",
+          "part": "hull",
+          "title": {
+            "en": "Pitch it inside and out",
+            "zh": "里外抹上松香",
+            "ru": "Осмолите внутри и снаружи"
+          },
+          "prompt": {
+            "en": "Tap what goes on the wood and where it goes, then brush every face.",
+            "zh": "点出木头上要抹什么、抹在哪里，再把每一面都抹上。",
+            "ru": "Коснитесь того, чем покрыть дерево и где, и промажьте каждую сторону."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                14,
+                14
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "pitch",
+                "slot": "material",
+                "value": "pitch"
+              },
+              {
+                "id": "1",
+                "text": "inside and out",
+                "slot": "zone",
+                "value": "inout"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "松香",
+                "slot": "material",
+                "value": "pitch"
+              },
+              {
+                "id": "1",
+                "text": "里外",
+                "slot": "zone",
+                "value": "inout"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "松香",
+                "slot": "material",
+                "value": "pitch"
+              },
+              {
+                "id": "1",
+                "text": "裏外",
+                "slot": "zone",
+                "value": "inout"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "смолою",
+                "slot": "material",
+                "value": "pitch"
+              },
+              {
+                "id": "1",
+                "text": "внутри и снаружи",
+                "slot": "zone",
+                "value": "inout"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "pitch",
+              "inout"
+            ]
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "pitch"
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "title": {
+        "en": "Door, roof and the cubit",
+        "zh": "门、顶与一肘",
+        "ru": "Дверь, кровля и локоть"
+      },
+      "learn": {
+        "en": "Genesis 6:16 names a door in the side and a measure of one cubit at the top. This card speaks of a roof, with the walls finished a cubit from the top; the verse can also be read as an opening for light, a cubit high. Where the door stood along the side is not recorded.",
+        "zh": "创世记6:16提到开在旁边的门，以及上边一肘的尺寸。本卡的经文说留透光处，高一肘；这一句也可理解为造顶，墙在离顶一肘处完成。门开在旁边的哪个位置，经文没有记载。",
+        "ru": "Бытие 6:16 говорит о двери сбоку и о мере в один локоть наверху. В карточке — отверстие, сведённое в локоть вверху; это место можно понять и как кровлю со стенами, доведёнными до локтя от верха. Где именно на боку была дверь, не записано."
+      },
+      "quests": [
+        {
+          "id": "a3.1",
+          "mech": "place",
+          "part": "door",
+          "title": {
+            "en": "Set the door in the side",
+            "zh": "把门开在旁边",
+            "ru": "Сделайте дверь сбоку"
+          },
+          "prompt": {
+            "en": "Tap where the door goes, then slide it along a long side to the place you choose.",
+            "zh": "点出门开在哪里，再把它沿长边推到你选的位置。",
+            "ru": "Коснитесь в стихе, где должна быть дверь, и передвиньте её вдоль длинного борта, куда хотите."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                16,
+                16
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "a door in the side",
+                "slot": "zone",
+                "value": "side"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "旁边",
+                "slot": "zone",
+                "value": "side"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "旁邊",
+                "slot": "zone",
+                "value": "side"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "с боку его",
+                "slot": "zone",
+                "value": "side"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "side"
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say where along the side the door was, on which deck, or how big.",
+              "zh": "你的选择：经文没有说门在旁边的哪个位置、在哪一层、有多大。",
+              "ru": "Ваш выбор — в тексте не сказано, где на боку была дверь, на каком ярусе и какого размера."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              25
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a3.2",
+          "mech": "measure",
+          "part": "opening",
+          "title": {
+            "en": "Roof it, and the cubit at the top",
+            "zh": "盖顶，留出一肘",
+            "ru": "Кровля и локоть наверху"
+          },
+          "prompt": {
+            "en": "Tap the cubit in the verse; the roof goes on and the top is finished to it.",
+            "zh": "点出经文中的一肘，盖上顶，上边照这一肘完成。",
+            "ru": "Коснитесь в стихе локтя — кровля ляжет, и верх будет сделан по этой мере."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                16,
+                16
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "a roof",
+                "slot": "kind",
+                "value": "roof"
+              },
+              {
+                "id": "1",
+                "text": "a cubit",
+                "slot": "height",
+                "value": 1
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "透光处",
+                "slot": "kind",
+                "value": "roof"
+              },
+              {
+                "id": "1",
+                "text": "一肘",
+                "slot": "height",
+                "value": 1
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "透光處",
+                "slot": "kind",
+                "value": "roof"
+              },
+              {
+                "id": "1",
+                "text": "一肘",
+                "slot": "height",
+                "value": 1
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "отверстие",
+                "slot": "kind",
+                "value": "roof"
+              },
+              {
+                "id": "1",
+                "text": "в локоть",
+                "slot": "height",
+                "value": 1
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "height": 1
+            }
+          },
+          "interp": [
+            {
+              "en": "The text does not describe the roof's form or the opening's shape; the game shows a flat roof with a one-cubit band under it, as the walk does.",
+              "zh": "经文没有描述顶的样式和透光处的形状；游戏照 3D 场景，造平顶，顶下留一肘高的一圈。",
+              "ru": "Текст не описывает ни формы кровли, ни вида отверстия; игра, как и 3D-сцена, показывает плоскую кровлю и полосу в локоть под ней."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "daylight"
+        }
+      ]
+    },
+    {
+      "id": "a4",
+      "title": {
+        "en": "Food and every living thing",
+        "zh": "食物与活物",
+        "ru": "Пища и всё живое"
+      },
+      "learn": {
+        "en": "Noah is to store every kind of food and bring in two of every kind, male and female (Genesis 6:19, 21). In Genesis 7:2–3 Yahweh adds the clean animals and the birds by sevens. The text names no kinds except, later, the raven and the dove; the animals you see are examples.",
+        "zh": "挪亚要积蓄各样食物，把各样活物每样两个、一公一母带进方舟（创6:19、21）。在创世记7:2–3，雅伟又吩咐，洁净的畜类和空中的飞鸟要带七公七母。除了后来提到的乌鸦和鸽子，经文没有说出任何种类；你看到的动物都是示例。",
+        "ru": "Ной должен собрать всякую пищу и ввести в ковчег по паре от всякой плоти, мужеского пола и женского (Быт 6:19, 21). В Бытии 7:2–3 Яхве добавляет: чистых животных и птиц — по семи. Кроме ворона и голубя, о которых сказано позже, текст не называет видов; животные в игре — примеры."
+      },
+      "quests": [
+        {
+          "id": "a4.1",
+          "mech": "gather",
+          "part": "loads",
+          "title": {
+            "en": "Store every kind of food",
+            "zh": "积蓄各样食物",
+            "ru": "Соберите всякую пищу"
+          },
+          "prompt": {
+            "en": "Tap what Noah is to store, then carry the loads into the rooms you chose.",
+            "zh": "点出挪亚要积蓄的东西，再把它们搬进你选的隔间。",
+            "ru": "Коснитесь того, что Ной должен собрать, и отнесите это в выбранные отделения."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                21,
+                21
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "every kind of food",
+                "slot": "kind",
+                "value": "food"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "各样食物",
+                "slot": "kind",
+                "value": "food"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "各樣食物",
+                "slot": "kind",
+                "value": "food"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "всякой пищи",
+                "slot": "kind",
+                "value": "food"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "food"
+            ]
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say which foods, how much, or where they were kept.",
+              "zh": "你的选择：经文没有说是哪些食物、有多少、放在哪里。",
+              "ru": "Ваш выбор — в тексте не сказано, какая пища, сколько её и где она лежала."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a4.2",
+          "mech": "gather",
+          "part": "pairs",
+          "title": {
+            "en": "Two of every kind, male and female",
+            "zh": "每样两个，一公一母",
+            "ru": "По паре, мужеского пола и женского"
+          },
+          "prompt": {
+            "en": "Tap how many of each kind come, then match each pair and lead it up the ramp.",
+            "zh": "点出每样带几个，再把一对一对配好，领上斜板。",
+            "ru": "Коснитесь, по сколько от каждого рода, составьте пары и проведите их по сходням."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 6,
+              "v": [
+                19,
+                19
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 7,
+              "v": [
+                3,
+                3
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "two of every living creature",
+                "slot": "count",
+                "value": 2
+              },
+              {
+                "id": "1",
+                "text": "male and female",
+                "slot": "kind",
+                "value": "pair"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "每样两个",
+                "slot": "count",
+                "value": 2
+              },
+              {
+                "id": "1",
+                "text": "一公一母",
+                "slot": "kind",
+                "value": "pair"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "每樣兩個",
+                "slot": "count",
+                "value": 2
+              },
+              {
+                "id": "1",
+                "text": "一公一母",
+                "slot": "kind",
+                "value": "pair"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "по паре",
+                "slot": "count",
+                "value": 2
+              },
+              {
+                "id": "1",
+                "text": "мужеского пола и женского",
+                "slot": "kind",
+                "value": "pair"
+              }
+            ]
+          },
+          "expect": {
+            "count": 2,
+            "set": [
+              "pair"
+            ]
+          },
+          "interp": [
+            {
+              "en": "Example — the text names no kinds. The animals shown are ours; only the raven and the dove are named, later (8:7–8).",
+              "zh": "示例：经文没有说出种类。你看到的动物是我们选的；只有乌鸦和鸽子在后面提到（8:7–8）。",
+              "ru": "Пример — виды в тексте не названы. Животные выбраны нами; позже названы только ворон и голубь (8:7–8)."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              20
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a4.3",
+          "mech": "count",
+          "part": "pairs",
+          "title": {
+            "en": "The clean animals, by sevens",
+            "zh": "洁净的畜类，七公七母",
+            "ru": "Чистый скот — по семи"
+          },
+          "prompt": {
+            "en": "Tap how many of the clean animals come; the pairs fill in one by one.",
+            "zh": "点出洁净的畜类要带多少，一对一对地进来。",
+            "ru": "Коснитесь, сколько чистого скота нужно взять; пары войдут одна за другой."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 7,
+              "v": [
+                2,
+                2
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "seven pairs",
+                "slot": "count",
+                "value": 7
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "七公七母",
+                "slot": "count",
+                "value": 7
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "七公七母",
+                "slot": "count",
+                "value": 7
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "по семи",
+                "slot": "count",
+                "value": 7
+              }
+            ]
+          },
+          "expect": {
+            "count": 7
+          },
+          "interp": [
+            {
+              "en": "The text can be read as seven or as seven pairs; the game shows seven pairs. Kinds are examples.",
+              "zh": "原文可理解为七只或七对；本卡写七公七母，游戏也显示七对。种类是示例。",
+              "ru": "В карточке «по семи» — можно понять как семь или семь пар; игра показывает семь пар. Виды — примеры."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              20
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "parade"
+        }
+      ]
+    },
+    {
+      "id": "a5",
+      "title": {
+        "en": "Into the ark",
+        "zh": "进入方舟",
+        "ru": "Вход в ковчег"
+      },
+      "learn": {
+        "en": "On that very day Noah, his wife, his three sons Shem, Ham and Japheth, and their three wives went into the ark: eight people (Genesis 7:13). Then, the text says, Yahweh shut him in (7:16). The game shows no hand and makes no sound; it shows only the door, already shut.",
+        "zh": "正当那日，挪亚和妻子、三个儿子闪、含、雅弗，以及三个儿妇都进入方舟，共八个人（创7:13）。经文说，雅伟就把他关在方舟里头（7:16）。游戏不画手，也不发声，只显示已经关上的门。",
+        "ru": "В тот самый день Ной, его жена, три сына — Сим, Хам и Иафет — и три жены его сыновей вошли в ковчег: восемь человек (Быт 7:13). Затем, говорит текст, Яхве затворил за ним ковчег (7:16). Игра не показывает руки и не издаёт звука — только уже закрытую дверь."
+      },
+      "quests": [
+        {
+          "id": "a5.1",
+          "mech": "gather",
+          "part": "family",
+          "title": {
+            "en": "Noah's household goes in",
+            "zh": "挪亚全家进入方舟",
+            "ru": "Ной и его дом входят"
+          },
+          "prompt": {
+            "en": "Tap each person the verse names; each one walks up and goes in.",
+            "zh": "点出经文所提的每一个人，他们一个一个走进去。",
+            "ru": "Коснитесь каждого, кого называет стих; все войдут один за другим."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 7,
+              "v": [
+                13,
+                13
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "Noah",
+                "slot": "who",
+                "value": "noah"
+              },
+              {
+                "id": "1",
+                "text": "Shem, Ham, and Japheth",
+                "slot": "who",
+                "value": "sons"
+              },
+              {
+                "id": "2",
+                "text": "his wife",
+                "slot": "who",
+                "value": "wife"
+              },
+              {
+                "id": "3",
+                "text": "the three wives of his sons",
+                "slot": "who",
+                "value": "sonswives"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "挪亚",
+                "slot": "who",
+                "value": "noah",
+                "occurrence": 0
+              },
+              {
+                "id": "1",
+                "text": "闪、含、雅弗",
+                "slot": "who",
+                "value": "sons"
+              },
+              {
+                "id": "2",
+                "text": "挪亚的妻子",
+                "slot": "who",
+                "value": "wife"
+              },
+              {
+                "id": "3",
+                "text": "三个儿妇",
+                "slot": "who",
+                "value": "sonswives"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "挪亞",
+                "slot": "who",
+                "value": "noah",
+                "occurrence": 0
+              },
+              {
+                "id": "1",
+                "text": "閃、含、雅弗",
+                "slot": "who",
+                "value": "sons"
+              },
+              {
+                "id": "2",
+                "text": "挪亞的妻子",
+                "slot": "who",
+                "value": "wife"
+              },
+              {
+                "id": "3",
+                "text": "三個兒婦",
+                "slot": "who",
+                "value": "sonswives"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "Ной",
+                "slot": "who",
+                "value": "noah"
+              },
+              {
+                "id": "1",
+                "text": "Сим, Хам и Иафет",
+                "slot": "who",
+                "value": "sons"
+              },
+              {
+                "id": "2",
+                "text": "жена Ноева",
+                "slot": "who",
+                "value": "wife"
+              },
+              {
+                "id": "3",
+                "text": "три жены сынов его",
+                "slot": "who",
+                "value": "sonswives"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "noah",
+              "sons",
+              "wife",
+              "sonswives"
+            ]
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              20
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a5.2",
+          "mech": "watch",
+          "part": "door",
+          "title": {
+            "en": "The door is shut",
+            "zh": "门关上了",
+            "ru": "Дверь затворена"
+          },
+          "prompt": {
+            "en": "Read the verse.",
+            "zh": "读这节经文。",
+            "ru": "Прочтите стих."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 7,
+              "v": [
+                16,
+                16
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [],
+            "cuvs-yhwh": [],
+            "cuvs-yhwh-tr": [],
+            "rst-yhwh": []
+          },
+          "expect": {},
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              25
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          },
+          "watch": {
+            "ms": 3000,
+            "stills": 1
+          },
+          "moment": "hush"
+        }
+      ]
+    },
+    {
+      "id": "a6",
+      "title": {
+        "en": "The waters and the bow",
+        "zh": "洪水与虹",
+        "ru": "Воды и радуга"
+      },
+      "learn": {
+        "en": "The waters lifted the ark, and in the seventh month it came to rest on the mountains of Ararat (Genesis 7:17; 8:4). Noah sent out a raven and then a dove; the dove came back with a fresh olive leaf (8:7–11). When they came out, Noah built an altar to Yahweh (8:20), and God set his bow in the clouds as the sign of his covenant with the earth (9:13).",
+        "zh": "水把方舟漂起，七月方舟停在亚拉腊山上（创7:17；8:4）。挪亚放出乌鸦，又放出鸽子；鸽子叼回一片新拧下来的橄榄叶子（8:7–11）。出了方舟，挪亚为雅伟筑了一座坛（8:20）。神把他的虹放在云彩中，作他与地立约的记号（9:13）。",
+        "ru": "Вода подняла ковчег, и в седьмом месяце он остановился на горах Араратских (Быт 7:17; 8:4). Ной выпустил ворона, потом голубя; голубь вернулся со свежим масличным листом (8:7–11). Выйдя, Ной устроил жертвенник Яхве (8:20), и Бог положил Свою радугу в облаке как знамение завета с землёй (9:13)."
+      },
+      "quests": [
+        {
+          "id": "a6.1",
+          "mech": "watch",
+          "part": "hull",
+          "title": {
+            "en": "The waters lift the ark; it comes to rest",
+            "zh": "水把方舟漂起，方舟停住",
+            "ru": "Вода поднимает ковчег; он останавливается"
+          },
+          "prompt": {
+            "en": "Watch. Skip if you like.",
+            "zh": "观看。也可以跳过。",
+            "ru": "Смотрите. Можно пропустить."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 7,
+              "v": [
+                17,
+                17
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                4,
+                4
+              ],
+              "role": "next"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [],
+            "cuvs-yhwh": [],
+            "cuvs-yhwh-tr": [],
+            "rst-yhwh": []
+          },
+          "expect": {},
+          "interp": [
+            {
+              "en": "The text names the mountains of Ararat and does not describe them; the peaks shown are ours.",
+              "zh": "经文提到亚拉腊山，没有描述山的样子；画出的山是我们定的。",
+              "ru": "Текст называет горы Араратские, но не описывает их; вершины нарисованы нами."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "watch": {
+            "ms": 9000,
+            "stills": 4
+          }
+        },
+        {
+          "id": "a6.2",
+          "mech": "choose",
+          "part": "leaf",
+          "title": {
+            "en": "Send out the dove",
+            "zh": "放出鸽子",
+            "ru": "Выпустите голубя"
+          },
+          "prompt": {
+            "en": "Tap what the dove brings back.",
+            "zh": "点出鸽子叼回来的东西。",
+            "ru": "Коснитесь того, что принёс голубь."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                11,
+                11
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                7,
+                7
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                8,
+                8
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "olive leaf",
+                "slot": "kind",
+                "value": "leaf"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "橄榄叶子",
+                "slot": "kind",
+                "value": "leaf"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "橄欖葉子",
+                "slot": "kind",
+                "value": "leaf"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "масличный лист",
+                "slot": "kind",
+                "value": "leaf"
+              }
+            ]
+          },
+          "expect": {
+            "pick": "leaf"
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a6.3",
+          "mech": "place",
+          "part": "altar",
+          "title": {
+            "en": "Come out; an altar to Yahweh",
+            "zh": "出方舟，为雅伟筑坛",
+            "ru": "Выход; жертвенник Яхве"
+          },
+          "prompt": {
+            "en": "Everyone comes out. Tap the altar in the verse and set it on the ground where you choose.",
+            "zh": "众人都出来了。点出经文中的坛，把它安在你选的地方。",
+            "ru": "Все выходят. Коснитесь в стихе жертвенника и поставьте его, где хотите."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                18,
+                18
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                20,
+                20
+              ],
+              "role": "next"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "an altar",
+                "slot": "kind",
+                "value": "altar",
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "一座坛",
+                "slot": "kind",
+                "value": "altar",
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "一座壇",
+                "slot": "kind",
+                "value": "altar",
+                "ref": 1
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "жертвенник",
+                "slot": "kind",
+                "value": "altar",
+                "occurrence": 0,
+                "ref": 1
+              }
+            ]
+          },
+          "expect": {
+            "zone": "ground"
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say where the altar stood or what it looked like.",
+              "zh": "你的选择：经文没有说坛筑在哪里、是什么样子。",
+              "ru": "Ваш выбор — в тексте не сказано, где стоял жертвенник и каким он был."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              45
+            ],
+            "zoom": 2,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "a6.4",
+          "mech": "watch",
+          "part": "hull",
+          "title": {
+            "en": "The bow in the cloud",
+            "zh": "云彩中的虹",
+            "ru": "Радуга в облаке"
+          },
+          "prompt": {
+            "en": "Read the verse.",
+            "zh": "读这节经文。",
+            "ru": "Прочтите стих."
+          },
+          "refs": [
+            {
+              "b": 1,
+              "c": 9,
+              "v": [
+                13,
+                13
+              ],
+              "role": "card"
+            },
+            {
+              "b": 1,
+              "c": 8,
+              "v": [
+                22,
+                22
+              ],
+              "role": "next"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [],
+            "cuvs-yhwh": [],
+            "cuvs-yhwh-tr": [],
+            "rst-yhwh": []
+          },
+          "expect": {},
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 1,
+            "yaw": 0.7853981633974483
+          },
+          "watch": {
+            "ms": 6000,
+            "stills": 1
+          },
+          "moment": "bow"
+        }
+      ]
+    }
+  ]
+}

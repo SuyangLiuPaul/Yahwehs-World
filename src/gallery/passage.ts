@@ -4,7 +4,7 @@
 // (split text files, one hand-written edition table, its own copy format). Now the reader module does all of it,
 // from the same data and the same Session as the Bible page:
 //
-//   editions   bsb-yhwh, kjv, web-yhwh, asv-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst: one sheet, grouped by language
+//   editions   bsb-yhwh, web-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst: one sheet, grouped by language
 //   对照       vertical parallel (up to three editions, the reader's 对照 control), verse by verse
 //   headings   小标题 in the heading set of the edition (cuv, cuv-tr, english-classic, ru), from Words' data
 //   copy       the verses with their citation, the edition's credit line, and a link to this picture (/p/<id>)

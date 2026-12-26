@@ -42,13 +42,22 @@ export async function shareWith(nav: ShareWeb, p: { title: string; text?: string
   if (nav.clipboard) { await nav.clipboard.writeText(p.url ?? p.text ?? ''); return 'copied'; }
   throw new Error('share-unavailable: sharing and clipboard are unsupported');
 }
-export async function downloadBytes(fetcher: typeof fetch, url: string, progress?: (p: DownloadProgress) => void, signal?: AbortSignal): Promise<{ data: Uint8Array<ArrayBuffer>; headers: Headers }> {
+export async function downloadBytes(fetcher: typeof fetch, url: string, progress?: (p: DownloadProgress) => void, signal?: AbortSignal, limit = 60 * 1024 * 1024): Promise<{ data: Uint8Array<ArrayBuffer>; headers: Headers }> {
   abortCheck(signal);
   let response: Response;
-  try { response = await fetcher(url, { signal }); }
+  try { response = await fetcher(url, { signal, redirect: 'error' }); }
   catch (error) { abortCheck(signal); throw error; }
   if (!response.ok) throw new Error(`Download failed: HTTP ${response.status}`);
+  const data = await readBounded(response, limit, progress, signal);
+  return { data, headers: response.headers };
+}
+
+export async function readBounded(response: Response, limit: number, progress?: (p: DownloadProgress) => void, signal?: AbortSignal) {
   const header = response.headers.get('content-length');
+  if (!Number.isSafeInteger(limit) || limit < 0 || Number(header) > limit) {
+    void response.body?.cancel().catch(() => {});
+    throw Error('Download exceeds byte limit');
+  }
   const total = header !== null && Number.isFinite(Number(header)) && Number(header) >= 0 ? Number(header) : null;
   const chunks: Uint8Array[] = [];
   let loaded = 0;
@@ -62,6 +71,8 @@ export async function downloadBytes(fetcher: typeof fetch, url: string, progress
         const next = await reader.read();
         abortCheck(signal);
         if (next.done) break;
+        if (next.value.byteLength > limit - loaded) throw Error('Download exceeds byte limit');
+        if (!next.value.byteLength) continue;
         chunks.push(next.value); loaded += next.value.byteLength;
         progress?.({ loaded, total });
       }
@@ -71,9 +82,9 @@ export async function downloadBytes(fetcher: typeof fetch, url: string, progress
     let offset = 0;
     for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
     if (!loaded) progress?.({ loaded, total });
-    return { data, headers: response.headers };
+    return data;
   } catch (error) { abortCheck(signal); throw error; }
-  finally { signal?.removeEventListener('abort', cancel); if (reader) { await reader.cancel().catch(() => {}); reader.releaseLock(); } }
+  finally { signal?.removeEventListener('abort', cancel); if (reader) { void reader.cancel().catch(() => {}); reader.releaseLock(); } }
 }
 
 export function createWebPlatform(deps: WebDeps = {}): Platform {
@@ -102,10 +113,11 @@ export function createWebPlatform(deps: WebDeps = {}): Platform {
       async remove(k) { try { backing()?.removeItem(k); } catch { /* Blocked/private storage is optional. */ } },
     },
     files: {
-      async download(url, dest, progress, signal) {
+      async download(url, dest, progress, signal, integrity) {
         const request = key(dest);
         const c = await cache();
-        const { data, headers } = await downloadBytes(fetcher, url, progress, signal);
+        const { data, headers } = await downloadBytes(fetcher, url, progress, signal, integrity?.limit);
+        await integrity?.verify(data.buffer);
         abortCheck(signal);
         const storedHeaders = new Headers(headers);
         storedHeaders.delete('content-encoding'); storedHeaders.delete('content-length');

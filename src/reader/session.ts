@@ -6,6 +6,7 @@ import { loadPrefs, savePrefs, SIZE_STEPS } from './prefs.ts';
 import { DataStore } from './store.ts';
 import type { StringKey, StringOverrides } from './strings.ts';
 import { t } from './strings.ts';
+import type { ScenePlate } from './plates.ts';
 import type { EditionInfo, Mode, Prefs, Ref, ThemePref, UiLang } from './types.ts';
 import { UI_LANG_INFO } from './types.ts';
 import type { RouteState } from './route.ts';
@@ -32,11 +33,22 @@ export interface ReaderOptions {
   session?: Session;
   /** The element that scrolls (default: the document). */
   scroller?: HTMLElement | null;
+  /**
+   * The painted scenes of a book, for the plates that stand in the text at the verse each event begins.
+   * Synchronous on purpose: the host has the gallery index in memory and the reader must not wait on it. Return
+   * an empty list while it is still loading and call `refresh()` once it is in.
+   */
+  platesFor?: (book: number) => readonly ScenePlate[];
   /** Called after the chapter changes. */
   onNavigate?: (ref: Ref) => void;
   /** Called when the reader wants to open a chapter itself (passage: "read the whole chapter"). */
   onOpenChapter?: (ref: Ref) => void;
   onCopy?: (info: { text: string; count: number; cut: boolean; outcome: 'ok' | 'fallback' | 'failed' }) => void;
+  /**
+   * The platform's own share sheet, when the host has one (a native shell passes `platform.share`). Omitted on the
+   * web, where the reader uses `navigator.share` and falls back to the clipboard — see `shareOrCopy` in copy.ts.
+   */
+  share?: (p: { title: string; text: string; url?: string }) => Promise<'shared' | 'copied' | 'cancelled' | 'failed'>;
 }
 
 export type ChangeKind = 'locale' | 'edition' | 'mode' | 'parallel' | 'size' | 'theme';
@@ -96,14 +108,27 @@ export class Session {
   onChange(fn: (k: ChangeKind) => void): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   onToast(fn: (msg: string, kind: 'ok' | 'warn') => void): () => void { this.toasts.add(fn); return () => this.toasts.delete(fn); }
   toast(msg: string, kind: 'ok' | 'warn' = 'ok'): void { for (const f of this.toasts) f(msg, kind); }
-  private emit(k: ChangeKind, save = true): void { if (save) savePrefs(this.storage, this.prefs); for (const f of [...this.listeners]) f(k); }
+  private emit(k: ChangeKind): void {
+    // Merge only the reader's explicit change. Other live values may belong to a shared link.
+    if (k !== 'locale') {
+      const saved = loadPrefs(this.storage);
+      if (k === 'edition' || k === 'parallel') {
+        saved.edition[this.ui] = this.prefs.edition[this.ui];
+        if (k === 'parallel' || this.mode() === 'parallel') saved.parallel = this.prefs.parallel;
+      } else if (k === 'mode') saved.mode = this.prefs.mode;
+      else if (k === 'size') saved.size = this.prefs.size;
+      else saved.theme = this.prefs.theme;
+      savePrefs(this.storage, saved);
+    }
+    for (const f of [...this.listeners]) f(k);
+  }
 
   setLocale(l: UiLang, persist = false): void {
     if (l === this.ui) return;
     this.ui = l;
     if (persist) { try { this.storage?.setItem(LOCALE_KEY, l); } catch { /* blocked */ } }
     // the edition follows the language only when the reader has not chosen one for it (single() does exactly that)
-    this.emit('locale', false);
+    this.emit('locale');
   }
 
   setEdition(id: string): void {
@@ -141,10 +166,10 @@ export class Session {
   remember(book: number, chapter: number): void {
     const key = `${book}:${chapter}`;
     this.prefs.recent = [key, ...this.prefs.recent.filter((x) => x !== key)].slice(0, 5);
-    savePrefs(this.storage, this.prefs);
+    savePrefs(this.storage, { ...loadPrefs(this.storage), recent: this.prefs.recent });
   }
 
-  /** A shared link's #lang / #ed / #par / #m: applied for this visit, saved only once the reader changes something. */
+  /** A shared link's #lang / #ed / #par / #m: applied for this visit, never persisted by history or unrelated changes. */
   applyLink(s: RouteState): void {
     if (s.lang) { this.ui = s.lang; }
     if (s.ed) this.prefs.edition[this.ui] = s.ed;

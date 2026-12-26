@@ -10,12 +10,9 @@ export function getPlatform(): Promise<Platform> {
     const pending = (async () => {
       const { isTauri } = await import('@tauri-apps/api/core');
       if (isTauri()) {
-        const [{ createTauriPlatform }, { channelOf }, http] = await Promise.all([import('./tauri.ts'), import('../config/site.ts'), import('@tauri-apps/plugin-http')]);
+        const [{ createTauriPlatform }, { channelOf }] = await Promise.all([import('./tauri.ts'), import('../config/site.ts')]);
         const channel = channelOf(import.meta.env);
         return createTauriPlatform({
-          // Downloads go through the HTTP plugin: made from Rust, so the site needs no CORS header for the app's origin.
-          // (capabilities/default.json limits it to SITE_HOST and the releases API.)
-          fetch: http.fetch as typeof fetch,
           channel: channel === 'store' ? 'store' : 'direct',
           isTablet: Math.min(screen.width, screen.height) >= 600,
         });

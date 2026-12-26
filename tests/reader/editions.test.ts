@@ -11,7 +11,7 @@ import { sanitizeForCopy } from '../../src/reader/text.ts';
 
 const lock = JSON.parse(readFileSync(join(ROOT, 'src/reader/sources.lock.json'), 'utf8')) as { wordsCommit: string; files: Record<string, { sha256: string; bytes: number }> };
 
-test('exactly the eight editions the owner allowed (English, Chinese in both scripts, Russian), in this order', () => {
+test('exactly the six editions the owner allowed (English, Chinese in both scripts, Russian), in this order', () => {
   assert.deepEqual(CATALOGUE.editions.map((e) => e.id), [...EDITION_IDS]);
   assert.deepEqual(CATALOGUE.defaults, { en: 'bsb-yhwh', 'zh-Hans': 'cuvs-yhwh', 'zh-Hant': 'cuvs-yhwh-tr', ru: 'rst-yhwh' });
 });
@@ -57,14 +57,14 @@ test('all six number the verses the same way: 31,102 in the union, the omissions
     for (const x of s) union.add(x);
   }
   assert.equal(union.size, 31102);
-  // KJV and the 和合本 print all of them; the critical-text editions leave out a handful (Matthew 17:21 and its kind)
-  assert.equal(per.get('kjv')!.size, 31102);
+  // The 和合本 and the Synodal print all of them; the critical-text editions leave out a handful (Matthew 17:21
+  // and its kind). The KJV used to be the witness that every id is numbered somewhere; since it was cut
+  // (2026-11-20) the 和合本雅伟版 is, which is also the shape reference scripts/reader-editions.mjs now uses.
   assert.equal(per.get('cuvs-yhwh')!.size, 31102);
   assert.equal(per.get('cuvs-yhwh-tr')!.size, 31102);
   assert.equal(per.get('rst-yhwh')!.size, 31102, 'Words numbers the Synodal like the others');
   assert.equal(per.get('rst')!.size, 31102);
   assert.equal(31102 - per.get('bsb-yhwh')!.size, 16);
-  assert.equal(31102 - per.get('asv-yhwh')!.size, 16);
   assert.equal(31102 - per.get('web-yhwh')!.size, 4);
   assert.ok(!per.get('bsb-yhwh')!.has(40017021), 'Matthew 17:21 is not in the BSB');
 });
@@ -144,6 +144,6 @@ test('the divine name is spelled for each script: 雅伟 in Simplified credits, 
 
 test('sizes: the data a passage needs is one book of one edition', () => {
   const kb = (rel: string) => readFileSync(join(DATA, rel)).length / 1024;
-  assert.ok(kb('text/kjv/19.json') < 400, 'Psalms in KJV');
+  assert.ok(kb('text/rst/19.json') < 400, 'Psalms in the Synodal, the largest book of the largest edition');
   assert.ok(kb('text/cuvs-yhwh/1.json') < 250);
 });

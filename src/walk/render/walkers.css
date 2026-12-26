@@ -1,0 +1,28 @@
+.walker-bubbles {
+  position: fixed;
+  inset: max(72px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(132px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 35;
+}
+.walker-bubble {
+  position: absolute;
+  box-sizing: border-box;
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  touch-action: pan-y;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #cdb68a80;
+  border-radius: 16px;
+  color: #f6eddf;
+  background: #17202bf5;
+  box-shadow: 0 6px 24px #0006;
+  font: 400 16px/1.55 var(--font-body, sans-serif);
+}
+.walker-bubble p { margin: 0; white-space: pre-wrap; }
+.walker-bubble cite { display: block; margin-top: 8px; color: #dec79e; font-size: 13px; font-style: normal; }
+.walker-announcement { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.walk-capture .walker-bubbles, html.walk-capture .walker-announcement { display: none; }

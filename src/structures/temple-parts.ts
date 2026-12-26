@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // The bronze and gold work of Solomon's temple — 1 Kings 7 and 2 Chronicles
 // 3–4 — built once here and used by both the walk (/temple.html) and the
@@ -13,9 +14,9 @@ import * as THREE from 'three';
 
 type Mat = THREE.Material;
 const V2 = (r: number, y: number) => new THREE.Vector2(r, y);
-const lathe = (pts: [number, number][], mat: Mat, seg = 40) => {
+const lathe = (pts: [number, number][], mat: Mat, seg = 40, analyticNormals = false) => {
   const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => V2(r, y)), seg), mat);
-  m.geometry.computeVertexNormals();
+  if (!analyticNormals) m.geometry.computeVertexNormals();
   return m;
 };
 
@@ -29,7 +30,47 @@ const lathe = (pts: [number, number][], mat: Mat, seg = 40) => {
 // 7:41 "如球的顶" — the capitals are bowl-shaped
 // 2 Chr 3:16 counts 100 pomegranates; the card carries both, the walk draws
 // the Kings figure, and `pomegranates` says what was drawn.
-export interface PillarSpec { cubit: number; height: number; girth: number; capital: number; pomegranates: number }
+export interface PillarSpec { cubit: number; height: number; girth: number; capital: number; pomegranates: number;
+  /** 'cast' (default): the lily alone. 'both': also the twelve flat blades it replaced on 2026-12-22, marked retired, because the walk's baked light was laid out
+   *  over them (src/walk/craft.ts, dropRetired). 'blades': those alone, which the pixel games turn into blocks. */
+  lily?: 'cast' | 'both' | 'blades' }
+
+/** Lily-work, four cubits across (1 Kgs 7:19, 22): an open flower cast in bronze. Two whorls of eight petals rise from the cup, swell, and roll outward and
+ *  down at the lip; each petal is a curved sheet with a midrib and a point, thick enough to have an edge. `r0` is the cup's radius, `R` the flower's. */
+export function lilyGeometry(C: number, r0: number, R: number, H: number): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [], NU = 18, NV = 8, N = 8, p = new THREE.Vector3();
+  // the petal's midline, radius and height, from its foot to its rolled tip
+  const line = new THREE.CatmullRomCurve3([[r0, 0], [r0 * 1.1, H * .22], [r0 * 1.04 + (R - r0) * .2, H * .55], [r0 + (R - r0) * .62, H * .87], [R * .97, H], [R * 1.04, H * .93], [R * 1.03, H * .80]]
+    .map(([x, y]) => new THREE.Vector3(x!, y!, 0)), false, 'centripetal');
+  for (const inner of [true, false]) for (let k = 0; k < N; k++) {
+    const mid = (k + (inner ? .5 : 0)) / N * Math.PI * 2, t = C * .055, pos: number[] = [], uv: number[] = [], ix: number[] = [];
+    for (const side of [1, -1]) for (let i = 0; i <= NU; i++) {
+      const u = i / NU, m = line.getPoint(u), q = line.getTangent(u), wide = Math.PI / N * (inner ? 1.02 : .97) * (u < .55 ? .86 + .14 * Math.sin(u / .55 * Math.PI / 2) : Math.sqrt(Math.max(0, 1 - ((u - .55) / .455) ** 2.6)));
+      for (let j = 0; j <= NV; j++) {
+        const v = j / NV * 2 - 1, a = mid + v * wide, edge = 1 - Math.abs(v) ** 4;
+        // hollowed across its width, ridged down the middle, and thinning to the edge
+        const off = (inner ? -C * .07 : 0) - C * .10 * v * v * Math.sin(Math.min(1, u * 1.4) * Math.PI) + C * .045 * Math.exp(-((v / .13) ** 2)) * (1 - u * .7) + side * t * (.35 + .65 * edge) * (1 - .55 * u);
+        const rad = m.x + q.y * off, y = m.y - q.x * off;
+        pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad); uv.push(j / NV, u);
+      }
+    }
+    const W = NV + 1, M = (NU + 1) * W, at = (s: number, i: number, j: number) => s * M + i * W + j;
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+      ix.push(at(0, i, j), at(0, i + 1, j), at(0, i + 1, j + 1), at(0, i, j), at(0, i + 1, j + 1), at(0, i, j + 1));
+      ix.push(at(1, i, j), at(1, i + 1, j + 1), at(1, i + 1, j), at(1, i, j), at(1, i, j + 1), at(1, i + 1, j + 1));
+    }
+    const rim: [number, number][] = [...Array.from({ length: NU }, (_, i): [number, number] => [i, 0]), ...Array.from({ length: NV }, (_, j): [number, number] => [NU, j]), ...Array.from({ length: NU }, (_, i): [number, number] => [NU - i, NV]), [0, NV]];
+    for (let e = 0; e + 1 < rim.length; e++) { const [a, b] = rim[e]!, [c, d] = rim[e + 1]!; ix.push(at(0, a, b), at(1, a, b), at(1, c, d), at(0, a, b), at(1, c, d), at(0, c, d)); }
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    // outward: the upper-middle vertex of the outer face must look away from the axis
+    g.computeVertexNormals();
+    const c = at(0, Math.floor(NU * .3), NV / 2), n = g.attributes.normal!; p.set(Math.cos(mid), 0, Math.sin(mid));
+    if (n.getX(c) * p.x + n.getZ(c) * p.z < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2]!, ix[i + 1]!]; g.setIndex(ix); g.computeVertexNormals(); }
+    parts.push(g);
+  }
+  const out = mergeGeometries(parts)!; parts.forEach((g) => g.dispose()); return out;
+}
 
 export function buildPillar(spec: PillarSpec, bronze: Mat): { group: THREE.Group; pomegranates: number } {
   const { cubit: C } = spec;
@@ -111,14 +152,9 @@ export function buildPillar(spec: PillarSpec, bronze: Mat): { group: THREE.Group
       pomegranates++;
     }
   }
-  // Lily-work — 7:19, 7:22: the top flares to four cubits across, drawn as a
-  // ring of twelve petals curving outward.
-  // Four cubits across at the top (7:19): the petals rise from the cup and
-  // lean out to a two-cubit radius. They used to start inside the cup's own
-  // radius and were never seen; now the cup is the narrow part and the
-  // petals are the wide one.
+  // Lily-work — 7:19, 7:22: the top opens to four cubits across.
   const lilyR = 2 * C;
-  const petals = 12;
+  const lily = spec.lily ?? 'cast', petals = lily === 'cast' ? 0 : 12;
   const reach = lilyR * 1.12 - r * 0.95;
   for (let i = 0; i < petals; i++) {
     const a = (i / petals) * Math.PI * 2;
@@ -134,7 +170,13 @@ export function buildPillar(spec: PillarSpec, bronze: Mat): { group: THREE.Group
     // The shape grows along its local +x; rotation.y = −a turns that to the
     // radial direction, so each petal opens outward from the cup.
     petal.rotation.y = -a;
+    if (lily === 'both') petal.userData.retired = true;
     cap.add(petal);
+  }
+  if (lily !== 'blades') {
+    const flower = new THREE.Mesh(lilyGeometry(C, r * .93, lilyR * .97, lilyH), bronze);
+    flower.name = 'lily-work'; flower.position.y = neckH + bowlH; if (lily === 'both') flower.userData.dynamic = true;
+    cap.add(flower);
   }
   // The cup the petals rise from.
   const cup = lathe([[0, 0], [r * 0.95, 0], [r * 0.9, lilyH * 0.45], [r * 1.0, lilyH * 0.8], [0, lilyH * 0.8]], bronze);
@@ -172,7 +214,7 @@ export function buildSea(spec: SeaSpec, bronze: Mat): { group: THREE.Group; oxen
     // 7:26: the brim like a cup's brim, like a lily — it flares.
     [R * 1.07, H * 0.985], [R * 1.1, H],
     [R * 1.04, H * 0.99], [R * 0.96, H * 0.94], [R * 0.93, H * 0.7], [R * 0.86, H * 0.28], [R * 0.6, H * 0.14], [0, H * 0.12],
-  ], bronze, 64);
+  ], bronze, 64, true);
   bowl.position.y = back - C * 0.05;
   g.add(bowl);
   // Two rows of gourds under the brim, ten to the cubit (7:24): 300 a row
@@ -398,40 +440,56 @@ export function buildStandingCherub(cubit: number, gold: Mat): THREE.Group {
       new THREE.Vector3(-H * 0.03, robeH + H * 0.1, s * wingLen * 0.75),
       new THREE.Vector3(-H * 0.02, robeH + H * 0.01, s * wingLen));
     g.add(new THREE.Mesh(new THREE.TubeGeometry(edge, 40, H * 0.016, 8, false), gold));
-    // A membrane behind the feathers so the wing has no daylight through it.
-    const shape = new THREE.Shape();
-    const pts = edge.getPoints(24);
-    shape.moveTo(pts[0]!.z, pts[0]!.y);
-    for (const q of pts) shape.lineTo(q.z, q.y);
-    shape.lineTo(s * wingLen * 0.98, robeH - H * 0.14);
-    shape.quadraticCurveTo(s * wingLen * 0.5, robeH - H * 0.3, s * H * 0.05, robeH - H * 0.16);
-    shape.closePath();
-    // Behind the feathers, so from the front — the side a visitor sees,
-    // 2 Chr 3:13 — the wing reads as feathers and not as a gilded paddle.
-    const membrane = new THREE.Mesh(new THREE.ShapeGeometry(shape, 12), gold);
-    membrane.rotation.y = Math.PI / 2; membrane.position.x = -H * 0.05;
-    g.add(membrane);
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 20; i++) {
-      const t = 0.05 + i * 0.94 / 19;
-      const r0 = edge.getPoint(t);
-      const length = (0.10 + 0.16 * Math.sin(Math.min(1, t * 1.15) * Math.PI)) * H * (row ? 0.55 : 1);
-      const drop = new THREE.Vector3(-H * 0.005 * row, -length, s * length * 0.25);
-      const end = r0.clone().add(drop);
-      const mid = r0.clone().lerp(end, 0.5); mid.x -= H * 0.01;
-      const curve = new THREE.QuadraticBezierCurve3(r0, mid, end);
-      const verts: number[] = [], faces: number[] = [];
-      const width = H * 0.03 * (row ? 0.8 : 1);
-      for (let j = 0; j <= 10; j++) {
-        const f = j / 10, c = curve.getPoint(f);
-        const w = width * Math.sin(Math.PI * f) ** 0.6;
-        verts.push(c.x, c.y, c.z - s * w, c.x, c.y, c.z + s * w);
+    // A closed, cambered carving, rather than a flat ShapeGeometry membrane.
+    // Two skins are joined around their perimeter; the front bows towards +X.
+    const verts: number[] = [], faces: number[] = [];
+    const spans = 40, chords = 12;
+    for (const side of [-1, 1]) for (let u = 0; u <= spans; u++) {
+      const t = u / spans, lead = edge.getPoint(t);
+      const chord = H * (0.07 + 0.18 * Math.sin(Math.PI * t));
+      for (let v = 0; v <= chords; v++) {
+        const f = v / chords;
+        const camber = Math.sin(Math.PI * f) * Math.sin(Math.PI * t) * H * 0.035;
+        verts.push(lead.x - H * 0.045 + camber + side * H * 0.009,
+          lead.y - chord * f, lead.z + s * chord * f * 0.18);
       }
-      for (let j = 0; j < 10; j++) { const a = j * 2; faces.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-      const feather = new THREE.BufferGeometry();
-      feather.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-      feather.setIndex(faces); feather.computeVertexNormals();
+    }
+    const skin = (spans + 1) * (chords + 1);
+    for (let u = 0; u < spans; u++) for (let v = 0; v < chords; v++) {
+      const a = u * (chords + 1) + v, b = a + chords + 1;
+      faces.push(a, b, a + 1, a + 1, b, b + 1);
+      faces.push(skin + a, skin + a + 1, skin + b, skin + a + 1, skin + b + 1, skin + b);
+    }
+    const rim: number[] = [];
+    for (let u = 0; u <= spans; u++) rim.push(u * (chords + 1));
+    for (let v = 1; v <= chords; v++) rim.push(spans * (chords + 1) + v);
+    for (let u = spans - 1; u >= 0; u--) rim.push(u * (chords + 1) + chords);
+    for (let v = chords - 1; v > 0; v--) rim.push(v);
+    for (let i = 0; i < rim.length; i++) {
+      const a = rim[i]!, b = rim[(i + 1) % rim.length]!;
+      faces.push(a, a + skin, b, b, a + skin, b + skin);
+    }
+    const carving = new THREE.BufferGeometry();
+    carving.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    carving.setIndex(s < 0 ? faces.reverse() : faces); carving.computeVertexNormals();
+    const shell = new THREE.Mesh(carving, gold); shell.name = 'Carved gilded wing'; g.add(shell);
+    // Rounded feathers have real thickness and a convex central ridge. Each row
+    // is separated in depth by more than its thickness, so no coplanar fighting.
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 24; i++) {
+      const t = 0.035 + i * 0.93 / 23, lead = edge.getPoint(t);
+      const len = H * (0.065 + 0.18 * Math.sin(Math.PI * t)) * (row ? 0.58 : 1);
+      const feather = new THREE.SphereGeometry(1, 12, 20);
+      const p = feather.attributes.position as THREE.BufferAttribute;
+      for (let j = 0; j < p.count; j++) {
+        const f = (1 - p.getY(j)) * 0.5;
+        const taper = 1 - f * 0.65;
+        p.setXYZ(j, p.getX(j) * H * 0.008 * taper,
+          -f * len, p.getZ(j) * H * 0.018 * taper + s * f * len * 0.18);
+      }
+      feather.computeVertexNormals();
       const fm = new THREE.Mesh(feather, gold);
-      fm.position.x = -H * 0.02 - row * H * 0.012;
+      fm.name = 'Gilded carved feather';
+      fm.position.set(lead.x + H * (0.008 + row * 0.024), lead.y - row * H * 0.015, lead.z);
       g.add(fm);
     }
   }

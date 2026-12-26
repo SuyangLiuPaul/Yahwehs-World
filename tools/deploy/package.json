@@ -1,0 +1,7 @@
+{
+  "name": "world-deploy",
+  "private": true,
+  "dependencies": {
+    "netlify-cli": "25.3.0"
+  }
+}

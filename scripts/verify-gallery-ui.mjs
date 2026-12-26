@@ -2,8 +2,9 @@
 // the loading and failure states, the four languages, the paper theme. 375x812 (touch) and 1440x900.
 //
 //   node scripts/verify-gallery-ui.mjs [--dir dist]
+import { isOpenWalk } from '../src/gallery/walks.ts';
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDist } from './lib/dist-server.mjs';
@@ -16,7 +17,9 @@ const pass = (m) => { ok++; console.log(`ok   ${m}`); };
 const fail = (m) => { bad++; console.error(`FAIL ${m}`); };
 const check = (c, good, badMsg) => (c ? pass(good) : fail(badMsg ?? good));
 
-const { base, close } = await serveDist(DIR);
+const { base, close } = argv.includes('--url')
+  ? { base: argv[argv.indexOf('--url') + 1], close: () => {} }
+  : await serveDist(DIR);
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
 // serviceWorkers: 'block' in every context of this file: with the installable app's worker in control, page.route() no longer sees a
@@ -36,6 +39,99 @@ async function open(vp, lang, { block = [], reduced = false } = {}) {
 }
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
+// The phone hero sits over a picture even on Light/Paper. Test the actual computed colours and
+// scrim at each text box's top edge over WHITE picture pixels (the brightest possible background).
+// --hero-only --url http://localhost:5175 runs this focused scan against Vite without building shells.
+// Optional --css-override FILE replays the same scan with a baseline stylesheet; --screenshots DIR keeps evidence.
+for (const vp of [[375, 812], [768, 1024], [1440, 900]]) {
+  for (const lang of ['en', 'zh-Hans']) {
+    for (const [theme, scheme] of [['auto', 'dark'], ['auto', 'light'], ['dark', 'dark'], ['light', 'light'], ['paper', 'light']]) {
+      const { ctx, page } = await open(vp, lang);
+      await page.emulateMedia({ colorScheme: scheme });
+      await ctx.addInitScript((theme) => localStorage.setItem('yr.prefs.v1', JSON.stringify({ theme })), theme);
+      await page.goto(`${base}/`);
+      await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
+      if (argv.includes('--css-override')) await page.addStyleTag({ content: readFileSync(argv[argv.indexOf('--css-override') + 1], 'utf8') });
+      // White stress plate keeps this check independent of whichever daily picture happens to be selected.
+      await page.addStyleTag({ content: '.hm-plate .gx-plate, .hm-plate .gx-sk.plate { background: white !important; } .hm-plate img { visibility: hidden !important; }' });
+      const nav = await page.evaluate(() => ['.sitenav ol .tab', '.tabbar .tb'].map((sel) => [...document.querySelectorAll(sel)].map((a) => a.getAttribute('href')).join(',')));
+      check(nav.every((n) => n === '/,/bible.html,/scenes.html'), `hero ${vp[0]} ${lang} ${theme}/${scheme}: both bars Home, Bible, Scenes`);
+      const results = await page.evaluate(() => {
+        const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+        const over = (f, b) => f.slice(0, 3).map((v, i) => v * (f[3] ?? 1) + b[i] * (1 - (f[3] ?? 1)));
+        const lum = (c) => c.map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+        const copy = document.querySelector('.hm-copy');
+        const rect = copy.getBoundingClientRect();
+        const gradient = getComputedStyle(copy).backgroundImage;
+        const onPicture = gradient !== 'none';
+        const stops = [...gradient.matchAll(/(rgba?\([^)]*\))\s+([\d.]+)(px|%)/g)].map((m) => ({ c: rgb(m[1]), y: +m[2] * (m[3] === '%' ? rect.height / 100 : 1) }));
+        const selectors = ['#hm-kicker', '#hm-title', '#hm-ref'];
+        if (onPicture) selectors.push('.hm-copy .gx-btn.quiet', '#hm-edition', '#hm-prev', '#hm-next', '#hm-day');
+        return selectors.map((selector) => {
+          const el = document.querySelector(selector), st = getComputedStyle(el);
+          let bg = rgb(getComputedStyle(document.body).backgroundColor);
+          if (onPicture) {
+            // A non-matching gradient is a failure, never a silent exemption.
+            if (stops.length < 2) return { selector, ratio: 0, need: 4.5 };
+            const y = el.getBoundingClientRect().top - rect.top;
+            let right = stops.findIndex((s) => s.y >= y);
+            if (right < 0) right = stops.length - 1;
+            const a = stops[Math.max(0, right - 1)], b = stops[right];
+            const t = a === b ? 0 : Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y)));
+            // CSS gradients interpolate premultiplied colour, including the transparent first stop.
+            const alpha = a.c[3] + (b.c[3] - a.c[3]) * t;
+            const scrim = [...a.c.slice(0, 3).map((v, i) => alpha ? (v * a.c[3] * (1 - t) + b.c[i] * b.c[3] * t) / alpha : 0), alpha];
+            bg = over(scrim, [255, 255, 255]);
+          }
+          const need = parseFloat(st.fontSize) >= 24 ? 3 : 4.5;
+          return { selector, ratio: ratio(over(rgb(st.color), bg), bg), need };
+        });
+      });
+      for (const r of results) check(r.ratio >= r.need, `hero ${vp[0]} ${lang} ${theme}/${scheme} ${r.selector}: ${r.ratio.toFixed(2)}:1 >= ${r.need}:1`);
+      if (argv.includes('--screenshots')) {
+        const dir = argv[argv.indexOf('--screenshots') + 1];
+        mkdirSync(dir, { recursive: true });
+        await page.screenshot({ path: join(dir, `${vp[0]}-${lang}-${theme}-${scheme}.png`) });
+      }
+      await ctx.close();
+    }
+  }
+}
+
+if (!argv.includes('--hero-only')) {
+// ── THE NAME FOLLOWS THE LANGUAGE (owner, 2026-11-04, on TestFlight build 3) ──────────────────────────────────────
+// The bar used to read 雅偉之界 on every page: an English reader met the Chinese name above the word "Home" and a
+// Russian one above "Главная". The rule is Words's rule, and it is checked on every page a reader can reach, in all
+// four readings — including the FAIL that matters most, CJK characters in the wordmark of a page that is not Chinese.
+const WORDMARK = { en: "Yahweh's World", 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: "Yahweh's World" };
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+/** The wordmark as it is actually painted (the lockup carries four readings; only one of them is displayed). */
+const wordmarkOn = (page) => page.evaluate(() => {
+  const el = document.querySelector('.sitenav .brand .wm');
+  if (!el) return null;
+  const shown = [...el.children].filter((i) => getComputedStyle(i).display !== 'none');
+  return { text: (shown.length ? shown : [el]).map((i) => i.textContent.trim()).join(''), shown: shown.length };
+});
+async function checkWordmark(where, lang, page) {
+  const wm = await wordmarkOn(page);
+  check(!!wm && wm.shown === 1, `${where} ${lang}: exactly one reading of the wordmark is on screen (${wm?.shown})`);
+  check(wm?.text === WORDMARK[lang], `${where} ${lang}: the wordmark reads "${WORDMARK[lang]}" ("${wm?.text}")`);
+  if (lang === 'en' || lang === 'ru') check(!CJK.test(wm?.text ?? ''), `${where} ${lang}: no Chinese characters in the name of a non-Chinese page ("${wm?.text}")`);
+  const title = await page.title();
+  check(lang === 'en' || lang === 'ru' ? !CJK.test(title) : CJK.test(title), `${where} ${lang}: the <title> is in this reader's script ("${title}")`);
+  check(lang === 'zh-Hans' ? !title.includes('雅偉') : !title.includes('雅伟'), `${where} ${lang}: the <title> spells the name for this language ("${title}")`);
+}
+
+/** Choose a reading. The four EN | 简 | 繁 | РУ buttons are gone: one globe button opens a menu (P1-1), so every
+ *  check that used to click `.lang-switch [data-locale=x]` goes through the control a reader actually has. */
+async function pickLang(page, l) {
+  await page.click('.sitenav .lang-btn');
+  await page.waitForSelector(`.lang-pop:not([hidden]) [data-locale="${l}"]`);
+  await page.click(`.lang-pop [data-locale="${l}"]`);
+  await page.waitForFunction(() => document.querySelector('.sitenav .lang-btn')?.getAttribute('aria-expanded') === 'false');
+}
+
 for (const vp of [[375, 812], [1440, 900]]) {
   const tag = `${vp[0]}`;
   // ── home ────────────────────────────────────────────────────────────
@@ -50,14 +146,10 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check(title.length > 2, `${tag} ${lang}: hero title "${title}"`);
     const ruTitle = lang === 'ru' ? /[А-Яа-я]/.test(title) : true;
     check(ruTitle, `${tag} ${lang}: Russian reader sees a Russian title`);
-    // the page-name rule (owner, 2026-11-04): 雅偉之界 in English, Russian and 繁體; 雅伟之界 only on a 简体 page. The home label reads Home.
     {
-      const brand = (await page.locator('.sitenav .brand .zh').innerText()).trim();
-      check(brand === (lang === 'zh-Hans' ? '雅伟之界' : '雅偉之界'), `${tag} ${lang}: the header name is ${lang === 'zh-Hans' ? '雅伟之界 (简体)' : '雅偉之界 (Traditional)'} ("${brand}")`);
-      const pageTitle = await page.title();
-      check(lang === 'zh-Hans' ? !pageTitle.includes('雅偉') : !pageTitle.includes('雅伟'), `${tag} ${lang}: the <title> spells the name for this language ("${pageTitle}")`);
+      await checkWordmark(`${tag} home`, lang, page);
       const pg = (await page.locator('.sitenav .brand .pg').innerText()).trim();
-      check(pg === { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Главная' }[lang], `${tag} ${lang}: the header label on the home page is the tab's name ("${pg}")`);
+      check(pg === { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Домой' }[lang], `${tag} ${lang}: the header label on the home page is the tab's name ("${pg}")`);
     }
     if (lang === 'zh-Hant') check(!/[头无从]/.test(await page.locator('#hm-books').innerText()), `${tag} zh-Hant: book names are Traditional`);
     check(errors.length === 0, `${tag} ${lang}: home has no console error`, `${tag} ${lang}: ${errors}`);
@@ -68,23 +160,71 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.goto(`${base}/`);
     await page.waitForSelector('#hm-books a');
     // language switch without a reload
-    await page.click('.lang-switch [data-locale="zh-Hans"]');
+    await pickLang(page, 'zh-Hans');
     await page.waitForFunction(() => document.documentElement.lang === 'zh-Hans');
     check((await page.locator('#hm-browse-h').innerText()) === '按书卷看', `${tag}: switching to 简 changes the page without a reload`);
     check(await page.evaluate(() => localStorage.getItem('ydh.locale')) === 'zh-Hans', `${tag}: the choice is remembered`);
-    await page.click('.lang-switch [data-locale="ru"]');
+    await pickLang(page, 'ru');
     await page.waitForFunction(() => document.documentElement.lang === 'ru');
     check((await page.locator('#hm-browse-h').innerText()) === 'По книгам', `${tag}: switching to РУ`);
-    await page.click('.lang-switch [data-locale="en"]');
+    await pickLang(page, 'en');
+    // ── the globe language menu (P1-1) ──────────────────────────────────────────────────────────────────
+    {
+      const btn = page.locator('.sitenav .lang-btn');
+      const box = await btn.boundingBox();
+      check(box.width >= 44 && box.height >= 44, `${tag}: the language button is a 44 px target (${Math.round(box.width)}x${Math.round(box.height)})`);
+      check(await page.locator('.sitenav .lang-switch').count() === 0, `${tag}: the four EN | 简 | 繁 | РУ buttons are gone`);
+      check((await btn.getAttribute('aria-haspopup')) === 'menu' && (await btn.getAttribute('aria-expanded')) === 'false', `${tag}: it says it opens a menu and that the menu is shut`);
+      check(/^Language: English$/.test(await btn.getAttribute('aria-label')), `${tag}: its name is in the language being read ("${await btn.getAttribute('aria-label')}")`);
+      // Enter opens it and focus lands on the current reading
+      await btn.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.lang-pop:not([hidden])');
+      check((await btn.getAttribute('aria-expanded')) === 'true', `${tag}: Enter opens it and aria-expanded follows`);
+      const roles = await page.evaluate(() => ({
+        menu: document.querySelector('.lang-pop').getAttribute('role'),
+        items: [...document.querySelectorAll('.lang-pop [role="menuitemradio"]')].map((b) => [b.dataset.locale, b.textContent.trim(), b.getAttribute('aria-checked'), b.lang]),
+      }));
+      check(roles.menu === 'menu' && roles.items.length === 4, `${tag}: it is a menu of four readings`);
+      check(JSON.stringify(roles.items.map((i) => i[0])) === JSON.stringify(['en', 'zh-Hans', 'zh-Hant', 'ru']), `${tag}: en, zh-Hans, zh-Hant, ru`);
+      check(JSON.stringify(roles.items.map((i) => i[1])) === JSON.stringify(['English', '简体中文', '繁體中文', 'Русский']), `${tag}: each reading is named in its own language (${roles.items.map((i) => i[1]).join(' / ')})`);
+      check(roles.items.every((i) => i[3] === i[0]), `${tag}: every row carries its own lang attribute, so it is pronounced right`);
+      check(roles.items.filter((i) => i[2] === 'true').length === 1 && roles.items.find((i) => i[2] === 'true')[0] === 'en', `${tag}: exactly one row is checked, and it is the current reading`);
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'en'), `${tag}: focus opens on the current reading`);
+      await page.waitForTimeout(220);   // the menu scales from .96; mid-transition every 44 px row measures 42.2
+      const small = await page.evaluate(() => [...document.querySelectorAll('.lang-pop [role="menuitemradio"]')].filter((b) => b.getBoundingClientRect().height < 43.5).length);
+      check(small === 0, `${tag}: every row is at least 44 px tall`, `${tag}: ${small} short rows`);
+      // arrows move, Home/End jump, Escape closes and gives focus back
+      await page.keyboard.press('ArrowDown');
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'zh-Hans'), `${tag}: ArrowDown moves inside the menu`);
+      await page.keyboard.press('End');
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'ru'), `${tag}: End goes to the last reading`);
+      await page.keyboard.press('ArrowDown');
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'en'), `${tag}: the arrows wrap round`);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('.lang-pop').hidden);
+      check(await page.evaluate(() => document.activeElement?.classList.contains('lang-btn')), `${tag}: Escape closes it and focus returns to the globe`);
+      // choosing a reading applies at once, with no reload, and the title and <html lang> follow
+      const was = await page.evaluate(() => performance.getEntriesByType('navigation').length);
+      await pickLang(page, 'zh-Hant');
+      await page.waitForFunction(() => document.documentElement.lang === 'zh-Hant');
+      await page.waitForTimeout(250);
+      check((await page.evaluate(() => performance.getEntriesByType('navigation').length)) === was, `${tag}: it applies with no reload`);
+      check(/雅偉之界/.test(await page.title()) && !/雅伟之界/.test(await page.title()), `${tag}: the document title follows ("${await page.title()}")`);
+      check(/^語言[:：] 繁體中文$/.test(await btn.getAttribute('aria-label')), `${tag}: the button's name is now in 繁體 ("${await btn.getAttribute('aria-label')}")`);
+      check(await page.evaluate(() => localStorage.getItem('ydh.locale')) === 'zh-Hant', `${tag}: the choice is remembered`);
+      await pickLang(page, 'en');
+      await page.waitForFunction(() => document.documentElement.lang === 'en');
+    }
     // edition sheet (the reader module's own): opens, is a modal, Escape closes and hands focus back
     await page.click('#hm-edition');
     await page.waitForSelector('dialog.yr-sheet[open] .yr-opt');
     const opts = await page.locator('dialog.yr-sheet[open] [role="radio"].yr-opt').count();
-    check(opts === 8, `${tag}: the edition sheet lists the eight editions (${opts})`);
+    check(opts === 6, `${tag}: the edition sheet lists the six editions (${opts})`);
     const ids = await page.locator('dialog.yr-sheet[open] [role="radio"].yr-opt').evaluateAll((els) => els.map((e) => e.dataset.id));
-    check(JSON.stringify([...ids].sort()) === JSON.stringify(['asv-yhwh', 'bsb-yhwh', 'cuvs-yhwh', 'cuvs-yhwh-tr', 'kjv', 'rst', 'rst-yhwh', 'web-yhwh']), `${tag}: ...bsb-yhwh, kjv, web-yhwh, asv-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst`, `${tag}: sheet ids ${ids}`);
+    check(JSON.stringify([...ids].sort()) === JSON.stringify(['bsb-yhwh', 'cuvs-yhwh', 'cuvs-yhwh-tr', 'rst', 'rst-yhwh', 'web-yhwh']), `${tag}: ...bsb-yhwh, web-yhwh, cuvs-yhwh, cuvs-yhwh-tr, rst-yhwh, rst`, `${tag}: sheet ids ${ids}`);
     check(await page.locator('dialog.yr-sheet[open] [role="radio"].yr-opt[aria-checked="true"]').count() === 1, `${tag}: exactly one edition is checked`);
-    check((await page.locator('dialog.yr-sheet[open] [data-id="cuvs-yhwh"] .yr-tag').innerText()) === '©' && (await page.locator('dialog.yr-sheet[open] [data-id="kjv"] .yr-tag').innerText()) === 'Public domain', `${tag}: the Union Version carries the (c) chip, the KJV says public domain`);
+    check((await page.locator('dialog.yr-sheet[open] [data-id="cuvs-yhwh"] .yr-tag').innerText()) === '©' && (await page.locator('dialog.yr-sheet[open] [data-id="web-yhwh"] .yr-tag').innerText()) === 'Public domain', `${tag}: the Union Version carries the (c) chip, the WEB says public domain`);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('dialog.yr-sheet[open]'));
     check(await page.evaluate(() => document.activeElement?.id === 'hm-edition'), `${tag}: Escape closes the sheet and focus returns to its button`);
@@ -97,7 +237,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('yr.prefs.v1')).edition.en === 'cuvs-yhwh'), `${tag}: the choice is kept in the reader's own record`);
     // licences sheet
     await page.click('#hm-all-licences'); await page.waitForSelector('dialog.gx-sheet[open] .gx-lic');
-    check((await page.locator('dialog.gx-sheet[open] .gx-lic').count()) === 8, `${tag}: the licences sheet lists a credit per edition (8)`);
+    check((await page.locator('dialog.gx-sheet[open] .gx-lic').count()) === 6, `${tag}: the licences sheet lists a credit per edition (6)`);
     const licText = await page.locator('dialog.gx-sheet[open]').innerText();
     check(/used with permission/.test(licText) && !/1919/.test(licText), `${tag}: the Union Version reads "used with permission" (Words' wording), no year`);
     await page.keyboard.press('Escape');
@@ -172,7 +312,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.waitForSelector('.yr-passage .yr-v');
     await page.addStyleTag({ content: 'html:root { --safe-right: 84px !important; --safe-left: 12px !important; }' });
     await page.waitForTimeout(150);
-    const rects = await page.evaluate(() => ['#pc-back', '#pc-share', '#pc-feedback', '#pc-prev', '#pc-next', '.sitenav .lang-switch', '.sitenav .gx-search', '.sitenav .brand']
+    const rects = await page.evaluate(() => ['#pc-back', '#pc-share', '#pc-feedback', '#pc-prev', '#pc-next', '.sitenav .lang-menu', '.sitenav .gx-search', '.sitenav .brand']
       .map((sel) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r ? { sel, l: Math.round(r.left), r: Math.round(r.right), w: r.width } : { sel, missing: true }; }));
     for (const r of rects) if (r.missing || r.w === 0) continue; else check(r.r <= DUO[0] - 84 && r.l >= 12, `Duo 466: ${r.sel} lies inside the side insets (left ${r.l}, right ${r.r} of ${DUO[0]}, insets 12 / 84)`);
     check(rects.some((r) => r.sel === '#pc-feedback' && !r.missing), `Duo 466: the feedback button is measured`);
@@ -202,13 +342,13 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.click('.yr-passage [data-act="copySel"]');
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     check(/^Genesis 15:5.6 \(BSB, Yahweh edition\)\n5 .*\n6 .*\n\nBSB \(Yahweh\) . Berean Standard Bible, public domain \(CC0\); the divine name restored as Yahweh\.\n. Yahweh.s World . https:\/\/world\.yahwehword\.com\/p\/genesis-15-1$/s.test(clip), `${tag}: copy = citation, numbered verses, credit line, source line`, `${tag}: clipboard was ${JSON.stringify(clip)}`);
-    // the edition sheet from the passage: the same eight editions
+    // the edition sheet from the passage: the same six editions
     await page.click('.yr-passage [data-act="edition"]'); await page.waitForSelector('dialog.yr-sheet[open] .yr-opt');
-    check(await page.locator('dialog.yr-sheet[open] [role="radio"].yr-opt').count() === 8, `${tag}: the passage's edition sheet lists the eight editions`);
-    await page.locator('dialog.yr-sheet[open] [data-id="kjv"]').click();
+    check(await page.locator('dialog.yr-sheet[open] [role="radio"].yr-opt').count() === 6, `${tag}: the passage's edition sheet lists the six editions`);
+    await page.locator('dialog.yr-sheet[open] [data-id="web-yhwh"]').click();
     await page.waitForFunction(() => !document.querySelector('dialog.yr-sheet[open]'));
-    await page.waitForFunction(() => /KJV/.test(document.querySelector('.yr-passage [data-act="edition"]')?.textContent ?? ''));
-    check(/Abram/.test(await page.locator('.yr-passage .yr-body').innerText()), `${tag}: choosing KJV re-reads the passage in the KJV`);
+    await page.waitForFunction(() => /WEB/.test(document.querySelector('.yr-passage [data-act="edition"]')?.textContent ?? ''));
+    check(/Abram/.test(await page.locator('.yr-passage .yr-body').innerText()), `${tag}: choosing the WEB re-reads the passage in the WEB`);
     // vertical parallel (对照): two lines per verse, an edition label on each
     await page.click('.yr-passage [data-act="parallelToggle"]'); await page.waitForSelector('.yr-passage .yr-pv');
     const pv = await page.locator('.yr-passage .yr-pv').first().locator('.yr-line').count();
@@ -261,7 +401,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check(head.test(hd), `${tag} ${lang}: the heading is in the edition's own language (${hd})`);
     check(!/(?<![A-Za-z])1919(?![A-Za-z])/.test(await page.locator('.yr-passage').innerText()), `${tag} ${lang}: no year 1919 on the picture page`);
     // the site's language switch changes the passage with no reload
-    await page.click('.lang-switch [data-locale="en"]');
+    await pickLang(page, 'en');
     await page.waitForFunction(() => document.querySelector('.yr-passage [data-act="copyAll"]')?.textContent === 'Copy');
     pass(`${tag} ${lang}: switching to EN re-renders the passage in English without a reload`);
     await ctx.close();
@@ -280,6 +420,9 @@ for (const vp of [[375, 812], [1440, 900]]) {
     });
     await page.goto(`${base}/scenes.html#p=genesis-15-1`);
     await page.waitForSelector('.yr-passage .yr-v');
+    // The check below is about the FEEDBACK sheet keeping nothing. The reader's own record (yr.prefs.v1: edition, recent
+    // chapters) is written by the passage as it opens; take the snapshot once it is there, not in the middle of start-up.
+    await page.waitForFunction(() => localStorage.getItem('yr.prefs.v1') !== null);
     const keysBefore = await page.evaluate(() => Object.keys(localStorage).sort().join());
     const btn = page.locator('#pc-feedback');
     const box = await btn.boundingBox();
@@ -296,7 +439,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check(!small.length, `${tag}: every control in the sheet is at least 44 px tall`, `${tag}: small controls ${small}`);
     const unlabeled = await page.evaluate(() => [...document.querySelectorAll('dialog.gx-fb textarea, dialog.gx-fb input:not(.fb-hp input)')].filter((e) => !e.labels?.length && !e.getAttribute('aria-label')).length);
     check(unlabeled === 0, `${tag}: the text box and the e-mail field have labels`);
-    check(/sets no cookies and does not track you/.test(await page.locator('.fb-privacy').innerText()), `${tag}: a short privacy line says what happens to the note`);
+    check(/Resend.*UTC/.test(await page.locator('.fb-privacy').innerText()), `${tag}: a short privacy line says what happens to the note`);
     // accessibility (axe), with the sheet open and finished sliding in (axe reads the colours of a half-transparent sheet wrongly)
     await page.waitForTimeout(450);
     await page.addScriptTag({ path: join(ROOT, 'node_modules/axe-core/axe.min.js') });
@@ -311,12 +454,20 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.click('dialog.gx-fb [data-cancel]');
     await page.waitForFunction(() => !document.querySelector('dialog.gx-fb'));
     check(posts.length === 0, `${tag}: Cancel sends nothing, even with text typed`);
-    // an empty report is allowed
+    // an empty report is REFUSED (P1-11): Send is disabled, a line says why, and one ticked reason is enough
     await btn.click(); await page.waitForSelector('dialog.gx-fb[open]');
     check((await page.locator('dialog.gx-fb textarea').inputValue()) === '', `${tag}: the sheet opens empty again (nothing was kept)`);
+    check(await page.locator('dialog.gx-fb [data-send]').isDisabled(), `${tag}: Send is disabled on an untouched form`);
+    check(await page.locator('dialog.gx-fb #fb-need:not([hidden])').count() === 1 && (await page.locator('dialog.gx-fb [data-send]').getAttribute('aria-describedby')) === 'fb-need', `${tag}: a line says what is needed, and Send points at it`);
+    await page.fill('dialog.gx-fb textarea', ' ');
+    check(await page.locator('dialog.gx-fb [data-send]').isDisabled(), `${tag}: whitespace is not a report`);
+    await page.fill('dialog.gx-fb textarea', '');
+    await page.click('dialog.gx-fb [data-r="picture"]');
+    await page.waitForFunction(() => !document.querySelector('dialog.gx-fb [data-send]').disabled);
+    check(await page.locator('dialog.gx-fb #fb-need').isHidden(), `${tag}: one ticked reason is enough, and the line goes`);
     await page.click('dialog.gx-fb [data-send]');
     await page.waitForSelector('dialog.gx-fb .fb-done:not([hidden])');
-    check(posts.length === 1 && posts[0].pictureId === 'genesis-15-1' && posts[0].message === '' && posts[0].reasons.length === 0, `${tag}: Send with everything empty is accepted (the picture is the report)`, `${tag}: ${JSON.stringify(posts[0])}`);
+    check(posts.length === 1 && posts[0].pictureId === 'genesis-15-1' && posts[0].message === '' && JSON.stringify(posts[0].reasons) === '["picture"]', `${tag}: a reason with no words is sent`, `${tag}: ${JSON.stringify(posts[0])}`);
     const c = posts[0].context;
     check(c.lang === 'en' && c.edition === 'bsb-yhwh' && /^Genesis 15:1.21$/.test(c.ref) && /#p=genesis-15-1$/.test(c.url) && /^(auto \((dark|paper)\)|dark|light|paper)$/.test(c.theme) && c.userAgent.length > 10 && /^\d{4}-\d\d-\d\dT/.test(c.time) && /^\d+x\d+$/.test(c.viewport), `${tag}: the context carries reference, page, language, edition, theme, browser, time`, `${tag}: ${JSON.stringify(c)}`);
     check(/Thank you/.test(await page.locator('dialog.gx-fb .fb-done').innerText()), `${tag}: success says thank you`);
@@ -359,6 +510,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     for (const m of ['abort', 'rate']) {
       mode = m;
       await btn.click(); await page.waitForSelector('dialog.gx-fb[open]');
+      await page.click('dialog.gx-fb [data-r="other"]');   // Send needs a reason or words (P1-11)
       await page.click('dialog.gx-fb [data-send]');
       await page.waitForSelector('dialog.gx-fb .fb-fallback:not([hidden])');
       const msg = await page.locator('dialog.gx-fb .fb-live').innerText();
@@ -368,6 +520,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     // the honeypot: a filled hidden field is never posted by the page
     const before = posts.length;
     await btn.click(); await page.waitForSelector('dialog.gx-fb[open]');
+    await page.click('dialog.gx-fb [data-r="other"]');
     await page.evaluate(() => { document.querySelector('dialog.gx-fb input[name="website"]').value = 'x'; });
     await page.click('dialog.gx-fb [data-send]'); await page.waitForTimeout(200);
     check(posts.length === before, `${tag}: the hidden honeypot field stops a bot before any request`);
@@ -501,6 +654,381 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await ctx.close();
   }
 }
+// ── the plates in the reader ────────────────────────────────────────────────────────────────────────────────────
+// The product is the picture AND the Scripture in one view. These are the checks that would have caught the
+// regression the owner reported: /bible.html showed bare text for the whole gallery release.
+{
+  const tag = 'plates';
+  const { ctx, page } = await open([375, 812], 'en');
+  await page.goto(`${base}/bible.html#ref=Genesis%201`);
+  await page.waitForSelector('figure.yr-plate img', { timeout: 15000 });
+  await page.waitForFunction(() => (window.__yrPerf?.plates ?? 0) > 0, null, { timeout: 15000 });
+
+  // Genesis 1 holds three scenes, beginning at 1:1, 1:14 and 1:26 (public/data/gallery/index.json).
+  const seen = await page.locator('figure.yr-plate').evaluateAll((els) => els.map((e) => ({
+    scene: e.dataset.scene, v: e.dataset.v, href: e.querySelector('a')?.getAttribute('href'),
+    alt: e.querySelector('img')?.getAttribute('alt'), cap: e.querySelector('figcaption')?.textContent,
+    lazy: e.querySelector('img')?.getAttribute('loading'), w: e.querySelector('img')?.getAttribute('width'),
+  })));
+  check(seen.length === 3, `${tag}: Genesis 1 draws 3 plates (${seen.length})`);
+  check(seen.map((p) => p.v).join(' ') === '1:1 1:14 1:26', `${tag}: at the verses their scenes begin (${seen.map((p) => p.v).join(' ')})`);
+  check(seen.every((p) => p.alt && p.cap && p.alt === p.cap), `${tag}: every plate has a caption and the same alt text`);
+  check(seen.every((p) => p.lazy === 'lazy' && p.w), `${tag}: every plate is lazy and reserves its box`);
+
+  // every link resolves to a real picture page, and the thumbnail itself actually loaded
+  for (const p of seen) {
+    const r = await page.request.get(`${base}${p.href.split('#')[0]}`);
+    check(r.ok(), `${tag}: ${p.scene} links to a page that exists (${r.status()})`);
+  }
+  const drawn = await page.evaluate(() => [...document.querySelectorAll('figure.yr-plate img')].filter((i) => i.complete && i.naturalWidth > 0).length);
+  check(drawn >= 1, `${tag}: the first plate's thumbnail is painted (${drawn}/3 in view)`);
+  check(await noOverflow(page), `${tag}: a plate never pushes the page sideways`);
+
+  // the plate must follow its heading and stand before its own verse, as the old reader drew it
+  const order = await page.evaluate(() => {
+    const b = document.querySelector('.yr-body');
+    const i = (sel) => [...b.querySelectorAll('*')].indexOf(b.querySelector(sel));
+    return { head: i('.yr-hd'), plate: i('figure.yr-plate'), verse: i('[data-k="1001"]') };
+  });
+  check(order.head >= 0 && order.head < order.plate && order.plate < order.verse,
+    `${tag}: heading, then the plate, then the verse (${order.head} < ${order.plate} < ${order.verse})`);
+
+  // all three layouts keep them, and none lands inside a paragraph or a verse row
+  for (const mode of ['paragraph', 'parallel']) {
+    await page.click(`.yr-seg button[data-id="${mode}"]`);
+    await page.waitForFunction((m) => window.__yrPerf && document.querySelector(`.yr-seg button[data-id="${m}"][aria-pressed="true"]`), mode);
+    await page.waitForSelector('figure.yr-plate');
+    const n = await page.locator('figure.yr-plate').count();
+    const bad2 = await page.evaluate(() => [...document.querySelectorAll('figure.yr-plate')].filter((f) => f.closest('p.yr-p, .yr-pv')).length);
+    check(n === 3 && bad2 === 0, `${tag}: ${mode} layout keeps 3 plates, none inside a paragraph or a verse row (${n}, ${bad2} misplaced)`);
+  }
+
+  // a chapter with no scene of its own draws none (and does not repeat the one that runs into it)
+  await page.click('.yr-seg button[data-id="verse"]');
+  await page.goto(`${base}/bible.html#ref=Genesis%202`);
+  await page.waitForFunction(() => window.__yrPerf?.verses > 0, null, { timeout: 15000 });
+  await page.waitForTimeout(600);
+  const g2 = await page.locator('figure.yr-plate').evaluateAll((els) => els.map((e) => e.dataset.v));
+  check(g2.every((v) => v.startsWith('2:')), `${tag}: Genesis 2 draws only scenes that begin in Genesis 2 (${g2.join(' ') || 'none'})`);
+
+  // the caption follows the interface language
+  for (const [l, want] of [['zh-Hans', '起初创造天地'], ['zh-Hant', '起初創造天地'], ['ru', 'Сотворение мира']]) {
+    await page.goto(`${base}/bible.html#ref=Genesis%201`);
+    await page.waitForSelector('figure.yr-plate figcaption');
+    await pickLang(page, l);
+    await page.waitForFunction((x) => document.documentElement.lang === x, l);
+    await page.waitForTimeout(400);
+    const cap = (await page.locator('figure.yr-plate figcaption').first().innerText()).trim();
+    check(cap === want, `${tag}: the caption is ${l} (${cap})`);
+  }
+  await ctx.close();
+}
+
+
+// ── THE READING SURFACE, on every page, in all four states, in all four languages ──────────────────────────────
+// The home footer's switch was a visible no-op: it set html[data-read] and the reader honoured it, but the page the
+// control lives on did not move (P0-6). It paints every surface now, so this is the check that it does, and that
+// nothing a reader reads drops under WCAG AA on any of them. The ratio is computed the way a browser composites:
+// the element's own colour over the first ancestor background that is not transparent.
+{
+  const tag = 'surface';
+  const PAGES = [['/', '#hm-title'], ['/scenes.html', '.sc-card .cap'], ['/scenes.html#p=genesis-15-1', '.yr-passage .yr-v'], ['/bible.html#ref=Genesis%201', '.yr-chapter .yr-v'], ['/privacy.html', 'h1'], ['/404.html', 'h1']];
+  // What `auto` must resolve to, which is what the reader module's own resolveTheme says: paper on a light system.
+  const AUTO = { dark: 'dark', light: 'paper' };
+  for (const [theme, scheme] of [['auto', 'dark'], ['auto', 'light'], ['dark', 'dark'], ['light', 'light'], ['paper', 'light']]) {
+    const want = theme === 'auto' ? AUTO[scheme] : theme;
+    for (const [path, ready] of PAGES) {
+      const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 }, colorScheme: scheme });
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      await ctx.addInitScript((th) => { try { localStorage.setItem('ydh.locale', 'en'); localStorage.setItem('yr.prefs.v1', JSON.stringify({ theme: th })); } catch { /* */ } }, theme);
+      const page = await ctx.newPage();
+      await page.goto(`${base}${path}`);
+      if (!/404|privacy/.test(path)) await page.waitForSelector(ready, { timeout: 20000 });
+      await page.waitForTimeout(250);
+      const surf = await page.evaluate(() => document.documentElement.dataset.surf);
+      check(surf === want, `${tag} ${theme}/${scheme} ${path}: html[data-surf] is ${want} (${surf})`);
+      // the ground really changed, and the <meta name="theme-color"> with it
+      const seen = await page.evaluate(() => ({
+        bg: getComputedStyle(document.body).backgroundColor,
+        meta: document.querySelector('meta[name="theme-color"]')?.content,
+      }));
+      const light = /rgb\((2[0-9]{2}), (2[0-9]{2}), (2[0-9]{2})\)/.test(seen.bg);
+      check(want === 'dark' ? !light : light, `${tag} ${theme}/${scheme} ${path}: the page's own ground is ${want === 'dark' ? 'dark' : 'light'} (${seen.bg})`);
+      check(seen.meta === { dark: '#0e2b4b', light: '#f8f9fb', paper: '#f4efe4' }[want], `${tag} ${theme}/${scheme} ${path}: theme-color follows (${seen.meta})`);
+      // contrast of every piece of text on the page, against the ground it is actually composited over
+      const low = await page.evaluate(() => {
+        const parse = (c) => {
+          if (!c || c === 'transparent' || c === 'none') return null;
+          // color(srgb 0.97 0.98 0.98 / 0.94) — what color-mix() computes to. Components are 0-1, not 0-255.
+          const srgb = /^color\(srgb\s+([\d.eE+-]+)\s+([\d.eE+-]+)\s+([\d.eE+-]+)(?:\s*\/\s*([\d.eE+-]+))?\)$/.exec(c.trim());
+          if (srgb) return { r: +srgb[1] * 255, g: +srgb[2] * 255, b: +srgb[3] * 255, a: srgb[4] === undefined ? 1 : +srgb[4] };
+          const m = c.match(/[\d.]+/g);
+          return m && m.length >= 3 ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null;
+        };
+        const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+        const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+        /** The composited background behind an element: walk up through transparent ancestors. A gradient's stops are
+         *  averaged; the scrim over the hero PICTURE is skipped (its text is over a photograph, not over the page). */
+        const ground = (el) => {
+          let acc = null;
+          for (let n = el; n; n = n.parentElement) {
+            const st = getComputedStyle(n);
+            const img = st.backgroundImage;
+            if (img && img !== 'none') {
+              const stops = (img.match(/rgba?\([^)]*\)/g) ?? []).map(parse).filter(Boolean).filter((c) => c.a > 0.5);
+              if (stops.length) {
+                const avg = { r: 0, g: 0, b: 0, a: 1 };
+                for (const c of stops) { avg.r += c.r / stops.length; avg.g += c.g / stops.length; avg.b += c.b / stops.length; }
+                acc = acc ? over(acc, avg) : avg;
+                if (acc.a >= 0.99) return acc;
+              }
+            }
+            const c = parse(st.backgroundColor);
+            if (c && c.a > 0) { acc = acc ? over(acc, c) : c; if (acc.a >= 0.99) return acc; }
+          }
+          return acc ?? { r: 10, g: 30, b: 54, a: 1 };
+        };
+        const out = [];
+        for (const el of document.querySelectorAll('h1, h2, h3, p, a, button, li, span, td, label, legend, summary, figcaption')) {
+          if (!el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+          const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (!own) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 4 || r.height < 4) continue;
+          if (el.closest('.hm-copy, .gx-plate, .hm-plate')) continue;      // text over a picture: not the page's ground
+          const st = getComputedStyle(el);
+          if (st.textShadow && st.textShadow !== 'none') continue;          // the same, where the page says so in shadow
+          const fg = parse(st.color);
+          if (!fg || fg.a < 0.1) continue;
+          const px = parseFloat(st.fontSize), bold = parseInt(st.fontWeight, 10) >= 700;
+          const need = px >= 24 || (bold && px >= 18.66) ? 3 : 4.5;
+          const cr = ratio(over(fg, ground(el)), ground(el));
+          if (cr < need) out.push(`${el.tagName}.${(el.className || '').toString().split(' ')[0]} ${cr.toFixed(2)}<${need}`);
+        }
+        return [...new Set(out)];
+      });
+      check(low.length === 0, `${tag} ${theme}/${scheme} ${path}: every piece of text meets WCAG AA (${await page.locator('body').count()} body)`, `${tag} ${theme}/${scheme} ${path}: ${low.slice(0, 8).join(', ')}`);
+      await ctx.close();
+    }
+  }
+  // System follows the system LIVE: no reload, the attribute and the ground both move
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await ctx.addInitScript(() => { try { localStorage.setItem('ydh.locale', 'en'); localStorage.setItem('yr.prefs.v1', JSON.stringify({ theme: 'auto' })); } catch { /* */ } });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/`);
+  await page.waitForSelector('#hm-books a');
+  check(await page.evaluate(() => document.documentElement.dataset.surf) === 'dark', `${tag}: System on a dark system is dark`);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.surf === 'paper', null, { timeout: 4000 });
+  pass(`${tag}: System follows the system live, with no reload`);
+  // the footer switch is no longer a no-op on the page it lives on
+  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.click('.hm-theme-pills [data-read="dark"]');
+  await page.waitForFunction(() => document.documentElement.dataset.surf === 'dark');
+  const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check(before !== after, `${tag}: pressing a surface changes the HOME page itself (${before} -> ${after})`);
+  check(await page.evaluate(() => document.querySelector('.hm-theme-pills [data-read="dark"]').getAttribute('aria-pressed')) === 'true', `${tag}: ...and the pill it pressed is the pressed one`);
+  // the four pills are one row, not three and one (P0-6)
+  const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.hm-theme-pills [data-read]')].map((b) => Math.round(b.getBoundingClientRect().top))).size);
+  check(rows === 1, `${tag}: the four pills sit on one row (${rows})`);
+  await ctx.close();
+}
+
+// ── the feedback gate, in all four readings (P1-11) ───────────────────────────────────────────────────────────────
+// Round 3 reported "a category is pre-selected, so in practice something is always sent". It is not, and this is the
+// check that says so in every language rather than only in English: on open, no reason is ticked, Send is disabled, and
+// the line that says what is needed is showing. The two labels the owner asked to stay true are read back here as well.
+{
+  const WANT = {
+    en: { why: 'What is wrong? (optional)', need: 'Tick a reason or write a few words, then Send.', send: 'Send' },
+    'zh-Hans': { why: '哪里不对？（可不选）', need: '请先勾一个原因或写几个字，再发送。', send: '发送' },
+    'zh-Hant': { why: '哪裡不對？（可不選）', need: '請先勾一個原因或寫幾個字，再發送。', send: '發送' },
+    ru: { why: 'Что не так? (необязательно)', need: 'Отметьте причину или напишите пару слов, затем отправьте.', send: 'Отправить' },
+  };
+  for (const lang of ['en', 'zh-Hans', 'zh-Hant', 'ru']) {
+    const { ctx, page } = await open([375, 812], lang);
+    const posts = [];
+    await page.route('**/api/feedback', (route) => { posts.push(1); return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+    await page.goto(`${base}/scenes.html#p=genesis-15-1`);
+    await page.waitForSelector('.yr-passage .yr-v');
+    await page.click('#pc-feedback');
+    await page.waitForSelector('dialog.gx-fb[open] form.fb');
+    const pressed = await page.evaluate(() => [...document.querySelectorAll('dialog.gx-fb [data-r]')].map((b) => b.getAttribute('aria-pressed')));
+    check(pressed.length === 4 && pressed.every((p) => p === 'false'), `fb ${lang}: no reason is pre-selected when the sheet opens (${pressed})`);
+    check(await page.locator('dialog.gx-fb [data-send]').isDisabled(), `fb ${lang}: Send is disabled on an untouched form`);
+    check(await page.locator('dialog.gx-fb #fb-need:not([hidden])').count() === 1, `fb ${lang}: the line saying what is needed is showing`);
+    const need = (await page.locator('dialog.gx-fb #fb-need').innerText()).trim();
+    check(need === WANT[lang].need, `fb ${lang}: ...in this language ("${need}")`);
+    const why = (await page.locator('dialog.gx-fb fieldset .fb-l').innerText()).trim();
+    check(why === WANT[lang].why, `fb ${lang}: the reasons are still labelled optional ("${why}")`);
+    check((await page.locator('dialog.gx-fb [data-send]').innerText()).trim() === WANT[lang].send, `fb ${lang}: Send is named in this language`);
+    // pressing a disabled Send does nothing at all, and the submit path refuses an empty report even if it is reached
+    await page.evaluate(() => document.querySelector('dialog.gx-fb form.fb').requestSubmit());
+    await page.waitForTimeout(150);
+    check(posts.length === 0, `fb ${lang}: an empty report cannot be sent, even by submitting the form directly (${posts.length} posts)`);
+    check(await page.locator('dialog.gx-fb .fb-done').isHidden(), `fb ${lang}: ...and no "thank you" is shown`);
+    // the privacy sentence still says what happens to the note, in this language
+    const pv = (await page.locator('dialog.gx-fb .fb-privacy').innerText()).trim();
+    check(/Send|发送|發送|Отправить/.test(pv) && pv.length > 50, `fb ${lang}: the privacy line is present and in this language (${pv.length} chars)`);
+    // one ticked reason, and it becomes sendable
+    await page.click('dialog.gx-fb [data-r="caption"]');
+    await page.waitForFunction(() => !document.querySelector('dialog.gx-fb [data-send]').disabled);
+    check(await page.locator('dialog.gx-fb #fb-need').isHidden(), `fb ${lang}: one reason chosen BY THE READER is enough, and the line goes`);
+    await ctx.close();
+  }
+}
+
+// ── the name, on every page a reader can reach, in all four readings (owner, 2026-11-04) ──────────────────────────
+// Home is checked in the loop above; this is the rest of the surface. It is its own pass because the fault it exists
+// for was uniform — ONE string in the bar generator — and a check that only looked at the home page would have passed
+// the whole of build 3.
+for (const vp of [[375, 812], [1440, 900]]) {
+  for (const [where, url, ready] of [
+    ['scenes', '/scenes.html', '.sc-card .cap'],
+    ['picture', '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v'],
+    ['bible', '/bible.html#ref=Genesis%201', '.yr-chapter .yr-v'],
+  ]) {
+    for (const lang of ['en', 'zh-Hans', 'zh-Hant', 'ru']) {
+      const { ctx, page } = await open(vp, lang);
+      await page.goto(`${base}${url}`);
+      await page.waitForSelector(ready, { timeout: 20000 });
+      await checkWordmark(`${vp[0]} ${where}`, lang, page);
+      await ctx.close();
+    }
+  }
+  // ...and it does not JUMP when the reader changes language: the bar is repainted by the language handler, with no
+  // reload, so the name must be the new language's before the next frame is done.
+  {
+    const { ctx, page } = await open(vp, 'en');
+    await page.goto(`${base}/`);
+    await page.waitForSelector('#hm-books a');
+    for (const lang of ['zh-Hans', 'zh-Hant', 'ru', 'en']) {
+      await pickLang(page, lang);
+      await page.waitForFunction((l) => document.documentElement.lang === l, lang);
+      const wm = await wordmarkOn(page);
+      check(wm.text === WORDMARK[lang] && wm.shown === 1, `${vp[0]}: the wordmark follows the language control at once ("${wm.text}" for ${lang})`);
+    }
+    await ctx.close();
+  }
+}
+
+// ── our own 404 and the privacy page (P0-4, P1-10) ────────────────────────────────────────────────────────────
+{
+  const tag = 'static';
+  for (const [path, want] of [['/404.html', { en: 'That page is not here', 'zh-Hans': '没有这一页', 'zh-Hant': '沒有這一頁', ru: 'Такой страницы нет' }],
+    ['/privacy.html', { en: 'Privacy', 'zh-Hans': '隐私', 'zh-Hant': '隱私', ru: 'Конфиденциальность' }]]) {
+    for (const lang of ['en', 'zh-Hans', 'zh-Hant', 'ru']) {
+      const { ctx, page, errors } = await open([375, 812], lang);
+      const res = await page.goto(`${base}${path}`);
+      check(res.ok(), `${tag} ${path} ${lang}: the page is served (${res.status()})`);
+      check(await page.evaluate((l) => document.documentElement.lang === l, lang), `${tag} ${path} ${lang}: it picks the reading with no bundle`);
+      const h1 = (await page.locator('h1').innerText()).trim();
+      check(h1 === want[lang], `${tag} ${path} ${lang}: the heading is "${want[lang]}" (${h1})`);
+      // exactly one language shows at a time
+      const others = await page.evaluate(() => [...document.querySelectorAll('.t')]
+        .filter((e) => getComputedStyle(e).display !== 'none')
+        .map((e) => [...e.classList].find((c) => ['en', 'hans', 'hant', 'ru'].includes(c))));
+      check(new Set(others).size === 1, `${tag} ${path} ${lang}: only one reading is on the page (${[...new Set(others)]})`);
+      check(await noOverflow(page), `${tag} ${path} ${lang}: no horizontal scroll`);
+      // the name, on a page with no bundle at all: the <title> is picked by the first-paint script, the 404's mark by CSS
+      const t404 = await page.title();
+      check(lang === 'en' || lang === 'ru' ? !CJK.test(t404) : CJK.test(t404), `${tag} ${path} ${lang}: the <title> is in this reader's script ("${t404}")`);
+      check(t404.includes(WORDMARK[lang]), `${tag} ${path} ${lang}: ...and it names the app "${WORDMARK[lang]}"`);
+      if (path === '/404.html') {
+        // innerText comes back through text-transform: uppercase (the mark is set in small caps), so the comparison is
+        // on the letters, not their case — what matters is that it is this language's name and nothing else's.
+        const mark = (await page.locator('.mark').innerText()).trim();
+        check(mark.toLowerCase() === WORDMARK[lang].toLowerCase(), `${tag} 404 ${lang}: the mark above the heading reads "${WORDMARK[lang]}" ("${mark}")`);
+      }
+      check(errors.length === 0, `${tag} ${path} ${lang}: no console error`, `${tag}: ${errors}`);
+      if (path === '/privacy.html') {
+        const txt = await page.locator('main').innerText();
+        check(/support@yahwehword\.com/.test(txt), `${tag} privacy ${lang}: it says where to write`);
+        check(/Netlify/.test(txt), `${tag} privacy ${lang}: it names the host`);
+      }
+      // no request leaves the page: self-contained, no font, no script bundle, no third party
+      const reqs = [];
+      page.on('request', (r) => reqs.push(r.url()));
+      await page.reload();
+      await page.waitForTimeout(300);
+      const foreign = reqs.filter((u) => !u.startsWith(base) && !u.startsWith('data:'));
+      check(foreign.length === 0, `${tag} ${path} ${lang}: no third-party request`, `${tag}: ${foreign[0]}`);
+      await ctx.close();
+    }
+  }
+  // Netlify is told to serve it with the right status for anything unknown
+  const red = readFileSync(join(DIR, '_redirects'), 'utf8');
+  check(/^\/\*\s+\/404\.html\s+404$/m.test(red), 'static: _redirects ends with /* -> /404.html 404');
+  check(/\/privacy\s+\/privacy\.html/.test(red), 'static: /privacy is a short link to the page');
+  check(readFileSync(join(DIR, 'sitemap.xml'), 'utf8').includes('/privacy.html'), 'static: the privacy page is in the sitemap');
+}
+
+}
+
+// ── the five 3D walks (2026-11-22): the way in from Home and from a picture, and each walk in the gallery's bar ──────────────
+// The deeper checks (touch walking, the measurements panel, the frame rate, three sizes) are scripts/verify-gallery-walks.mjs.
+{
+  const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+  for (const vp of [[375, 812], [1440, 900]]) {
+    for (const lang of ['en', 'zh-Hans', 'ru']) {
+      const tag = `walks ${vp[0]} ${lang}`;
+      const { ctx, page, errors } = await open(vp, lang);
+      await page.goto(`${base}/`);
+      await page.waitForSelector('#hm-walks .hm-walk');
+      const shelf = await page.evaluate(() => {
+        const tiles = [...document.querySelectorAll('#hm-walks .hm-walk')];
+        const h = document.getElementById('hm-walks-h');
+        return { hrefs: tiles.map((a) => a.getAttribute('href')), closed: tiles.filter((a) => a.classList.contains('is-closed')).length, named: tiles.every((a) => a.querySelector('.hm-walk-t')?.textContent.trim() && a.querySelector('.hm-walk-r')?.textContent.trim()),
+          heading: h.textContent.trim(), small: tiles.filter((a) => a.getBoundingClientRect().height < 44).length };
+      });
+      check(JSON.stringify(shelf.hrefs) === JSON.stringify([...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...WALKS.filter((w) => !isOpenWalk(w)).map(() => null)]) && shelf.closed === WALKS.filter((w) => !isOpenWalk(w)).length && shelf.named && !shelf.small, `${tag}: Home's "${shelf.heading}" shelf holds the five walks, each named with its passage`, `${tag}: shelf ${JSON.stringify(shelf)}`);
+      check(shelf.heading === { en: 'Walk inside', 'zh-Hans': '走进去', ru: 'Войти внутрь' }[lang], `${tag}: the section heading reads "${shelf.heading}"`);
+      await page.locator('#hm-walks').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.querySelectorAll('#hm-walks .hm-walk-still')].slice(0, 2).every((p) => p.classList.contains('is-loaded')), null, { timeout: 10000 })
+        .then(() => pass(`${tag}: the tiles' stills load`), () => fail(`${tag}: the tiles' stills did not load`));
+      check(await noOverflow(page), `${tag}: the shelf does not widen the page`);
+      // a picture of a place that stands in a walk points into it; one that does not, does not
+      await page.goto(`${base}/scenes.html#p=exodus-25-1`);
+      await page.waitForSelector('#pc-title:not(:empty)');
+      const link = await page.evaluate(() => { const a = document.getElementById('pc-walk'); return { shown: !a.hidden, href: a.getAttribute('href'), text: a.textContent.trim(), h: a.getBoundingClientRect().height }; });
+      check(!isOpenWalk('tabernacle') ? !link.shown : link.shown && link.href === '/tabernacle.html' && link.h >= 44, `${tag}: the picture of Exodus 25 points into the tabernacle ("${link.text}")`, `${tag}: ${JSON.stringify(link)}`);
+      await page.goto(`${base}/scenes.html#p=genesis-1-1`);
+      await page.waitForFunction(() => document.getElementById('pc-title').textContent.length > 1);
+      check(await page.locator('#pc-walk').isHidden(), `${tag}: a picture with no walk shows no walk link`);
+      check(errors.length === 0, `${tag}: no console error on Home and the picture page`, `${tag}: ${errors}`);
+      await ctx.close();
+    }
+  }
+  // each walk opens in the gallery's bar, its tour starts, and nothing on it points at a page this build does not ship
+  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah)\.html)(?:[#?].*)?$/;
+  const browser3d = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist'] });
+  for (const w of WALKS.filter(isOpenWalk)) {
+    const ctx = await browser3d.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ydh.locale', 'en'); } catch { /* */ } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${base}/${w}.html`);
+    const up = await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('done'), null, { timeout: 120000 }).then(() => true, () => false);
+    check(up, `walk ${w}: the page loads and lifts its loading screen`);
+    const s = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('.tabbar .tb')].map((a) => a.getAttribute('href')).join(','), langs: document.querySelectorAll('.lang-pop [role="menuitemradio"]').length,
+      links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((u) => u.startsWith('/')) }));
+    check(s.tabs === '/,/bible.html,/scenes.html' && s.langs === 4, `walk ${w}: the gallery's tab bar and four-language menu`, `walk ${w}: ${JSON.stringify(s)}`);
+    const stray = s.links.filter((u) => !SHIPPED.test(u));
+    check(!stray.length, `walk ${w}: no link to a page this build does not ship (${s.links.length} links)`, `walk ${w}: ${stray}`);
+    if (up) {
+      await page.click('#tour');
+      await page.waitForTimeout(1500);
+      check((await page.locator('#where').innerText()).trim().length > 0 && await page.locator('#hud').isVisible(), `walk ${w}: the guided tour starts`);
+    }
+    check(errors.length === 0, `walk ${w}: no page error`, `walk ${w}: ${errors}`);
+    await ctx.close();
+  }
+  await browser3d.close();
+}
+
 await browser.close(); close();
 console.log(bad ? `\n${bad} problem(s), ${ok} ok` : `\nall ${ok} checks ok`);
 process.exit(bad ? 1 : 0);

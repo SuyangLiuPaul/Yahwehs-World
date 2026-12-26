@@ -1,0 +1,125 @@
+gate play-ark: load 14.85 swap free 1564.62 MB; sleeping 60 s
+  tap Start
+ok   Start -> card on the first tap
+ok   no control covered or overlapped: first card
+  tap cutaway
+ok   cutaway toggles on
+  tap cutaway
+ok   cutaway toggles off
+  tap camera control 1
+  tap camera control 2
+  tap camera control 3
+  tap camera control 4
+  tap camera control 5
+  tap roll
+ok   roll tab rolls the scroll up
+  tap roll
+ok   roll tab opens it again
+  tap quest chip
+ok   quest chip opens the sheet
+  tap close
+ok   close closes it
+  tap settings
+ok   settings opens
+ok   a switch flips on its first tap
+  tap .sheet-close
+  tap Learn
+ok   Learn opens on the tap
+  tap .sheet-close
+ok   a take is taken on its first tap
+  tap Undo
+ok   Undo gives it back on the first tap
+s1.1/playing
+ok   no control covered or overlapped: s1.1 after takes
+  tap Build
+s1.2/playing
+ok   no control covered or overlapped: s1.2 after takes
+  tap Build
+s2.1/reveal
+  moment state silence
+ok   no control covered or overlapped: stage card
+  tap Next
+s2.1/playing
+  aim length
+ok   no control covered or overlapped: s2.1 after takes
+  tap Build
+s2.2/playing
+  aim length
+ok   no control covered or overlapped: s2.2 after takes
+  tap Build
+s2.3/playing
+  aim width1
+ok   no control covered or overlapped: s2.3 after takes
+  tap Build
+s3.1/reveal
+  moment state offsets
+ok   no control covered or overlapped: stage card
+  tap Next
+s3.1/playing
+ok   reload resumes at s3.1 (got s3.1)
+  tap Continue
+ok   no control covered or overlapped: s3.1 after takes
+  tap Build
+s3.2/playing
+  aim length
+ok   no control covered or overlapped: s3.2 after takes
+  tap Build
+s3.3/playing
+ok   no control covered or overlapped: s3.3 after takes
+  tap Build
+s3.4/playing
+ok   no control covered or overlapped: s3.4 after takes
+  tap Build
+s4.1/reveal
+  moment state gold
+ok   no control covered or overlapped: stage card
+  tap Next
+s4.1/playing
+ok   no control covered or overlapped: s4.1 after takes
+  tap Build
+s4.2/playing
+  aim height
+ok   no control covered or overlapped: s4.2 after takes
+  tap Build
+s4.3/playing
+ok   no control covered or overlapped: s4.3 after takes
+  tap Build
+s4.4/playing
+ok   no control covered or overlapped: s4.4 after takes
+  tap Build
+s5.1/reveal
+  moment state pillars
+ok   no control covered or overlapped: stage card
+  tap Next
+s5.1/playing
+  aim width
+ok   no control covered or overlapped: s5.1 after takes
+  tap Build
+s5.2/playing
+ok   no control covered or overlapped: s5.2 after takes
+  tap Build
+s6.1/reveal
+  moment state oxen
+ok   no control covered or overlapped: stage card
+  tap Next
+s6.1/playing
+ok   no control covered or overlapped: s6.1 after takes
+  tap Build
+s6.2/playing
+ok   no control covered or overlapped: s6.2 after takes
+  tap Build
+finished/reveal
+  moment state procession
+ok   no control covered or overlapped: stage card
+  tap Next
+ok   final card has no scene behind it
+  tap Next (final card)
+  moment state (time-lapse of the save)
+ok   no control covered or overlapped: finish
+ok   the finish card shows
+ok   save/resume was exercised
+ok   no content placeholder on the finish
+  tap Start again
+ok   Start again asks first
+no console errors
+ALL TAPS OK

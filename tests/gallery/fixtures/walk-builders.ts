@@ -1,0 +1,44 @@
+// Build the real geometry/collider boxes without a GPU. Only image I/O and the
+// canvas painting API are inert: neither determines the colliders or floorY.
+import { registerHooks, stripTypeScriptTypes } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith('.') && context.parentURL?.includes('/src/')) {
+      const url = new URL(specifier,context.parentURL);
+      if (!/\.[a-z]+$/i.test(url.pathname) && existsSync(new URL(url.href+'.ts'))) return { url: url.href+'.ts', shortCircuit: true };
+    }
+    return nextResolve(specifier,context);
+  },
+  load(url,context,nextLoad) {
+    if (url.includes('/src/') && url.endsWith('.ts')) return { format: 'module', source: stripTypeScriptTypes(readFileSync(new URL(url),'utf8'),{mode:'transform'}).replaceAll('import.meta.env.DEV','false'), shortCircuit: true };
+    return nextLoad(url,context);
+  },
+});
+const noop = () => {};
+function canvas() {
+  const c: any = { width: 1, height: 1, addEventListener: noop, removeEventListener: noop, style: {} };
+  const ctx = new Proxy({ canvas: c, getImageData: (_x:number,_y:number,w:number,h:number) => ({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),
+    createImageData: (w:number,h:number) => ({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),
+    measureText: () => ({width: 10}), createLinearGradient: () => ({addColorStop:noop}), createRadialGradient: () => ({addColorStop:noop}),
+  } as any, { get: (o,k) => k in o ? o[k] : noop });
+  c.getContext = () => ctx; return c;
+}
+Object.assign(globalThis,{ document: { createElement: canvas, createElementNS: canvas }, window: {devicePixelRatio:1}, devicePixelRatio:1 });
+THREE.TextureLoader.prototype.load = function(_url:any,onLoad:any) { const t = new THREE.Texture({width:1,height:1}); queueMicrotask(() => onLoad?.(t)); return t; };
+GLTFLoader.prototype.load = function(_url:any,_onLoad:any,_progress:any,onError:any) { queueMicrotask(() => onError?.(new Error('No model I/O in collider test'))); } as any;
+export async function buildWalks() {
+  const { buildTabernacle } = await import('../../../src/walk/tabernacle.ts');
+  const { buildTemple } = await import('../../../src/walk/temple.ts');
+  const { buildArk } = await import('../../../src/walk/ark.ts');
+  const { buildPalace } = await import('../../../src/walk/palace.ts');
+  const { buildNehemiah } = await import('../../../src/walk/nehemiah.ts');
+  const { NEHEMIAH_TOUR } = await import('../../../src/walk/nehemiah-tour.ts');
+  const avoid = NEHEMIAH_TOUR.map((s,i) => {
+    const previous=NEHEMIAH_TOUR[Math.max(0,i-1)]!;
+    return [{x:previous.x,z:previous.z},...(s.via??[]),{x:s.x,z:s.z}];
+  });
+  return { tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
+}

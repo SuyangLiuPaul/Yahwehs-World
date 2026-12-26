@@ -1,15 +1,22 @@
+import { incensePhase } from './capture.ts';
+import { basinWater, breadFinish, dressLoaf, vessels, lampTools, oilFlame, incenseThreads } from './sanctuary-furnishings.ts';
+import { sanctuaryGold, applyArkGold, evenPlane } from './render/illumination.ts';
 import * as THREE from 'three';
 import { buildMenorah } from '../structures/menorah.ts';
-import { buildStructure } from '../structures/build.ts';
-import { STRUCTURES } from '../structures/specs.ts';
+import { buildArkChest } from '../structures/ark-chest.ts';
 import { buildPillar, buildSea, buildLaver, buildStandingCherub } from '../structures/temple-parts.ts';
 import {
   ashlarStone, beatenGold, bronze as bronzeTex, cedarWood, oliveWood, embroidered,
   carvedGold, goldPlanks, bronzePanel,
 } from './textures.ts';
-import { bevelBox, hanging, batchStatic, altarHorn } from './craft.ts';
-import { detailedSurface } from './materials.ts';
-import { buildDesert, buildMount } from './environment.ts';
+import { incenseAltarDetail, bevelBox, hanging, batchStatic, altarHorn } from './craft.ts';
+import { figureFootprint, standCherubim, seatCherubim, coverGold } from './cherubim.ts';
+import { buildTempleGround, buildTempleLife, swapSeaOxen } from './temple-setting.ts';
+import { masonryMaterial } from './jerusalem-masonry.ts';
+import { timberMaterial } from './jerusalem-surfaces.ts';
+import { TEMPLE_TOUR } from './temple-tour.ts';
+import { PHONE } from './quality.ts';
+import { castBronze } from './library/materials.ts';
 
 // Solomon's temple, generated from the counts the text states.
 //
@@ -99,6 +106,7 @@ export interface TempleCounts {
 
 export interface Temple {
   group: THREE.Group;
+  ready: Promise<boolean>;
   colliders: THREE.Box3[];
   /** Treads and ramps: they hold the walker up and never block them. The
    *  altar ramp and the winding stair of 6:8 are made of these — see
@@ -127,7 +135,23 @@ export interface Temple {
     jachin: THREE.Vector3;
     boaz: THREE.Vector3;
     altar: THREE.Vector3;
+    /** top of the coal bed, for the stage's fire and smoke */
+    altarFire: THREE.Vector3;
+    hekhalDoor: { x: number; w: number; h: number };
+    /** each lampstand's lamps (centre), metres */
+    lampstands: THREE.Vector3[];
+    flameOffsets: THREE.Vector3[];
+    incense: THREE.Vector3; wisps: THREE.Group;
+    /** feet of the lampstands, tables and the incense altar: centre x, z, half extents x, z (metres), for the lamp term's contact darkening */
+    contacts: THREE.Vector4[];
+    figureFeet: THREE.Vector4[];
+    /** x of the oracle's front wall: windows over the oracle light the space above its lower ceiling, not the room */
+    oracleFront: number;
+    /** the latticed windows of 6:4: sill height, size, count, first centre (rearX + pitch/2) and the outer wall face |z| */
+    windows: { y0: number; h: number; w: number; n: number; rearX: number; pitch: number; z: number };
   };
+  /** the people in the court (moving; the page hands them to the stage as dynamic) */
+  life: THREE.Object3D;
 }
 
 const TEX = {
@@ -148,62 +172,84 @@ for (const surface of Object.values(TEX)) {
   if (surface.normalMap) surface.normalMap.colorSpace = THREE.NoColorSpace;
 }
 
+
+function makeEmberTex(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#28201a';
+  ctx.fillRect(0, 0, 128, 128);
+  let seed = 29;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 75; i++) {
+    const x = rnd() * 128, y = rnd() * 128, r = 4 + rnd() * 11;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(90, 80, 70, 0.36)');
+    g.addColorStop(1, 'rgba(40, 32, 26, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 110; i++) {
+    const x = rnd() * 128, y = rnd() * 128, r = 3 + rnd() * 11;
+    const edgeDist = Math.hypot((x - 64) / 64, (y - 64) / 64);
+    const heat = Math.max(0, 1 - edgeDist * 0.96) * (0.42 + rnd() * 0.58);
+    if (heat <= 0.05) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255, ${Math.round(148 + 82 * heat)}, 48, ${(0.8 * heat).toFixed(2)})`);
+    g.addColorStop(0.45, `rgba(195, 68, 18, ${(0.34 * heat).toFixed(2)})`);
+    g.addColorStop(1, 'rgba(38, 26, 20, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+
+
+
+// The gold maps (#f0d585) sit near real gold's F0 (1.0/0.78/0.34); the old tint 0xebffe0 multiplied green UP and pulled the
+// metal olive. This one only takes blue down, so the reflection of a white-ish lit room keeps its saturation.
+
+
 const M = {
   // A touch under white: at full strength the sunlit faces blew out to a
   // flat sheet and the courses in the texture vanished with them.
   stone: () => new THREE.MeshStandardMaterial({
-    name: 'Temple ashlar', color: 0xe4d9c2, roughness: 0.92, metalness: 0,
+    name: 'Temple ashlar', color: 0xe8ddc6, roughness: 0.88, metalness: 0,
     map: TEX.stone.map, normalMap: TEX.stone.normalMap,
-    normalScale: new THREE.Vector2(0.7, 0.7), envMapIntensity: 0.55,
+    normalScale: new THREE.Vector2(0.75, 0.75), envMapIntensity: 0.62,
   }),
   cedar: () => new THREE.MeshStandardMaterial({
-    name: 'Cedar', color: 0xffffff, roughness: 0.78,
+    name: 'Cedar', color: 0xffffff, roughness: 0.72,
     map: TEX.cedar.map, normalMap: TEX.cedar.normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.62, 0.62),
   }),
-  // 6:29 on 6:22: the carving in the normal map, the gold in the colour.
-  // Named "Interior …" so the page's reflection probe finds it.
-  carvedGold: () => new THREE.MeshStandardMaterial({
-    name: 'Interior carved gold', color: 0xffffff, metalness: 1, roughness: 0.34,
-    map: TEX.carved.map, normalMap: TEX.carved.normalMap, roughnessMap: TEX.carved.roughnessMap,
-    normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 1.15, side: THREE.DoubleSide,
-  }),
-  floorGold: () => new THREE.MeshStandardMaterial({
-    name: 'Interior gold floor', color: 0xffffff, metalness: 1, roughness: 0.42,
-    map: TEX.planks.map, normalMap: TEX.planks.normalMap, roughnessMap: TEX.planks.roughnessMap,
-    normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 1.0,
-  }),
-  gold: () => new THREE.MeshStandardMaterial({
-    name: 'Interior beaten gold', color: 0xffffff, metalness: 1, roughness: 0.28,
-    map: TEX.gold.map, normalMap: TEX.gold.normalMap, roughnessMap: TEX.gold.roughnessMap,
-    normalScale: new THREE.Vector2(0.28, 0.28), envMapIntensity: 1.2,
-  }),
-  bronze: () => new THREE.MeshStandardMaterial({
-    name: 'Molten bronze', color: 0xffffff, metalness: 1, roughness: 0.52,
-    map: TEX.bronze.map, normalMap: TEX.bronze.normalMap, roughnessMap: TEX.bronze.roughnessMap,
-    normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 1.05,
-  }),
-  panel: () => new THREE.MeshStandardMaterial({
-    name: 'Cast bronze panel', color: 0xffffff, metalness: 1, roughness: 0.5,
-    map: TEX.panel.map, normalMap: TEX.panel.normalMap,
-    normalScale: new THREE.Vector2(0.8, 0.8), envMapIntensity: 1.0,
-  }),
-  olive: () => new THREE.MeshStandardMaterial({
-    name: 'Olive wood', color: 0xffffff, roughness: 0.7,
-    map: TEX.olive.map, normalMap: TEX.olive.normalMap,
-    normalScale: new THREE.Vector2(0.5, 0.5),
-  }),
-  veil: () => detailedSurface(new THREE.MeshPhysicalMaterial({
-    name: 'Veil', color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide,
+  // A single conductor F0 for every gold surface; normal detail changes the finish only.
+  carvedGold: () => sanctuaryGold('Interior carved gold', TEX.carved.normalMap, .5, THREE.DoubleSide, 'carved'),
+  furnGold: () => sanctuaryGold('Interior furnishing gold', TEX.gold.normalMap, .28, THREE.FrontSide, 'furniture'),
+  floorGold: () => sanctuaryGold('Interior gold floor', TEX.planks.normalMap, .35, THREE.FrontSide, 'floor'),
+  gold: () => sanctuaryGold('Interior beaten gold', TEX.gold.normalMap, .28, THREE.FrontSide, 'leaf'),
+  // Cast bronze (library/materials.ts castBronze): a dark warm metal with a patina written as code, not a pale stain map.
+  bronze: () => castBronze({ tile: 2.4, name: 'Molten bronze' }),
+  panel: () => castBronze({ tile: 2, name: 'Cast bronze panel', patina: 0.7 }),
+  // Baked loaves: a crust of two browns, the crumb showing at the seams (procedural, no texture file).
+  bread: () => breadFinish('Bread of the Presence'),
+  // The great door's leaves: olive wood (6:33–34), named Interior so the room fill and probe reach them.
+  doorOlive: () => sanctuaryGold('Door olive', TEX.olive.normalMap,.18,THREE.DoubleSide),
+  olive: () => sanctuaryGold('Olive wood', TEX.olive.normalMap,.18),
+  // The procedural weave and cherubim only (no generated texture over it); no emissive — cloth does not glow.
+  veil: () => new THREE.MeshPhysicalMaterial({
+    name: 'Interior veil', color: 0xffffff, roughness: 0.95, side: THREE.DoubleSide, fog: false,
     map: TEX.veil.map, normalMap: TEX.veil.normalMap,
-    emissive: 0x1a1430, emissiveIntensity: 0.1,
-    sheen: 0.5, sheenColor: 0x7b84aa, sheenRoughness: 0.85,
-  }), 'veil-embroidery', 1, 0.003),
-  paving: () => new THREE.MeshStandardMaterial({
-    name: 'Court paving', color: 0xd9ccb2, roughness: 0.96, metalness: 0,
-    map: TEX.stone.map, normalMap: TEX.stone.normalMap,
-    normalScale: new THREE.Vector2(0.35, 0.35),
+    sheen: 0.15, sheenColor: 0xffffff, sheenRoughness: 0.95,
   }),
+  // Flagstones, not boards: broad stones of mixed length in uneven rows, each its own value, in the shader like the walls (the printed map drew one long
+  // plank over and over).
+  paving: (cubit: number) => {
+    const m = masonryMaterial({ kind: 'sawn', color: '#cdbf9f', course: 2.1, len: [1.9, 3.5], groundY: -100, wallH: 200, roughness: 0.84 }, () => cubit);
+    m.name = 'Court paving'; m.envMapIntensity = 0.58; return m;
+  },
 };
 
 /** A door of two leaves hung on posts, each leaf folding in two (6:34), all
@@ -211,7 +257,7 @@ const M = {
  *  of 6:32/35 (cherubim, palms, open flowers) is the carved-gold surface. */
 function foldingDoor(
   height: number, width: number, thickness: number,
-  wood: THREE.Material, carved: THREE.Material, open: number, fold: number,
+  wood: THREE.Material, carved: THREE.Material, open: number, fold: number, unbaked = false,
 ): THREE.Group {
   const g = new THREE.Group();
   const leaves: THREE.Group[] = [];
@@ -228,9 +274,10 @@ function foldingDoor(
     const outer = bevelBox(panelW, height, thickness, wood, 0.004);
     outer.position.set(-side * panelW / 2, height / 2, 0);
     hinge.add(outer);
-    const gilt = bevelBox(panelW * 0.9, height * 0.95, thickness * 0.3, carved, 0.002);
+    const gilt = bevelBox(panelW * 0.8, height * 0.92, thickness * 0.3, carved, 0.002);
     gilt.position.set(-side * panelW / 2, height / 2, thickness * 0.55);
     hinge.add(gilt);
+    const giltB = gilt.clone(); giltB.position.z = -thickness * 0.55; hinge.add(giltB);
     const knuckle = new THREE.Group();
     knuckle.position.set(-side * panelW, 0, 0);
     knuckle.rotation.y = side * fold;
@@ -238,17 +285,22 @@ function foldingDoor(
     const inner = bevelBox(panelW, height, thickness, wood, 0.004);
     inner.position.set(-side * panelW / 2, height / 2, 0);
     knuckle.add(inner);
-    const gilt2 = bevelBox(panelW * 0.9, height * 0.95, thickness * 0.3, carved, 0.002);
+    const gilt2 = bevelBox(panelW * 0.8, height * 0.92, thickness * 0.3, carved, 0.002);
     gilt2.position.set(-side * panelW / 2, height / 2, thickness * 0.55);
     knuckle.add(gilt2);
+    const gilt2B = gilt2.clone(); gilt2B.position.z = -thickness * 0.55; knuckle.add(gilt2B);
   }
+  // The great door's leaves stand in the court. The baked atlas gave the ext-set charts at the door (posts, both leaves, gilt)
+  // no light at all, so they drew black; as ordinary lit meshes the sun, its shadow and the sky light them like any
+  // other court surface.
+  if (unbaked) g.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.dynamic = true; });
   g.userData.leaves = leaves;
   // Five-sided posts for the oracle door (6:31), four-square for the house
   // (6:33): the segment count is the text's word.
   return g;
 }
 
-export function buildTemple(cubit: number): Temple {
+export function buildTemple(cubit: number, opts: { time?: () => number } = {}): Temple {
   const g = new THREE.Group();
   const colliders: THREE.Box3[] = [];
   const platforms: THREE.Box3[] = [];
@@ -265,14 +317,54 @@ export function buildTemple(cubit: number): Temple {
     colliders.push(new THREE.Box3().setFromObject(o));
   };
 
-  const stone = M.stone();
+  const animators: ((t: number) => void)[] = [];
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const emberTex = makeEmberTex();
+  let prevAnimMs = -1;
+  const animDriver = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.001, 0.001),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }),
+  );
+  animDriver.position.set(0, -1, 0);
+  animDriver.frustumCulled = false;
+  animDriver.userData.dynamic = true;
+  animDriver.userData.noCast = true;
+  animDriver.onBeforeRender = () => {
+    if (reducedMotion) return;
+    const now = performance.now();
+    if (prevAnimMs >= 0 && now - prevAnimMs < 12) return;
+    prevAnimMs = now;
+    // the stage's clock when given (frozen in review shots, so a capture repeats), else wall time
+    const t = opts.time ? opts.time() : now * 0.001;
+    for (const fn of animators) fn(t);
+  };
+  g.add(animDriver);
+
+  // House walls in sawn ashlar from the code: courses one cubit high (interpretive, labelled), the bond turning every
+  // corner, joints tight — "stone prepared at the quarry" (1 Kgs 6:7). jerusalem-masonry.ts.
+  const stone = masonryMaterial({ kind: 'sawn', color: '#e3d8c0', course: 1.0, len: [2.0, 3.4], groundY: 0, wallH: 30, roughness: 0.72 }, () => cubit);
+  void M.stone;
   const cedar = M.cedar();
+  cedar.defines = { ...cedar.defines, WALK_INTERIOR_FILL: '0.06' };
+  const weatheredCedar = timberMaterial('#8a7a68', () => cubit, true);
   const gold = M.gold();
-  const carved = M.carvedGold();
+  // round 6 A2 (N2): the walls' carved leaf and the ceiling's beaten leaf are the even sanctuary's planes (flattened in the oracle). Same material objects as
+  // before, so the baked batches do not change (a new material mismatches the lightmap, no bake in this phase); the ark, cherubim and floor are other finishes.
+  evenPlane(gold);
+  const furn = M.furnGold();
+  // Linear gold F0, without an albedo map multiplying it orange a second time. Match the walls' reflection gain;
+  // the Interior prefix includes the chest in the room probe. No emissive or additional source.
+  const arkGold = sanctuaryGold('Interior Ark gold', null, .28, THREE.FrontSide, 'statue');
+  const carved = evenPlane(M.carvedGold());
+  for (const leaf of [gold,carved]) leaf.defines!.WALK_ORACLE_FINE = '1.50';
   const floorGold = M.floorGold();
   const bronze = M.bronze();
   const panel = M.panel();
   const olive = M.olive();
+  const breadMat = M.bread();
+  const doorWood = M.doorOlive();
+  // The great door's gold is seen from the court: a room-named gold took the hekhal probe from outside and mirrored black.
+  const doorGilt = M.carvedGold(); doorGilt.name = 'Door carved gold'; doorGilt.envMapIntensity = 0.9;
 
   // ── the site: MOUNT Moriah, 2 Chr 3:1 ─────────────────────────────────
   // The house stood on a mountain, at a threshing floor, and the canon speaks
@@ -286,9 +378,12 @@ export function buildTemple(cubit: number): Temple {
   // A broader apron read as a plain: from anywhere a visitor stands, the fall
   // must start close enough to be seen, or the mountain is a rumour.
   const platW = C(164), platD = C(96), platH = C(3);
-  const mount = buildMount(platW / 2 + 4.5, platD / 2 + 4.5);
+  // The shared Jerusalem hills (temple-setting.ts): Moriah a rounded summit levelled for the court, the City of
+  // David ridge falling away south with the palace precinct's massing at the palace walk's own coordinates.
+  const mount = buildTempleGround(cubit, platW / 2 + 4.5, platD / 2 + 4.5, PHONE);
   g.add(mount.group);
-  const platform = new THREE.Mesh(new THREE.BoxGeometry(platW, platH, platD), M.paving());
+  mount.group.traverse((o) => { o.userData.dynamic = true; });
+  const platform = new THREE.Mesh(new THREE.BoxGeometry(platW, platH, platD), M.paving(cubit));
   platform.position.y = -platH / 2;
   platform.receiveShadow = true;
   platform.userData.noCast = true;
@@ -299,9 +394,7 @@ export function buildTemple(cubit: number): Temple {
   addCollider(platform);
   // The far hills start beyond the mount, and the ground they stand on is the
   // valley the mount falls to.
-  const desert = buildDesert(() => true, 190);   // the mount carries its own rock
-  desert.position.y = mount.valleyY - 0.06;
-  g.add(desert);
+  // (The alpine far ridges are gone: the hills carry on to the haze line.)
 
   // ── house massing, 1 Kgs 6:2 ──────────────────────────────────────────
   // 60 long (east–west), 20 wide, 30 high, the interior at the stated
@@ -475,7 +568,7 @@ export function buildTemple(cubit: number): Temple {
   }
 
   // ── the house door, 6:33–35: cypress leaves, olive posts, gilded ────────
-  const door = foldingDoor(doorH, doorW, C(0.18), cedar, carved, THREE.MathUtils.degToRad(155), THREE.MathUtils.degToRad(20));
+  const door = foldingDoor(doorH, doorW, C(0.18), doorWood, doorGilt, THREE.MathUtils.degToRad(155), THREE.MathUtils.degToRad(20), true);
   door.position.set(frontX + wall, 0, 0);
   door.rotation.y = -Math.PI / 2;
   g.add(door);
@@ -484,6 +577,7 @@ export function buildTemple(cubit: number): Temple {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(C(0.28), C(0.3), doorH + C(0.4), 4), olive);
     post.position.set(frontX + wall, (doorH + C(0.4)) / 2, sz * (doorW / 2 + C(0.3)));
     post.rotation.y = Math.PI / 4;
+    post.userData.dynamic = true;   // same unlit-atlas fault as the leaves (see foldingDoor)
     g.add(post);
   }
 
@@ -493,23 +587,48 @@ export function buildTemple(cubit: number): Temple {
   // across the width at z = ±5 — and they face the holy place (2 Chr 3:13):
   // a visitor at the veil meets them face on.
   const debirMidX = (rearX + debirFrontX) / 2;
+  // Round 6 step 15 (P1-10): the figures themselves are render/../cherubim.ts (a robed, winged, one-faced figure standing on its feet; wings in three
+  // feather tracts, five cubits each to the cubit). The coded placeholders below stay in the scene as a ghost: their batch is in the temple's bake
+  // layout and the temple is not re-baked, so they keep their place and their hash and their material is switched off once the figures stand
+  // (or stays on, as it was, if the model cannot be had). Their colliders serve the new figures: same feet, same span.
+  const ghostGold = sanctuaryGold('Interior Ark gold', null, .28, THREE.FrontSide, 'statue');
+  ghostGold.userData.cherubGhost = true;
+  const cherubSpots: THREE.Vector3[] = [];
   for (const sz of [-1, 1]) {
-    const cherub = buildStandingCherub(cubit, gold);
+    const cherub = buildStandingCherub(cubit, ghostGold);
     cherub.position.set(debirMidX - C(2), 0, sz * C(5));
     g.add(cherub);
     addCollider(cherub);
+    cherubSpots.push(cherub.position.clone().setY(C(.15)));
     counts.cherubim++;
   }
+  const figureFeet = cherubSpots.map(at => new THREE.Vector4(at.x, at.z, 0, 0));
+  arkGold.defines!.WALK_FEATHERS = '';
+  // Round 6 B5 K6: the oracle figures are one carved body: no world-aligned sheet grid across the robe (and no per-sheet tone). Their own clone, as the
+  // cover's figures have in coverGold; the chest's own materials (applyArkGold) keep their sheets.
+  const figureGold = arkGold.clone();
+  figureGold.defines = { ...arkGold.defines, WALK_ONE_PIECE: '' };
+  const cherubimReady = standCherubim(g, cherubSpots, cubit, figureGold, ghostGold).then(loaded => {
+    if (loaded) {
+      const standing = g.children.filter(o => o.userData.cherub === 'standing') as THREE.Mesh[];
+      standing.forEach((mesh, i) => figureFeet[i]!.copy(figureFootprint(mesh.geometry, mesh.position, cubit)));
+    }
+    return loaded;
+  });
   // The ark set under their wings — 1 Kgs 8:6–8 — the same object the
   // measurement card builds, its poles toward the door so their ends could
   // be seen from the holy place (8:8).
-  const arkSpec = STRUCTURES.find((x) => x.id === 'ark');
-  if (arkSpec) {
-    const ark = buildStructure(arkSpec, cubit);
-    ark.traverse((o) => { if (o instanceof THREE.Mesh) o.material = gold; });
+  let coverReady: Promise<boolean>;
+  {
+    const ark = buildArkChest(cubit);
+    applyArkGold(ark);
+    coverReady = seatCherubim(ark, cubit, coverGold(ark));   // the cover's two kneeling figures, of one piece with it (round 6 step 15); dynamic, like the chest
     ark.position.set(debirMidX - C(2), 0, 0);
     g.add(ark);
     addCollider(ark);
+
+    // No light of its own in the oracle (spec §3.2 MUST 8; the church's rule: no light-beam 'presence'). The room is
+    // as dark as the text keeps it (1 Kgs 8:12); what reaches it is the hekhal's lamplight through the doorway.
   }
 
   // ── the holy place: lampstands, tables, the golden altar ──────────────
@@ -518,8 +637,15 @@ export function buildTemple(cubit: number): Temple {
   // 4:8) — Kings names one table of the bread (7:48), so one of the ten
   // carries the twelve loaves; the golden altar before the oracle (6:20–22,
   // 7:48). The Exodus dimensions are used for the furniture Exodus measures.
-  const flameMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
-  const menorahUnit = 1.5 / 8.6;
+  // As in the tabernacle: the flame is HDR, above the bloom threshold, and bloom makes its glow. The old painted
+  // halo (an 8×6 additive sphere) read as a flat octagon disc behind each flame at close range (spec §2.9).
+  const {geometry:flameGeo, material:flameMat} = oilFlame(cubit);
+  const oilMat = new THREE.MeshBasicMaterial({ color: 0xffc663 });
+  const oilGeo = new THREE.CircleGeometry(0.014, 10);
+  oilGeo.rotateX(-Math.PI / 2);
+  const flamePositions: { x: number; y: number; z: number; phase: number }[] = [];
+  const lampstandTops: THREE.Vector3[] = [];
+  const contacts: THREE.Vector4[] = [];
   for (const sz of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const x = debirFrontX + C(3) + i * C(3);
@@ -527,82 +653,152 @@ export function buildTemple(cubit: number): Temple {
       const { group: lamp } = buildMenorah(1.5);
       lamp.remove(lamp.children[0]!);
       const foot = new THREE.Mesh(new THREE.LatheGeometry(
-        [[0, 0], [0.25, 0.01], [0.27, 0.04], [0.24, 0.08], [0.13, 0.13], [0.065, 0.22]].map(([r, y]) => new THREE.Vector2(r, y)), 40), gold);
+        [[0, 0], [0.25, 0.01], [0.27, 0.04], [0.24, 0.08], [0.13, 0.13], [0.065, 0.22]].map(([r, y]) => new THREE.Vector2(r, y)), 40), furn);
       lamp.add(foot);
-      lamp.traverse((o) => { if (o instanceof THREE.Mesh) o.material = gold; });
+      lamp.traverse((o) => { if (o instanceof THREE.Mesh) o.material = furn; });
       lamp.position.set(x, 0, z);
+      lampstandTops.push(new THREE.Vector3(x, 7.5 * (1.5 / 8.6) + 0.1, z));
+      contacts.push(new THREE.Vector4(x, z, 0.27, 0.27));
       lamp.rotation.y = Math.PI / 2;
       g.add(lamp);
       addCollider(lamp);
       counts.lampstands++;
-      for (const u of [0, -2.15, 2.15, -2.93, 2.93, -3.71, 3.71]) {
-        const flame = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), flameMat);
-        flame.scale.set(0.7, 2, 1);
-        flame.position.set(x + 0.045, 7.5 * menorahUnit + 0.046, z + u * menorahUnit);
-        g.add(flame);
-      }
+      const tools = lampTools(cubit,furn);
+      tools.position.set(x,C(.54),z-Math.sign(z)*C(.95));
+      g.add(tools);
+      // Each flame stands on the centre of its own bowl's rim, straight up in the world (menorah.ts lampTops).
+      lamp.updateMatrix();
+      (lamp.userData.lampTops as THREE.Vector3[]).forEach((top, k) => {
+        const w = top.clone().applyMatrix4(lamp.matrix);
+        flamePositions.push({ x: w.x, y: w.y, z: w.z, phase: (counts.lampstands * 7 + k) * 0.91 });
+      });
     }
-    // The lamps' light, as one warm point per side rather than seventy.
-    const glow = new THREE.PointLight(0xffc87e, 2.2, 30, 2);
-    glow.position.set(debirFrontX + C(9), C(3), sz * C(6));
-    g.add(glow);
+
   }
+  const flameInst = new THREE.InstancedMesh(flameGeo, flameMat, flamePositions.length);
+  const oilInst = new THREE.InstancedMesh(oilGeo, oilMat, flamePositions.length);
+  flameInst.userData.flames = true;
+  flameInst.userData.dynamic = oilInst.userData.dynamic = true;
+  flameInst.userData.noCast = oilInst.userData.noCast = true;
+  const fDummy = new THREE.Object3D();
+  const flameColor = new THREE.Color();
+  flamePositions.forEach((fp, idx) => {
+    fDummy.position.set(fp.x, fp.y - 0.001, fp.z); fDummy.rotation.set(0, 0, 0); fDummy.scale.setScalar(1);
+    fDummy.updateMatrix(); oilInst.setMatrixAt(idx, fDummy.matrix);
+    fDummy.position.set(fp.x, fp.y, fp.z); fDummy.updateMatrix();
+    flameInst.setMatrixAt(idx, fDummy.matrix);
+    flameInst.setColorAt(idx, flameColor);
+  });
+  g.add(oilInst, flameInst);
+  animators.push((t) => {
+    for (let idx = 0; idx < flamePositions.length; idx++) {
+      const fp = flamePositions[idx]!;
+      const flicker = 1+.06*Math.sin(t*5.6+fp.phase);
+      flameInst.setColorAt(idx, flameColor.setRGB(flicker,flicker,flicker));
+      const sy = 1+.06*Math.sin(t*7+fp.phase);
+      fDummy.position.set(fp.x, fp.y, fp.z);
+      fDummy.rotation.set(0, 0, Math.sin(t * 4.2 + fp.phase) * 0.025);
+      fDummy.scale.set(1 - (sy - 1) * 0.25, sy, 1 - (sy - 1) * 0.25);
+      fDummy.updateMatrix();
+      flameInst.setMatrixAt(idx, fDummy.matrix);
+    }
+    flameInst.instanceMatrix.needsUpdate = true;
+    if (flameInst.instanceColor) flameInst.instanceColor.needsUpdate=true;
+  });
+
+  const extraBread = new THREE.InstancedMesh(dressLoaf(bevelBox(C(.27),C(.11),C(.36),breadMat,.03).geometry,cubit,true,false),breadMat,108);
+  extraBread.userData.dynamic = true;
+  extraBread.name = 'Loaves on the nine other tables';
+  let loafIndex = 0;
   for (const sz of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const x = C(4) + i * C(4.5);
       const z = sz * C(7.6);
       const table = new THREE.Group();
-      const top = bevelBox(C(2), C(0.12), C(1), gold);
+      // A table of acacia overlaid with gold (Ex 25:23–24): top, an apron under it, a crown of gold round the edge,
+      // and four legs with a gilded ring each.
+      const top = bevelBox(C(2), C(0.12), C(1), furn, 0.004);
       top.position.y = C(1.44);
       table.add(top);
+      const apron = bevelBox(C(1.9), C(0.2), C(0.9), furn, 0.004);
+      apron.position.y = C(1.28);
+      table.add(apron);
       for (const s2 of [-1, 1]) {
-        const border = bevelBox(C(2.05), C(0.15), C(0.07), gold);
+        const border = bevelBox(C(2.05), C(0.15), C(0.07), furn, 0.004);
         border.position.set(0, C(1.49), s2 * C(0.5)); table.add(border);
+        const end = bevelBox(C(0.07), C(0.15), C(1.0), furn, 0.004);
+        end.position.set(s2 * C(1.0), C(1.49), 0); table.add(end);
       }
       for (const [sx, s2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(C(0.07), C(0.07), C(1.5), 10), gold);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(C(0.07), C(0.07), C(1.5), 10), furn);
         leg.position.set(sx * C(0.88), C(0.75), s2 * C(0.38));
         table.add(leg);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(C(0.085), C(0.025), 6, 14), furn);
+        ring.rotation.x = Math.PI / 2; ring.position.set(sx * C(0.88), C(1.1), s2 * C(0.38));
+        table.add(ring);
       }
-      if (sz > 0 && i === 0) {
-        // The bread of the Presence: twelve loaves in two rows — Lev 24:5–6.
-        const bread = new THREE.MeshStandardMaterial({ color: 0xbb854d, roughness: 0.94 });
+      {
+        // The bread of the Presence: twelve loaves in two rows of six — Lev 24:5–6.
         for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) {
-          const loaf = new THREE.Mesh(new THREE.SphereGeometry(C(0.24), 20, 10), bread);
-          loaf.scale.set(1, 0.15, 1); loaf.position.set((r - 0.5) * C(0.85), C(1.53 + k * 0.065), 0);
-          table.add(loaf);
+          const u=(k-2.5)*C(.3), v=(r-.5)*C(.46), y=C(1.555);
+          if(sz>0 && i===0){
+            const loaf = bevelBox(C(.27),C(.11),C(.36),breadMat,.03);
+            dressLoaf(loaf.geometry,cubit,true,true,u);
+            loaf.position.set(u,y,v); table.add(loaf);
+          } else {
+            const matrix = new THREE.Matrix4().makeRotationY(Math.PI/2).setPosition(x+v,y,z-u*2/3);
+            extraBread.setMatrixAt(loafIndex++,matrix);
+          }
         }
       }
       table.position.set(x, 0, z);
       table.rotation.y = Math.PI / 2;
+      contacts.push(new THREE.Vector4(x, z, C(0.5), C(1)));
       g.add(table);
       addCollider(table);
       counts.tables++;
+      table.add(vessels(cubit,furn,true));
     }
   }
+  extraBread.receiveShadow=true; g.add(extraBread);
   // The golden altar before the oracle — 6:20, 6:22, 7:48; Exodus 30:1–3
   // gives a cubit square and two high, with horns and a moulding.
   const incense = new THREE.Group();
-  const iBody = bevelBox(C(1), C(2), C(1), gold, 0.01);
+  const iBody = bevelBox(C(1), C(2), C(1), furn, 0.01);
   iBody.position.y = C(1);
   incense.add(iBody);
-  const moulding = new THREE.Mesh(new THREE.BoxGeometry(C(1.1), C(0.08), C(1.1)), gold);
+  const moulding = new THREE.Mesh(new THREE.BoxGeometry(C(1.1), C(0.08), C(1.1)), furn);
   moulding.position.y = C(2) - C(0.04);
   incense.add(moulding);
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-    const horn = altarHorn(C(0.3), C(0.085), gold);
+    const horn = altarHorn(C(0.3), C(0.085), furn);
     horn.rotation.y = Math.atan2(-sz, sx);
     horn.position.set(sx * C(0.42), C(2), sz * C(0.42));
     incense.add(horn);
   }
+  incense.add(incenseAltarDetail(C(1), furn));
   incense.position.set(debirFrontX + C(2.6), 0, 0);
+  contacts.push(new THREE.Vector4(debirFrontX + C(2.6), 0, C(0.5), C(0.5)));
   g.add(incense);
   addCollider(incense);
-  // A warm fill in the oracle so the gold and the figures read. Disclosed
-  // in the evidence dialog; not a claim about what lit that room.
-  const oracleFill = new THREE.PointLight(0xffe0a8, 1.6, 30, 2);
-  oracleFill.position.set(debirMidX + C(4), C(9), 0);
-  g.add(oracleFill);
+
+  const iCoalsMat = new THREE.MeshStandardMaterial({
+    color: 0x2a140d, roughness: 0.9, map: emberTex, emissiveMap: emberTex,
+    emissive: new THREE.Color(0xff8438), emissiveIntensity: 1.55,
+  });
+  const iCoals = new THREE.Mesh(new THREE.PlaneGeometry(C(0.72), C(0.72)), iCoalsMat);
+  iCoals.rotation.x = -Math.PI / 2;
+  iCoals.position.set(debirFrontX + C(2.6), C(2.01), 0);
+  iCoals.userData.dynamic = true;
+  iCoals.userData.noCast = true;
+  g.add(iCoals);
+  const thread=incenseThreads(cubit);
+  thread.position.copy(iCoals.position);
+  g.add(thread);
+  animators.push(t => {
+    iCoalsMat.emissiveIntensity = 1.55*(.9+.08*Math.sin(t*2.2));
+    thread.rotation.y = .65*Math.sin(incensePhase(t)*.7);
+  });
 
   // ── the porch, 1 Kgs 6:3; 2 Chr 3:4 ───────────────────────────────────
   // Twenty across the front, ten deep, gilded within. Its height is the
@@ -645,7 +841,7 @@ export function buildTemple(cubit: number): Temple {
   const pillarX = frontX + wall + porchD + wall + C(4);
   const jachinZ = C(5.5), boazZ = -C(5.5);
   for (const z of [jachinZ, boazZ]) {
-    const { group: p, pomegranates } = buildPillar({ cubit, height: 18, girth: 12, capital: 5, pomegranates: 200 }, bronze);
+    const { group: p, pomegranates } = buildPillar({ cubit, height: 18, girth: 12, capital: 5, pomegranates: 200, lily: 'both' }, bronze);
     p.position.set(pillarX, 0, z);
     g.add(p);
     addCollider(p.children[0]!);
@@ -658,8 +854,20 @@ export function buildTemple(cubit: number): Temple {
   const { group: sea, oxen, gourds } = buildSea({ cubit, diameter: 10, height: 5, girth: 30 }, bronze);
   sea.position.set(frontX + C(12), 0, -halfW - C(14));
   g.add(sea);
+  // The twelve oxen take the authored cast-bronze form (ruling 7); the coded ones stay out of the batch so they
+  // can be hidden when it loads.
+  sea.traverse((o) => { if (Math.abs(o.scale.x - cubit * 1.55) < 1e-6) o.traverse((q) => { q.userData.dynamic = true; }); });
+  const ready = Promise.all([swapSeaOxen(sea, cubit * 1.55, bronze), cherubimReady, coverReady]).then(([oxen]) => oxen);
   addCollider(sea);
   counts.oxen += oxen; counts.gourds += gourds;
+
+  const waterMat = basinWater();
+  const seaWater = new THREE.Mesh(new THREE.CircleGeometry(C(4.86), 96).rotateX(-Math.PI / 2), waterMat);
+  seaWater.position.set(sea.position.x, C(1.283 + 4.79), sea.position.z);
+  seaWater.userData.dynamic = true;
+  seaWater.userData.noCast = true;
+  g.add(seaWater);
+
 
   // ── ten lavers on their bases, 1 Kgs 7:27–39 ──────────────────────────
   // Five on the south side of the house, five on the north. Where along the
@@ -672,6 +880,14 @@ export function buildTemple(cubit: number): Temple {
     north: [-18, -8, 2, 12, 22],
     south: [-26, -16, 6, 16, 26],
   };
+  const laverWaterInst = new THREE.InstancedMesh(
+    new THREE.CircleGeometry(C(1.74), 32).rotateX(-Math.PI / 2),
+    waterMat,
+    10,
+  );
+  laverWaterInst.userData.dynamic = true;
+  laverWaterInst.userData.noCast = true;
+  const laverWaterDummy = new THREE.Object3D();
   for (let i = 0; i < 5; i++) {
     for (const sz of [-1, 1]) {
       const stand = buildLaver(cubit, bronze, panel);
@@ -679,9 +895,13 @@ export function buildTemple(cubit: number): Temple {
       stand.rotation.y = sz > 0 ? Math.PI : 0;
       g.add(stand);
       addCollider(stand);
+      laverWaterDummy.position.set(stand.position.x, C(4.79), stand.position.z);
+      laverWaterDummy.updateMatrix();
+      laverWaterInst.setMatrixAt(counts.lavers, laverWaterDummy.matrix);
       counts.lavers++;
     }
   }
+  g.add(laverWaterInst);
 
   // ── the bronze altar, 2 Chr 4:1 ───────────────────────────────────────
   // Twenty cubits square and ten high, before the house. Its construction
@@ -754,6 +974,25 @@ export function buildTemple(cubit: number): Temple {
     const top = (altarH * (i + 1)) / RAMP_TREADS;
     addTread(altar.position.x - C(3), top - C(0.5), z0, altar.position.x + C(3), top, z1);
   }
+
+  // Glowing altar coal hearth & gentle rising heat shimmer added outside
+  // altarBody collider calculation so ramp/top footing stay unaltered.
+  const altarEmberMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2018, roughness: 0.92, map: emberTex, emissiveMap: emberTex,
+    emissive: new THREE.Color(0xff7828), emissiveIntensity: 1.08,
+  });
+  const altarEmberBed = new THREE.Mesh(
+    new THREE.PlaneGeometry(altarL - C(1.5), altarL - C(1.5)).rotateX(-Math.PI / 2),
+    altarEmberMat,
+  );
+  altarEmberBed.position.set(altar.position.x, altarH - C(0.43), 0);
+  altarEmberBed.userData.dynamic = true;
+  altarEmberBed.userData.noCast = true;
+  g.add(altarEmberBed);
+  // The fire's light and its smoke column are the stage's (addFire / addSmoke in temple-main.ts at anchors.altarFire).
+  animators.push((t) => {
+    altarEmberMat.emissiveIntensity = 1.08 * (0.9 + Math.sin(t * 2.8) * 0.06 + Math.sin(t * 6.3 + 0.9) * 0.04);
+  });
 
   // ── side chambers, 1 Kgs 6:5–10; the door and the winding stair, 6:8 ──
   // Three storeys round the north, south and west — not the front — five,
@@ -891,10 +1130,19 @@ export function buildTemple(cubit: number): Temple {
       course.rotation.y = yaw;
       g.add(course); addCollider(course);
     }
-    const cedarRow = bevelBox(len, C(0.4), C(0.95), cedar, 0.006);
-    cedarRow.position.set(mid.x, courseH * 3 + C(0.2), mid.z);
+    // the course of cedar beams, weathered, with cross-tie ends showing every 6 cubits (1 Kgs 6:36)
+    const cedarRow = bevelBox(len, C(0.55), C(0.95), weatheredCedar, 0.02);
+    cedarRow.position.set(mid.x, courseH * 3 + C(0.275), mid.z);
     cedarRow.rotation.y = yaw;
     g.add(cedarRow);
+    const n = Math.floor(len / C(6));
+    for (let k = 0; k < n; k++) {
+      const end = bevelBox(C(0.6), C(0.4), C(1.5), weatheredCedar, 0.02);
+      const u = -len / 2 + C(3) + k * C(6);
+      end.position.set(mid.x + Math.cos(-yaw) * u, courseH * 3 + C(0.25), mid.z + Math.sin(-yaw) * u);
+      end.rotation.y = yaw;
+      g.add(end);
+    }
   };
   const gateHalf = C(8);
   courtRun(new THREE.Vector3(courtHalfX, 0, courtHalfZ), new THREE.Vector3(courtHalfX, 0, gateHalf));
@@ -920,6 +1168,11 @@ export function buildTemple(cubit: number): Temple {
 
   batchStatic(g);
 
+  // People: priests at the altar and the sea, Levites on the porch steps, worshippers in the court — none inside the
+  // house, none within 8 m of a tour camera (temple-setting.ts).
+  const life = buildTempleLife(cubit, PHONE, TEMPLE_TOUR.map((s) => ({ x: s.x * cubit, z: s.z * cubit })), sea.position, altar.position);
+  animators.push((t) => life.update(t));
+
   const anchors = {
     porch: new THREE.Vector3(porchCX, 0, 0),
     holy: new THREE.Vector3((frontX + debirFrontX) / 2, 0, 0),
@@ -928,9 +1181,19 @@ export function buildTemple(cubit: number): Temple {
     jachin: new THREE.Vector3(pillarX, 0, jachinZ),
     boaz: new THREE.Vector3(pillarX, 0, boazZ),
     altar: altar.position.clone(),
+    altarFire: new THREE.Vector3(altar.position.x, altarH - C(0.05), 0),
+    hekhalDoor: { x: frontX, w: doorW, h: doorH },
+    lampstands: lampstandTops,
+    flameOffsets: flamePositions.slice(0,7).map(p=>new THREE.Vector3(p.x,p.y,p.z).sub(lampstandTops[0]!)),
+    wisps: thread,
+    incense: iCoals.position.clone(),
+    contacts,
+    figureFeet,
+    oracleFront: debirFrontX,
+    windows: { y0: winY0, h: winH, w: winW, n: winN, rearX, pitch: houseL / winN, z: halfW + wall },
   };
   return {
-    group: g, colliders, platforms, counts, anchors,
+    group: g, colliders, platforms, counts, anchors, life, ready,
     floorY: mount.heightAt,
     summit: { halfX: platW / 2, halfZ: platD / 2 },
     veil: { group: veil, x: veil.position.x },

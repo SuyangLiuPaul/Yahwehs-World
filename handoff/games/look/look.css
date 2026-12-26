@@ -1,0 +1,166 @@
+/* LOOK-SPEC mock-up styles. Component rules here are the values LOOK-SPEC.md §5–§8 quotes; lift them into src/games/game.css.
+   In the mock-ups a layout is chosen by a class on .dev (phone | land | pad | desk); in the app use the media queries in §5.1. */
+@font-face{font-family:'Inter';font-weight:400 600;src:url('../../../public/fonts/Inter-400-600-latin.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:400 600;src:url('../../../public/fonts/Inter-400-600-cyrillic.woff2') format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:'Spectral';font-weight:500;src:url('../../../public/fonts/Spectral-500-latin.woff2') format('woff2')}
+@font-face{font-family:'Spectral';font-weight:600;src:url('../../../public/fonts/Spectral-600-latin.woff2') format('woff2')}
+@font-face{font-family:'Spectral';font-weight:500;src:url('../../../public/fonts/Spectral-500-cyrillic.woff2') format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:'Spectral';font-weight:600;src:url('../../../public/fonts/Spectral-600-cyrillic.woff2') format('woff2');unicode-range:U+0400-04FF}
+@font-face{font-family:'Noto Serif SC';font-weight:500;src:url('../../../public/fonts/NotoSerifSC-500-cjk-sc-serif.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans SC';font-weight:400;src:url('../../../public/fonts/NotoSansSC-400-cjk-sc-sans.woff2') format('woff2')}
+
+.dev{ /* light + paper */
+  --ui:'Inter',system-ui,'Noto Sans SC',sans-serif; --display:'Spectral',Georgia,'Noto Serif SC',serif;
+  --gold:#e6ac32; --gold-bright:#f8d66d; --gold-dim:#b68422; --navy:#0e2b4b;           /* app tokens (src/tokens.css) */
+  --g-cream:#f8f0dc; --g-cream-hi:#fffaf0; --g-cream-lo:#eadfc4; --g-parch:#f4e7c4; --g-parch-lo:#e6d3a3;
+  --g-wood:#7a5230; --g-wood-hi:#96683e; --g-wood-lo:#553720; --g-line:#c9b58c;
+  --g-ink:#2b2118; --g-ink-2:#5b4a38; --g-ink-3:#7d6a52; --g-on-wood:#fdf3dc; --g-on-gold:#3a2607;
+  --g-green:#2f7d55; --g-green-hi:#3d946a; --g-green-lo:#1c5237; --g-focus:var(--navy); --g-focus-halo:#fff;
+  --g-shadow:0 6px 18px #2b211838; --g-r:14px; --g-r-sm:10px; --g-gap:12px;
+  position:relative;overflow:hidden;font:400 15px/1.45 var(--ui);color:var(--g-ink);background:#86c2ea;-webkit-font-smoothing:antialiased}
+.dev.dark{ /* dark: the app's navy panel with ivory ink; gold stays gold */
+  --g-cream:#14304f; --g-cream-hi:#1a406b; --g-cream-lo:#0e2640; --g-parch:#17365a; --g-parch-lo:#102a47;
+  --g-wood:#3b2a1c; --g-wood-hi:#523a26; --g-wood-lo:#20150c; --g-line:#f0be4947;
+  --g-ink:#f9f3e6; --g-ink-2:#c6d8ec; --g-ink-3:#8fa9c4; --g-on-wood:#f9f3e6;
+  --g-green:#2f7d55; --g-green-hi:#3d946a; --g-green-lo:#143d29; --g-focus:var(--gold-bright); --g-focus-halo:#0a1e36;
+  --g-shadow:0 8px 24px #00000073; background:#081a30}
+.dev *{box-sizing:border-box;margin:0}
+.dev.phone{width:390px;height:844px}.dev.land{width:844px;height:390px}.dev.pad{width:820px;height:1180px}.dev.desk{width:1440px;height:900px}
+.scene{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated}
+:lang(zh){letter-spacing:.02em}
+
+/* ── buttons ─────────────────────────────────────────────────────────── */
+.g-btn{--bg:var(--g-cream);--hi:var(--g-cream-hi);--lip:var(--g-line);--fg:var(--g-ink);--bd:var(--g-wood);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:48px;padding:0 16px;
+  font:600 17px/1 var(--display);color:var(--fg);background:linear-gradient(var(--hi),var(--bg));border:2px solid var(--bd);border-radius:var(--g-r);
+  box-shadow:inset 0 1px 0 #ffffff59,0 4px 0 var(--lip),0 8px 14px #2b211833;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:transform .08s ease-out,box-shadow .08s ease-out,filter .12s}
+.g-btn:hover{filter:brightness(1.05)}
+.g-btn:active,.g-btn.is-pressed{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff40,0 1px 0 var(--lip),0 2px 4px #2b211833}
+.g-btn:focus-visible,.g-icon:focus-visible,.take:focus-visible,.g-socket:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px;box-shadow:0 0 0 7px var(--g-focus-halo)}
+.g-btn[disabled]{opacity:.5;filter:saturate(.4);cursor:default}
+.g-btn--go{--bg:var(--g-green);--hi:var(--g-green-hi);--lip:var(--g-green-lo);--fg:#fff;--bd:var(--g-green-lo)}
+.g-btn--wood{--bg:var(--g-wood);--hi:var(--g-wood-hi);--lip:var(--g-wood-lo);--fg:var(--g-on-wood);--bd:var(--g-wood-lo)}
+.g-btn--gold{--bg:var(--gold);--hi:var(--gold-bright);--lip:var(--gold-dim);--fg:var(--g-on-gold);--bd:var(--gold-dim)}
+.g-btn--quiet{min-height:44px;background:none;border-color:transparent;box-shadow:none;font:500 15px/1 var(--ui);color:var(--g-ink-2);text-decoration:underline;text-underline-offset:3px}
+.g-btn .ico{width:24px;height:24px}
+.g-icon{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;color:var(--g-ink);background:none;border:0;border-radius:var(--g-r-sm);cursor:pointer}
+.g-icon:hover{background:var(--g-cream-lo)}.g-icon:active{transform:translateY(1px);background:var(--g-cream-lo)}
+.g-plate{background:var(--g-cream);border:2px solid var(--g-wood);border-radius:var(--g-r);box-shadow:var(--g-shadow)}
+
+/* ── top bar ─────────────────────────────────────────────────────────── */
+.g-top{position:absolute;z-index:20;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.g-top>*{pointer-events:auto}
+.g-sign{display:flex;align-items:center;height:44px;min-width:0;padding-right:14px;color:var(--g-on-wood);background:linear-gradient(var(--g-wood-hi),var(--g-wood));
+  border:2px solid var(--g-wood-lo);border-radius:var(--g-r);box-shadow:inset 0 1px 0 #ffffff33,0 3px 0 var(--g-wood-lo),0 6px 12px #2b211840;text-decoration:none}
+.g-sign .ico{width:22px;height:22px;margin:0 9px 0 10px}
+.g-sign b{font:600 18px/1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px;border-left:1px solid #ffffff40;line-height:26px}
+.g-top .sp{flex:1}
+.g-prog{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;font:600 14px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--g-ink);cursor:pointer}
+.g-pips{display:flex;gap:4px}
+.g-pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--g-wood);background:var(--g-cream-hi)}
+.g-pips i.done{background:var(--gold);border-color:var(--gold-dim)}
+.g-pips i.now{background:conic-gradient(var(--gold) var(--p,34%),var(--g-cream-hi) 0);border-color:var(--gold-dim);box-shadow:0 0 0 2px var(--g-cream),0 0 0 3.5px var(--gold-dim)}
+.dark .g-pips i{border-color:var(--g-ink-3)}
+.g-top .g-plate.g-icon{width:44px;height:44px;background:var(--g-cream)}
+
+/* ── verse scroll ────────────────────────────────────────────────────── */
+.g-card{position:absolute;z-index:10;display:flex;flex-direction:column;padding:16px 16px 12px;background:linear-gradient(var(--g-parch) 0,var(--g-cream) 26px,var(--g-cream) calc(100% - 26px),var(--g-parch-lo) 100%);
+  border-inline:2px solid var(--g-line);box-shadow:var(--g-shadow)}
+.g-card::before,.g-card::after{content:'';position:absolute;left:-9px;right:-9px;height:12px;border-radius:6px;background:linear-gradient(var(--g-wood-hi),var(--g-wood) 55%,var(--g-wood-lo));box-shadow:0 2px 0 #2b211826}
+.g-card::before{top:-6px}.g-card::after{bottom:-6px}
+.g-stage{font:600 11.5px/1.3 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood)}
+.dark .g-stage,.dark .g-ref,.dark .g-socket small,.dark .g-q-head .ico{color:var(--gold)}
+.g-card h2{font:600 20px/1.22 var(--display);margin-top:3px}
+.g-prompt{margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--g-ink-2)}
+.g-ref{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--g-line);font:600 12.5px/1 var(--ui);letter-spacing:.04em;color:var(--g-wood)}
+.g-ref a{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-block:-14px;padding:0 4px;color:inherit;text-decoration:none}
+.g-ref a .ico{width:14px;height:14px}
+.g-verse{margin-top:4px;font:500 19px/1.72 var(--display);color:var(--g-ink);overflow:auto;text-wrap:pretty}
+.g-verse:lang(zh){font-size:19px;line-height:1.9}
+/* a take is ordinary text until it is taken: nothing marks it on first read (M1) */
+.take{position:relative;display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
+.take::after{content:'';position:absolute;inset:-6px -2px}                 /* 44 pt reach without moving a glyph */
+.take[aria-pressed=true]{padding:.06em .34em;margin:0 .04em;border-radius:.38em;color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));
+  box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 var(--gold-dim),0 1px 2px #2b211840;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+.take.hint{text-decoration:underline dotted var(--gold-dim) 2px;text-underline-offset:5px}
+.g-sockets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.g-socket{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:48px;min-width:104px;padding:5px 12px;text-align:left;color:var(--g-ink);background:var(--g-cream-hi);border:2px dashed var(--g-line);border-radius:var(--g-r-sm);font:inherit;cursor:pointer}
+.g-socket small{font:600 10.5px/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--g-wood)}
+.g-socket span{font:600 15.5px/1.1 var(--display);color:var(--g-ink-3)}
+.g-socket[aria-pressed=true]{border:2px solid var(--gold-dim);box-shadow:0 0 0 3px #e6ac3240}
+.g-socket.full{border:2px solid var(--gold-dim);background:linear-gradient(var(--gold-bright),var(--gold))}
+.g-socket.full small,.g-socket.full span{color:var(--g-on-gold)}
+.g-status{margin-top:8px;font-size:13px;color:var(--g-ink-2);min-height:18px}
+.g-roll{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);z-index:1;width:56px;height:28px;display:grid;place-items:center;color:var(--g-on-wood);background:var(--g-wood);border:0;border-radius:0 0 12px 12px;cursor:pointer}
+.g-roll::after{content:'';position:absolute;inset:-8px -4px}.g-roll .ico{width:18px;height:18px}
+
+/* ── quest list ──────────────────────────────────────────────────────── */
+.g-quests{position:absolute;z-index:10;padding:6px}
+.g-q-head{display:flex;align-items:center;gap:8px;padding:8px 10px 10px;font:600 17px/1 var(--display)}
+.g-q-head .ico{width:20px;height:20px;color:var(--g-wood)}.g-q-head span{margin-left:auto;font:600 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--g-ink-2)}
+.g-q{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-top:1px solid var(--g-line);border-radius:0}
+.g-q b{font:600 15px/1.25 var(--display)}.g-q small{display:block;font-size:12px;line-height:1.3;color:var(--g-ink-2)}
+.g-q em{font:600 13px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--g-ink-2)}
+.g-box{width:22px;height:22px;display:grid;place-items:center;border:2px solid var(--g-wood);border-radius:6px;background:var(--g-cream-hi);color:transparent}
+.g-box .ico{width:16px;height:16px}
+.g-q.done .g-box{background:var(--g-green);border-color:var(--g-green-lo);color:#fff}
+.g-q.now{background:var(--g-cream-hi);box-shadow:inset 4px 0 0 var(--gold);border-radius:8px}
+.g-q.later b,.g-q.later small{color:var(--g-ink-3)}
+.g-q-all{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin-top:6px;font:600 13.5px/1 var(--ui);color:var(--g-ink);background:var(--g-cream-lo);border:0;border-radius:var(--g-r-sm);width:100%;cursor:pointer}
+.g-q-all .ico{width:16px;height:16px}
+
+/* ── action bar, camera, scene handles ───────────────────────────────── */
+.g-actions{position:absolute;z-index:15;display:grid;grid-auto-flow:column;gap:10px}
+.g-actions .g-btn{min-height:56px}
+.g-cam{position:absolute;z-index:12;display:grid;grid-template-columns:repeat(3,44px);padding:3px;gap:0}
+.g-cam .g-icon{border-radius:8px}.g-cam .g-icon[aria-pressed=true]{background:var(--gold);color:var(--g-on-gold)}
+.g-cam-fab{position:absolute;z-index:12;width:48px;height:48px}
+.g-handle{position:absolute;z-index:5;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;font:600 13px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:14px;color:var(--g-ink);background:var(--g-cream);border:2px solid var(--g-wood);box-shadow:0 2px 0 var(--g-wood-lo)}
+.g-handle.full{color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));border-color:var(--gold-dim);box-shadow:0 2px 0 var(--gold-dim)}
+.g-handle.aim{border-style:dashed}
+.g-fly{position:absolute;z-index:99;padding:3px 10px;border-radius:9px;font:600 18px/1.4 var(--display);color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));box-shadow:inset 0 -2px 0 var(--gold-dim),0 10px 18px #2b211859;transform:rotate(-4deg) scale(1.08);pointer-events:none}
+.g-trail{position:absolute;z-index:98;width:6px;height:6px;border-radius:2px;background:var(--gold-bright);opacity:.8}
+
+/* ── moment card and finish ──────────────────────────────────────────── */
+.g-moment,.g-finish{position:absolute;z-index:50;padding:20px;text-align:center}
+.g-moment h2,.g-finish h2{font:600 26px/1.15 var(--display)}
+.g-finish h2{font-size:38px}
+.g-eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;font:600 12px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--g-wood)}
+.dark .g-eyebrow{color:var(--gold)}
+.g-moment .g-q{text-align:left;min-height:40px}.g-moment .g-q:first-of-type{margin-top:12px}
+.g-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.g-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.g-stat{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font:600 13.5px/1 var(--ui);font-variant-numeric:tabular-nums;background:var(--g-cream-lo);color:var(--g-ink)}
+.g-stat .ico{width:16px;height:16px;color:var(--g-wood)}.g-stat.gold{background:linear-gradient(var(--gold-bright),var(--gold));color:var(--g-on-gold)}.g-stat.gold .ico{color:inherit}
+.g-finish .g-btn--gold{min-height:64px;padding:0 26px;font-size:20px}
+
+/* ── layouts (class here, media query in the app — see LOOK-SPEC §5.1) ── */
+.phone .g-card{left:12px;right:12px;top:66px;max-height:42%}
+.phone .g-sockets,.phone .g-card .g-status{display:none}  /* on a phone the scene handles are the sockets; the status line is the toast */
+.g-toast{position:absolute;z-index:14;left:12px;bottom:92px;max-width:calc(100% - 84px);padding:7px 14px;border-radius:16px;font:500 13px/1.3 var(--ui);text-align:center;color:var(--g-ink);background:var(--g-cream);border:1px solid var(--g-line);box-shadow:var(--g-shadow)}
+.phone .g-actions{left:12px;right:12px;bottom:16px;grid-template-columns:1fr 1.5fr 1fr}
+.phone .g-cam-fab{right:12px;bottom:88px}.phone .g-cam{right:12px;bottom:144px}
+.phone .g-moment{left:12px;right:12px;bottom:16px}
+.phone .g-finish{left:0;right:0;bottom:0;padding:22px 16px 20px;border-radius:22px 22px 0 0;border-width:2px 0 0}
+.phone .g-finish h2{font-size:32px}.phone .g-finish .g-btn--gold{width:100%}
+.land .g-top{top:6px}.land .g-card{left:12px;top:60px;bottom:14px;width:300px;padding-bottom:8px}.land .g-card h2{font-size:17px}.land .g-prompt{display:none}.land .g-verse{font-size:17px}
+.g-actions{width:max-content}.phone .g-actions{width:auto}
+.land .g-actions{left:calc(324px + (100% - 324px)/2);transform:translateX(-50%);bottom:10px}.land .g-actions .g-btn{min-height:48px}.land .g-cam-fab{right:10px;bottom:10px}
+.desk .g-top,.pad .g-top{top:14px;left:20px;right:20px}.desk .g-sign,.pad .g-sign{height:48px}.desk .g-sign b{font-size:21px}
+.desk .g-card{left:29px;top:84px;width:380px;padding:20px 20px 14px}.pad .g-card{left:29px;top:84px;width:360px}
+.desk .g-card h2{font-size:24px}.desk .g-verse{font-size:21px}.desk .g-prompt{font-size:14.5px}
+.desk .g-quests,.pad .g-quests{right:20px;top:76px;width:320px}
+.desk .g-actions{left:calc(430px + (100% - 430px)/2);transform:translateX(-50%);bottom:24px;gap:14px}
+.desk .g-actions .g-btn{min-height:64px;min-width:150px;padding:0 24px;font-size:20px}.desk .g-actions .g-btn .ico{width:28px;height:28px}.desk .g-actions .g-btn--go{min-width:210px}
+.desk .g-cam,.pad .g-cam{right:20px;bottom:24px}
+.desk .g-moment{left:calc(430px + (100% - 430px)/2);transform:translateX(-50%);bottom:24px;width:520px}
+.desk .g-finish{left:50%;transform:translateX(-50%);bottom:28px;width:860px;padding:22px 28px 24px}
+.desk .g-finish .g-row{margin-top:18px;align-items:center}
+
+/* mock-up page furniture — not part of the game */
+body.mock{margin:0;padding:28px;background:#2a2622;color:#e9e2d2;font:14px/1.5 'Inter',system-ui,sans-serif}
+body.mock.bare{padding:0;background:#000}
+.mock h1{font:600 20px/1.3 'Spectral',serif;margin:0 0 4px}.mock p.note{margin:0 0 20px;max-width:900px;color:#b9b09c}
+.mock .frames{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}.mock figure{margin:0}.mock figcaption{margin-top:8px;color:#b9b09c}
+.mock .dev{border-radius:6px;box-shadow:0 0 0 1px #0008,0 20px 60px #0008}

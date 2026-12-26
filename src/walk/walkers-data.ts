@@ -1,0 +1,40 @@
+// Illustrative patrols, hand placed in cubits. No scripture asserts these routes.
+export type WalkerKind = 'man' | 'woman' | 'priest';
+export type PatrolPoint = readonly [number, number];
+export interface Patrol { id: string; kind: WalkerKind; verse: string; loop: readonly PatrolPoint[]; deck?: number }
+export const WALKER_VERSES = {
+  basin: [2, 30, 19], altar: [2, 29, 38], spinning: [2, 35, 26], dwelling: [2, 25, 8],
+  praise: [14, 5, 13], stones: [11, 6, 7], courts: [19, 84, 1],
+  obey: [1, 6, 22], enter: [1, 7, 1],
+  report: [11, 10, 6], gold: [11, 10, 21], wisdom: [11, 3, 9],
+  rebuild: [16, 2, 18], work: [16, 4, 6], joy: [16, 8, 10],
+} as const;
+export const PATROLS: Record<string, readonly Patrol[]> = {
+  tabernacle: [
+    { id: 'basin', kind: 'priest', verse: 'basin', loop: [[9,-6.5],[13,-6.5],[13,-8.5],[9,-8.5]] },
+    { id: 'altar', kind: 'priest', verse: 'altar', loop: [[23,7.5],[31,7.5],[31,10],[23,10]] },
+    { id: 'spinning', kind: 'woman', verse: 'spinning', loop: [[57,5],[65,5],[65,9],[57,9]] },
+    { id: 'dwelling', kind: 'man', verse: 'dwelling', loop: [[55,-6],[64,-6],[64,-10],[55,-10]] },
+  ],
+  temple: [
+    { id: 'praise', kind: 'priest', verse: 'praise', loop: [[60,-15],[67,-15],[67,-20],[60,-20]] },
+    { id: 'stones', kind: 'man', verse: 'stones', loop: [[62,15],[68,15],[68,21],[62,21]] },
+    { id: 'courts', kind: 'woman', verse: 'courts', loop: [[84,18],[92,18],[92,24],[84,24]] },
+  ],
+  ark: [
+    { id: 'family-man', kind: 'man', verse: 'obey', deck: 10.5, loop: [[-4,5],[3,5],[3,7],[-4,7]] },
+    { id: 'family-woman', kind: 'woman', verse: 'enter', deck: 10.5, loop: [[-3,-5],[4,-5],[4,-7],[-3,-7]] },
+    { id: 'family-son', kind: 'man', verse: 'obey', deck: 10.5, loop: [[10,5],[17,5],[17,7],[10,7]] },
+    { id: 'family-wife', kind: 'woman', verse: 'enter', deck: 10.5, loop: [[11,-5],[18,-5],[18,-7],[11,-7]] },
+  ],
+  palace: [
+    { id: 'report', kind: 'woman', verse: 'report', loop: [[29,-112],[38,-112],[38,-106],[29,-106]] },
+    { id: 'gold', kind: 'man', verse: 'gold', loop: [[-36,-112],[-27,-112],[-27,-105],[-36,-105]] },
+    { id: 'wisdom', kind: 'man', verse: 'wisdom', loop: [[-39,-32],[-32,-32],[-32,-27],[-39,-27]] },
+  ],
+  nehemiah: [
+    { id: 'rebuild', kind: 'man', verse: 'rebuild', loop: [[145,362],[155,362],[155,368],[145,368]] },
+    { id: 'work', kind: 'man', verse: 'work', loop: [[-195,95],[-185,95],[-185,102],[-195,102]] },
+    { id: 'joy', kind: 'woman', verse: 'joy', loop: [[115,48],[125,48],[125,55],[115,55]] },
+  ],
+};

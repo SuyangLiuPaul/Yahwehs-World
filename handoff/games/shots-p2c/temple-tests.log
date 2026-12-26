@@ -1,0 +1,23 @@
+temple island: 4980 boxes, 41130 conservative triangles
+✔ P2c bsb-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (111.014625ms)
+✔ P2c cuvs-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (12.432334ms)
+✔ P2c cuvs-yhwh-tr: all 18 quests complete by actual takes; every saved prefix resumes the same scene (11.439416ms)
+✔ P2c rst-yhwh: all 18 quests complete by actual takes; every saved prefix resumes the same scene (11.699125ms)
+✔ P2c: measured parts and automatic chip-counted furnishings replace every placeholder (10.071ms)
+✔ P2c: wrong measures/counts/orientations visibly change their own parts (0.821958ms)
+✔ P2c: six moments have changed geometry, final stills and exact camera subjects (3.731666ms)
+✔ P2c: on-site silence allows only quarry tools and procession footsteps (0.146458ms)
+✔ P2c: Readings use the six reviewed edition excerpts exactly; only pillar height has a wire comparison (3.103041ms)
+✔ P2c: actual subject corners and moment/quest end subjects fit all required aspect ratios (4.085541ms)
+✔ P2c: compact unchanged-builder forms stay under the geometry budget (0.098584ms)
+✔ P2c: separate 44px side-storey handles fit the same UI-safe rectangles without overlap (0.707917ms)
+✔ P2c: actual scene Skip and reduced-motion methods keep the ending, restore the save and complete once (276.001334ms)
+✔ P2c: materialized island geometry, including all repeated furnishings, stays below 120k triangles (80.959167ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 665.852042

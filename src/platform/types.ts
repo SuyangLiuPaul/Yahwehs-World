@@ -10,7 +10,7 @@ export interface Platform {
   storage: { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<void>; remove(key: string): Promise<void> };
   files: {
     /** Stores a relative destination; abort rejects with AbortError and leaves no partial file. */
-    download(url: string, dest: string, onProgress?: (p: DownloadProgress) => void, signal?: AbortSignal): Promise<{ bytes: number }>;
+    download(url: string, dest: string, onProgress?: (p: DownloadProgress) => void, signal?: AbortSignal, integrity?: { limit: number; verify(bytes: ArrayBuffer): Promise<void> }): Promise<{ bytes: number }>;
     exists(dest: string): Promise<boolean>;
     remove(dest: string): Promise<void>;
     /** File names directly under dir. */

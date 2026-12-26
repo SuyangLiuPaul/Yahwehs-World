@@ -1,0 +1,43 @@
+palace figure dropped (within 10 m of a camera): water-jar -26.066248591539043 -88.19694308661785
+palace figure dropped (within 10 m of a camera): walk -20.99272056226449 -86.13293047112714
+palace figure dropped (within 10 m of a camera): walk -15.784573308142036 -85.50929814425979
+palace figure dropped (within 10 m of a camera): water-jar -34.06759156940216 -84.9006875680994
+palace figure dropped (within 10 m of a camera): walk -26.634895573052322 -89.86402192103304
+palace figure dropped (within 10 m of a camera): walk -22.415401651155065 -88.6444316088791
+palace figure dropped (within 10 m of a camera): water-jar -22.227847912867517 -87.2270865559641
+palace figure dropped (within 10 m of a camera): carry-basket 55 -66
+palace figure dropped (within 10 m of a camera): carry-basket 56.6 -64
+palace figure dropped (within 10 m of a camera): carry-basket 58.2 -66
+palace figure dropped (within 10 m of a camera): carry-basket 59.8 -64
+patrol collider samples: {"tabernacle/basin/0.445":0,"tabernacle/altar/0.445":0,"tabernacle/spinning/0.445":0,"tabernacle/dwelling/0.445":0,"temple/praise/0.445":0,"temple/stones/0.445":0,"temple/courts/0.445":0,"ark/family-man/0.445":0,"ark/family-woman/0.445":0,"ark/family-son/0.445":0,"ark/family-wife/0.445":0,"palace/report/0.445":0,"palace/gold/0.445":0,"palace/wisdom/0.445":0,"palace/report/0.4":0,"palace/gold/0.4":0,"palace/wisdom/0.4":0,"palace/report/0.6":0,"palace/gold/0.6":0,"palace/wisdom/0.6":0,"nehemiah/rebuild/0.445":0,"nehemiah/work/0.445":0,"nehemiah/joy/0.445":0,"nehemiah/rebuild/0.4":0,"nehemiah/work/0.4":0,"nehemiah/joy/0.4":0,"nehemiah/rebuild/0.6":0,"nehemiah/work/0.6":0,"nehemiah/joy/0.6":0}
+sea oxen: sculpt not loaded, keeping the coded oxen Error: No model I/O in collider test
+    at file:///Volumes/androidbuild/offload-work/world-walkers/tests/gallery/fixtures/walk-builders.ts:31:119
+    at node:internal/process/task_queues:150:7
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at AsyncResource.runMicrotask (node:internal/process/task_queues:147:8)
+throne lions: sculpt not loaded, keeping the coded lions Error: No model I/O in collider test
+    at file:///Volumes/androidbuild/offload-work/world-walkers/tests/gallery/fixtures/walk-builders.ts:31:119
+    at node:internal/process/task_queues:150:7
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at AsyncResource.runMicrotask (node:internal/process/task_queues:147:8)
+man: max sampled skinned position error 0.001200 m (source units)
+woman: max sampled skinned position error 0.000879 m (source units)
+priest: max sampled skinned position error 0.001941 m (source units)
+derived paces (m/s) {"priest":0.75,"woman":0.6746,"man":0.7506}
+(node:43713) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ walker lines are byte-identical copies of all 15 references in all four shipped editions (103.354625ms)
+✔ proximity holds through the hysteresis band, speaks once, and respects cooldown on re-entry (0.159708ms)
+✔ tour suppression keeps feet moving, pause allows a bubble, and another visitor cannot steal it (0.041917ms)
+✔ body turns ease across ±pi, and the head remains within ±60 degrees (0.10925ms)
+✔ 3–6 patrols in every walk clear its actual collider boxes, including closing segments (2585.071625ms)
+✔ packed rigs preserve four clips, all vertices and skin transforms within quantization tolerance (77.180958ms)
+✔ real mixers: proximity, reduced motion, capture freeze, dynamic flags, and distance/frustum culling (49.546458ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2904.583375

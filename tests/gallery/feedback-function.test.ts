@@ -3,9 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 // @ts-expect-error plain ES module without types
-import { compose, handle, LIMITS, perMinuteAllow, REASONS, underDailyCap, validate } from '../../netlify/functions/feedback.mjs';
+import { expireCounters, compose, handle, LIMITS, REASONS, validate } from '../../netlify/functions/feedback.mjs';
 
-const ENV = { RESEND_API_KEY: 're_test_not_a_key', FEEDBACK_TO: 'owner@example.test', FEEDBACK_FROM: 'Test <from@example.test>', ERROR_IP_SALT: 'salt' };
+const ENV = { RESEND_API_KEY: 're_test_not_a_key', FEEDBACK_TO: 'owner@example.test', FEEDBACK_FROM: 'Test <from@example.test>', FEEDBACK_IP_SECRET: 'salt' };
 const GOOD = {
   pictureId: 'genesis-15-1', reasons: ['picture', 'bible'], message: 'The stars look wrong.', email: 'reader@example.test',
   context: { ref: 'Genesis 15:1–21', url: 'https://world.yahwehword.com/scenes.html#p=genesis-15-1', lang: 'zh-Hans', edition: 'cuvs-yhwh', theme: 'paper (auto)', userAgent: 'Mozilla/5.0 (Test)', time: '2026-11-03T20:00:00+11:00', viewport: '375x812' },
@@ -14,13 +14,22 @@ const req = (body: unknown, o: { method?: string; headers?: Record<string, strin
   new Request('https://world.yahwehword.com/api/feedback', { method: o.method ?? 'POST', headers: { 'content-type': 'application/json', 'x-nf-client-connection-ip': '203.0.113.9', ...(o.headers ?? {}) }, body: o.method === 'GET' || o.method === 'OPTIONS' ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
 function kit() {
   const sent: { apiKey: string; body: Record<string, unknown> }[] = [];
-  const counts = new Map<string, number>();
+  const counts = new Map<string, { total: number; recent: number[] }>();
   return {
     sent,
     deps: {
       env: ENV,
       send: async (apiKey: string, body: Record<string, unknown>) => { sent.push({ apiKey, body }); return new Response('{}', { status: 200 }); },
-      store: { get: async (k: string) => counts.get(k) ?? 0, set: async (k: string, v: number) => { counts.set(k, v); } },
+      store: {
+        list: async () => ({ blobs: [...counts.keys()].map(key => ({ key })) }),
+        delete: async (key: string) => counts.delete(key),
+        getWithMetadata: async (key: string) => counts.has(key) ? { data: counts.get(key), etag: String(counts.get(key)!.total) } : null,
+        setJSON: async (key: string, data: any, condition: any) => {
+          const modified = condition.onlyIfNew ? !counts.has(key) : condition.onlyIfMatch === String(counts.get(key)?.total);
+          if (modified) counts.set(key, data);
+          return { modified };
+        },
+      },
       recent: new Map(),
       now: () => Date.UTC(2026, 10, 3, 9, 0, 0),
     } as Record<string, unknown>,
@@ -54,13 +63,28 @@ test('the payload shape: the mail carries the picture, the reference, the page, 
   assert.ok(!text.includes(ENV.RESEND_API_KEY), 'the mail never carries the key');
 });
 
-test('an empty report is allowed: no text, no reasons, no address; the picture id is the report', async () => {
+test('blank and unrecognized reports never use a slot or reach the mailer', async () => {
   const k = kit();
-  const r = await handle(req({ pictureId: 'psalms-23-1', reasons: [], message: '', email: '', context: {} }), k.deps);
-  assert.equal(r.status, 200);
-  assert.equal(k.sent.length, 1);
-  assert.match(String(k.sent[0]!.body.text), /no text: the picture and the reasons are the report/);
-  assert.equal('reply_to' in k.sent[0]!.body, false);
+  for (const message of ['', '   ', {}]) {
+    assert.equal((await handle(req({ pictureId: 'site', reasons: ['constructor', 'bogus'], message }), k.deps)).status, 400);
+  }
+  assert.equal(k.sent.length + k.counts.size, 0);
+});
+
+test('declared and streamed byte limits apply before JSON parsing', async () => {
+  const k = kit();
+  for (const length of ['13000', '2', '']) {
+    const body = length === '13000' ? GOOD : { ...GOOD, message: '文'.repeat(4200) };
+    assert.equal((await handle(req(body, { headers: length ? { 'content-length': length } : {} }), k.deps)).status, 413);
+  }
+  assert.equal(k.sent.length + k.counts.size, 0);
+});
+
+test('concurrent function instances share three minute slots', async () => {
+  const k = kit();
+  const res = await Promise.all(Array.from({ length: 12 }, () => handle(req(GOOD), { ...k.deps, recent: new Map() })));
+  assert.equal(res.filter(r => r.status === 429).length, 9);
+  assert.equal(k.sent.length, 3);
 });
 
 test('validation: bad JSON, a non-object, an unknown picture id, a bad address, an over-long message', async () => {
@@ -116,27 +140,28 @@ test('rate limit, per minute: the fourth report from one address inside a minute
   assert.equal(k.sent.length, 3);
   // another address is not held back
   assert.equal((await handle(req(GOOD, { headers: { 'x-nf-client-connection-ip': '198.51.100.4' } }), k.deps)).status, 200);
-  assert.equal(perMinuteAllow(new Map(), 'k', 0, 1), true);
+
 });
 
 test('rate limit, per day: the eleventh report from one address today is 429; the counter holds a salted hash, never the address', async () => {
   const k = kit();
-  for (let i = 0; i < LIMITS.perDay; i++) { (k.deps.recent as Map<string, number[]>).clear(); assert.equal((await handle(req(GOOD), k.deps)).status, 200, `report ${i + 1}`); }
-  (k.deps.recent as Map<string, number[]>).clear();
+  let now = Date.UTC(2026, 10, 3, 9);
+  k.deps.now = () => now;
+  for (let i = 0; i < LIMITS.perDay; i++) {
+    assert.equal((await handle(req(GOOD), k.deps)).status, 200);
+    now += 61_000;
+  }
   assert.equal((await handle(req(GOOD), k.deps)).status, 429);
   assert.equal(k.sent.length, LIMITS.perDay);
-  for (const key of k.counts.keys()) assert.ok(!key.includes('203.0.113.9') && /^cap\/picture-feedback\/2026-11-03\/[0-9a-f]{16}$/.test(key), key);
-  const s = { m: new Map<string, number>(), get: async (x: string) => s.m.get(x) ?? 0, set: async (x: string, v: number) => { s.m.set(x, v); } };
-  assert.equal(await underDailyCap(s, { kind: 'a', ip: '1.1.1.1', limit: 1, now: 0 }), true);
-  assert.equal(await underDailyCap(s, { kind: 'a', ip: '1.1.1.1', limit: 1, now: 0 }), false);
+  for (const key of k.counts.keys()) assert.ok(!key.includes('203.0.113.9') && /^cap\/picture-feedback\/2026-11-03\/[0-9a-f]{32}$/.test(key), key);
 });
 
-test('a counter store that is down does not lose a reader’s note', async () => {
+test('a counter outage fails closed and leaves the email fallback available', async t => {
   const k = kit();
-  k.deps.store = { get: async () => { throw new Error('blobs down'); }, set: async () => { throw new Error('blobs down'); } };
-  const warn = console.warn; console.warn = () => {};
-  try { assert.equal((await handle(req(GOOD), k.deps)).status, 200); } finally { console.warn = warn; }
-  assert.equal(k.sent.length, 1);
+  k.deps.store = { getWithMetadata: async () => { throw Error('offline'); } };
+  t.mock.method(console, 'warn', () => {});
+  assert.equal((await handle(req(GOOD), k.deps)).status, 503);
+  assert.equal(k.sent.length, 0);
 });
 
 test('the origin rule: this site may post, another site’s page may not, a script with no Origin may (as in Words)', async () => {
@@ -183,10 +208,10 @@ test('the mail service failing is 502 with a generic message: the upstream’s o
   assert.ok(!/ECONNRESET|re_test/.test(JSON.stringify(await json(r))));
 });
 
-test('the environment variables are the ones Words names: RESEND_API_KEY, FEEDBACK_TO, FEEDBACK_FROM, ERROR_IP_SALT', async () => {
+test('the environment variables are the ones Words names: RESEND_API_KEY, FEEDBACK_TO, FEEDBACK_FROM, FEEDBACK_IP_SECRET', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../../netlify/functions/feedback.mjs', import.meta.url), 'utf8');
   const names = [...new Set([...src.matchAll(/env\.([A-Z_]+)/g)].map((m) => m[1]))].sort();
-  assert.deepEqual(names, ['ERROR_IP_SALT', 'FEEDBACK_FROM', 'FEEDBACK_TO', 'RESEND_API_KEY']);
+  assert.deepEqual(names, ['FEEDBACK_FROM', 'FEEDBACK_IP_SECRET', 'FEEDBACK_TO', 'RESEND_API_KEY']);
   assert.ok(!/re_[A-Za-z0-9]{20,}/.test(src), 'no key in the source');
 });
 
@@ -201,4 +226,63 @@ test('the native shells may post from their own origins; a local web page may no
   assert.equal(local.status, 403);
   const local2 = await handle(req(GOOD, { headers: { origin: 'http://localhost' } }), kit().deps);
   assert.equal(local2.status, 403);
+});
+
+test('counter keys rotate daily, cleanup deletes expired entries, unconfigured sites share one anonymous limit', async () => {
+  const k = kit();
+  k.deps.env = { ...ENV, FEEDBACK_IP_SECRET: 'fixture-only' };
+  await handle(req(GOOD), k.deps);
+  const first = [...k.counts.keys()][0]!;
+  k.deps.now = () => Date.UTC(2026, 10, 4);
+  await handle(req(GOOD), k.deps);
+  await expireCounters(k.deps.store, Date.UTC(2026, 10, 4));
+  assert.ok(!k.counts.has(first));
+  assert.notEqual(first.split('/').pop(), [...k.counts.keys()][0]!.split('/').pop());
+  k.deps.env = { ...ENV, FEEDBACK_IP_SECRET: '' };
+  for (let i = 0; i < 4; i++) {
+    const r = await handle(req(GOOD, { headers: { 'x-nf-client-connection-ip': '192.0.2.' + i } }), k.deps);
+    assert.equal(r.status, i < 3 ? 200 : 429);
+  }
+  assert.ok([...k.counts.keys()].some(key => key.endsWith('/anonymous')));
+});
+
+test('mail logs contain only category, status and safe request ID', async t => {
+  const logs: unknown[][] = [];
+  t.mock.method(console, 'error', (...args: unknown[]) => logs.push(args));
+  const k = kit();
+  k.deps.send = async () => new Response('personal@example.test', { status: 429, headers: { 'x-request-id': 'req-12' } });
+  await handle(req(GOOD), k.deps);
+  k.deps.send = async () => { throw Error('personal@example.test'); };
+  await handle(req(GOOD), k.deps);
+  assert.deepEqual(logs, [['mail', 429, 'req-12'], ['mail_transport', 0, '']]);
+});
+
+test('Home and picture reports deliver once each and preserve a maximum length note', async () => {
+  const k = kit();
+  const message = '文'.repeat(3999) + '!';
+  for (const pictureId of ['site', GOOD.pictureId]) {
+    const res = await handle(req({ pictureId, message }), k.deps);
+    assert.equal(res.status, 200);
+    assert.ok(String(k.sent.at(-1)!.body.text).startsWith(message));
+  }
+  assert.equal(k.sent.length, 2);
+  assert.match(String(k.sent[0]!.body.text), /About the site/);
+  assert.match(String(k.sent[1]!.body.text), /Picture id  : genesis-15-1/);
+  const form = (await import('node:fs')).readFileSync('src/gallery/feedback.ts', 'utf8');
+  assert.match(form, /pictureId: sc \? sc.id : 'site'/);
+  assert.doesNotMatch(form, /message\.slice/);
+});
+
+test('one failed deletion cannot strand the remaining expired feedback counters', async () => {
+  const prefix = 'cap/picture-feedback/';
+  const keys = [prefix + '2026-11-01/legacy', prefix + '2026-11-02/anonymous', prefix + '2026-11-03/current', 'other/2026-11-01/keep'];
+  const attempted: string[] = [];
+  await assert.rejects(expireCounters({
+    list: async () => ({ blobs: keys.map(key => ({ key })) }),
+    delete: async (key: string) => {
+      attempted.push(key);
+      if (key === keys[0]) throw Error('unavailable');
+    },
+  }, Date.UTC(2026, 10, 3)));
+  assert.deepEqual(attempted, keys.slice(0, 2));
 });

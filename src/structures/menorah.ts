@@ -95,6 +95,7 @@ function blossomProfile(scale: number): THREE.Vector2[] {
 
 function blossom(scale: number, mat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
+  g.userData.cup = true;
   const geo = hammered(new THREE.LatheGeometry(blossomProfile(scale), RADIAL), scale * 0.009);
   g.add(new THREE.Mesh(geo, mat));
   // The blossom opens at the top of the unit, where the profile flares.
@@ -116,6 +117,9 @@ function junctionBulb(scale: number, mat: THREE.Material): THREE.Mesh {
   return new THREE.Mesh(geo, mat);
 }
 
+/** Height of a lamp bowl's rim above its base, in lamp-scale units (the profile in lamp() below). */
+export const LAMP_RIM = 0.26;
+
 /** A lamp (נֵר) — the seven of verse 37, sitting on shaft and branch tips. */
 function lamp(scale: number, mat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
@@ -127,11 +131,18 @@ function lamp(scale: number, mat: THREE.Material): THREE.Group {
     mat,
   );
   bowl.geometry.computeVertexNormals();
-  // The spout the wick lies in — a lamp of this period is a pinched bowl.
-  const spout = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.2 * scale, 12, 1, true), mat);
-  spout.rotation.z = -Math.PI / 2.2;
-  spout.position.set(0.38 * scale, 0.15 * scale, 0);
-  g.add(bowl, spout);
+  // The wick's spout to the FRONT of the lampstand (+z), where the flame burns: "they shall light its lamps so as to
+  // give light in front of it" (Exodus 25:37). A lamp of this period is a pinched bowl. (The original side spout, kept
+  // only so the first bakes' hashes matched, went with the re-bake of the tabernacle and temple.)
+  // `dynamic`: kept out of the static batches and the lightmap targets.
+  const front = new THREE.Mesh(new THREE.ConeGeometry(0.11 * scale, 0.2 * scale, 12, 1, true), mat);
+  front.rotation.x = Math.PI / 2.2;
+  front.position.set(0, 0.15 * scale, 0.38 * scale);
+  front.userData.dynamic = true;
+  front.userData.noCast = true;
+  g.userData.lampBowl = true;
+  g.userData.rim = LAMP_RIM * scale;   // height of the bowl's rim centre above the lamp group's origin
+  g.add(bowl, front);
   return g;
 }
 
@@ -157,7 +168,7 @@ export type BranchForm = 'arch' | 'straight';
  *  tip. The path differs by reading; everything mounted on it does not. */
 function branch(
   side: 1 | -1, pair: number, unit: number, mat: THREE.Material, form: BranchForm,
-): { group: THREE.Group; tip: THREE.Vector3 } {
+): { group: THREE.Group; tip: THREE.Vector3; cupTop: THREE.Vector3 } {
   const g = new THREE.Group();
 
   // The three pairs leave the shaft at different heights and open to different
@@ -198,8 +209,9 @@ function branch(
     const tan = curve.getTangentAt(t);
     const b = blossom(unit * 0.60, mat);
     b.position.copy(pos);
-    // Seat each blossom square on the branch rather than leaving it axis-aligned.
-    b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan.clone().normalize());
+    // A cup holds oil and stands upright in the world whatever the branch's slope: it is centred on the branch but its
+    // axis stays +Y (the first version tilted each one to the tangent and the whole lampstand looked crooked).
+    void tan;
     g.add(b);
   }
 
@@ -208,7 +220,7 @@ function branch(
   l.position.copy(tip);
   g.add(l);
 
-  return { group: g, tip };
+  return { group: g, tip, cupTop: tip.clone().add(new THREE.Vector3(0, LAMP_RIM * unit * 0.72, 0)) };
 }
 
 export interface MenorahCounts {
@@ -329,12 +341,15 @@ export function buildMenorah(
   g.add(shaft);
 
   let blossoms = 0;
+  /** The centre of each lamp bowl's rim, menorah-local: where its flame stands (centre lamp first). */
+  const lampTops: THREE.Vector3[] = [];
 
   // Six branches, three a side (25:32), in three pairs.
   for (let pair = 0; pair < 3; pair++) {
     for (const side of [1, -1] as const) {
-      const { group } = branch(side, pair, unit, gold, form);
+      const { group, cupTop } = branch(side, pair, unit, gold, form);
       g.add(group);
+      lampTops.push(cupTop);
       blossoms += 3;                                    // 25:33
     }
     // "A bulb under each pair of branches" — 25:35.
@@ -355,6 +370,8 @@ export function buildMenorah(
   const centre = lamp(unit * 0.72, gold);
   centre.position.y = unit * 7.5;
   g.add(centre);
+  lampTops.unshift(new THREE.Vector3(0, unit * 7.5 + LAMP_RIM * unit * 0.72, 0));
+  g.userData.lampTops = lampTops;
 
   return {
     group: g,

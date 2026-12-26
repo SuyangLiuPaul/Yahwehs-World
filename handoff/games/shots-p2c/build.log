@@ -1,0 +1,58 @@
+
+> yahwehsworld@1.0.0 build
+> npm run shell && npm run zh && npm run events && npm run bible && npm run gallery-data && npm run game:cards && node scripts/build-version.mjs && tsc --noEmit && vite build
+
+
+> yahwehsworld@1.0.0 shell
+> node scripts/build-shell.mjs
+
+shell: 16 pages, 0 rewritten
+
+> yahwehsworld@1.0.0 zh
+> node scripts/build-zh-hant.mjs
+
+zh-hant.json: 2361 phrases (44 from the gazetteer, 2317 from OpenCC), 62 gazetteer readings repaired, 878 character fallbacks, 0 load-bearing no-ops, 497.0 kB
+  scanned 14234 Chinese strings
+
+> yahwehsworld@1.0.0 events
+> node scripts/build-events-payload.mjs
+
+events.json: 1443 events (1207 dated, 236 undated), 20 disputed, 309 spine-dated, 898 kB
+
+> yahwehsworld@1.0.0 bible
+> node scripts/build-bible-split.mjs
+
+wrote 265 files to /Volumes/androidbuild/offload-work/world-games-temple/public/data/bible/split
+
+> yahwehsworld@1.0.0 gallery-data
+> node scripts/build-gallery-data.mjs
+
+public/data/gallery/index.json: 193 KB
+public/data/gallery/summaries.json: 595 KB
+gallery data: 1443 events, 1443 Russian captions, 1443 with a served picture, 10 journeys placed
+
+> yahwehsworld@1.0.0 game:cards
+> node scripts/build-game-cards.mjs
+
+node:fs:441
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open './public/data/reader/text/bsb-yhwh/1.json'
+    at readFileSync (node:fs:441:20)
+    at verse (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:7:25)
+    at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:20:16
+    at Array.map (<anonymous>)
+    at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:127
+    at Array.map (<anonymous>)
+    at file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:108
+    at Array.map (<anonymous>)
+    at cardsFor (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:19:67)
+    at buildCards (file:///Volumes/androidbuild/offload-work/world-games-temple/scripts/build-game-cards.mjs:32:139) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: './public/data/reader/text/bsb-yhwh/1.json'
+}
+
+Node.js v24.15.0

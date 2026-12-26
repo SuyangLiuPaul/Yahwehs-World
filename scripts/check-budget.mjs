@@ -49,11 +49,22 @@ const FULL_PAGES = {
 // node scripts/check-budget.mjs --profile gallery measured on 2026-11-03 plus about 20 %, same rule as above. The hero
 // picture (a 1344 px webp, 60-250 KB) is NOT in the home page's first view on purpose: it arrives after the page is standing,
 // over its colour placeholder, exactly as scene thumbnails do on the full surface.
+const GAME_BUDGETS = Object.fromEntries(['ark','tabernacle','temple'].map(id=>[`game-${id}.html`,{budget:420,js:360,extra:[`/data/games/${id}-cards.json`]}]));
 const GALLERY_PAGES = {
+  ...GAME_BUDGETS,
   'index.html':  { budget: 135, js: 15, extra: ['/data/gallery/index.json'] },   // measured 110 KB, js 12 KB
   'scenes.html': { budget: 135, js: 19, extra: ['/data/gallery/index.json'] },   // measured 112 KB, js 15 KB
   // measured 130 KB, js 32 KB (+20 %): the reader module's chapter view. Genesis is the largest book file (56 KB) in the default English edition, its headings and paragraph starts
   'bible.html':  { budget: 160, js: 40, extra: ['/data/reader/text/bsb-yhwh/1.json', '/data/reader/headings/english-classic/1.json', '/data/reader/para/1.json'] },
+  // The five 3D walks (2026-11-22). Model pages, as on the full surface: the budget is the code and styles needed to start
+  // (three.js is most of it); the textures, the laver, the ark's figures and the tabernacle's film load behind the walk's own
+  // loading screen and are not counted here.
+  // Measured 2026-11-22 with node scripts/check-budget.mjs --profile gallery, plus about 20 %, the rule above.
+  'tabernacle.html': { budget: 420, js: 360, extra: [] },   // measured 348 KB, js 297 KB (265 KB of it three.js)
+  'temple.html':     { budget: 430, js: 365, extra: [] },   // measured 357 KB, js 303 KB
+  'ark.html':        { budget: 425, js: 360, extra: [] },   // measured 352 KB, js 299 KB
+  'palace.html':     { budget: 425, js: 360, extra: [] },   // measured 353 KB, js 298 KB
+  'nehemiah.html':   { budget: 430, js: 365, extra: [] },   // measured 359 KB, js 303 KB
 };
 const PROFILE = argv.includes('--profile') ? argv[argv.indexOf('--profile') + 1] : (process.env.VITE_SURFACE === 'gallery' ? 'gallery' : 'full');
 const PAGES = PROFILE === 'gallery' ? GALLERY_PAGES : FULL_PAGES;

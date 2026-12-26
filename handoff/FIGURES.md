@@ -347,3 +347,174 @@ place.
 
 This is an editorial decision, not a technical one. It was weighed; if it is
 ever revisited, revisit it here.
+
+## Tailored gallery cast, 2026-12-24
+
+This replaces the spring-bone workflow above for the five gallery ids. Keep the
+old source GLBs accessible through git revision `8d85bd2`. Rebuilding uses their
+embedded parts and maps and requires no external assets. The card still shows
+`idle` at **0.5 s**, sample 12 of the old 24 Hz idle. See
+`scripts/render-figures.mjs` for the original 30° camera, 0.28π azimuth,
+2.1 heights distance and 0.22 heights elevation. The viewer in
+`src/figures-view.ts` starts at idle, facing front at 2.2 heights. The
+side-by-side `figures-springs.html` is a diagnostic, originally opening on
+walk. It now compares the two resolutions by default.
+
+### Diagnosis
+
+The four male GLBs had 109–111 nodes and the woman had 134. The five shared
+Mixamo-named MakeHuman hierarchies, 171 idle samples, 32 walk samples and the
+same six clip names. The T-pose correction in `mocap.py` maps the head and
+Neck1 independently. Their captured pitches survive the mapping. The idle take
+139_02 and speech take 19_08 both brought a downward gaze into neutral roles.
+The head was already 28.3–31.2° off upright on the card, rendered without
+invoking the spring solver. Raising the camera or turning the entire root
+would leave the neck bent and tilt the feet. The previous hand-keyed prayer
+actually tipped the face *up* by about 14° relative to bind.
+
+`garment.py` welded sewn panels but left single surfaces at the edges.
+Nearest-body skinning, the two-stage arm lowering in `person.py` and the
+separate mantle exposed underlying skin at the armholes. The old girdle was
+a sheet. `springs.py` added angular chains to the hem, belt ends, beard and
+veil. Those chains neither gave an edge thickness nor repaired a bad rest
+drape. A back view revealed shins through the skirt, and the old veil already
+stood away from the head in the unsprung pose. Boundary counts below include
+intentional openings such as the old unlined neckline. They count exposed
+edges, not the number of visible tears.
+
+### Parts and terms
+
+| Part | Source and licence |
+|---|---|
+| Head, neck, hands, lower legs, feet and skin UVs | Matching 8d85bd2 gallery GLB, MakeHuman/MPFB CC0. Original fit and skin per `person.py`. Covered torso and upper limbs omitted. The man and old man retain the existing generated face paintings from `photoface.py` and the project's Higgsfield gpt_image_2_5 references, subject to the existing manifest terms. |
+| Eye geometry, brows, lashes | MakeHuman/MPFB high-poly eyes, eyebrow001 and eyelashes01, CC0. Project-authored projected iris, sclera and highlights replace the old corneal texture. Pore normal, vertex tint and occlusion are local calculations. |
+| Hair and beards | CC0 MPFB short01 on Elijah and the young man, short02 on man and old man, Grinsegold beard_sigmund on the three bearded men. Existing white treatment retained for the old man. Short tapered strands generated here from those surfaces. The young man is clean-shaven. The woman's hairline is vertex colour under the veil. |
+| Garments | Project-authored panel profiles, rolled edges, sleeves, cuffs, veil, girdle, knot and ends. Reuse the embedded ambientCG Fabric019/036 colour and normal maps, CC0. Elijah wears a rough hair-cloth mantle with a short nap and an outer leather girdle per 2 Kings 1:8. Leather appearance is a tinted, roughened material. Colours, cut, facial features, ages beyond the labels and stances are illustrative. |
+| Motion | Project-authored compact skin, idle, walk, look, speak, carry and pray in `tools/autorig/cast.py`. No capture data in these six new loops. Foot tracks are independent of the shifting pelvis. The hem follows the foot trajectory with a delay. The veil blends head and shoulders into a separately keyed lower drape. Legacy live springs remain available for older files. |
+| Crowd | The new far man drives the near pool and the two vertex animation texture (VAT) meshes. `cast_extras.py` uses the installed Three distribution's meshoptimizer (MIT) as a tool. Only the outer panel is retained on the distant, double-sided VAT proxies. The atlas and packed position/normal frames inherit the man's terms. |
+| Shepherd and traveller | The existing project-generated Higgsfield Casual_Walk GLBs and maps, original terms and job records in MANIFEST-assets.md and data/scenes/journey-figures.json. Only upper spine, neck, compensating head and hip-height keys changed. |
+| Six JPEGs | Local software rasterization of the above parts, inheriting their terms. No new model job, prompt, download or charge. The crowd picture is a representative composition using the three tiers. |
+
+### Reproduction and interpretation
+
+From the worktree root, use the installed Python with NumPy, SciPy, Pillow,
+Numba and OpenCV, and the installed Node/Three dependencies. Limit numerical
+libraries to one worker per process. The reconstruction and inspection commands are
+
+```sh
+python3 tools/autorig/cast.py
+python3 tools/autorig/cast_extras.py
+python3 tests/gallery/cast.test.py --baseline   # expected to fail at 8d85bd2
+python3 tests/gallery/cast.test.py --clearance
+python3 tools/autorig/cast_render.py before
+python3 tools/autorig/cast_render.py full
+python3 tools/autorig/cast_render.py far
+python3 tools/autorig/cast_render.py extras
+```
+
+Review `~/Builds/codex-world/cast-shots/full` before copying the five id JPEGs
+to `public/figures/springs` and crowd.jpg to `public/figures`. The sheets
+sample 0/8 through 7/8 of the loop at front, 45°, side and back. The detail
+rows show face, shoulders, hand and hem. The CPU renderer approximates key,
+bounce, rim, tone curve and contact shadow. Viewer studies use the canvas
+dimensions derived from the dialog CSS at 375×812, 768×1024 and 1440×900.
+The canvas is common to both languages. No browser screenshots of the
+surrounding localized page or device frame rates were obtained.
+
+The GLB check samples at least 48 Hz including both endpoints. It applies
+the animated world rotation times the inverse neutral world rotation to
+upright. This measures departure from the upright sculpt, excluding yaw and
+the natural S curve of local bone axes. It cannot detect a face sculpted
+looking down in bind. Feet use the lowest 35 mm of the bind surface,
+scaled to displayed height. Slide is the largest horizontal extent of a
+sole patch during continuous contact below 10 mm. For in-place walk the
+median contact velocity is removed. Sink and lift are extrema of the lower
+sole relative to the bind floor. A dash indicates no sustained contact.
+The additional clearance check estimates distal hand and covered shin
+distance from the tunic at stored keys. The minimum sampled hand and shin
+gaps across the 60 loops were 10.7 mm and 15.4 mm. It cannot rule out every possible
+triangle contact, particularly during arbitrary crossfades. For topology,
+UV splits are welded only where position and skin agree. A garment edge
+must have exactly two incident triangles.
+
+### Other people
+
+* The separate crowd man repeated the unmotivated idle bow at 26.6°.
+  Its near replacement measures 1.1°. Both VATs and the billboard derived
+  from them now use the corrected source. The old crowd JPEG showed this
+  pose and the damaged shoulders. A JPEG has no measurable joint tracks.
+* The three distributed meshopt walkers measure 0.2° head, 0.8° neck and
+  1.3° chest in idle, 0° for all three on walk, 2.0° head on look and
+  0.9° on speak. The five walks, rig-crowd snapshots and talking actors
+  reuse these. Player tracking adds yaw. Their own walk sole patches go
+  39–65 mm below bind in the offline scan. Their skinning was left alone.
+* Stop people use the static man, woman and priest with yaw. The static
+  and lite meshes have no animated tilt to measure. Their reference cards
+  read upright. Game `personBoxes` uses axis-aligned boxes with translation
+  and quarter turns, giving 0° pitch. The procedural robed fallback
+  starts at 2–6° with ±0.86° breathing. Hammering, setting stone, levering
+  and sawing add task-driven bends. Hauling leans back under load.
+* The route shepherd and traveller did **not** hang their heads. Their
+  heads measured 5.5° and 5.6°, but neck extension was 15.3° and 15.0°
+  and chest tilt 9.6° and 9.8°. They now measure 4.9° and 4.7° at the
+  neck and 6.0° and 6.2° at the chest with the same head direction.
+  Grounding took lower-sole lift from 78/96 mm to 2.9/2.4 mm. They retain
+  about 75/81 mm of walk contact drift. These are local rig measurements,
+  before the globe tilts the whole stage towards the camera.
+
+### Art review
+
+The first pass exposed cut shoulder skin at the collar, left the crown bare
+and spread the fingers. The next passes rolled the skin cut below the collar,
+fitted a crown and shoulder panel, curled and spaced the hands, shortened
+stray hair cards, offset the two foot phases and covered a pale sleeve patch
+under Elijah's mantle. The offline side-by-side uses the repository's own
+man, woman and priest as the available photographic references.
+
+Five differences remain against a close console portrait. The eyes have a
+fixed painted catchlight and no blink. Hair still has a dense underlying
+cap. The speaking gesture has no lip or cheek performance. The fingers
+move primarily with the wrist. The cloth has baked folds and a repeated
+stride rather than a dynamic collision solve. These are production gaps.
+The device alone does not explain them.
+
+### Identical scan, near models
+
+Every pair reads **before → after**. The first two columns of numbers are
+mean head/neck/chest/pelvis tilt in degrees. The last two are slide/sink/lift
+in millimetres. Garment topology is constant through each clip. Boundary
+edges fell from 557, 307, 330, 1,196 and 290 respectively to zero, with
+zero non-manifold garment edges on both gallery resolutions.
+
+| Figure / clip | Tilt before | Tilt after | Feet before | Feet after |
+|---|---|---|---|---|
+| elijah / pray | 14.2/5.3/0.0/0.0 | 19.1/8.9/1.2/1.5 | 0.0/0.0/0.0 | 0.0/0.0/0.0 |
+| elijah / idle | 26.7/18.7/5.1/4.5 | 1.2/0.6/1.2/1.5 | 118.2/3.8/21.6 | 0.0/0.0/0.0 |
+| elijah / walk | 7.7/9.5/2.4/2.8 | 1.1/0.5/1.2/1.1 | –/0.0/44.1 | 4.0/0.0/0.0 |
+| elijah / look | 6.7/10.1/9.8/5.8 | 1.1/0.6/1.2/1.5 | 109.3/23.5/0.0 | 0.0/0.0/0.0 |
+| elijah / speak | 15.6/18.0/6.6/2.9 | 2.2/1.0/1.2/1.5 | 149.0/19.0/6.1 | 0.0/0.0/0.0 |
+| elijah / carry | 9.9/6.7/2.7/4.0 | 1.2/0.6/1.2/1.5 | 127.4/4.9/5.8 | 0.0/0.0/0.0 |
+| man / pray | 14.2/5.3/0.0/0.0 | 19.1/8.9/1.2/1.5 | 0.0/0.0/0.0 | 0.0/0.0/0.0 |
+| man / idle | 26.6/20.3/4.9/4.5 | 1.1/0.6/1.2/1.5 | 121.4/4.2/22.2 | 0.0/0.0/0.0 |
+| man / walk | 7.5/11.1/2.5/2.8 | 1.1/0.6/1.2/1.1 | 0.0/0.0/45.8 | 2.8/0.0/0.0 |
+| man / look | 6.7/11.5/9.7/5.8 | 1.1/0.6/1.2/1.5 | 110.7/25.7/0.0 | 0.0/0.0/0.0 |
+| man / speak | 15.5/19.4/6.6/2.9 | 2.2/1.0/1.2/1.5 | 150.8/20.1/4.3 | 0.0/0.0/0.0 |
+| man / carry | 9.8/8.3/2.7/4.0 | 1.1/0.6/1.2/1.5 | 128.1/5.0/5.7 | 0.0/0.0/0.0 |
+| old-man / pray | 14.2/5.3/0.0/0.0 | 19.1/8.9/1.2/1.5 | –/0.0/12.5 | 0.0/0.0/0.0 |
+| old-man / idle | 26.9/17.9/4.7/4.5 | 1.1/0.6/1.2/1.5 | 7.9/0.0/32.9 | 0.0/0.0/0.0 |
+| old-man / walk | 7.8/8.7/2.7/2.8 | 1.2/0.6/1.2/1.1 | –/0.0/53.2 | 3.2/0.0/0.0 |
+| old-man / look | 6.9/9.4/9.4/5.8 | 1.1/0.6/1.2/1.5 | 102.0/6.3/4.6 | 0.0/0.0/0.0 |
+| old-man / speak | 15.8/17.3/6.5/2.9 | 2.2/1.0/1.2/1.5 | 50.9/3.1/20.0 | 0.0/0.0/0.0 |
+| old-man / carry | 10.1/6.0/2.8/4.0 | 1.1/0.6/1.2/1.5 | 21.2/0.0/19.5 | 0.0/0.0/0.0 |
+| woman / pray | 14.2/5.3/0.0/0.0 | 19.1/8.9/1.2/1.5 | 0.0/0.0/9.8 | 0.0/0.0/0.0 |
+| woman / idle | 29.4/6.6/4.3/4.5 | 1.2/0.6/1.2/1.5 | 123.1/3.2/15.5 | 0.0/0.0/0.0 |
+| woman / walk | 10.3/4.7/3.2/2.8 | 1.2/0.6/1.2/1.1 | 65.3/0.0/38.8 | 5.3/0.0/0.0 |
+| woman / look | 8.3/8.4/8.8/5.8 | 1.2/0.5/1.2/1.5 | 94.6/9.4/0.0 | 0.0/0.0/0.0 |
+| woman / speak | 17.9/9.2/6.4/2.9 | 2.2/1.0/1.2/1.5 | 125.2/7.6/5.6 | 0.0/0.0/0.0 |
+| woman / carry | 12.3/8.1/3.0/4.0 | 1.2/0.6/1.2/1.5 | 113.2/5.8/7.5 | 0.0/0.0/0.0 |
+| young-man / pray | 14.2/5.3/0.0/0.0 | 19.1/8.9/1.2/1.5 | 0.0/0.0/0.0 | 0.0/0.0/0.0 |
+| young-man / idle | 26.5/19.5/5.0/4.5 | 1.2/0.6/1.2/1.5 | 116.4/4.3/23.1 | 0.0/0.0/0.0 |
+| young-man / walk | 7.6/10.4/2.4/2.8 | 1.2/0.5/1.2/1.1 | 3.5/0.0/47.6 | 3.1/0.0/0.0 |
+| young-man / look | 6.6/10.8/9.7/5.8 | 1.2/0.6/1.2/1.5 | 112.0/25.4/0.0 | 0.0/0.0/0.0 |
+| young-man / speak | 15.4/18.7/6.6/2.9 | 2.2/1.0/1.2/1.5 | 153.1/20.2/1.4 | 0.0/0.0/0.0 |
+| young-man / carry | 9.8/7.5/2.7/4.0 | 1.2/0.6/1.2/1.5 | 127.3/6.4/6.1 | 0.0/0.0/0.0 |

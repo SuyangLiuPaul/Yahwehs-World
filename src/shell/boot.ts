@@ -5,62 +5,20 @@
 //   1. tells the CSS what it is running in:  <html data-shell="ios|android|macos|windows|linux" data-channel="store|direct">
 //   2. switches the web-font stylesheet on (the site's inline onload handler is not allowed by the app's content-security policy)
 //   3. opens links the OS hands to the app (src/shell/deeplink.ts)
-//   4. starts the offline-pack manager, so a full picture that is stored on the device is shown from the device (media.ts localFull)
-//   5. adds the "Offline pictures" entry (a feature module: src/features/packs; STUB UI, see docs/gallery-shells.md)
-//   6. on a direct-download build only (never a store build: a store app must not offer a download elsewhere) checks for a newer release
+//   4. on a direct-download build only (never a store build: a store app must not offer a download elsewhere) checks for a newer release
 import { getPlatform } from '../platform/index.ts';
-import { createPackManager, parseManifest, type PackManager } from '../core/packs.ts';
-import { localFull } from '../gallery/media.ts';
 import { channelOf } from '../config/site.ts';
 import { routeForDeepLink } from './deeplink.ts';
 import { toast } from '../gallery/sheet.ts';
-import { onLocale, t } from '../locale.ts';
+import { t } from '../locale.ts';
+import { followDocumentTitle } from './title.ts';
 import type { Platform } from '../platform/types.ts';
 
-let manager: PackManager | null = null;
-
-async function openPacks(platform: Platform) {
-  const { packsFeature } = await import('../features/packs/index.ts');
-  const mod = await packsFeature.load();
-  mod.mount(null, { platform, locale: () => document.documentElement.lang || 'en' });
-}
-
 function follow(raw: string, platform: Platform) {
+  void platform;
   const target = routeForDeepLink(raw);
   if (!target) return;
-  if (target.kind === 'packs') { void openPacks(platform); return; }
   location.assign(target.href);
-}
-
-function addPacksEntry(platform: Platform) {
-  const nav = document.querySelector('.sitenav');
-  const host = nav?.querySelector('.lang-switch');
-  if (!nav || !host || nav.querySelector('[data-shell-packs]')) return;
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'gx-iconbtn';
-  b.dataset.shellPacks = '';
-  b.setAttribute('aria-haspopup', 'dialog');
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>';
-  const label = () => t('Offline pictures', '离线图片', 'Офлайн-картины');
-  b.setAttribute('aria-label', label());
-  b.title = label();
-  b.addEventListener('click', () => void openPacks(platform));
-  host.before(b);
-  onLocale(() => { b.setAttribute('aria-label', label()); b.title = label(); });
-}
-
-async function startPacks(platform: Platform) {
-  try {
-    const res = await fetch('/data/packs.json');
-    if (!res.ok) throw new Error(`packs.json ${res.status}`);
-    manager = createPackManager({ platform, manifest: parseManifest(await res.json()) });
-    await manager.refresh();
-    localFull.url = (id) => manager?.localFullUrl(id) ?? null;
-  } catch (e) {
-    // A missing pack manifest must never stop the app: every picture still loads from the site.
-    console.warn('[shell] offline packs unavailable', e);
-  }
 }
 
 async function boot() {
@@ -70,11 +28,33 @@ async function boot() {
   root.dataset.shell = platform.info.os;
   root.dataset.channel = channelOf(import.meta.env);
 
+  // The page owns the localised title (including changes made after data arrives or the language switches).
+  // Shell boot also runs with the web fallback in previews, where the native window API is unavailable.
+  if (platform.kind === 'tauri') {
+    const { getCurrentWindow } = await import('@tauri-apps/api/window');
+    const appWindow = getCurrentWindow();
+    followDocumentTitle(document, (title) => appWindow.setTitle(title));
+  }
+
+
   platform.deepLinks.onOpen((url) => follow(url, platform));
   void platform.deepLinks.current().then((url) => { if (url) follow(url, platform); }).catch(() => {});
 
-  addPacksEntry(platform);
-  void startPacks(platform);
+  // A link that leaves the app goes to the system browser, never into this window. Inside a shell there is no
+  // address bar and no Back, so a page loaded over the app would be a dead end; `target="_blank"` does nothing in
+  // a WKWebView/WebView either way. The native capability lists the app's HTTPS destinations and support address.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0) return;
+    const a = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[href]');
+    if (!a) return;
+    const href = a.href;
+    if (!/^(https?:|mailto:)/i.test(href)) return;
+    if (new URL(href).origin === location.origin && !a.hasAttribute('data-yr-external')) return;
+    e.preventDefault();
+    void platform.openExternal(href).catch(() => {
+      toast(t('Could not open the link.', '无法打开链接。', 'Не удалось открыть ссылку.'));
+    });
+  });
 
   if (platform.capabilities.updates && channelOf(import.meta.env) === 'direct') {
     void platform.updates.check().then((u) => {

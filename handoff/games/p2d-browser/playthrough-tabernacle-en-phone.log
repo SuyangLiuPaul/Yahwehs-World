@@ -1,0 +1,142 @@
+  tap Start
+ok   Start -> card on the first tap
+ok   no control covered or overlapped: first card
+  tap camera button
+ok   camera button opens the cluster
+  tap cutaway
+ok   cutaway toggles on
+  tap cutaway
+ok   cutaway toggles off
+  tap camera control 1
+  tap camera control 2
+  tap camera control 3
+  tap camera control 4
+  tap camera control 5
+  tap camera button (close)
+ok   camera button closes the cluster
+  tap roll
+ok   roll tab rolls the scroll up
+  tap roll
+ok   roll tab opens it again
+  tap quest chip
+ok   quest chip opens the sheet
+  tap close
+ok   close closes it
+  tap settings
+ok   settings opens
+ok   a switch flips on its first tap
+  tap .sheet-close
+  tap Learn
+ok   Learn opens
+  tap .sheet-close
+ok   a take is taken on its first tap
+  tap Undo
+ok   Undo gives it back on the first tap
+t1.1/playing
+ok   no control covered or overlapped: t1.1 after takes
+  tap Build
+t1.2/playing
+ok   no control covered or overlapped: t1.2 after takes
+  tap Build
+t2.1/reveal
+ok   no control covered or overlapped: stage card
+  tap Next
+t2.1/playing
+ok   no control covered or overlapped: t2.1 after takes
+  tap Build
+t2.2/playing
+ok   no control covered or overlapped: t2.2 after takes
+  tap Build
+FAIL Build advanced from t2.2
+ok   no control covered or overlapped: t2.2 after takes
+  tap Build
+FAIL Build advanced from t2.2
+ok   no control covered or overlapped: t2.2 after takes
+  tap Build
+FAIL Build advanced from t2.2
+ok   no control covered or overlapped: t2.2 after takes
+  tap Build
+t3.1/reveal
+ok   no control covered or overlapped: stage card
+  tap Next
+t3.1/playing
+ok   reload resumes at t3.1 (got t3.1)
+  tap Continue
+ok   no control covered or overlapped: t3.1 after takes
+  tap Build
+FAIL Build advanced from t3.1
+ok   no control covered or overlapped: t3.1 after takes
+  tap Build
+t3.2/playing
+ok   no control covered or overlapped: t3.2 after takes
+  tap Build
+t3.3/playing
+ok   no control covered or overlapped: t3.3 after takes
+  tap Build
+t4.1/reveal
+ok   no control covered or overlapped: stage card
+  tap Next
+t4.1/playing
+ok   no control covered or overlapped: t4.1 after takes
+  tap Build
+t4.2/playing
+ok   no control covered or overlapped: t4.2 after takes
+  tap Build
+t4.3/playing
+ok   no control covered or overlapped: t4.3 after takes
+  tap Build
+FAIL Build advanced from t4.3
+ok   no control covered or overlapped: t4.3 after takes
+  tap Build
+t4.4/playing
+ok   no control covered or overlapped: t4.4 after takes
+  tap Build
+t4.5/playing
+ok   no control covered or overlapped: t4.5 after takes
+  tap Build
+t5.1/reveal
+ok   no control covered or overlapped: stage card
+  tap Next
+t5.1/playing
+ok   no control covered or overlapped: t5.1 after takes
+  tap Build
+FAIL Build advanced from t5.1
+ok   no control covered or overlapped: t5.1 after takes
+  tap Build
+t5.2/playing
+ok   no control covered or overlapped: t5.2 after takes
+  tap Build
+t5.3/playing
+ok   no control covered or overlapped: t5.3 after takes
+  tap Build
+t5.4/playing
+ok   no control covered or overlapped: t5.4 after takes
+  tap Build
+FAIL Build advanced from t5.4
+ok   no control covered or overlapped: t5.4 after takes
+  tap Build
+FAIL Build advanced from t5.4
+ok   no control covered or overlapped: t5.4 after takes
+  tap Build
+t5.5/playing
+finished/reveal
+ok   no control covered or overlapped: stage card
+  tap Next
+ok   final card has no scene behind it
+  tap Next (final card)
+ok   no control covered or overlapped: finish
+ok   the finish card shows
+ok   save/resume was exercised
+ok   no content placeholder on the finish
+  tap Start again
+ok   Start again asks first
+no console errors
+FAILED: 8
+Build advanced from t2.2
+Build advanced from t2.2
+Build advanced from t2.2
+Build advanced from t3.1
+Build advanced from t4.3
+Build advanced from t5.1
+Build advanced from t5.4
+Build advanced from t5.4

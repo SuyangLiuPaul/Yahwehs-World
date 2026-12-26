@@ -39,6 +39,6 @@ test('no edition text, heading, paragraph table or credit line in the reader dat
   const dir = join(ROOT, 'public/data/reader');
   if (!existsSync(dir)) { console.warn('public/data/reader is not built here (npm run reader:data): the verse text was not scanned'); return; }
   const files = [...walk(dir)].filter((f) => extname(f) === '.json');
-  assert.ok(files.length > 800, `${files.length} reader data files`);
+  assert.ok(files.length > 700, `${files.length} reader data files`);
   assert.deepEqual(hits(files), []);
 });

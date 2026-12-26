@@ -40,6 +40,16 @@ if (existsSync(join(ROOT, 'data/gallery/ru'))) {
 }
 // Gallery-only caption corrections (church wording rules); see the file's own _why.
 const overrides = existsSync(join(ROOT, 'data/gallery/caption-overrides.json')) ? read('data/gallery/caption-overrides.json') : {};
+// Real one-line summaries (World 1.0.0) for the 574 scenes whose English summary only echoed the title and whose Russian
+// was machine-translated from that echo. data/gallery/summaries-en-ru.json: { id: { sumEn, sumRu } }, written by a Claude
+// worker from each passage and its Chinese summary under the church rules. Applied before caption-overrides, which still wins.
+const sums = existsSync(join(ROOT, 'data/gallery/summaries-en-ru.json')) ? read('data/gallery/summaries-en-ru.json') : {};
+for (const e of events) {
+  const s = sums[e.id];
+  if (!s) continue;
+  if (s.sumEn) e.sumEn = s.sumEn;
+  if (s.sumRu) ru[e.id] = { ...(ru[e.id] ?? {}), s: s.sumRu };
+}
 for (const e of events) {
   const o = overrides[e.id];
   if (o) { e.sum = o.sum ?? e.sum; e.sumEn = o.sumEn ?? e.sumEn; e.zh = o.zh ?? e.zh; e.en = o.en ?? e.en; }

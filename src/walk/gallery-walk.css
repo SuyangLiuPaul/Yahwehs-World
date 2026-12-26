@@ -1,0 +1,255 @@
+/* The five walks in the gallery's dress (1.0.0, 2026-11-22). Loaded only on the gallery surface, after the walk's own
+   stylesheet and src/gallery/chrome.css (scripts/lib/vite-gallery-surface.mjs injects it into the five pages), so the full
+   surface keeps its look and this file only overrides. Everything is scoped to html[data-walk].
+
+   What changes: the intro (#gate) is a panel of the gallery's tokens and type that leaves the 3D view visible (a bottom
+   sheet on a phone, a card at the left on a tablet or a desktop); the tour HUD is a bar of 44 px --r-2 controls with
+   --edge outlines on the page's own ground; the two dialogs are gallery sheets. The 3D view itself is not touched.
+   The two calls to action stay capsules (.gx-btn's shape, docs/design/world-redesign-spec-2026-11-20.md 3.4: a capsule
+   does something); every other control is a --r-2 rectangle.
+
+   --walk-nav is the height of the top bar, measured by src/walk/gallery-walk.ts (a fallback here). */
+
+html[data-walk] {
+  --walk-nav: 61px;
+  --walk-panel: color-mix(in srgb, var(--ground) 94%, transparent);
+  --walk-bar: color-mix(in srgb, var(--ground) 92%, transparent);
+}
+html[data-walk] body { background: #060d16; }
+/* the place-data credit belongs to the globe (OpenBible.info, Natural Earth): a walk uses neither */
+html[data-walk] .source-credit { display: none; }
+
+/* ── the intro ───────────────────────────────────────────────────────── */
+html[data-walk] #gate {
+  inset: auto auto 0 0; top: auto;
+  padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  display: block; overflow: visible; pointer-events: none;
+}
+html[data-walk] #gate.hidden { display: none; }
+html[data-walk] .gate-inner {
+  pointer-events: auto; position: relative;
+  margin: 0; max-width: none; gap: var(--sp-3);
+  background: var(--walk-panel); color: var(--ink);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--line); box-shadow: var(--e-3);
+  overflow-y: auto; overscroll-behavior: contain;
+  /* rows the size of their content: in a card whose height is capped, auto rows of overflow-hidden items (the folded lede, the
+     tally) were squeezed to nothing instead of the card scrolling */
+  grid-auto-rows: max-content; align-content: start;
+}
+html[data-walk] #gate .eyebrow {
+  font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--gold-text);
+}
+html[data-walk][lang^="zh"] #gate .eyebrow { text-transform: none; letter-spacing: var(--tr-cjk); }
+html[data-walk] #gate h1 {
+  font: 600 var(--fs-700)/var(--lh-display) var(--display); letter-spacing: 0; text-shadow: none; color: var(--ink);
+  text-wrap: balance;
+}
+html[data-walk] #gate .lede { color: var(--ink-2); font-size: var(--fs-400); line-height: 1.6; max-width: 62ch; }
+html[lang="ru"][data-walk] #gate .lede { -webkit-hyphens: auto; hyphens: auto; }
+/* a long lede folds to a few lines with a More button (gallery-walk.ts adds it only when the text is longer than that) */
+html[data-walk] #gate .lede.is-folded {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--fold, 4); overflow: hidden;
+}
+html[data-walk] .gw-more {
+  justify-self: start; min-height: 44px; min-width: 44px; text-align: left; margin: calc(-1 * var(--sp-2)) 0 calc(-1 * var(--sp-2)); padding: 0;
+  background: none; border: 0; color: var(--gold-text); font: 600 var(--fs-300)/1 var(--ui); cursor: pointer;
+}
+html[data-walk] .gw-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--r-1); }
+
+/* the counts: tiles on the page's ground, the number first */
+html[data-walk] #gate .tally { border: 0; padding: 0; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+html[data-walk] #gate .tally div {
+  border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--sp-2) 10px; background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+html[data-walk] #gate .tally b { color: var(--gold-text); font-size: var(--fs-600); }
+html[data-walk] #gate .tally span { color: var(--ink); font-size: var(--fs-200); line-height: 1.3; }
+html[data-walk] #gate .tally i { color: var(--ink-3); }
+
+/* the film ("The same walk, re-rendered") is a plate: the hairline and the radius of every picture in the gallery */
+html[data-walk] #gate-film { border: 1px solid var(--plate-edge); border-radius: var(--r-2); max-height: none; margin: 0; background: var(--plate-mat); }
+/* its caption sits on the picture under a dark band, so it keeps light ink on every reading surface */
+html[data-walk] #gate-film figcaption { font-size: var(--fs-100); color: #f9f3e6; }
+html[data-walk] #gate-film .film-credit { color: #c6d8ec; }
+
+/* the actions: the guided walk is the one gold thing; walking yourself and the measurements are quiet */
+/* the honest label on a walk whose look is not finished (IMPROVING_WALKS, src/gallery/walks.ts) */
+html[data-walk] #gate .gate-note { margin: 0; justify-self: start; align-self: flex-start; padding: 2px 10px; border: 1px solid var(--line-gold); border-radius: 999px; color: var(--gold-text); font: 600 var(--fs-200)/1.5 var(--ui); }
+html[data-walk] .gate-go { gap: var(--sp-2); }
+/* the two links (the passage, the picture) share a line of their own under the actions, the key legend under them */
+html[data-walk] .gate-go::after { content: ""; flex-basis: 100%; order: 1; }
+html[data-walk] .gate-go .gate-back { order: 2; }
+html[data-walk] .gate-go .keys { order: 3; }
+html[data-walk] #tour, html[data-walk] #enter, html[data-walk] #gate-measures {
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); -webkit-backdrop-filter: none; backdrop-filter: none;
+  font: 600 var(--fs-400)/1.15 var(--ui); letter-spacing: 0; box-shadow: none; transform: none;
+}
+html[data-walk] #tour.primary { background: var(--gold); border: 1px solid var(--gold); color: var(--on-gold); }
+html[data-walk] #enter, html[data-walk] #gate-measures { background: none; border: 1px solid var(--edge); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-walk] #tour.primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--on-gold); }
+  html[data-walk] #enter:hover, html[data-walk] #gate-measures:hover { background: var(--gold-wash); border-color: var(--line-gold); color: var(--ink); }
+}
+html[data-walk] .gate-back {
+  min-height: 44px; padding: 0 var(--sp-2); color: var(--gold-text); font: 500 var(--fs-300)/1.2 var(--ui); white-space: normal; letter-spacing: 0;
+}
+@media (hover: hover) and (pointer: fine) { html[data-walk] .gate-back:hover { color: var(--gold-bright); } }
+html[data-walk] #gate .keys { color: var(--ink-3); font-size: var(--fs-100); }
+html[data-walk] kbd { color: var(--ink-2); border-color: var(--edge); background: var(--field); border-radius: var(--r-1); }
+
+/* phone: a bottom sheet over the tab bar. The 3D view stays visible above it: the sheet never takes more than about 60 % of
+   the screen, scrolls inside itself, and the long film and the key legend wait for a wider screen. */
+@media (max-width: 767px) {
+  html[data-walk] #gate { left: 0; right: 0; bottom: var(--tabbar-h); }
+  html[data-walk] .gate-inner {
+    max-height: min(60dvh, calc(100dvh - var(--walk-nav) - var(--tabbar-h) - 96px));
+    border-radius: var(--r-3) var(--r-3) 0 0; border-width: 1px 0 0;
+    padding: var(--sp-4) calc(var(--sp-4) + var(--safe-right)) var(--sp-4) calc(var(--sp-4) + var(--safe-left));
+  }
+  html[data-walk] .gate-inner::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--ink-4); margin: calc(-1 * var(--sp-2)) auto 0; }
+  html[data-walk] #gate h1 { font-size: var(--fs-600); }
+  html[data-walk] #gate .lede { --fold: 3; font-size: var(--fs-300); }
+  html[data-walk] #gate-film { display: none; }
+  /* the counts in one row that scrolls sideways, rather than three rows of tiles pushing the actions off the sheet */
+  html[data-walk] #gate .tally { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); scroll-padding-inline: var(--sp-4); }
+  html[data-walk] #gate .tally::-webkit-scrollbar { display: none; }
+  html[data-walk] #gate .tally div { flex: none; min-width: 96px; }
+  html[data-walk] #gate .tally b { font-size: var(--fs-500); }
+  html[data-walk] .gate-go #tour { flex: 1 1 100%; }
+  html[data-walk] .gate-go #enter, html[data-walk] .gate-go #gate-measures { flex: 1 1 40%; }
+  html[data-walk] #gate .keys { display: none; }
+}
+/* tablet and desktop: a card at the left under the bar, the model to its right */
+@media (min-width: 768px) {
+  html[data-walk] #gate { top: calc(var(--walk-nav) + var(--gutter)); left: calc(var(--gutter) + var(--safe-left)); bottom: var(--gutter); width: min(520px, 46vw); display: flex; align-items: flex-start; }
+  html[data-walk] .gate-inner { max-height: 100%; border-radius: var(--r-3); padding: var(--sp-5); }
+  html[data-walk] #gate .lede { --fold: 5; }
+  html[data-walk] #gate .tally { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+  /* the ways in come before the film, so on a laptop-height screen they are on the first view and the film is below them */
+  html[data-walk] .gate-go { order: 4; }
+  html[data-walk] #gate-film { order: 5; }
+}
+@media (min-width: 768px) and (max-height: 760px) { html[data-walk] #gate-film { display: none; } }
+
+/* ── walking ─────────────────────────────────────────────────────────── */
+/* On a phone the walk takes the whole screen: the bars step aside while the HUD is up (it has its own Exit), and come back
+   with the intro. A tablet or a desktop keeps the top bar; neither has a tab bar. */
+@media (max-width: 767px) {
+  html[data-walk]:has(#hud:not([hidden])) .sitenav,
+  html[data-walk]:has(#hud:not([hidden])) .tabbar { display: none; }
+}
+html[data-walk] #hud {
+  bottom: 0; pointer-events: none;
+  padding: var(--sp-3) calc(var(--gutter) + var(--safe-right)) calc(var(--sp-3) + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left));
+  background: var(--walk-bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line); color: var(--ink);
+  gap: var(--sp-2) var(--sp-4);
+}
+/* The crosshair is position: fixed, but the bar's backdrop-filter makes #hud its containing block, so top: 50% put the
+   dot in the middle of the bar (a stray dot between the buttons in every store shot). The bar sits on the viewport's
+   bottom edge, so 50vh up from the bar's bottom is the centre of the view, with or without the filter (idle). */
+html[data-walk] #hud::after { background: rgba(236, 226, 205, 0.5); top: auto; bottom: 50vh; bottom: 50dvh; margin: 0 0 -1.5px -1.5px; }
+html[data-walk] #hud > * { pointer-events: auto; }
+html[data-walk] #where { font: 600 var(--fs-500)/var(--lh-display) var(--display); letter-spacing: 0; text-shadow: none; color: var(--ink); }
+html[data-walk] #verse { font: 500 var(--fs-200)/1.4 var(--mono); letter-spacing: .02em; color: var(--gold-text); }
+html[data-walk] #tour-stop {
+  min-height: 44px; border-radius: var(--r-2); border: 1px solid var(--edge); background-color: var(--field); color: var(--ink);
+  -webkit-backdrop-filter: none; backdrop-filter: none; font: var(--fs-300) var(--ui); padding: 0 34px 0 var(--sp-3);
+}
+html[data-walk] #tour-stop option { background: var(--ground); color: var(--ink); }
+html[data-walk] .hud-side { gap: var(--sp-2); }
+html[data-walk] .hud-side button, html[data-walk] #tour-toggle {
+  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: var(--r-2);
+  border: 1px solid var(--edge); background: none; color: var(--ink);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  font: 500 var(--fs-300)/1 var(--ui); letter-spacing: 0; transform: none;
+}
+html[data-walk] #tour-toggle { width: auto; height: auto; color: var(--gold-text); border-color: var(--line-gold); }
+html[data-walk] #tour-prev, html[data-walk] #tour-next { font-size: var(--fs-600); padding: 0; width: 44px; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-walk] .hud-side button:hover, html[data-walk] #tour-toggle:hover { background: var(--gold-wash); border-color: var(--line-gold); color: var(--ink); }
+}
+html[data-walk] #walk-run.on, html[data-walk] #atmo-toggle[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--line-gold); color: var(--gold-text); font-weight: 600; }
+html[data-walk] #walk-exit { margin-inline-start: auto; }
+/* the plan is a small map drawn in light strokes: it keeps a night inset on every surface */
+html[data-walk] #plan { background: #0a1e36e6; border: 1px solid #335a87; border-radius: var(--r-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-walk] #tour-bar { background: var(--line); }
+html[data-walk] #tour-bar i { background: var(--gold); }
+html[data-walk] #stick { border-color: var(--line-gold); }
+@media (max-width: 1279px) {
+  html[data-walk] .hud-side { justify-content: flex-start; }
+}
+@media (max-width: 767px) {
+  html[data-walk] #hud { bottom: 0; padding: var(--sp-2) calc(var(--sp-3) + var(--safe-right)) calc(var(--sp-2) + var(--safe-bottom)) calc(var(--sp-3) + var(--safe-left)); gap: var(--sp-2); }
+  html[data-walk] #where { font-size: var(--fs-400); }
+  html[data-walk] #verse { font-size: var(--fs-100); }
+  /* The tour's three controls and Exit on the first row (Exit at the far end, never scrolled out of reach); the
+     page's tools under them on an even three-column grid, so five tools are 3 + 2 and six are 3 + 3, every row the
+     full width, in every language (a free wrap left one tool alone on a row, and ru filled the row to the edge). */
+  html[data-walk] .hud-side { flex-wrap: wrap; gap: 6px; }
+  html[data-walk] .hud-side::after { content: ""; flex-basis: 100%; order: 2; }
+  html[data-walk] .hud-side button, html[data-walk] #tour-toggle {
+    flex: 1 1 calc((100% - 13px) / 3); min-width: 0; padding: 0 6px; order: 3;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-walk] #tour-prev, html[data-walk] #tour-toggle, html[data-walk] #tour-next { order: 0; flex: none; width: 44px; padding: 0; }
+  html[data-walk] #walk-exit { order: 1; flex: none; margin-inline-start: auto; padding: 0 14px; }
+}
+
+/* ── the two dialogs: gallery sheets ─────────────────────────────────── */
+html[data-walk] #assumptions {
+  background: var(--panel), var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-3);
+  box-shadow: var(--e-3); font: var(--fs-400)/1.65 var(--ui);
+}
+html[data-walk] #assumptions::backdrop { background: #06111fb0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-walk] #assumptions h2 { font: 600 var(--fs-600)/var(--lh-display) var(--display); color: var(--ink); }
+html[data-walk] #assumptions .eyebrow { font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--gold-text); }
+html[data-walk] #assumptions a { color: var(--gold-text); }
+html[data-walk] .dialog-close {
+  min-height: 44px; min-width: 44px; border-radius: var(--r-2); border: 1px solid var(--edge); background: none; color: var(--ink);
+  font: 500 var(--fs-300)/1 var(--ui);
+}
+@media (max-width: 767px) {
+  html[data-walk] #assumptions {
+    margin: auto 0 0; width: 100%; max-width: none; max-height: 82dvh; border-radius: var(--r-3) var(--r-3) 0 0; border-width: 1px 0 0;
+    padding: var(--sp-4) calc(var(--sp-4) + var(--safe-right)) calc(var(--sp-5) + var(--safe-bottom)) calc(var(--sp-4) + var(--safe-left));
+  }
+}
+
+/* the measurements panel (src/structures/panel.css draws its contents): its frame, header and controls in the gallery's
+   tokens; the model stage inside keeps its own dark ground, like the walk's 3D view. */
+html[data-walk] #measures-panel {
+  /* The panel is an instrument with a 3D stage and gold measuring bars drawn for a night ground (src/structures/panel.css),
+     like the walk's own view: it keeps the gallery's DARK palette on every reading surface, so its numbers never sit on paper
+     in the light colours they were drawn in. */
+  --ground: #0a1e36; --surface: #123052; --sea: #11345a; --ink: #f9f3e6; --ink-2: #c6d8ec; --ink-3: #9fb7cf; --ink-4: #7f9bb8;
+  --line: #24476e; --line-gold: #f0be4947; --edge: #5580b0; --gold: #e6ac32; --gold-bright: #f8d66d; --gold-text: #f0be49;
+  --gold-wash: #e6ac321f; --panel: linear-gradient(180deg, #123052, #0a1e36); color-scheme: dark;
+  background: var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-3); box-shadow: var(--e-3);
+  font-family: var(--ui);
+}
+html[data-walk] #measures-panel::backdrop { background: #06111fb0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-walk] #measures-panel .mp-head { background: var(--panel), var(--ground); border-bottom: 1px solid var(--line); padding: var(--sp-3) calc(var(--sp-4) + var(--safe-right)) var(--sp-3) calc(var(--sp-4) + var(--safe-left)); }
+html[data-walk] #measures-panel .mp-title { font: 600 var(--fs-600)/var(--lh-display) var(--display); color: var(--ink); letter-spacing: 0; }
+html[data-walk] #measures-panel .mp-lede { color: var(--ink-3); font-size: var(--fs-200); }
+html[data-walk] #measures-panel .dialog-close { width: 44px; height: 44px; font-size: var(--fs-600); }
+html[data-walk] #measures-panel .mp-feed { background: var(--ground); }
+html[data-walk] #measures-panel .mp-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); color: var(--ink); }
+html[data-walk] #measures-panel .mp-card.on { border-color: var(--line-gold); box-shadow: inset 0 0 0 1px var(--line-gold); }
+html[data-walk] #measures-panel .mp-ref, html[data-walk] #measures-panel .mp-var-lbl, html[data-walk] #measures-panel .mp-c-lbl { color: var(--gold-text); }
+html[data-walk] #measures-panel .mp-quote, html[data-walk] #measures-panel .mp-var-note, html[data-walk] #measures-panel .mp-c-note,
+html[data-walk] #measures-panel .mp-unstated, html[data-walk] #measures-panel .mp-cmp-lbl, html[data-walk] #measures-panel .mp-cmp-val { color: var(--ink-2); }
+html[data-walk] #measures-panel table.mp-dims { color: var(--ink); }
+html[data-walk] #measures-panel table.mp-dims th, html[data-walk] #measures-panel table.mp-dims td { border-color: var(--line); }
+html[data-walk] #measures-panel .mp-var-btns button, html[data-walk] #measures-panel .mp-reset {
+  min-height: 44px; border-radius: var(--r-2); border: 1px solid var(--edge); background: none; color: var(--ink); font: 500 var(--fs-200)/1.2 var(--ui);
+}
+html[data-walk] #measures-panel .mp-var-btns button[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--line-gold); color: var(--gold-text); }
+html[data-walk] #measures-panel .mp-cubit { border-color: var(--line); }
+@media (max-width: 767px) {
+  html[data-walk] #measures-panel { width: 100vw; max-width: none; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; padding-top: var(--safe-top); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-walk] .gate-inner, html[data-walk] #hud { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ground); }
+}

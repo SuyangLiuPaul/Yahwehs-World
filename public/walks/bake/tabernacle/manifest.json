@@ -1,0 +1,218 @@
+{
+ "walk": "tabernacle",
+ "atlas": 2048,
+ "density": 25.496552483926024,
+ "meshes": [
+  {
+   "name": "Batched · Working bronze",
+   "vertices": 54678,
+   "hash": "83fea239",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior silver",
+   "vertices": 44352,
+   "hash": "7a684b9f",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Rope",
+   "vertices": 19440,
+   "hash": "86726947",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshPhysicalMaterial",
+   "vertices": 23328,
+   "hash": "1f3c0e69",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior sheet gold",
+   "vertices": 396,
+   "hash": "9709cc1b",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior socket silver",
+   "vertices": 390,
+   "hash": "b9c47c50",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior gold",
+   "vertices": 456,
+   "hash": "7893ebcb",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior veil",
+   "vertices": 27828,
+   "hash": "b855bff8",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Goat hair",
+   "vertices": 54339,
+   "hash": "af529e46",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Rams' skins",
+   "vertices": 4620,
+   "hash": "2de0680d",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Outer hides",
+   "vertices": 9600,
+   "hash": "b394f442",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Door-pillar gold",
+   "vertices": 156,
+   "hash": "9c74d23e",
+   "set": "ext"
+  },
+  {
+   "name": "Basin_•_continuous_thick_inner_and_outer_wall",
+   "vertices": 10944,
+   "hash": "eec56260",
+   "set": "ext"
+  },
+  {
+   "name": "Rolled_lip",
+   "vertices": 6912,
+   "hash": "6edd39f5",
+   "set": "ext"
+  },
+  {
+   "name": "Stand_foot_rolled_rim",
+   "vertices": 6912,
+   "hash": "49ad4a05",
+   "set": "ext"
+  },
+  {
+   "name": "Stand_•_foot_stem_and_support",
+   "vertices": 8640,
+   "hash": "dd899d45",
+   "set": "ext"
+  },
+  {
+   "name": "Stem_collar_lower",
+   "vertices": 6912,
+   "hash": "3dc5838d",
+   "set": "ext"
+  },
+  {
+   "name": "Stem_collar_upper",
+   "vertices": 6912,
+   "hash": "b3e7c49d",
+   "set": "ext"
+  },
+  {
+   "name": "Under-rim_raised_bead",
+   "vertices": 6912,
+   "hash": "64ecbafd",
+   "set": "ext"
+  },
+  {
+   "name": "Under-rim_recessed_band",
+   "vertices": 6912,
+   "hash": "a48e6f5d",
+   "set": "ext"
+  },
+  {
+   "name": "Water_•_removable_interpretive_surface",
+   "vertices": 576,
+   "hash": "1a6398d9",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Working bronze (interior)",
+   "vertices": 762,
+   "hash": "c5caa3d7",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior sheet gold (interior)",
+   "vertices": 42804,
+   "hash": "65df0713",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior socket silver (interior)",
+   "vertices": 86682,
+   "hash": "3b5b4066",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior gold (interior)",
+   "vertices": 292860,
+   "hash": "7e33e412",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior veil (interior)",
+   "vertices": 110412,
+   "hash": "98154dde",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Goat hair (interior)",
+   "vertices": 111549,
+   "hash": "20cbbf7",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Rams' skins (interior)",
+   "vertices": 9204,
+   "hash": "954528f2",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Outer hides (interior)",
+   "vertices": 4224,
+   "hash": "25fe1c90",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshPhysicalMaterial",
+   "vertices": 11808,
+   "hash": "69c95e94",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Door-pillar gold (interior)",
+   "vertices": 1524,
+   "hash": "2ab787d8",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Baked bread",
+   "vertices": 19008,
+   "hash": "1637e62d",
+   "set": "int"
+  }
+ ],
+ "scale": 2.2539598740268727,
+ "encoding": "cube",
+ "version": 2,
+ "layout": 3,
+ "ground": {
+  "vertices": 113569,
+  "hash": "1b6e5c34",
+  "x0": -80,
+  "z0": -80,
+  "size": 160,
+  "scale": 1.046124583265624
+ },
+ "int": {
+  "atlas": 4096,
+  "density": 69.65486830437304,
+  "scale": 6.529245502735335
+ },
+ "variant": null,
+ "vis": "separate"
+}

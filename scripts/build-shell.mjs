@@ -9,70 +9,86 @@
 //
 // It rewrites the region between the two markers. Everything outside them is
 // each page's own.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NAME_HANS, NAME_HANT } from './lib/product-name.mjs';
+import { NAME_HANS, NAME_HANT, PRODUCT_NAMES, wordmarkLockup } from './lib/product-name.mjs';
+import { WALK_NAVIGATION, WALK_NAV_CSS } from './lib/walk-navigation.mjs';
+import { GAME_PAGES, gameShell } from './lib/game-pages.mjs';
+export { WALK_NAVIGATION };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The pages, in the order they stand in the nav.
  *
- *  The loading line is carried in all THREE readings, written out literally.
+ *  The loading line is carried in all FOUR readings (en, 简体, 繁體, ru), written out literally.
  *  Everywhere else in this codebase 繁體 comes from public/data/zh-hant.json
  *  at run time — but this line has to be correct in the FIRST PAINT, before
  *  any module, any fetch and any table exists, so it cannot come from there.
  *  A 简体 reader watched the whole of a load in English and said so. */
 const PAGES = [
+  ...GAME_PAGES.map(g=>({file:g.file,game:g,en:g.title[0],zh:g.title[1],href:`/${g.file}`,loadEn:g.load[0],loadHans:g.load[1],loadHant:g.load[2],loadRu:g.load[3]})),
   { file: 'index.html', href: '/', en: 'Globe', narrowEn: 'Globe', zh: '圣经世界', narrowZh: '地球',
-    loadEn: 'Drawing the world…', loadHans: '正在绘制世界…', loadHant: '正在繪製世界…' },
+    loadEn: 'Drawing the world…', loadHans: '正在绘制世界…', loadHant: '正在繪製世界…', loadRu: 'Рисуем мир…' },
   { file: 'bible.html', sk: 'lines', href: '/bible.html', en: 'Illustrated Bible', narrowEn: 'Bible', zh: '画卷圣经', narrowZh: '圣经',
-    loadEn: 'Opening the Illustrated CUV-Yahweh Bible…', loadHans: '正在展开《和合本雅伟版 · 画卷圣经》…', loadHant: '正在展開《和合本雅偉版 · 畫卷聖經》…' },
+    loadEn: 'Opening the Illustrated CUV-Yahweh Bible…', loadHans: '正在展开《和合本雅伟版 · 画卷圣经》…', loadHant: '正在展開《和合本雅偉版 · 畫卷聖經》…', loadRu: 'Открываем иллюстрированную Библию…' },
   { file: 'scenes.html', sk: 'cards', href: '/scenes.html', en: 'Scenes', narrowEn: 'Scenes', zh: '圣经画卷', narrowZh: '画卷',
-    loadEn: 'Opening the 1,443 scenes…', loadHans: '正在展开 1,443 幅圣经画卷…', loadHant: '正在展開 1,443 幅聖經畫卷…' },
+    loadEn: 'Opening the 1,443 scenes…', loadHans: '正在展开 1,443 幅圣经画卷…', loadHant: '正在展開 1,443 幅聖經畫卷…', loadRu: 'Открываем 1 443 сцены…' },
   { file: 'tabernacle.html', href: '/tabernacle.html', en: 'Tabernacle', narrowEn: 'Tent', zh: '走进会幕', narrowZh: '会幕',
     walk: true, inEn: 'The tabernacle (1:1 Walk)', inZh: '摩西会幕（第一人称漫游）', ofEn: 'Exodus 26–27 · Measured 3D', ofZh: '出埃及记 26–27 · 实尺建造',
-    loadEn: 'Raising the tabernacle…', loadHans: '正在支搭会幕…', loadHant: '正在支搭會幕…' },
+    loadEn: 'Raising the tabernacle…', loadHans: '正在支搭会幕…', loadHant: '正在支搭會幕…', loadRu: 'Ставим скинию…' },
   { file: 'temple.html', href: '/temple.html', en: 'Temple', narrowEn: 'Temple', zh: '走进圣殿', narrowZh: '圣殿',
-    walk: true, inEn: "Solomon's temple (1:1 Walk)", inZh: '所罗门圣殿（第一人称漫游）', ofEn: '1 Kings 6–7 · Measured 3D', ofZh: '列王纪上 6–7 · 实尺建造',
-    loadEn: 'Building the house…', loadHans: '正在建造圣殿…', loadHant: '正在建造聖殿…' },
+    walk: true, inEn: "Solomon's temple (1:1 Walk)", inZh: '所罗门的圣殿（第一人称漫游）', ofEn: '1 Kings 6–7 · Measured 3D', ofZh: '列王纪上 6–7 · 实尺建造',
+    loadEn: 'Building the house…', loadHans: '正在建造圣殿…', loadHant: '正在建造聖殿…', loadRu: 'Строим храм…' },
+  { file: 'palace.html', href: '/palace.html', en: 'Palace', narrowEn: 'Palace', zh: '所罗门王宫', narrowZh: '王宫',
+    walk: true, inEn: "Solomon's palace (1:1 Walk)", inZh: '所罗门王宫与林宫（第一人称漫游）', ofEn: '1 Kings 7; 10 · Measured 3D', ofZh: '列王纪上 7；10 · 实尺建造',
+    loadEn: "Raising Solomon's palace…", loadHans: '正在建造所罗门王宫…', loadHant: '正在建造所羅門王宮…', loadRu: 'Возводим дворец Соломона…' },
+  { file: 'ezekiel.html', href: '/ezekiel.html', en: "Ezekiel's", narrowEn: 'Ezekiel', zh: '以西结圣殿', narrowZh: '以西结',
+    walk: true, inEn: "Ezekiel's temple (1:1 Walk)", inZh: '以西结圣殿（第一人称漫游）', ofEn: 'Ezekiel 40–47 · Measured 3D', ofZh: '以西结书 40–47 · 实尺建造',
+    loadEn: "Measuring Ezekiel's temple…", loadHans: '正在丈量以西结圣殿…', loadHant: '正在丈量以西結聖殿…', loadRu: 'Измеряем храм Иезекииля…' },
+  { file: 'nehemiah.html', href: '/nehemiah.html', en: "Nehemiah's", narrowEn: 'Nehemiah', zh: '尼希米城墙', narrowZh: '城墙',
+    walk: true, inEn: "Nehemiah's Jerusalem (1:1 Walk)", inZh: '尼希米重建城墙与十门（第一人称漫游）', ofEn: 'Nehemiah 3; 8; 12 · Measured 3D', ofZh: '尼希米记 3；8；12 · 实尺建造',
+    loadEn: "Rebuilding Jerusalem's walls…", loadHans: '正在修筑耶路撒冷城墙…', loadHant: '正在修築耶路撒冷城牆…', loadRu: 'Восстанавливаем стены Иерусалима…' },
+  { file: 'herod.html', href: '/herod.html', en: "Herod's", narrowEn: 'Herod', zh: '希律圣殿', narrowZh: '希律殿',
+    walk: true, inEn: "Herod's temple (1:1 Walk)", inZh: '希律圣殿（第一人称漫游）', ofEn: 'Gospels & Acts · Middot & Josephus 3D', ofZh: '四福音与使徒行传 · 史料实尺复原',
+    loadEn: "Raising Herod's temple…", loadHans: '正在重建希律圣殿…', loadHant: '正在重建希律聖殿…', loadRu: 'Возводим храм Ирода…' },
+  { file: 'new-jerusalem.html', href: '/new-jerusalem.html', en: 'New Jerusalem', narrowEn: 'City', zh: '新耶路撒冷', narrowZh: '圣城',
+    walk: true, inEn: 'The New Jerusalem (1:1 Walk)', inZh: '新耶路撒冷（第一人称漫游）', ofEn: 'Revelation 21–22 · Measured 3D', ofZh: '启示录 21–22 · 实尺建造',
+    loadEn: 'Beholding the New Jerusalem…', loadHans: '正在展开新耶路撒冷…', loadHant: '正在展開新耶路撒冷…', loadRu: 'Созерцаем новый Иерусалим…' },
   { file: 'ark.html', href: '/ark.html', en: 'Ark', narrowEn: 'Ark', zh: '走进方舟', narrowZh: '方舟',
     walk: true, inEn: "Noah's ark (1:1 Walk)", inZh: '挪亚方舟（第一人称漫游）', ofEn: 'Genesis 6–8 · Measured 3D', ofZh: '创世记 6–8 · 实尺建造',
-    loadEn: 'Building the ark…', loadHans: '正在造方舟…', loadHant: '正在造方舟…' },
+    loadEn: 'Building the ark…', loadHans: '正在造方舟…', loadHant: '正在造方舟…', loadRu: 'Строим ковчег…' },
   { file: 'figures.html', sk: 'cards', href: '/figures.html', en: 'Figures', narrowEn: 'Figures', zh: '人物与活物', narrowZh: '人物',
-    loadEn: 'Standing the figures up…', loadHans: '正在把人物立起来…', loadHant: '正在把人物立起來…' },
+    loadEn: 'Standing the figures up…', loadHans: '正在把人物立起来…', loadHant: '正在把人物立起來…', loadRu: 'Расставляем фигуры…' },
   { file: 'plan.html', sk: 'lines', href: '/plan.html', en: 'Panorama', narrowEn: 'Plan', zh: '圣经全景', narrowZh: '全景',
-    loadEn: 'Laying out the plan…', loadHans: '正在整理全部计划…', loadHant: '正在整理全部計劃…' },
+    loadEn: 'Laying out the plan…', loadHans: '正在整理全部计划…', loadHant: '正在整理全部計劃…', loadRu: 'Раскладываем план…' },
 ];
+for (const p of PAGES) {
+  for (const k of ['loadEn', 'loadHans', 'loadHant', 'loadRu']) if (!p[k]) throw new Error(`build-shell: ${p.file} has no ${k}`);
+}
 
-const EXTRA_WALKS = [
-  { href: '/scene-assembly.html', inEn: "Noah's Ark Boarding Diorama", inZh: '方舟登船 3D 沙盘', ofEn: 'Genesis 7 · Animated 3D Cutouts', ofZh: '创世记 7 · 动态 3D 模型场景' },
-  { href: '/previews/noahs-ark-v01/index.html', inEn: "Noah's Ark 3-Deck Cutaway", inZh: '挪亚方舟三层剖面 3D', ofEn: 'Genesis 6–8 · 3-Deck Diorama', ofZh: '创世记 6–8 · 三层甲板动态展示' },
-  { href: '/previews/moses-tabernacle-v04/index.html', inEn: 'Tabernacle Wilderness Camp 3D', inZh: '摩西会幕旷野营地 3D', ofEn: 'Exodus 40 · Camp & Court 3D', ofZh: '出埃及记 40 · 营地与院落 3D' },
-  { href: '/previews/solomon-temple-v02/index.html', inEn: "Solomon's Temple Courtyard 3D", inZh: '所罗门圣殿献殿 3D', ofEn: '2 Chronicles 2–7 · Temple 3D', ofZh: '历代志下 2–7 · 圣殿建造与献殿' },
-];
+const EXTRA_WALKS = [];
 
 export const START = '  <!-- shell:start — written by scripts/build-shell.mjs. Edit that, not this. -->';
 export const END = '  <!-- shell:end -->';
 
-export const FONT_URL = 'https://fonts.googleapis.com/css2?'
-  + 'family=Inter:wght@400;500;600'
-  + '&family=Spectral:wght@500;600'
-  + '&family=IBM+Plex+Mono:wght@400;500'
-  + '&family=Noto+Sans+SC:wght@400;500;600'
-  + '&family=Noto+Serif+SC:wght@500;600'
-  + '&family=Noto+Sans+TC:wght@400;500;600'
-  + '&family=Noto+Serif+TC:wght@500;600'
-  + '&display=swap';
+// The fonts are OURS: subset woff2 in public/fonts, built by tools/subset-fonts.sh and listed in
+// public/fonts/OFL.txt. Nothing is fetched from fonts.googleapis.com or fonts.gstatic.com any more.
+//
+// They used to come from Google at runtime, which meant that on a first launch, offline, or on a slow
+// network the apps fell back to system faces — the "字体还是很差" the owner reported. Bundled, the
+// Latin, Cyrillic and both CJK scripts are on the device before the first paint.
+//
+// fonts.css is 2.7 KB brotli, so it is a plain blocking stylesheet: the media="print" dance existed only
+// to dodge a third-party round trip and now just causes a flash of fallback text. The two preloads are the
+// critical Latin faces, which every page needs (the loading screen itself is trilingual). `crossorigin` is
+// required on a font preload even same-origin, or the file is fetched twice. The CJK files are far too big
+// to preload; font-display: swap carries them.
+export const FONT_CSS = '/fonts/fonts.css';
+export const FONT_PRELOAD = ['/fonts/Inter-400-600-latin.woff2', '/fonts/Spectral-500-latin.woff2'];
 
-// A stylesheet in <head> blocks the first paint until it arrives, and this one
-// lives on another origin (measured: it was the difference between a 0.9 s and
-// a multi-second first paint on a phone). media="print" lets the page paint
-// at once; onload flips it to "all" and the faces swap in (display=swap was
-// already set, so the fallback face has always been what shows first).
-// The <noscript> twin keeps the fonts for a reader without JavaScript.
-export const FONTS = `  <link href="${FONT_URL}" rel="stylesheet" media="print" onload="this.media='all'">\n`
-  + `  <noscript><link href="${FONT_URL}" rel="stylesheet"></noscript>`;
+export const FONTS = FONT_PRELOAD.map((f) => `  <link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join('\n')
+  + `\n  <link rel="stylesheet" href="${FONT_CSS}">`;
 
 export const HEAD_END = '<!-- /shell:head -->';
 // The opening screen's CSS lives HERE, inline, and nowhere else. The page's
@@ -82,15 +98,29 @@ export const HEAD_END = '<!-- /shell:head -->';
 // Inline, the placeholder is on screen with the HTML itself.
 export const CRITICAL = [
   '#loading{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:clamp(12px,2.2vmin,28px);padding:0 20px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,#18426e 0,#0a1e36 72%);text-align:center;transition:opacity .6s ease,visibility 0s linear .6s}',
+  '.ld-walk{width:min(86vw,560px);aspect-ratio:16/10;overflow:hidden;border-radius:18px;border:1px solid rgba(248,214,109,.24);box-shadow:0 24px 80px #0005;background:#0a1e36}.ld-walk img{width:100%;height:100%;object-fit:cover;display:block}',
+  '#loading-progress{order:1;appearance:none;-webkit-appearance:none;display:block;border:0;border-radius:4px;overflow:hidden;width:min(72vw,320px);height:4px;background:#b6cbe322;color:#f8d66d}#loading-progress::-webkit-progress-bar{background:#b6cbe322}#loading-progress::-webkit-progress-value{background:linear-gradient(90deg,#80b9d9,#f8d66d)}#loading-progress::-moz-progress-bar{background:linear-gradient(90deg,#80b9d9,#f8d66d)}',
+  'html[data-capture-loading] #loading{display:none}',
   '#loading.done{opacity:0;visibility:hidden;pointer-events:none}',
+  WALK_NAV_CSS,
+  // TOUCH. A control answers the finger the moment it lands: no double-tap-to-zoom wait on any control, and a pressed
+  // state on touch screens (where :hover never comes). iOS applies :active only to a page with a touchstart listener;
+  // the first-paint navigation script (scripts/lib/walk-navigation.mjs) adds one. See UX-REPORT.md.
+  'a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menuitemradio],[role=option]{touch-action:manipulation}',
+  '@media (hover:none),(pointer:coarse){a[href]:active,button:not(:disabled):active,summary:active,label:active,[role=button]:active,[role=tab]:active,[role=menuitemradio]:active,[role=option]:active{opacity:.68;transition:opacity 0s}}',
   '#loading-bar{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#3ba3f8,#f8d66d);transition:width .35s ease;z-index:51}',
+  // THE FOUR READINGS, CHOSEN BEFORE FIRST PAINT. A .tri element carries one <i> per reading and html[lang] — which
+  // the first-paint script above has already set from the stored language — shows exactly one. The loading line was
+  // the first thing written this way; the WORDMARK is written this way too (scripts/lib/product-name.mjs), because a
+  // name set by a module arrives after the paint and an English reader saw one frame of 雅偉之界.
   '.tri i{font-style:normal;display:none}',
-  'html[lang="en"] .tri .l-en,html[lang="zh-Hans"] .tri .l-hans,html[lang="zh-Hant"] .tri .l-hant{display:inline}',
+  'html[lang="en"] .tri .l-en,html[lang="zh-Hans"] .tri .l-hans,html[lang="zh-Hant"] .tri .l-hant,html[lang="ru"] .tri .l-ru{display:inline}',
   // The shapes. .ld-sk is any block that stands where content will be.
   '.ld-sk{position:relative;overflow:hidden;background:rgba(198,216,236,.09)}',
   '.ld-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(248,214,109,.16) 50%,transparent 70%);transform:translateX(-100%);animation:ld-sh 2.2s ease-in-out infinite}',
   '@keyframes ld-sh{to{transform:translateX(100%)}}',
   '.ld-art{position:relative;width:min(46vw,34vh,240px);aspect-ratio:1}',
+  '.ld-mark img{display:block;width:clamp(84px,22vw,112px);height:auto;border-radius:24%;box-shadow:0 10px 30px rgba(10,20,40,.22)}',
   '.ld-sphere{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#2b6199,#144070 52%,#0b2745);box-shadow:0 12px 28px rgba(0,0,0,.45),inset -10px -14px 28px rgba(4,14,28,.5),0 0 0 1px rgba(248,214,109,.28);transition:opacity .5s ease}',
   '.ld-art.ready .ld-sphere{opacity:0}',
   '#loading-globe{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease;filter:drop-shadow(0 12px 28px rgba(0,0,0,.45))}',
@@ -112,14 +142,26 @@ export const CRITICAL = [
   '#loading-retry{font:inherit;min-height:44px;padding:10px 28px;border:0;border-radius:999px;background:#f8d66d;color:#0a1e36;cursor:pointer}',
   '#loading-retry:focus-visible{outline:2px solid #fff;outline-offset:3px}',
   '@media(prefers-reduced-motion:reduce){.ld-sk::after{animation:none}#loading,#loading-bar,.ld-sphere,#loading-globe{transition-duration:.01s}}',
+  // The opening screen follows the reader's chosen surface too. Without this a reader in Light or Paper got a
+  // full-screen flash of navy on every navigation — a door of the wrong colour onto a page of the right one.
+  // html[data-surf] is written by the first-paint script of the gallery surface; the full surface never sets it.
+  'html[data-surf="light"] #loading{background:radial-gradient(circle at 50% 42%,#ffffff 0,#f8f9fb 72%)}',
+  'html[data-surf="paper"] #loading{background:radial-gradient(circle at 50% 42%,#fbf8f1 0,#f4efe4 72%)}',
+  'html[data-surf="light"] #loading-title,html[data-surf="paper"] #loading-title{color:#7c5409}',
+  'html[data-surf="light"] #loading-text,html[data-surf="light"] #loading-error{color:#34455a}',
+  'html[data-surf="paper"] #loading-text,html[data-surf="paper"] #loading-error{color:#3a4a5e}',
+  'html[data-surf="light"] .ld-sk,html[data-surf="paper"] .ld-sk{background:rgba(21,33,47,.07)}',
+  'html[data-surf="light"] .ld-sk::after,html[data-surf="paper"] .ld-sk::after{background:linear-gradient(105deg,transparent 30%,rgba(21,33,47,.08) 50%,transparent 70%)}',
+  'html[data-surf="light"] #loading-retry,html[data-surf="paper"] #loading-retry{background:#8a5d0c;color:#fffaf0}',
 ].join('');
 
 export const HEAD = `  <!-- shell:head --><meta name="theme-color" content="#0e2b4b"><link rel="icon" type="image/png" href="/favicon.png"><style>:root{color-scheme:dark}html,body{background:#0a1e36;margin:0}${CRITICAL}</style>` +
-  `<script>(function(){try{var l=localStorage.getItem("ydh.locale");` +
-  `if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"){l="en";` +
+  `<script>(function(){if(new URLSearchParams(location.search).get("capture")==="1")document.documentElement.setAttribute("data-capture-loading","");try{var l=localStorage.getItem("ydh.locale");` +
+  `if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"&&l!=="ru"){l="en";` +
   `var t=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];` +
   `for(var i=0;i<t.length;i++){var g=(t[i]||"").toLowerCase();` +
   `if(g==="zh"||g.indexOf("zh-")===0){l=/hant|tw|hk|mo/.test(g)?"zh-Hant":"zh-Hans";break}` +
+  `if(g==="ru"||g.indexOf("ru-")===0){l="ru";break}` +
   `if(g==="en"||g.indexOf("en-")===0){l="en";break}}}` +
   `document.documentElement.lang=l}catch(e){document.documentElement.lang="en"}})()<\/script>` + HEAD_END;
 
@@ -145,6 +187,7 @@ const tabs = (self) => {
   const here = walks.some((p) => p.file === self);
   const out = [];
   for (const p of PAGES) {
+    if (p.game) continue;
     if (p.walk) {
       if (p.file !== walks[0].file) continue;
       out.push(`      <li class="tab-group">
@@ -165,26 +208,27 @@ ${walkItems(self)}
 // HTML on purpose: if the bundle itself fails to download there is no other
 // code that could notice. Three jobs: tell assistive tech the page is no
 // longer busy once the screen lifts (aria-busy), show the retry state when a
-// script fails to load / a start-up promise rejects / 90 s pass, and take the
+// script fails to load / a start-up promise rejects / 180 s pass, and take the
 // retry state away again if the page does finish after all.
-export const GUARD = '(function(){var L=document.getElementById("loading");if(!L)return;var t=setTimeout(fail,90000);'
+export const GUARD = '(function(){var L=document.getElementById("loading");if(!L)return;var t=setTimeout(fail,180000);'
+  + 'document.addEventListener("walk-load-progress",function(){if(!L.classList.contains("done")){clearTimeout(t);t=setTimeout(fail,180000)}});'
   + 'function fail(){if(L.classList.contains("done"))return;L.classList.add("failed");L.setAttribute("aria-busy","false")}'
   + 'var o=new MutationObserver(function(){if(L.classList.contains("done")){o.disconnect();L.classList.remove("failed");L.setAttribute("aria-busy","false");clearTimeout(t)}});o.observe(L,{attributes:true,attributeFilter:["class"]});'
   + 'addEventListener("error",function(e){var n=e.target;if(n&&n.tagName==="SCRIPT")fail()},true);addEventListener("unhandledrejection",fail);'
-  + 'document.getElementById("loading-retry").onclick=function(){location.reload()}})()';
+  + 'var art=document.getElementById("loading-globe");if(art){function ready(){if(art.naturalWidth)art.parentNode.classList.add("ready")}art.addEventListener("load",ready,{once:true});if(art.complete)ready()}'
+  + 'document.getElementById("loading-retry").addEventListener("click",function(){location.reload()})})()';
 
 /** The shape of what is coming: a globe where there is a globe, a card grid
  *  where there is a grid of scenes, lines of text where there is reading. */
 const skeleton = (kind) => {
-  if (kind === 'cards') {
-    return '    <div class="ld-cards" aria-hidden="true">' + '<i class="ld-sk ld-card"></i>'.repeat(3) + '</div>';
-  }
-  if (kind === 'lines') {
-    return '    <div class="ld-lines" aria-hidden="true">' + '<i class="ld-sk ld-line"></i>'.repeat(5) + '</div>';
+  // Scenes, Bible and Home open on the app's own mark, not grey placeholder boxes: shown alone, before the content they
+  // stood for had arrived, the boxes read as something broken (owner, on the Mac app, 2026-11-25).
+  if (kind === 'cards' || kind === 'lines') {
+    return '    <div class="ld-mark" aria-hidden="true"><img src="/brand-logo.webp" alt="" width="112" height="112" decoding="async" fetchpriority="high"></div>';
   }
   return `    <div class="ld-art" aria-hidden="true">
       <i class="ld-sk ld-sphere"></i>
-      <img id="loading-globe" src="/loading-globe-sm.svg" alt="" width="180" height="180" decoding="async" fetchpriority="low" onload="this.parentNode.classList.add('ready')">
+      <img id="loading-globe" src="/loading-globe-sm.svg" alt="" width="180" height="180" decoding="async" fetchpriority="high">
     </div>`;
 };
 
@@ -218,30 +262,32 @@ ${opener('allmenu', 'all', 'All', '全部', inAll)}
   </nav>`;
 };
 
-const shell = (page) => `${START}
+const shell = (page) => page.game ? gameShell(page.game,{START,END,GUARD,WALK_NAVIGATION}) : `${START}
   <!-- The opening screen. It is markup rather than something the page's own
        script draws, because the whole point of it is to be on screen BEFORE
        that script has run. The globe is a standalone SVG turning on its own
        CSS, so it costs no WebGL context and no module. -->
-  <div id="loading" role="status" aria-live="polite" aria-busy="true">
-    <i id="loading-bar" aria-hidden="true"></i>
-${skeleton(page.sk)}
-    <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">Yahweh's World</i><i class="l-hans">${NAME_HANS}</i><i class="l-hant">${NAME_HANT}</i></p>
-    <p id="loading-text" class="tri"><i class="l-en">${page.loadEn}</i><i class="l-hans">${page.loadHans}</i><i class="l-hant">${page.loadHant}</i></p>
+  <div id="loading" aria-busy="true">
+${page.walk ? '' : '    <i id="loading-bar" aria-hidden="true"></i>\n'}${page.walk && existsSync(join(ROOT, `public/walks/${page.file.replace(".html", "")}.webp`))
+  ? `    <div class="ld-walk" aria-hidden="true"><img src="/walks/${page.file.replace(".html", "")}.webp" alt="" width="800" height="500" fetchpriority="high"></div>`
+  : skeleton(page.walk ? 'globe' : page.sk)}
+${page.walk ? '    <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>\n' : ''}    <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">${PRODUCT_NAMES.wordmark}</i><i class="l-hans">${NAME_HANS}</i><i class="l-hant">${NAME_HANT}</i><i class="l-ru">${PRODUCT_NAMES.wordmark}</i></p>
+    <p id="loading-text" class="tri" role="status" aria-live="polite"><i class="l-en">${page.loadEn}</i><i class="l-hans">${page.loadHans}</i><i class="l-hant">${page.loadHant}</i><i class="l-ru">${page.loadRu}</i></p>
     <div id="loading-error" role="alert">
-      <p class="tri" style="margin:0"><i class="l-en">Loading did not finish. Check your connection and try again.</i><i class="l-hans">加载没有完成。请检查网络后重试。</i><i class="l-hant">載入沒有完成。請檢查網路後重試。</i></p>
-      <button type="button" id="loading-retry" class="tri"><i class="l-en">Try again</i><i class="l-hans">重试</i><i class="l-hant">重試</i></button>
+      <p class="tri" style="margin:0"><i class="l-en">Loading did not finish. Check your connection and try again.</i><i class="l-hans">加载没有完成。请检查网络后重试。</i><i class="l-hant">載入沒有完成。請檢查網路後重試。</i><i class="l-ru">Загрузка не завершилась. Проверьте подключение и попробуйте снова.</i></p>
+      <button type="button" id="loading-retry" class="tri"><i class="l-en">Try again</i><i class="l-hans">重试</i><i class="l-hant">重試</i><i class="l-ru">Повторить</i></button>
     </div>
   </div>
   <script>${GUARD}</script>
+  <script>${WALK_NAVIGATION}</script>
   <noscript><style>#loading{display:none}</style></noscript>
 
   <nav class="sitenav">
     <a class="brand" href="/">
       <img class="brand-logo" src="/brand-logo.webp" alt="" width="34" height="34">
       <span class="brand-words">
-        <span class="zh" data-brand>${NAME_HANT}</span>
-        <span class="en">Yahweh's World</span>
+        ${wordmarkLockup()}
+        <span class="en">${PRODUCT_NAMES.wordmark}</span>
         <span class="pg" data-en="${page.en}" data-zh="${page.zh}">${page.en}</span>
       </span>
     </a>
@@ -306,8 +352,15 @@ for (const page of isMain ? PAGES : []) {
     const at = body + '<body>'.length;
     html = html.slice(0, at) + '\n' + block + '\n' + html.slice(at);
   }
-  // …the font link, which is the same in all six…
-  html = html.replace(/[ \t]*<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>(\s*<noscript>[\s\S]*?<\/noscript>)?/, FONTS);
+  // …the font links, which are the same on every page. The pages used to carry a preconnect pair and a
+  // Google stylesheet link; both go, and nothing replaces the preconnects because the files are ours.
+  // Written to be idempotent: it rewrites whichever form the page is carrying.
+  html = html.replace(/[ \t]*<link rel="preconnect" href="https:\/\/fonts\.(?:googleapis|gstatic)\.com"[^>]*>\n?/g, '');
+  html = html.replace(/[ \t]*<link rel="preload" href="\/fonts\/[^>]*>\n?/g, '');
+  html = html.replace(
+    /[ \t]*(?:<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>(?:\s*<noscript>[\s\S]*?<\/noscript>)?|<link rel="stylesheet" href="\/fonts\/fonts\.css">)/,
+    FONTS,
+  );
 
   // …the tab icon (a 7 KB stand-in for the 297 KB icon.svg; scripts/build-small-brand.py)…
   html = html.replace('<link rel="icon" href="/icon.svg" type="image/svg+xml">', '<link rel="icon" href="/icon-sm.svg" type="image/svg+xml">');

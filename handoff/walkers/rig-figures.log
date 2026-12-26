@@ -1,0 +1,25 @@
+== man Wed Nov 25 09:45:44 AEDT 2026
+BODYFIT /Volumes/androidbuild/offload-work/rig-out/man.glb: arms down, figure 0.981 m, body scaled x0.564, facing turn 1 (shoulders along Y; feet say 1, face says 1), 9094/9496 vertices weighted, 2881 torso vertices kept off the arms, clips idle,walk,look,speak
+  per-part vertices (>50% weight): {'LeftArm': 72, 'LeftForeArm': 243, 'LeftHand': 371, 'RightArm': 90, 'RightForeArm': 183, 'RightHand': 300, 'LeftFoot': 320, 'RightFoot': 320}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 01:35:57)
+OBJ import of 'base.obj' took 10.11 ms
+
+Blender quit
+-rw-r--r--@ 1 pliu0036  907548567  1304460 Nov 25 09:45 /Volumes/androidbuild/offload-work/rig-out/man.glb
+== priest Wed Nov 25 09:45:47 AEDT 2026
+BODYFIT /Volumes/androidbuild/offload-work/rig-out/priest.glb: arms down, figure 0.979 m, body scaled x0.565, facing turn 1 (shoulders along Y; feet say 1, face says 3), 9453/9770 vertices weighted, 3131 torso vertices kept off the arms, clips idle,walk,look,speak
+  per-part vertices (>50% weight): {'LeftArm': 83, 'LeftForeArm': 273, 'LeftHand': 527, 'RightArm': 94, 'RightForeArm': 179, 'RightHand': 212, 'LeftFoot': 172, 'RightFoot': 156}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 01:35:57)
+OBJ import of 'base.obj' took 6.68 ms
+
+Blender quit
+-rw-r--r--@ 1 pliu0036  907548567  1340240 Nov 25 09:45 /Volumes/androidbuild/offload-work/rig-out/priest.glb
+== woman Wed Nov 25 09:45:49 AEDT 2026
+BODYFIT /Volumes/androidbuild/offload-work/rig-out/woman.glb: arms down, figure 0.978 m, body scaled x0.611, facing turn 1 (shoulders along Y; feet say 1, face says 3), 9306/9515 vertices weighted, 2504 torso vertices kept off the arms, clips idle,walk,look,speak
+  per-part vertices (>50% weight): {'LeftArm': 158, 'LeftForeArm': 236, 'LeftHand': 180, 'RightArm': 165, 'RightForeArm': 216, 'RightHand': 65, 'LeftFoot': 256, 'RightFoot': 344}
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 01:35:57)
+OBJ import of 'base.obj' took 6.79 ms
+
+Blender quit
+-rw-r--r--@ 1 pliu0036  907548567  1558432 Nov 25 09:45 /Volumes/androidbuild/offload-work/rig-out/woman.glb
+== done

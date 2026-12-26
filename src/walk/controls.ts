@@ -110,13 +110,48 @@ export class Walker {
 
     // A click asks for the pointer lock only when the visitor is driving with
     // a pointer. On touch, the click that follows a tap must not.
+    // Where the lock is refused (the macOS app's WKWebView has requestPointerLock but never grants it; some browsers
+    // refuse it after an Escape), the walk still opens: drag with the mouse to look, keys to move. Without this the
+    // "Walk it myself" button did nothing at all in the Mac app (owner, build 7).
+    const fallBack = () => {
+      if (this.locked || this.dragLook) return;
+      this.dragLook = true;
+      this.onLockChange?.(true);
+    };
     dom.addEventListener('click', () => {
-      if (!this.locked && this.mode === 'key' && !Walker.touchOnly) void dom.requestPointerLock()?.catch(() => {});
+      if (this.locked || this.dragLook || this.mode !== 'key' || Walker.touchOnly) return;
+      let settled = false;
+      const done = () => { settled = true; };
+      document.addEventListener('pointerlockchange', done, { once: true });
+      document.addEventListener('pointerlockerror', () => { done(); fallBack(); }, { once: true });
+      try {
+        const p = dom.requestPointerLock() as unknown as Promise<void> | undefined;
+        p?.catch?.(() => { done(); fallBack(); });
+      } catch { done(); fallBack(); }
+      setTimeout(() => { if (!settled && !this.locked) fallBack(); }, 450);
     });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === dom;
-      this.onLockChange?.(this.locked);
+      if (this.locked) this.dragLook = false;
+      this.onLockChange?.(this.locked || this.dragLook);
     });
+    let drag: { x: number; y: number } | null = null;
+    dom.addEventListener('pointerdown', (e) => {
+      if (!this.dragLook || e.pointerType === 'touch' || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY };
+      dom.setPointerCapture?.(e.pointerId);
+    });
+    dom.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag = { x: e.clientX, y: e.clientY };
+      if (dx || dy) { this.setMode('key'); this.onManualInput?.(); }
+      this.yaw.rotation.y -= dx * 0.0042;
+      this.pitch.rotation.x = THREE.MathUtils.clamp(this.pitch.rotation.x - dy * 0.0042, -Math.PI / 2.1, Math.PI / 2.1);
+    });
+    const endDrag = () => { drag = null; };
+    dom.addEventListener('pointerup', endDrag);
+    dom.addEventListener('pointercancel', endDrag);
     document.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
       if (e.movementX || e.movementY) { this.setMode('key'); this.onManualInput?.(); }
@@ -441,5 +476,7 @@ export class Walker {
   get isTouching() { return this.touching; }
   /** Entered by either route — a pointer lock, or a touch device let straight in. */
   enterTouch() { this.onLockChange?.(true); }
-  exit(){this.keys.clear();this.velocity.set(0,0,0);this.stick.set(0,0);this.runLatch=false;this.onStick?.({active:false,x:0,y:0,dx:0,dy:0});if(document.pointerLockElement)document.exitPointerLock();this.onLockChange?.(false);}
+  /** true while the walk runs without a pointer lock (drag to look); see the click handler in the constructor */
+  dragLook = false;
+  exit(){this.dragLook=false;this.keys.clear();this.velocity.set(0,0,0);this.stick.set(0,0);this.runLatch=false;this.onStick?.({active:false,x:0,y:0,dx:0,dy:0});if(document.pointerLockElement)document.exitPointerLock();this.onLockChange?.(false);}
 }

@@ -63,7 +63,7 @@ const CONF = {
 };
 const ERA = {
   antediluvian: '洪水之前', patriarchs: '族长', mosaic: '摩西', conquest: '征服',
-  monarchy: '王国', exile: '被掳', intertestamental: '两约之间', nt: '新约',
+  monarchy: '王国', exile: '被掳', intertestamental: '两约之间', nt: '希腊圣经',
 };
 
 const html = `<title>圣经事件审阅台</title>

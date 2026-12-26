@@ -6,6 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { patchJsonText } from './lib/church-wording-fixes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORDS_ASSETS = resolve(ROOT, '../Words-reading-plan-20261015/assets');
@@ -231,8 +232,8 @@ const intros = BOOKS.map((bMeta) => {
   return {
     subtitle: {
       en: normEn(item.subtitle?.en ?? ''),
-      hans: item.subtitle?.['zh-Hans'] ?? '',
-      hant: item.subtitle?.['zh-Hant'] ?? '',
+      hans: (item.subtitle?.['zh-Hans'] ?? '').replaceAll('所罗门圣殿', '所罗门的圣殿'),
+      hant: (item.subtitle?.['zh-Hant'] ?? '').replaceAll('所羅門聖殿', '所羅門的聖殿'),
     },
     summary: {
       en: normEn(item.summary?.en ?? ''),
@@ -299,3 +300,11 @@ console.log(`  cuvs-yhwh.json: ${cuvsRaw.length} verses`);
 console.log(`  cuvt-yhwh.json: ${cuvtRaw.length} verses`);
 console.log(`  bsb-yhwh.json:  ${bsbRaw.length} verses`);
 console.log(`  meta.json:      66 intros, ${paraStarts.length} paraStarts, ${referents.length} marker entries (352 referents + ${h0Count} H0 + ${g0Count} G0), ${noteCount} notes, ${yhwhCount} 雅伟 occurrences`);
+
+// Church wording (data/church-wording-fixes.json): the sibling snapshot's prose still carries vocabulary the
+// owner's church does not use (旧约/新约 for the canon, LORD, 祂, creedal terms). Re-apply the fixes so a
+// regeneration cannot bring it back; scripts/apply-church-wording.mjs makes the same change in place.
+{
+  const f = join(OUT_DIR, 'meta.json');
+  writeFileSync(f, patchJsonText('meta', readFileSync(f, 'utf8')).text);
+}

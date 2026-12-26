@@ -36,7 +36,7 @@ test('every piece of text is escaped: no raw < from a note or a heading reaches 
 });
 
 test('selection and deep-link marks are classes and aria-pressed, and only on the verses named', () => {
-  const r = renderBody(model({ book: 1, chapter: 1, ids: ['kjv'], selected: new Set([1002]), highlight: new Set([1003, 1004]) }));
+  const r = renderBody(model({ book: 1, chapter: 1, ids: ['web-yhwh'], selected: new Set([1002]), highlight: new Set([1003, 1004]) }));
   assert.equal(count(r.html, /is-sel/g), 1);
   assert.equal(count(r.html, /is-hl/g), 2);
   assert.equal(count(r.html, /aria-pressed="true"/g), 1);
@@ -52,18 +52,18 @@ test('paragraph mode: paragraph starts from the data, headings break paragraphs,
 });
 
 test('parallel mode: lines per edition in set order, labels, language on every line, a dash for an omitted verse', () => {
-  const r = renderBody(model({ book: 40, chapter: 17, ids: ['kjv', 'bsb-yhwh', 'cuvs-yhwh'], mode: 'parallel' }));
+  const r = renderBody(model({ book: 40, chapter: 17, ids: ['web-yhwh', 'bsb-yhwh', 'cuvs-yhwh'], mode: 'parallel' }));
   const v21 = r.html.slice(r.html.indexOf('data-k="17021"'), r.html.indexOf('data-k="17022"'));
   assert.equal(count(v21, /class="yr-line/g), 3);
   assert.equal(count(v21, /is-gap/g), 1);
-  assert.ok(v21.indexOf('data-ed="kjv"') < v21.indexOf('data-ed="bsb-yhwh"') && v21.indexOf('data-ed="bsb-yhwh"') < v21.indexOf('data-ed="cuvs-yhwh"'));
+  assert.ok(v21.indexOf('data-ed="web-yhwh"') < v21.indexOf('data-ed="bsb-yhwh"') && v21.indexOf('data-ed="bsb-yhwh"') < v21.indexOf('data-ed="cuvs-yhwh"'));
   assert.match(v21, /lang="zh-Hans"/);
   assert.match(v21, /aria-label="not in this edition"/);
   assert.equal(r.shown, 27);
 });
 
 test('parallel with a single edition reads as verse mode', () => {
-  const r = renderBody(model({ book: 1, chapter: 1, ids: ['kjv'], mode: 'parallel' }));
+  const r = renderBody(model({ book: 1, chapter: 1, ids: ['web-yhwh'], mode: 'parallel' }));
   assert.ok(!r.html.includes('yr-pv'));
 });
 
@@ -76,7 +76,7 @@ test('a passage: limit cuts the run, total says how many are left, expanded show
 });
 
 test('a passage across two chapters labels each chapter and counts the limit across them', () => {
-  const m = model({ book: 1, chapter: 15, ids: ['kjv'], segments: [{ chapter: 15, v1: 19 }, { chapter: 16, v2: 3 }], limit: 12 });
+  const m = model({ book: 1, chapter: 15, ids: ['web-yhwh'], segments: [{ chapter: 15, v1: 19 }, { chapter: 16, v2: 3 }], limit: 12 });
   const r = renderBody(m);
   assert.deepEqual(r.keys, [15019, 15020, 15021, 16001, 16002, 16003]);
   assert.equal(count(r.html, /class="yr-ch"/g), 2);
@@ -91,7 +91,7 @@ test('footnotes: the marker is a button with aria-expanded and its note follows,
 });
 
 test('the credit block lists one line per edition, in its own language', () => {
-  const h = renderCredit([ed('kjv'), ed('cuvs-yhwh'), ed('rst')], 'en');
+  const h = renderCredit([ed('web-yhwh'), ed('cuvs-yhwh'), ed('rst')], 'en');
   assert.equal(count(h, /<li /g), 3);
   assert.match(h, /lang="zh-Hans">和合本雅伟版 · © 雅伟的话事工 · 经授权使用/);
   assert.match(h, /lang="ru">СП · Синодальный перевод \(1876\), общественное достояние/);

@@ -1,0 +1,128 @@
+{
+ "walk": "temple",
+ "atlas": 2048,
+ "density": 5.585989127363832,
+ "meshes": [
+  {
+   "name": "Batched · Court paving",
+   "vertices": 36,
+   "hash": "bbe06a77",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 51156,
+   "hash": "e0fd22f1",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Cedar",
+   "vertices": 22914,
+   "hash": "c68eddac",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior carved gold",
+   "vertices": 1800,
+   "hash": "50b587ed",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior beaten gold",
+   "vertices": 900,
+   "hash": "a753dded",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Molten bronze",
+   "vertices": 432996,
+   "hash": "d879a160",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Cast bronze panel",
+   "vertices": 240,
+   "hash": "2711d085",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial",
+   "vertices": 67500,
+   "hash": "dbc6cf69",
+   "set": "ext"
+  },
+  {
+   "name": "Batched · Interior gold floor",
+   "vertices": 900,
+   "hash": "af1fb49d",
+   "set": "int"
+  },
+  {
+   "name": "Batched · MeshStandardMaterial (interior)",
+   "vertices": 7344,
+   "hash": "5bfc7271",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Cedar (interior)",
+   "vertices": 18,
+   "hash": "ed5ba3f7",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior carved gold (interior)",
+   "vertices": 15300,
+   "hash": "c8969155",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior beaten gold (interior)",
+   "vertices": 30708,
+   "hash": "f96202a5",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Olive wood",
+   "vertices": 3600,
+   "hash": "3c3e4865",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior Ark gold",
+   "vertices": 307728,
+   "hash": "1d2e9ae9",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Interior furnishing gold",
+   "vertices": 2503320,
+   "hash": "eace9c27",
+   "set": "int"
+  },
+  {
+   "name": "Batched · Bread of the Presence",
+   "vertices": 10800,
+   "hash": "30868725",
+   "set": "int"
+  }
+ ],
+ "scale": 1.8287487547525232,
+ "encoding": "cube",
+ "version": 2,
+ "layout": 3,
+ "ground": {
+  "vertices": 90601,
+  "hash": "6a46ff3e",
+  "x0": -100,
+  "z0": -110,
+  "size": 200,
+  "scale": 1.286163953706333
+ },
+ "int": {
+  "atlas": 4096,
+  "density": 42.40510261331519,
+  "scale": 8.07120444876734
+ },
+ "variant": null,
+ "vis": "separate"
+}

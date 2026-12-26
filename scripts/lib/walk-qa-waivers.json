@@ -1,0 +1,21 @@
+{
+ "tabernacle/s05/pitch": "Spec framing: the stop looks down onto the bronze altar's grate and horns from beside it (-11°).",
+ "tabernacle/s08/pitch": "Spec framing: down onto the lampstand at its own height in the holy place (-15°).",
+ "tabernacle/s12/pitch": "Spec framing: down onto the ark and its cover in the Most Holy Place (-25°); nothing added in the room.",
+ "temple/s07/pitch": "Spec framing: down onto the five lampstands of the south side (-11°).",
+ "tabernacle/T-A/blown": "The review viewpoint looks east along the fence into the dawn sun; the blown pixels are the sun disc and its core.",
+ "ark/A-A/blown": "The review viewpoint looks along the hull into the low dawn sun; the blown pixels are the sun disc.",
+ "ark/A-A/camera inside": "Free review viewpoint (1.5 cubits off the hull, spec §6), not reachable on the tour: the scaffold plank is within 0.3 m.",
+ "palace/P-B/camera inside": "Free review viewpoint at the foot of the throne steps (spec §6), not on the tour: the bottom step's nosing is within 0.3 m.",
+ "ark/s02/black void": "The open door and the gaps under the pitched hull read black at exterior exposure: unlit interior seen from day. No fill or beam is allowed; bake v2 (1.1) adds portals.",
+ "ark/s02-storm/black void": "As s02, under the storm sky.",
+ "ark/s03/black void": "The open door into the unlit lower deck at exterior exposure (review ark 5 asked for the interior through the door to be darker).",
+ "palace/s02/black void": "The open gate passage into the porch, unlit, at exterior exposure.",
+ "palace/s03/black void": "The hall's window ranks and door into unlit interiors, seen from the sunny court.",
+ "palace/P-A/black void": "The shadowed reveal of the south gate beside the foundation course.",
+ "tabernacle/T-B/black void": "Phone only, 0.3 %: the parted door screen into the unlit holy place.",
+ "nehemiah/s14/black void": "The temple's open door into the unlit hekhal behind the choir, at exterior exposure.",
+ "temple/s05/black void": "the shadow under the bronze sea between the oxen is one connected black region of 0.32 % of the phone frame against the 0.30 % rule (desktop 0.26 %, passes); it is real occlusion, not a hole",
+ "temple/s06/black void": "the hekhal seen through its open door from the sunlit court: the room's upper part is under 6/255 at the court's exposure (4.9 % of the desktop frame); the lamps and the floor they light are visible. Same case as Nehemiah s14. A fix is exposure that adapts across a doorway, not done",
+ "temple/s03/black void": "the same open door of the hekhal at the frame's edge from the court (0.9 % of the desktop frame)"
+}

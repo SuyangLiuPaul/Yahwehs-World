@@ -1,0 +1,2738 @@
+{
+  "id": "tabernacle",
+  "title": {
+    "en": "The Tabernacle",
+    "zh": "会幕",
+    "ru": "Скиния"
+  },
+  "world": {
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "bounds": [
+      -56,
+      -31,
+      56,
+      31
+    ],
+    "placements": {
+      "court": [
+        -50,
+        0,
+        -25
+      ],
+      "tent": [
+        -30,
+        0,
+        -5
+      ],
+      "door": [
+        0,
+        0,
+        0
+      ],
+      "altar": [
+        20,
+        0,
+        0
+      ],
+      "laver": [
+        10,
+        0,
+        0
+      ]
+    }
+  },
+  "zones": {
+    "holiest": {
+      "rect": [
+        -30,
+        -5,
+        -20,
+        5
+      ],
+      "label": {
+        "en": "into the tabernacle",
+        "zh": "抬进帐幕",
+        "ru": "в скинию"
+      }
+    },
+    "holy-north": {
+      "rect": [
+        -20,
+        -5,
+        0,
+        0
+      ],
+      "label": {
+        "en": "on the north side",
+        "zh": "北面",
+        "ru": "на северной стороне"
+      }
+    },
+    "holy-south": {
+      "rect": [
+        -20,
+        0,
+        0,
+        5
+      ],
+      "label": {
+        "en": "on the south side",
+        "zh": "南面",
+        "ru": "к югу"
+      }
+    },
+    "veil-front": {
+      "rect": [
+        -19,
+        -2,
+        -17,
+        2
+      ],
+      "label": {
+        "en": "in front of the veil",
+        "zh": "幔子前",
+        "ru": "пред завесою"
+      }
+    },
+    "entrance": {
+      "rect": [
+        -1,
+        -5,
+        1,
+        5
+      ],
+      "label": {
+        "en": "at the entrance to the tabernacle",
+        "zh": "门帘",
+        "ru": "при входе в скинию"
+      }
+    },
+    "altar-site": {
+      "rect": [
+        12,
+        -6,
+        28,
+        6
+      ],
+      "label": {
+        "en": "near the entrance to the tabernacle",
+        "zh": "帐幕门前",
+        "ru": "у входа в скинию собрания"
+      }
+    },
+    "between": {
+      "rect": [
+        4,
+        -3,
+        16,
+        3
+      ],
+      "label": {
+        "en": "between the Tent of Meeting and the altar",
+        "zh": "会幕和坛的中间",
+        "ru": "между скиниею собрания и жертвенником"
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "craftsmen",
+      "footprint": [
+        2,
+        1
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "robeBlue"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -1,
+          0,
+          -0.5,
+          2,
+          4,
+          1,
+          "robeBlue"
+        ]
+      ]
+    },
+    {
+      "id": "gifts",
+      "footprint": [
+        4,
+        4
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": true,
+      "palette": [
+        "hay"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -2,
+          0,
+          -2,
+          4,
+          2,
+          4,
+          "hay"
+        ]
+      ]
+    },
+    {
+      "id": "board",
+      "footprint": [
+        1.5,
+        1
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gopher"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.75,
+          0,
+          -0.5,
+          1.5,
+          10,
+          1,
+          "gopher"
+        ]
+      ]
+    },
+    {
+      "id": "frame",
+      "footprint": [
+        30,
+        10
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gopher"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -15,
+          0,
+          -5,
+          30,
+          10,
+          10,
+          "gopher"
+        ]
+      ]
+    },
+    {
+      "id": "curtain",
+      "footprint": [
+        28,
+        4
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "linen"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -14,
+          0,
+          -2,
+          28,
+          0.5,
+          4,
+          "linen"
+        ]
+      ]
+    },
+    {
+      "id": "goatcurtain",
+      "footprint": [
+        30,
+        4
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "goatHair"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -15,
+          0,
+          -2,
+          30,
+          0.5,
+          4,
+          "goatHair"
+        ]
+      ]
+    },
+    {
+      "id": "coverings",
+      "footprint": [
+        30,
+        10
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "tent"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -15,
+          0,
+          -5,
+          30,
+          11,
+          10,
+          "tent"
+        ]
+      ]
+    },
+    {
+      "id": "ark",
+      "footprint": [
+        2.5,
+        1.5
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gold"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -1.25,
+          0,
+          -0.75,
+          2.5,
+          1.5,
+          1.5,
+          "gold"
+        ]
+      ]
+    },
+    {
+      "id": "lampstand",
+      "footprint": [
+        1.5,
+        1.5
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gold"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.75,
+          0,
+          -0.75,
+          1.5,
+          4,
+          1.5,
+          "gold"
+        ]
+      ]
+    },
+    {
+      "id": "goldaltar",
+      "footprint": [
+        1,
+        1
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "gold"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.5,
+          0,
+          -0.5,
+          1,
+          2,
+          1,
+          "gold"
+        ]
+      ]
+    },
+    {
+      "id": "screen",
+      "footprint": [
+        1,
+        10
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "scarlet"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.5,
+          0,
+          -5,
+          1,
+          10,
+          10,
+          "scarlet"
+        ]
+      ]
+    },
+    {
+      "id": "altar",
+      "footprint": [
+        5,
+        5
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "bronze"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -2.5,
+          0,
+          -2.5,
+          5,
+          3,
+          5,
+          "bronze"
+        ]
+      ]
+    },
+    {
+      "id": "laver",
+      "footprint": [
+        3,
+        3
+      ],
+      "snap": 0.5,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "bronze"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -1.5,
+          0,
+          -1.5,
+          3,
+          3,
+          3,
+          "bronze"
+        ]
+      ]
+    },
+    {
+      "id": "court",
+      "footprint": [
+        100,
+        50
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": false,
+      "palette": [
+        "linen"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -50,
+          0,
+          -25,
+          100,
+          5,
+          50,
+          "linen"
+        ]
+      ]
+    },
+    {
+      "id": "posts",
+      "footprint": [
+        1,
+        1
+      ],
+      "snap": 1,
+      "rotations": 0,
+      "instanced": true,
+      "palette": [
+        "silver"
+      ],
+      "tri": 5000,
+      "boxes": [
+        [
+          -0.5,
+          0,
+          -0.5,
+          1,
+          5,
+          1,
+          "silver"
+        ]
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "t1",
+      "title": {
+        "en": "A willing offering",
+        "zh": "甘心乐意的礼物",
+        "ru": "Добровольное приношение"
+      },
+      "learn": {
+        "en": "Yahweh told Moses to receive an offering from everyone whose heart moved him (Exodus 25:2). Bezalel, Oholiab and every skilled person did the work (36:2). The people brought so much that Moses had it proclaimed in the camp that they should bring no more (36:5–7).",
+        "zh": "雅伟吩咐摩西，凡甘心乐意的，都可以收下他们的礼物（出25:2）。比撒列、亚何利亚伯和一切心里有智慧的人做工（36:2）。百姓拿来的富富有余，摩西就传命在全营中宣告，不必再拿来（36:5–7）。",
+        "ru": "Яхве повелел Моисею принимать приношения от всякого, у кого будет усердие (Исх 25:2). Работу делали Веселеил, Аголиав и все мудрые сердцем (36:2). Народ приносил так много, что Моисей велел объявить в стане, чтобы больше не приносили (36:5–7)."
+      },
+      "quests": [
+        {
+          "id": "t1.1",
+          "mech": "gather",
+          "part": "craftsmen",
+          "title": {
+            "en": "Who will do the work?",
+            "zh": "谁来做工？",
+            "ru": "Кто будет делать работу?"
+          },
+          "prompt": {
+            "en": "Tap the names of the two craftsmen Moses calls.",
+            "zh": "点出摩西召来的两位工匠的名字。",
+            "ru": "Коснитесь имён двух мастеров, которых призвал Моисей."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 36,
+              "v": [
+                2,
+                2
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "Bezalel",
+                "slot": "who",
+                "value": "bezalel"
+              },
+              {
+                "id": "1",
+                "text": "Oholiab",
+                "slot": "who",
+                "value": "oholiab"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "比撒列",
+                "slot": "who",
+                "value": "bezalel"
+              },
+              {
+                "id": "1",
+                "text": "亚何利亚伯",
+                "slot": "who",
+                "value": "oholiab"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "比撒列",
+                "slot": "who",
+                "value": "bezalel"
+              },
+              {
+                "id": "1",
+                "text": "亞何利亞伯",
+                "slot": "who",
+                "value": "oholiab"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "Веселеила",
+                "slot": "who",
+                "value": "bezalel"
+              },
+              {
+                "id": "1",
+                "text": "Аголиава",
+                "slot": "who",
+                "value": "oholiab"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "bezalel",
+              "oholiab"
+            ]
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t1.2",
+          "mech": "gather",
+          "part": "gifts",
+          "title": {
+            "en": "Receive what the people bring",
+            "zh": "收下百姓拿来的礼物",
+            "ru": "Примите приношения народа"
+          },
+          "prompt": {
+            "en": "Tap who may give, then receive the gifts until you are told to stop.",
+            "zh": "点出谁可以献，再收下礼物，直到传命停止。",
+            "ru": "Коснитесь того, от кого принимать, и принимайте дары, пока не будет велено остановиться."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                2,
+                2
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                3,
+                3
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 36,
+              "v": [
+                5,
+                5
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 36,
+              "v": [
+                6,
+                6
+              ],
+              "role": "next"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "whose heart compels him",
+                "slot": "who",
+                "value": "willing"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "甘心乐意的",
+                "slot": "who",
+                "value": "willing"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "甘心樂意的",
+                "slot": "who",
+                "value": "willing"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "у которого будет усердие",
+                "slot": "who",
+                "value": "willing"
+              }
+            ]
+          },
+          "expect": {
+            "set": [
+              "willing"
+            ]
+          },
+          "interp": [
+            {
+              "en": "The text does not say how much was given; the meter only shows that it was more than enough (36:7).",
+              "zh": "经文没有说献了多少；量表只表示“富富有余”（36:7）。",
+              "ru": "Текст не говорит, сколько было принесено; шкала лишь показывает, что было достаточно и даже осталось (36:7)."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "overflow"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "title": {
+        "en": "The frame",
+        "zh": "竖板",
+        "ru": "Брусья"
+      },
+      "learn": {
+        "en": "The frame was made of upright boards, each ten cubits long and a cubit and a half wide (Exodus 26:16): twenty on the south, twenty on the north, six at the rear on the west, and two for the corners — 48 in all. Each stood on two silver bases, and five bars held each side (26:19–27). Their thickness is not given.",
+        "zh": "帐幕的框架是竖板，每块长十肘，宽一肘半（出26:16）：南面二十块，北面二十块，后面西边六块，拐角两块，共四十八块。每块板下有两个银座，每面有五根闩（26:19–27）。板的厚度经文没有记载。",
+        "ru": "Остов скинии — стоячие брусья, каждый длиной десять локтей и шириной полтора локтя (Исх 26:16): двадцать на юг, двадцать на север, шесть сзади к западу и два для углов — всего сорок восемь. Каждый стоял на двух серебряных подножиях, и каждую сторону держали пять шестов (26:19–27). Толщина брусьев не указана."
+      },
+      "quests": [
+        {
+          "id": "t2.1",
+          "mech": "measure",
+          "part": "board",
+          "title": {
+            "en": "Make one board",
+            "zh": "做一块板",
+            "ru": "Сделайте один брус"
+          },
+          "prompt": {
+            "en": "Tap the board's length and width in the verse.",
+            "zh": "在经文中点出板的长和宽。",
+            "ru": "Коснитесь в стихе длины и ширины бруса."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                16,
+                16
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "ten cubits long",
+                "slot": "length",
+                "value": 10
+              },
+              {
+                "id": "1",
+                "text": "a cubit and a half wide",
+                "slot": "width",
+                "value": 1.5
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长十肘",
+                "slot": "length",
+                "value": 10
+              },
+              {
+                "id": "1",
+                "text": "宽一肘半",
+                "slot": "width",
+                "value": 1.5
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長十肘",
+                "slot": "length",
+                "value": 10
+              },
+              {
+                "id": "1",
+                "text": "寬一肘半",
+                "slot": "width",
+                "value": 1.5
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "десять локтей",
+                "slot": "length",
+                "value": 10
+              },
+              {
+                "id": "1",
+                "text": "полтора локтя",
+                "slot": "width",
+                "value": 1.5
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 10,
+              "width": 1.5
+            }
+          },
+          "interp": [
+            {
+              "en": "The text does not give the board's thickness; the game uses the walk's.",
+              "zh": "经文没有说板的厚度；游戏用 3D 场景的尺寸。",
+              "ru": "Толщина бруса в тексте не указана; игра берёт её из 3D-сцены."
+            }
+          ],
+          "cam": {
+            "target": [
+              -15,
+              0
+            ],
+            "zoom": 8,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t2.2",
+          "mech": "count",
+          "part": "frame",
+          "title": {
+            "en": "Boards for every side",
+            "zh": "各面的板",
+            "ru": "Брусья для всех сторон"
+          },
+          "prompt": {
+            "en": "Tap how many boards each side takes; they stand in a counted run, each on its silver bases.",
+            "zh": "点出每一面要几块板；板一块一块立起来，各立在银座上。",
+            "ru": "Коснитесь, сколько брусьев на каждую сторону; они встанут один за другим, каждый на серебряных подножиях."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                18,
+                18
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                20,
+                20
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                22,
+                22
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                23,
+                23
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                19,
+                19
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                26,
+                26
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                27,
+                27
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "twenty frames",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "the south side",
+                "slot": "zone",
+                "value": "south"
+              },
+              {
+                "id": "2",
+                "text": "twenty frames",
+                "slot": "count",
+                "value": 20,
+                "ref": 1
+              },
+              {
+                "id": "3",
+                "text": "six frames",
+                "slot": "count",
+                "value": 6,
+                "ref": 2
+              },
+              {
+                "id": "4",
+                "text": "two frames",
+                "slot": "count",
+                "value": 2,
+                "ref": 3
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "板二十块",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "南面",
+                "slot": "zone",
+                "value": "south"
+              },
+              {
+                "id": "2",
+                "text": "板二十块",
+                "slot": "count",
+                "value": 20,
+                "ref": 1
+              },
+              {
+                "id": "3",
+                "text": "板六块",
+                "slot": "count",
+                "value": 6,
+                "ref": 2
+              },
+              {
+                "id": "4",
+                "text": "板两块",
+                "slot": "count",
+                "value": 2,
+                "ref": 3
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "板二十塊",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "南面",
+                "slot": "zone",
+                "value": "south"
+              },
+              {
+                "id": "2",
+                "text": "板二十塊",
+                "slot": "count",
+                "value": 20,
+                "ref": 1
+              },
+              {
+                "id": "3",
+                "text": "板六塊",
+                "slot": "count",
+                "value": 6,
+                "ref": 2
+              },
+              {
+                "id": "4",
+                "text": "板兩塊",
+                "slot": "count",
+                "value": 2,
+                "ref": 3
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "двадцать брусьев",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "к югу",
+                "slot": "zone",
+                "value": "south"
+              },
+              {
+                "id": "2",
+                "text": "двадцать брусьев",
+                "slot": "count",
+                "value": 20,
+                "ref": 1
+              },
+              {
+                "id": "3",
+                "text": "шесть брусьев",
+                "slot": "count",
+                "value": 6,
+                "ref": 2
+              },
+              {
+                "id": "4",
+                "text": "два бруса",
+                "slot": "count",
+                "value": 2,
+                "ref": 3
+              }
+            ]
+          },
+          "expect": {
+            "count": 48
+          },
+          "interp": [
+            {
+              "en": "The text does not describe the corner boards' form, and gives the inner breadth only by count; the game uses the walk's 10 cubits.",
+              "zh": "经文没有描述拐角板的样式，内宽只能由块数推算；游戏用 3D 场景的十肘。",
+              "ru": "Текст не описывает угловые брусья, а внутренняя ширина выводится лишь из числа брусьев; игра берёт 10 локтей из 3D-сцены."
+            }
+          ],
+          "cam": {
+            "target": [
+              -15,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "bars"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "title": {
+        "en": "The coverings",
+        "zh": "幔子与盖",
+        "ru": "Покрывала"
+      },
+      "learn": {
+        "en": "Four layers covered the tent (Exodus 26:1–14): ten curtains of fine linen worked with blue, purple and scarlet yarn and with cherubim; eleven curtains of goat hair; rams' skins dyed red; and an outer covering of fine leather (other editions name this skin differently). The sizes of the last two layers are not given.",
+        "zh": "帐幕上有四层（出26:1–14）：十幅用捻的细麻和蓝色、紫色、朱红色线织成、绣有基路伯的幔子；十一幅山羊毛幔子；染红的公羊皮；最外一层是海狗皮（各译本对这种皮的叫法不同）。后两层的尺寸经文没有记载。",
+        "ru": "Скинию покрывали четыре слоя (Исх 26:1–14): десять покрывал из крученого виссона с голубой, пурпуровой и червленой шерстью и с херувимами; одиннадцать покрывал из козьей шерсти; бараньи кожи, окрашенные в красный цвет; и верхний покров из кож синих (в других изданиях эта кожа названа иначе). Размеры двух последних слоёв не указаны."
+      },
+      "quests": [
+        {
+          "id": "t3.1",
+          "mech": "measure",
+          "part": "curtain",
+          "title": {
+            "en": "Curtains of fine linen",
+            "zh": "细麻幔子",
+            "ru": "Покрывала из виссона"
+          },
+          "prompt": {
+            "en": "Tap one curtain's length and width, then how many there are.",
+            "zh": "点出一幅幔子的长和宽，再点出共有几幅。",
+            "ru": "Коснитесь длины и ширины одного покрывала, потом — сколько их."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                2,
+                2
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                1,
+                1
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                6,
+                6
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "twenty-eight cubits long",
+                "slot": "length",
+                "value": 28
+              },
+              {
+                "id": "1",
+                "text": "four cubits wide",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "ten curtains",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长二十八肘",
+                "slot": "length",
+                "value": 28
+              },
+              {
+                "id": "1",
+                "text": "宽四肘",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "十幅幔子",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長二十八肘",
+                "slot": "length",
+                "value": 28
+              },
+              {
+                "id": "1",
+                "text": "寬四肘",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "十幅幔子",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "двадцать восемь локтей",
+                "slot": "length",
+                "value": 28
+              },
+              {
+                "id": "1",
+                "text": "четыре локтя",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "десяти покрывал",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 28,
+              "width": 4
+            },
+            "count": 10
+          },
+          "interp": [
+            {
+              "en": "The cherubim worked into the curtains are shown as a plain repeating motif; the text does not describe them.",
+              "zh": "幔子上绣的基路伯只画成简单的重复花纹；经文没有描述样子。",
+              "ru": "Херувимы на покрывалах показаны простым повторяющимся узором; текст их не описывает."
+            }
+          ],
+          "cam": {
+            "target": [
+              -15,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t3.2",
+          "mech": "measure",
+          "part": "goatcurtain",
+          "title": {
+            "en": "Curtains of goat hair",
+            "zh": "山羊毛幔子",
+            "ru": "Покрывала из козьей шерсти"
+          },
+          "prompt": {
+            "en": "Tap the length, the width and how many.",
+            "zh": "点出长、宽和幅数。",
+            "ru": "Коснитесь длины, ширины и числа покрывал."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                8,
+                8
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                7,
+                7
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "thirty cubits long",
+                "slot": "length",
+                "value": 30
+              },
+              {
+                "id": "1",
+                "text": "four cubits wide",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "eleven curtains",
+                "slot": "count",
+                "value": 11
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长三十肘",
+                "slot": "length",
+                "value": 30
+              },
+              {
+                "id": "1",
+                "text": "宽四肘",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "十一幅幔子",
+                "slot": "count",
+                "value": 11
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長三十肘",
+                "slot": "length",
+                "value": 30
+              },
+              {
+                "id": "1",
+                "text": "寬四肘",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "十一幅幔子",
+                "slot": "count",
+                "value": 11
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "тридцать локтей",
+                "slot": "length",
+                "value": 30
+              },
+              {
+                "id": "1",
+                "text": "четыре локтя",
+                "slot": "width",
+                "value": 4
+              },
+              {
+                "id": "2",
+                "text": "одиннадцати покрывалам",
+                "slot": "count",
+                "value": 11
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 30,
+              "width": 4
+            },
+            "count": 11
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              -15,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t3.3",
+          "mech": "order",
+          "part": "coverings",
+          "title": {
+            "en": "Lay the four layers in order",
+            "zh": "按次序盖上四层",
+            "ru": "Уложите четыре слоя по порядку"
+          },
+          "prompt": {
+            "en": "Tap the last two layers in the verse, then put all four in order from the inside out.",
+            "zh": "点出经文中最后两层，再把四层从里到外排好。",
+            "ru": "Коснитесь в стихе двух последних слоёв и уложите все четыре по порядку изнутри наружу."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                14,
+                14
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                19,
+                19
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "ram skins dyed red",
+                "slot": "material",
+                "value": "ram"
+              },
+              {
+                "id": "1",
+                "text": "fine leather",
+                "slot": "material",
+                "value": "outer"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "染红的公羊皮",
+                "slot": "material",
+                "value": "ram"
+              },
+              {
+                "id": "1",
+                "text": "海狗皮",
+                "slot": "material",
+                "value": "outer"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "染紅的公羊皮",
+                "slot": "material",
+                "value": "ram"
+              },
+              {
+                "id": "1",
+                "text": "海狗皮",
+                "slot": "material",
+                "value": "outer"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "кож бараньих красных",
+                "slot": "material",
+                "value": "ram"
+              },
+              {
+                "id": "1",
+                "text": "кож синих",
+                "slot": "material",
+                "value": "outer"
+              }
+            ]
+          },
+          "expect": {
+            "order": [
+              "linen",
+              "goat",
+              "ram",
+              "outer"
+            ]
+          },
+          "interp": [
+            {
+              "en": "The text does not give the sizes of the last two layers, and the editions name the outer one differently; its colour is ours.",
+              "zh": "经文没有说后两层的尺寸，各译本对最外一层的说法也不同；它的颜色是我们定的。",
+              "ru": "Размеры двух последних слоёв не указаны, а верхний покров издания называют по-разному; его цвет выбран нами."
+            }
+          ],
+          "cam": {
+            "target": [
+              -15,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "colour"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "title": {
+        "en": "Within the tent",
+        "zh": "帐幕之内",
+        "ru": "Внутри скинии"
+      },
+      "learn": {
+        "en": "Moses put the Testimony in the ark, set the mercy seat on it, brought it into the tabernacle and hung the veil (Exodus 40:20–21). Outside the veil he set the table on the north side, the lampstand on the south, and the gold altar in front of the veil, and he set up the lamps before Yahweh (40:22–27). Then he hung the curtain at the entrance (40:28). The lampstand's size is not given; it was made from a talent of pure gold (25:39).",
+        "zh": "摩西把法版放在柜里，把施恩座安在柜上，把柜抬进帐幕，挂上幔子（出40:20–21）。在幔子外，他把桌子安在帐幕北边，把灯台安在南边，把金坛安在幔子前，又在雅伟面前点灯（40:22–27）。然后他挂上帐幕的门帘（40:28）。灯台的尺寸经文没有记载；它是用一他连得精金做的（25:39）。",
+        "ru": "Моисей положил откровение в ковчег, положил на него крышку, внёс ковчег в скинию и повесил завесу (Исх 40:20–21). Вне завесы он поставил стол на северной стороне, светильник — на южной, золотой жертвенник — пред завесой и поставил лампады пред Яхве (40:22–27). Потом он повесил завесу при входе (40:28). Размер светильника не указан; он сделан из таланта чистого золота (25:39)."
+      },
+      "quests": [
+        {
+          "id": "t4.1",
+          "mech": "measure",
+          "part": "ark",
+          "title": {
+            "en": "The ark of the Testimony",
+            "zh": "法柜",
+            "ru": "Ковчег откровения"
+          },
+          "prompt": {
+            "en": "Tap the length, the width and the height; the mercy seat is set on top.",
+            "zh": "点出长、宽、高；施恩座安在柜上。",
+            "ru": "Коснитесь длины, ширины и высоты; крышка ляжет сверху."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                10,
+                10
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                20,
+                20
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                17,
+                17
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "two and a half cubits long",
+                "slot": "length",
+                "value": 2.5
+              },
+              {
+                "id": "1",
+                "text": "a cubit and a half wide",
+                "slot": "width",
+                "value": 1.5
+              },
+              {
+                "id": "2",
+                "text": "a cubit and a half high",
+                "slot": "height",
+                "value": 1.5
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长二肘半",
+                "slot": "length",
+                "value": 2.5
+              },
+              {
+                "id": "1",
+                "text": "宽一肘半",
+                "slot": "width",
+                "value": 1.5
+              },
+              {
+                "id": "2",
+                "text": "高一肘半",
+                "slot": "height",
+                "value": 1.5
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長二肘半",
+                "slot": "length",
+                "value": 2.5
+              },
+              {
+                "id": "1",
+                "text": "寬一肘半",
+                "slot": "width",
+                "value": 1.5
+              },
+              {
+                "id": "2",
+                "text": "高一肘半",
+                "slot": "height",
+                "value": 1.5
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "два локтя с половиною",
+                "slot": "length",
+                "value": 2.5
+              },
+              {
+                "id": "1",
+                "text": "ширина ему полтора локтя",
+                "slot": "width",
+                "value": 1.5
+              },
+              {
+                "id": "2",
+                "text": "высота ему полтора локтя",
+                "slot": "height",
+                "value": 1.5
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 2.5,
+              "width": 1.5,
+              "height": 1.5
+            }
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              -25,
+              0
+            ],
+            "zoom": 8,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t4.2",
+          "mech": "place",
+          "part": "ark",
+          "title": {
+            "en": "Bring in the ark and hang the veil",
+            "zh": "抬进法柜，挂上幔子",
+            "ru": "Внесите ковчег и повесьте завесу"
+          },
+          "prompt": {
+            "en": "Tap where the ark goes and what is hung before it.",
+            "zh": "点出柜抬到哪里、前面挂上什么。",
+            "ru": "Коснитесь, куда вносят ковчег и что вешают перед ним."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                21,
+                21
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                33,
+                33
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "into the tabernacle",
+                "slot": "zone",
+                "value": "holiest"
+              },
+              {
+                "id": "1",
+                "text": "the veil",
+                "slot": "kind",
+                "value": "veil"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "抬进帐幕",
+                "slot": "zone",
+                "value": "holiest"
+              },
+              {
+                "id": "1",
+                "text": "幔子",
+                "slot": "kind",
+                "value": "veil"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "抬進帳幕",
+                "slot": "zone",
+                "value": "holiest"
+              },
+              {
+                "id": "1",
+                "text": "幔子",
+                "slot": "kind",
+                "value": "veil"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "в скинию",
+                "slot": "zone",
+                "value": "holiest"
+              },
+              {
+                "id": "1",
+                "text": "завесу",
+                "slot": "kind",
+                "value": "veil"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "holiest"
+          },
+          "interp": [
+            {
+              "en": "The 10 × 10 inner room is worked out from the curtains and clasps; the text does not state it.",
+              "zh": "内里十肘见方是由幔子和金钩推算出来的；经文没有直接说。",
+              "ru": "Внутреннее помещение 10 × 10 выведено из покрывал и крючков; текст этого прямо не говорит."
+            }
+          ],
+          "cam": {
+            "target": [
+              -20,
+              0
+            ],
+            "zoom": 6,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t4.3",
+          "mech": "place",
+          "part": "lampstand",
+          "title": {
+            "en": "Table to the north, lampstand to the south",
+            "zh": "桌子在北，灯台在南",
+            "ru": "Стол на севере, светильник на юге"
+          },
+          "prompt": {
+            "en": "Tap each side the verse gives, then set the table and the lampstand there; tap the lamps.",
+            "zh": "点出经文所说的两边，把桌子和灯台安在那里，再点出灯盏。",
+            "ru": "Коснитесь сторон, названных в стихе, поставьте туда стол и светильник, потом коснитесь лампад."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                35,
+                35
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                37,
+                37
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 25,
+              "v": [
+                23,
+                23
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                20,
+                20
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "on the north side",
+                "slot": "zone",
+                "value": "holy-north"
+              },
+              {
+                "id": "1",
+                "text": "on the south side",
+                "slot": "zone",
+                "value": "holy-south"
+              },
+              {
+                "id": "2",
+                "text": "seven lamps",
+                "slot": "count",
+                "value": 7,
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "北面",
+                "slot": "zone",
+                "value": "holy-north"
+              },
+              {
+                "id": "1",
+                "text": "南面",
+                "slot": "zone",
+                "value": "holy-south"
+              },
+              {
+                "id": "2",
+                "text": "七个灯盏",
+                "slot": "count",
+                "value": 7,
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "北面",
+                "slot": "zone",
+                "value": "holy-north"
+              },
+              {
+                "id": "1",
+                "text": "南面",
+                "slot": "zone",
+                "value": "holy-south"
+              },
+              {
+                "id": "2",
+                "text": "七個燈盞",
+                "slot": "count",
+                "value": 7,
+                "ref": 1
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "на северной стороне",
+                "slot": "zone",
+                "value": "holy-north"
+              },
+              {
+                "id": "1",
+                "text": "к югу",
+                "slot": "zone",
+                "value": "holy-south"
+              },
+              {
+                "id": "2",
+                "text": "семь лампад",
+                "slot": "count",
+                "value": 7,
+                "ref": 1
+              }
+            ]
+          },
+          "expect": {
+            "count": 7,
+            "zone": "holy-south"
+          },
+          "interp": [
+            {
+              "en": "The text does not give the lampstand's size; it was made from a talent of gold (25:39). Its shape is ours.",
+              "zh": "经文没有说灯台的尺寸，只说用一他连得精金做成（25:39）；样子是我们定的。",
+              "ru": "Размер светильника не указан; он сделан из таланта золота (25:39). Форма выбрана нами."
+            }
+          ],
+          "cam": {
+            "target": [
+              -10,
+              0
+            ],
+            "zoom": 6,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t4.4",
+          "mech": "place",
+          "part": "goldaltar",
+          "title": {
+            "en": "The gold altar before the veil",
+            "zh": "金坛安在幔子前",
+            "ru": "Золотой жертвенник пред завесой"
+          },
+          "prompt": {
+            "en": "Tap where the gold altar goes and set it there.",
+            "zh": "点出金坛安在哪里，把它安上。",
+            "ru": "Коснитесь, где должен стоять золотой жертвенник, и поставьте его."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                26,
+                26
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 30,
+              "v": [
+                2,
+                2
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "in front of the veil",
+                "slot": "zone",
+                "value": "veil-front"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "幔子前",
+                "slot": "zone",
+                "value": "veil-front"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "幔子前",
+                "slot": "zone",
+                "value": "veil-front"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "пред завесою",
+                "slot": "zone",
+                "value": "veil-front"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "veil-front"
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              -12,
+              0
+            ],
+            "zoom": 6,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t4.5",
+          "mech": "place",
+          "part": "screen",
+          "title": {
+            "en": "Hang the screen at the entrance",
+            "zh": "挂上帐幕的门帘",
+            "ru": "Повесьте завесу у входа"
+          },
+          "prompt": {
+            "en": "Tap where it hangs, then hang it on its five posts.",
+            "zh": "点出门帘挂在哪里，挂在五根柱子上。",
+            "ru": "Коснитесь, где она висит, и повесьте её на пять столбов."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                28,
+                28
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 26,
+              "v": [
+                37,
+                37
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "at the entrance to the tabernacle",
+                "slot": "zone",
+                "value": "entrance"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "门帘",
+                "slot": "zone",
+                "value": "entrance"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "門簾",
+                "slot": "zone",
+                "value": "entrance"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "при входе в скинию",
+                "slot": "zone",
+                "value": "entrance"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "entrance"
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              -5,
+              0
+            ],
+            "zoom": 6,
+            "yaw": 0.7853981633974483
+          },
+          "moment": "lamps"
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "title": {
+        "en": "The court",
+        "zh": "院子",
+        "ru": "Двор"
+      },
+      "learn": {
+        "en": "The altar of burnt offering was five cubits long, five wide and three high (Exodus 27:1); Moses set it near the entrance and put the basin between the tent and the altar (40:29–30). The court was a hundred cubits by fifty, with hangings five cubits high on sixty posts and a twenty-cubit gate on the east (27:9–18). Then Moses set up the court, and the text says: So Moses finished the work (40:33).",
+        "zh": "燔祭坛长五肘，宽五肘，高三肘（出27:1）；摩西把它安在帐幕门前，又把洗濯盆安在会幕和坛的中间（40:29–30）。院子长一百肘，宽五十肘，帷子高五肘，挂在六十根柱子上，东面的门宽二十肘（27:9–18）。摩西立了院帷，经文说：这样，摩西就完了工（40:33）。",
+        "ru": "Жертвенник всесожжения — пять локтей в длину, пять в ширину и три в высоту (Исх 27:1); Моисей поставил его у входа, а умывальник — между скинией и жертвенником (40:29–30). Двор — сто локтей на пятьдесят, завесы высотой в пять локтей на шестидесяти столбах, ворота в двадцать локтей с востока (27:9–18). Моисей поставил двор, и текст говорит: и так окончил Моисей дело (40:33)."
+      },
+      "quests": [
+        {
+          "id": "t5.1",
+          "mech": "measure",
+          "part": "altar",
+          "title": {
+            "en": "The altar of burnt offering",
+            "zh": "燔祭坛",
+            "ru": "Жертвенник всесожжения"
+          },
+          "prompt": {
+            "en": "Tap its length, width and height, then tap where it goes and set it there.",
+            "zh": "点出坛的长、宽、高，再点出安在哪里，把它安上。",
+            "ru": "Коснитесь длины, ширины и высоты, потом — места, и поставьте жертвенник."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                1,
+                1
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                29,
+                29
+              ],
+              "role": "next"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "five cubits long",
+                "slot": "length",
+                "value": 5
+              },
+              {
+                "id": "1",
+                "text": "five cubits wide",
+                "slot": "width",
+                "value": 5
+              },
+              {
+                "id": "2",
+                "text": "three cubits high",
+                "slot": "height",
+                "value": 3
+              },
+              {
+                "id": "3",
+                "text": "near the entrance to the tabernacle",
+                "slot": "zone",
+                "value": "altar-site",
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长五肘",
+                "slot": "length",
+                "value": 5
+              },
+              {
+                "id": "1",
+                "text": "宽五肘",
+                "slot": "width",
+                "value": 5
+              },
+              {
+                "id": "2",
+                "text": "高三肘",
+                "slot": "height",
+                "value": 3
+              },
+              {
+                "id": "3",
+                "text": "帐幕门前",
+                "slot": "zone",
+                "value": "altar-site",
+                "ref": 1
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長五肘",
+                "slot": "length",
+                "value": 5
+              },
+              {
+                "id": "1",
+                "text": "寬五肘",
+                "slot": "width",
+                "value": 5
+              },
+              {
+                "id": "2",
+                "text": "高三肘",
+                "slot": "height",
+                "value": 3
+              },
+              {
+                "id": "3",
+                "text": "帳幕門前",
+                "slot": "zone",
+                "value": "altar-site",
+                "ref": 1
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "длиною пяти локтей",
+                "slot": "length",
+                "value": 5
+              },
+              {
+                "id": "1",
+                "text": "шириною пяти локтей",
+                "slot": "width",
+                "value": 5
+              },
+              {
+                "id": "2",
+                "text": "вышиною трех локтей",
+                "slot": "height",
+                "value": 3
+              },
+              {
+                "id": "3",
+                "text": "у входа в скинию собрания",
+                "slot": "zone",
+                "value": "altar-site",
+                "ref": 1
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 5,
+              "width": 5,
+              "height": 3
+            },
+            "zone": "altar-site"
+          },
+          "interp": [
+            {
+              "en": "Your choice — the text does not say how far from the door the altar stood.",
+              "zh": "你的选择：经文没有说坛离门多远。",
+              "ru": "Ваш выбор — в тексте не сказано, как далеко от входа стоял жертвенник."
+            }
+          ],
+          "cam": {
+            "target": [
+              10,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t5.2",
+          "mech": "place",
+          "part": "laver",
+          "title": {
+            "en": "The basin, between the tent and the altar",
+            "zh": "洗濯盆在会幕和坛的中间",
+            "ru": "Умывальник между скинией и жертвенником"
+          },
+          "prompt": {
+            "en": "Tap where the basin goes and set it there.",
+            "zh": "点出洗濯盆安在哪里，把它安上。",
+            "ru": "Коснитесь, где ставят умывальник, и поставьте его."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                30,
+                30
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "between the Tent of Meeting and the altar",
+                "slot": "zone",
+                "value": "between"
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "会幕和坛的中间",
+                "slot": "zone",
+                "value": "between"
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "會幕和壇的中間",
+                "slot": "zone",
+                "value": "between"
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "между скиниею собрания и жертвенником",
+                "slot": "zone",
+                "value": "between"
+              }
+            ]
+          },
+          "expect": {
+            "zone": "between"
+          },
+          "interp": [
+            {
+              "en": "The text does not give the basin's size or form; the shape is ours.",
+              "zh": "经文没有说洗濯盆的尺寸和样式；样子是我们定的。",
+              "ru": "Размер и форма умывальника не указаны; форма выбрана нами."
+            }
+          ],
+          "cam": {
+            "target": [
+              10,
+              0
+            ],
+            "zoom": 4,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t5.3",
+          "mech": "measure",
+          "part": "court",
+          "title": {
+            "en": "Measure the court",
+            "zh": "量院子",
+            "ru": "Отмерьте двор"
+          },
+          "prompt": {
+            "en": "Tap the court's length, width and the height of its hangings.",
+            "zh": "点出院子的长、宽和帷子的高。",
+            "ru": "Коснитесь длины и ширины двора и высоты завес."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                18,
+                18
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "a hundred cubits long",
+                "slot": "length",
+                "value": 100
+              },
+              {
+                "id": "1",
+                "text": "fifty cubits wide",
+                "slot": "width",
+                "value": 50
+              },
+              {
+                "id": "2",
+                "text": "five cubits high",
+                "slot": "height",
+                "value": 5
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "长一百肘",
+                "slot": "length",
+                "value": 100
+              },
+              {
+                "id": "1",
+                "text": "宽五十肘",
+                "slot": "width",
+                "value": 50
+              },
+              {
+                "id": "2",
+                "text": "高五肘",
+                "slot": "height",
+                "value": 5
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "長一百肘",
+                "slot": "length",
+                "value": 100
+              },
+              {
+                "id": "1",
+                "text": "寬五十肘",
+                "slot": "width",
+                "value": 50
+              },
+              {
+                "id": "2",
+                "text": "高五肘",
+                "slot": "height",
+                "value": 5
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "сто локтей",
+                "slot": "length",
+                "value": 100
+              },
+              {
+                "id": "1",
+                "text": "пятьдесят",
+                "slot": "width",
+                "value": 50
+              },
+              {
+                "id": "2",
+                "text": "пять локтей",
+                "slot": "height",
+                "value": 5
+              }
+            ]
+          },
+          "expect": {
+            "dims": {
+              "length": 100,
+              "width": 50,
+              "height": 5
+            }
+          },
+          "interp": [
+            {
+              "en": "The text does not say where the tent stood inside the court; the game uses the walk's place.",
+              "zh": "经文没有说帐幕在院子里的哪个位置；游戏用 3D 场景的位置。",
+              "ru": "Текст не говорит, где во дворе стояла скиния; игра ставит её как в 3D-сцене."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 3,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t5.4",
+          "mech": "count",
+          "part": "posts",
+          "title": {
+            "en": "Posts on every side",
+            "zh": "四面的柱子",
+            "ru": "Столбы со всех сторон"
+          },
+          "prompt": {
+            "en": "Tap how many posts each side takes; they stand in a counted run around the court.",
+            "zh": "点出每一面要几根柱子；柱子绕院子一根一根立起来。",
+            "ru": "Коснитесь, сколько столбов на каждую сторону; они встанут один за другим вокруг двора."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                10,
+                10
+              ],
+              "role": "card"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                12,
+                12
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                16,
+                16
+              ],
+              "role": "next"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                11,
+                11
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                14,
+                14
+              ],
+              "role": "chip"
+            },
+            {
+              "b": 2,
+              "c": 27,
+              "v": [
+                15,
+                15
+              ],
+              "role": "chip"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [
+              {
+                "id": "0",
+                "text": "twenty posts",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "ten posts",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              },
+              {
+                "id": "2",
+                "text": "four posts",
+                "slot": "count",
+                "value": 4,
+                "ref": 2
+              }
+            ],
+            "cuvs-yhwh": [
+              {
+                "id": "0",
+                "text": "二十根",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "十根",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              },
+              {
+                "id": "2",
+                "text": "柱子四根",
+                "slot": "count",
+                "value": 4,
+                "ref": 2
+              }
+            ],
+            "cuvs-yhwh-tr": [
+              {
+                "id": "0",
+                "text": "二十根",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "十根",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              },
+              {
+                "id": "2",
+                "text": "柱子四根",
+                "slot": "count",
+                "value": 4,
+                "ref": 2
+              }
+            ],
+            "rst-yhwh": [
+              {
+                "id": "0",
+                "text": "столбов для них двадцать",
+                "slot": "count",
+                "value": 20
+              },
+              {
+                "id": "1",
+                "text": "столбов для них десять",
+                "slot": "count",
+                "value": 10,
+                "ref": 1
+              },
+              {
+                "id": "2",
+                "text": "столбов для нее четыре",
+                "slot": "count",
+                "value": 4,
+                "ref": 2
+              }
+            ]
+          },
+          "expect": {
+            "count": 60,
+            "auto": 26
+          },
+          "interp": [],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 3,
+            "yaw": 0.7853981633974483
+          }
+        },
+        {
+          "id": "t5.5",
+          "mech": "watch",
+          "part": "court",
+          "title": {
+            "en": "So Moses finished the work",
+            "zh": "摩西就完了工",
+            "ru": "Так окончил Моисей дело"
+          },
+          "prompt": {
+            "en": "Read the verse.",
+            "zh": "读这节经文。",
+            "ru": "Прочтите стих."
+          },
+          "refs": [
+            {
+              "b": 2,
+              "c": 40,
+              "v": [
+                33,
+                33
+              ],
+              "role": "card"
+            }
+          ],
+          "takes": {
+            "bsb-yhwh": [],
+            "cuvs-yhwh": [],
+            "cuvs-yhwh-tr": [],
+            "rst-yhwh": []
+          },
+          "expect": {},
+          "interp": [
+            {
+              "en": "The tents of the camp around the court are laid out by us; the game shows no tribal emblems.",
+              "zh": "院子周围营中的帐棚是我们排的；游戏不画支派的旗号。",
+              "ru": "Шатры стана вокруг двора расставлены нами; знамён колен игра не показывает."
+            }
+          ],
+          "cam": {
+            "target": [
+              0,
+              0
+            ],
+            "zoom": 3,
+            "yaw": 0.7853981633974483
+          },
+          "watch": {
+            "ms": 4000,
+            "stills": 1
+          },
+          "moment": "court"
+        }
+      ]
+    }
+  ],
+  "final": [
+    {
+      "b": 2,
+      "c": 40,
+      "v": [
+        34,
+        34
+      ],
+      "role": "card"
+    }
+  ]
+}

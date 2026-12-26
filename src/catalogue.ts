@@ -43,12 +43,9 @@ export interface Item {
   moves?: boolean;
 }
 
-/** The cast: people built here, on a MakeHuman body, in a tunic sewn from
- *  flat panels and draped by cloth simulation, with six clips retargeted from
- *  motion capture and spring bones in the hem, the girdle, the veil and the
- *  beard (tools/autorig/, person.py → mocap.py). Their files live in
- *  /models/springs/ and their ids carry that folder, so the picture and the
- *  model are found by the same name. */
+/** The gallery keeps its original ids. The MakeHuman heads, hands and
+ *  feet now wear lined garments with secondary motion baked into the
+ *  six clips by tools/autorig/cast.py. */
 const cast = (file: string, en: string, zh: string, height: number,
   noteEn: string, noteZh: string, ref?: string, refZh?: string): Item => ({
   id: `springs/${file}`, kind: 'cast', en, zh, height, ref, refZh, noteEn, noteZh, moves: true,
@@ -150,12 +147,22 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'Exodus 26–27 — the boards, the court, the hanging', refZh: '出埃及记 26–27 —— 竖板、院子、幔子' },
   { href: '/temple.html', en: "Solomon's temple", zh: '所罗门的圣殿',
     refEn: '1 Kings 6–7 — 60 × 20 × 30 cubits, and the two pillars', refZh: '列王纪上 6–7 —— 长六十肘，宽二十肘，高三十肘，并两根柱子' },
+  { href: '/palace.html', en: "Solomon's palace", zh: '所罗门的王宫与利巴嫩林宫',
+    refEn: '1 Kings 7:1–12; 10:16–20 — 100 × 50 × 30 cubits cedar hall & ivory throne', refZh: '列王纪上 7:1–12；10:16–20 —— 百肘香柏木林宫与象牙包金宝座' },
+  { href: '/ezekiel.html', en: "Ezekiel's temple", zh: '以西结的殿',
+    refEn: 'Ezekiel 40–47 — 500 × 500 cubits, three gates & the river', refZh: '以西结书 40–47 —— 五百见方、三座大门与门下活水' },
+  { href: '/nehemiah.html', en: "Nehemiah's wall & gates", zh: '尼希米重建的城墙与十门',
+    refEn: 'Nehemiah 3; 8; 12; Ezra 6 — 10 gates, 4 towers, the Broad Wall & 60 × 60 cubit Second Temple', refZh: '尼希米记 3；8；12；以斯拉记 6 —— 十座城门、四座城楼、宽墙与六十肘重建圣殿' },
+  { href: '/herod.html', en: "Herod's temple", zh: '希律的圣殿',
+    refEn: 'John 2:20; Mishnah Middot & Josephus — 100 × 100 × 100 cubit sanctuary & courts', refZh: '约翰福音 2:20；尺寸篇与约瑟夫 —— 百肘主殿、外邦人院、妇人院与祭司院' },
+  { href: '/new-jerusalem.html', en: 'The New Jerusalem', zh: '新耶路撒冷',
+    refEn: 'Revelation 21–22 — 144-cubit jasper wall, 12 pearl gates & River of Life', refZh: '启示录 21–22 —— 一百四十四肘碧玉墙、十二珍珠门与生命水河' },
 ];
 
 export const KINDS: { key: Kind; en: string; zh: string; whatEn: string; whatZh: string }[] = [
   { key: 'cast', en: 'The cast — they move', zh: '会动的人',
-    whatEn: 'Built here rather than generated: a measured body, a tunic sewn from flat panels and draped by cloth simulation, six motions taken from motion capture, and cloth that swings as they walk. Open one and choose what it does.',
-    whatZh: '这几个是在这里造出来的，不是生成的：量过的身体，平面裁片缝出来、用布料模拟披上去的内袍，六个取自动作捕捉的动作，走起路来衣服会摆。点开一个，选它做什么。' },
+    whatEn: 'Each figure has six movements. Open a card to see how the tunic settles with each step, or watch the figure turn and speak.',
+    whatZh: '每个人物都有六个动作。点开卡片，看看衣摆怎样随脚步起落，也可以看人物转头、说话。' },
   { key: 'people', en: 'People — still', zh: '人（静态）',
     whatEn: 'Generic forms. They identify no individual, and every man among them is short-haired — 1 Cor 11:14 is the only word in the letters on the subject.',
     whatZh: '通用形象，不指任何一个人。其中的男子都是短发——林前 11:14 是书信里唯一论到这件事的话。' },

@@ -5,9 +5,7 @@ It runs only when the owner says 「release」 and names the version (the owner 
 Branch: `gallery/integrate-1` (local commits). Companion files: `docs/gallery-release-checklist.md` (what ships and why), `docs/evidence/gallery-2026-11/NUMBERS-integration.md`
 (measured numbers), `docs/gallery-plan-corrections.md`, `tools/release_web.sh` (the deploy script, already in the repo).
 
-Conventions: `$REPO` is the clean clone made in step 2. `$NETLIFY` is the CLI (`tools/release_web.sh` finds it at
-`~/Documents/CodingProject/SmartHome/node_modules/.bin/netlify`; restore it as the script says if it is gone). Environment-variable **names** only appear here; a value is never
-written into the repo, a chat, a log or a commit.
+Use `$REPO` for the clean clone in step 2. The release script uses the locked CLI in `tools/deploy`. Keep environment values out of logs, chat and Git.
 
 ---
 
@@ -37,11 +35,13 @@ Two routes. Default is A; use B only if the owner wants the gallery on its own s
 
 ```
 git clone <repo> "$REPO" && cd "$REPO" && git checkout <release branch or tag> && npm ci
-(cd netlify/functions && npm install)          # @netlify/blobs for the per-IP counters; the function still works without it (per-minute brake only)
+npm ci --prefix netlify/functions --ignore-scripts
+npm ci --prefix tools/deploy --legacy-peer-deps
 npm run pictures                               # public/pictures from the passed squares + data/gallery/pictures.json (WebP q76, docs/evidence/gallery-2026-11/pictures-quality-sweep.md)
 npm run reader:data                            # Words' bytes, SHA-256 checked against src/reader/sources.lock.json; --update-lock only on purpose
 npm run build:gallery                          # reader:data, shell, zh, events, bible, gallery-data, version, tsc, vite build  (VITE_SURFACE=gallery)
 npm run verify:gallery                         # test:gallery, budget, verify-gallery (300 MB cap), redirects, UI, Russian completeness
+npm run verify:walks                           # the five 3D walks at 440x956 / 1032x1376 (touch) and 1440x900: bar, links, tour, measurements, touch walking (about 45 min)
 node scripts/verify-gallery.mjs --strict-pictures    # every scene `pass` or owner-excluded; zero placeholders
 npm run test:reader && npm run reader:demo && npm run verify:reader
 node scripts/audit-apple-design.mjs --pages /,/scenes.html,/bible.html --json docs/evidence/gallery-2026-11/audit-apple-design-final.json
@@ -60,9 +60,9 @@ Netlify UI: the site, Site configuration, Environment variables (or `netlify env
 | `RESEND_API_KEY` | yes | Resend API key (the same account Words' feedback function uses). Unset: the function answers 503 and the sheet offers a mailto: link. |
 | `FEEDBACK_TO` | yes | the address feedback is mailed to. No address is built into the code. |
 | `FEEDBACK_FROM` | no | sender, e.g. a name plus a verified-domain address. Default: Resend's sandbox sender (delivers only to the Resend account's own address until a domain is verified). |
-| `ERROR_IP_SALT` | no | salt for the per-IP counters (no address is stored). Default: Words' default. |
+| `FEEDBACK_IP_SECRET` | yes | Private random secret for daily identifiers. If missing, all senders share the same anonymous limit. |
 
-Nothing else is needed: no database, no third-party script, no other secret. (Netlify's own `NODE_VERSION` and `VITE_SURFACE` are already in `netlify.toml`.)
+Check that Netlify Blobs supports strong reads and conditional writes. A storage failure returns 503 without sending mail. Verify that `expire-feedback` runs hourly at minute 5 and removes prior UTC days, including legacy counters. Review hosting and mail retention settings separately.
 
 ## Step 4. Deploy to dev
 
@@ -70,13 +70,14 @@ Nothing else is needed: no database, no third-party script, no other secret. (Ne
 cd "$REPO" && tools/release_web.sh          # dev only; no --include-prod; no --bump
 ```
 The script: checks `public/data/reader` equals the pinned Words data, builds with `VITE_SURFACE=gallery`, then `netlify deploy --prod --no-build --site <dev id> --dir dist --functions netlify/functions`
-and reads `version.json` back from the dev host. (`--no-build` is load-bearing: without it the CLI runs `netlify.toml`'s build and discards the local bundle.)
+and checks the deployed version and security headers. (`--no-build` is load-bearing: without it the CLI runs `netlify.toml`'s build and discards the local bundle.)
 Do not use `netlify deploy` without `--prod` for this; the release script is the one path.
 
 ## Step 5. Checks on the live dev site (all must pass before prod)
 
 ```
 H=https://yahwehsworld-dev.netlify.app
+node scripts/verify-release-headers.mjs "${H#https://}"       # use dist/ from this deployment
 curl -fsS $H/version.json                                    # the version the owner named
 curl -sI $H/pictures/full/genesis-15-1.webp | head -5       # 200, image/webp; compare its SHA-256 with data/gallery/pictures.json  (h)
 curl -sI $H/p/genesis-15-1 | head -3                        # 200 (share stub; og:image is the plate)
@@ -91,6 +92,24 @@ curl -sI $H/sw.js | grep -i 'cache-control\|content-type'     # no-cache, no-sto
 curl -sI $H/manifest.zh-Hant.webmanifest | grep -i content-type   # application/manifest+json
 curl -fsS $H/index.html | grep -o 'ydh-build" content="[0-9a-f]*'  # the same id as in $H/sw.js (its first comment line)
 ```
+Check CSP, nosniff, referrer policy, HSTS and permissions policy against the generated `dist/_headers`. The script checks Home, scenes, Bible, privacy, offline and a shared picture. Repeat on production with the matching build.
+
+| Web CSP directive | Purpose |
+|---|---|
+| `default-src` | Deny unlisted resource types. |
+| `script-src` | Load local modules, allow exact hashes of final inline blocks and permit WebAssembly decoders. |
+| `worker-src` | Start the local service worker and blob workers. |
+| `connect-src` | Fetch local data and feedback, and read blob textures. |
+| `style-src` | Load local styles and allow inline themes and layout. |
+| `font-src` | Load bundled fonts. |
+| `img-src` | Load local pictures, data icons and blob textures. Only the full atlas adds the illustration host. |
+| `media-src` | Play local and blob media. |
+| `manifest-src` | Load local install manifests. |
+| `form-action` | Block form navigation. Feedback uses fetch. |
+| `frame-ancestors` | Prevent embedding. |
+| `base-uri` | Keep relative URLs on this origin. |
+| `object-src` | Block embedded objects. |
+
 Redirect semantics beyond `curl` (hash links cannot be redirected by a server): open `$H/#ref=John%203:16` (lands on the Bible page at the verse), `$H/#event=genesis-15-1` (lands on the picture),
 `$H/bible.html?book=43&ch=3` (becomes `#ref=John 3`). `scripts/verify-redirects.mjs` covers the same table against the build; this step repeats it against the live site.
 Then, by a person, on a phone and a desktop: home, the gallery, one picture (all four languages), 对照 with two editions, the edition sheet, light/dark/paper, a held-nothing check (no plain "still being drawn" plate anywhere in a scroll of the gallery).

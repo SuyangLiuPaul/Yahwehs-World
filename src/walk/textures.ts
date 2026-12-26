@@ -143,59 +143,88 @@ export function veilCloth(): Surface {
 export function embroidered(withCherubim: boolean): Surface {
   const n = 1024;
   const { c, x } = cv(n);
-  x.fillStyle = '#343956';
-  x.fillRect(0, 0, n, n);
-  // The woven ground.
-  for (let i = 0; i < n; i += 4) {
-    x.strokeStyle = i % 12 === 0 ? '#7d2f3d' : i % 8 === 0 ? '#2f4a7d' : '#55447c';
-    x.globalAlpha = 0.12 + random() * 0.12;
-    x.lineWidth = 2;
-    x.beginPath(); x.moveTo(0, i); x.lineTo(n, i); x.stroke();
-  }
-  x.globalAlpha = 1;
-  // Linen-coloured embroidery. Gold yarn is not specified for these screens.
-  x.strokeStyle = '#c8b898';
-  x.lineWidth = 6; x.strokeRect(18, 18, n - 36, n - 36);
-  x.lineWidth = 2; x.strokeRect(34, 34, n - 68, n - 68);
-  // Scarlet running motif inside the border.
-  x.strokeStyle = '#9c2f3a'; x.lineWidth = 3;
-  for (let i = 44; i < n - 44; i += 24) {
-    x.beginPath(); x.moveTo(i, 44); x.lineTo(i + 12, 52); x.lineTo(i + 24, 44); x.stroke();
-    x.beginPath(); x.moveTo(i, n - 44); x.lineTo(i + 12, n - 52); x.lineTo(i + 24, n - 44); x.stroke();
-  }
-  if (withCherubim) {
-    // Two figures, facing each other across the centre, wings up.
-    const fig = (cx: number, flip: number) => {
-      x.save(); x.translate(cx, n * 0.5); x.scale(flip, 1);
-      x.fillStyle = '#c8b898';
-      // body
-      x.beginPath(); x.ellipse(0, 20, 22, 60, 0, 0, Math.PI * 2); x.fill();
-      // head
-      x.beginPath(); x.arc(0, -52, 16, 0, Math.PI * 2); x.fill();
-      // wings — two raised sweeps
-      x.strokeStyle = '#c8b898'; x.lineWidth = 9; x.lineCap = 'round';
-      x.beginPath(); x.moveTo(14, -10); x.quadraticCurveTo(70, -60, 96, -140); x.stroke();
-      x.beginPath(); x.moveTo(18, 10); x.quadraticCurveTo(80, -20, 110, -90); x.stroke();
-      x.restore();
-    };
-    x.save();x.scale(.25,.25);
-    for(let r=0;r<6;r++)for(let c=0;c<4;c++){
-      x.save();x.translate(c*1024+128,r*580-110);fig(100,c%2?1:-1);x.restore();
-    }x.restore();
-  } else {
-    // A single lozenge, the plainest figure an embroiderer would set.
-    for(let row=0;row<10;row++)for(let col=0;col<8;col++){
-      const xx=80+col*123,yy=82+row*95;
-      x.strokeStyle=(row+col)%2?'#b6a68b':'#98424a';x.lineWidth=3;
-      x.beginPath();x.moveTo(xx,yy-19);x.lineTo(xx+15,yy);x.lineTo(xx,yy+19);x.lineTo(xx-15,yy);x.closePath();x.stroke();
+  // Blue, purple and crimson (Ex 26:1, 26:31; 2 Chr 3:14): the ground is deep blue wool, with a band of purple and one of
+  // crimson worked across it; the figures are woven in crimson and purple on the blue and outlined in linen thread.
+  const BLUE = '#26397c', PURPLE = '#5b2c70', CRIMSON = '#a52233', LINEN = '#d9cba4', DEEP = '#1b2a5c';
+  x.fillStyle = BLUE; x.fillRect(0, 0, n, n);
+  const band = (y0: number, y1: number, col: string, a = 1) => { x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, y0, n, y1 - y0); x.globalAlpha = 1; };
+  band(58, 120, PURPLE, 0.85); band(n - 120, n - 58, PURPLE, 0.85);
+  band(120, 132, CRIMSON); band(n - 132, n - 120, CRIMSON);
+  // a border of open lotus and bud on a running stem, in linen thread: the ornament of the Levant's own ivories (the Greek key it replaces is a later people's)
+  x.strokeStyle = LINEN; x.fillStyle = LINEN; x.lineWidth = 2.2;
+  for (const y0 of [112, n - 66]) {
+    x.beginPath(); x.moveTo(24, y0); x.lineTo(n - 24, y0); x.stroke();
+    for (let i = 0; i < 20; i++) {
+      const lx = 48 + i * 48.8, open = i % 2 === 0;
+      x.beginPath(); x.moveTo(lx, y0); x.lineTo(lx, y0 - 14); x.stroke();
+      if (i < 19) { x.beginPath(); x.arc(lx + 24.4, y0 - 2, 22, Math.PI, 0); x.stroke(); }
+      for (const a of open ? [-.95, -.48, 0, .48, .95] : [-.18, .18]) { x.save(); x.translate(lx, y0 - 13); x.rotate(a); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(-5.5, -14, 0, -26); x.quadraticCurveTo(5.5, -14, 0, 0); x.fill(); x.restore(); }
     }
   }
-  noise(x, n, 40, 0.07);
+  x.lineWidth = 7; x.strokeRect(14, 14, n - 28, n - 28);
+  x.strokeStyle = CRIMSON; x.lineWidth = 3; x.strokeRect(30, 30, n - 60, n - 60);
+  if (withCherubim) {
+    // Winged figures, woven (Ex 26:31; 1 Kgs 6:29 sets cherubim beside palm trees): each stands upright in a long robe, seen from the side, one wing raised
+    // before it and one lowered behind, feather by feather. Faces are left plain (a cherub's face is not described; Ex 25:20 says only that they face each other).
+    const DARK = '#6d1622', DUSK = '#41205a', PALE = '#8d6aa0', ROSE = '#c25a5e';
+    const wingAt = (ox: number, oy: number, a0: number, a1: number, len: number, main: string, light: string) => {
+      // three ranks, the longest first: flight feathers, coverts, and the scaled shoulder
+      for (const [cnt, l0, w, col] of [[13, 1, 10.5, main], [10, .66, 9, light], [7, .38, 8, main]] as const) for (let i = 0; i < cnt; i++) {
+        const t = i / (cnt - 1), a = a0 + (a1 - a0) * t, L = len * l0 * (.62 + .38 * Math.sin(Math.PI * (.18 + .72 * (1 - t))));
+        x.save(); x.translate(ox + Math.cos(a) * 6, oy + Math.sin(a) * 6); x.rotate(a);
+        x.beginPath(); x.moveTo(0, -w * .3); x.bezierCurveTo(L * .4, -w * .75, L * .85, -w * .62, L, 0); x.bezierCurveTo(L * .85, w * .62, L * .4, w * .6, 0, w * .3); x.closePath();
+        x.fillStyle = col; x.fill(); x.strokeStyle = LINEN; x.lineWidth = 1.5; x.stroke();
+        x.globalAlpha = .55; x.lineWidth = .9; x.beginPath(); x.moveTo(L * .2, 0); x.lineTo(L * .92, 0); x.stroke(); x.globalAlpha = 1; x.restore();
+      }
+    };
+    const fig = (cx: number, cy: number, s: number, flip: number, warm: boolean) => {
+      const robe = warm ? CRIMSON : PURPLE, fold = warm ? DARK : DUSK, main = warm ? PURPLE : CRIMSON, light = warm ? PALE : ROSE;
+      x.save(); x.translate(cx, cy); x.scale(flip * s, s);
+      wingAt(-6, -40, Math.PI * .60, Math.PI * .86, 118, main, light);               // the lowered wing, behind
+      x.beginPath(); x.moveTo(-14, -52); x.bezierCurveTo(-24, -10, -24, 60, -34, 112); x.lineTo(30, 112); x.bezierCurveTo(24, 60, 22, -6, 14, -52); x.closePath();   // robe to the feet
+      x.fillStyle = robe; x.fill(); x.strokeStyle = LINEN; x.lineWidth = 2.2; x.stroke();
+      x.strokeStyle = fold; x.lineWidth = 3; for (const [a, b] of [[-8, -24], [-2, -12], [4, 2], [9, 16]] as const) { x.beginPath(); x.moveTo(a, -8); x.quadraticCurveTo(a - 1, 50, b, 106); x.stroke(); }
+      x.fillStyle = LINEN; x.fillRect(-20, -12, 38, 5); x.fillRect(-33, 100, 62, 4);      // girdle and hem
+      for (let i = 0; i < 8; i++) { x.beginPath(); x.arc(-28 + i * 7.6, 94, 1.7, 0, 7); x.fill(); }
+      wingAt(4, -42, -Math.PI * .44, -Math.PI * .12, 132, main, light);              // the raised wing, before
+      x.beginPath(); x.moveTo(2, -40); x.bezierCurveTo(18, -30, 30, -34, 42, -48); x.lineTo(46, -42); x.bezierCurveTo(34, -24, 16, -18, 0, -26); x.closePath(); x.fillStyle = robe; x.fill(); x.strokeStyle = LINEN; x.lineWidth = 1.8; x.stroke();   // the arm, reaching forward
+      x.fillStyle = '#c9ab80'; x.fillRect(-5, -62, 11, 12); x.beginPath(); x.ellipse(2, -74, 11.5, 14, .08, 0, 7); x.fill();      // neck and head, no features drawn
+      x.beginPath(); x.moveTo(12, -78); x.bezierCurveTo(8, -94, -12, -94, -14, -78); x.bezierCurveTo(-16, -62, -18, -56, -14, -50); x.lineTo(-5, -52); x.bezierCurveTo(-6, -66, 0, -78, 12, -78); x.closePath();
+      x.fillStyle = fold; x.fill(); x.strokeStyle = LINEN; x.lineWidth = 1.8; x.stroke(); x.fillStyle = LINEN; x.fillRect(-13, -83, 25, 3.5);    // hair to the shoulder under a fillet
+      x.restore();
+    };
+    const palm = (cx: number, cy: number, s: number) => {
+      x.save(); x.translate(cx, cy); x.scale(s, s); x.strokeStyle = LINEN; x.lineWidth = 2;
+      for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(sg * 5, 108); x.quadraticCurveTo(sg * 3, 20, sg * 3.5, -52); x.stroke(); }
+      for (let i = 0; i < 15; i++) { x.beginPath(); x.moveTo(-4.5, 102 - i * 10); x.lineTo(0, 97 - i * 10); x.lineTo(4.5, 102 - i * 10); x.stroke(); }
+      for (let i = 0; i < 11; i++) { const a = -Math.PI * (.02 + .96 * i / 10); x.save(); x.translate(0, -54); x.rotate(a); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(26, -8, 47, 5); x.quadraticCurveTo(24, 3, 0, 0); x.fillStyle = i % 2 ? CRIMSON : PURPLE; x.fill(); x.lineWidth = 1.4; x.stroke(); x.restore(); }
+      x.restore();
+    };
+    // three rows; in each, two pairs face one another across a palm, a lotus band between the rows
+    for (let r = 0; r < 3; r++) {
+      const cy = 262 + r * 252;
+      for (let q = 0; q < 2; q++) { const cx = 268 + q * 488; palm(cx, cy, .98); fig(cx - 148, cy, .98, 1, (r + q) % 2 === 0); fig(cx + 148, cy, .98, -1, (r + q) % 2 === 1); }
+      if (r < 2) { x.strokeStyle = LINEN; x.lineWidth = 2; for (const y of [cy + 117, cy + 131]) { x.beginPath(); x.moveTo(44, y); x.lineTo(n - 44, y); x.stroke(); } x.fillStyle = CRIMSON; for (let i = 0; i < 38; i++) { x.beginPath(); x.arc(58 + i * 24.5, cy + 124, 4, 0, 7); x.fill(); } }
+    }
+  } else {
+    // A single lozenge, the plainest figure an embroiderer would set.
+    for (let row = 0; row < 10; row++) for (let col = 0; col < 8; col++) {
+      const xx = 80 + col * 123, yy = 82 + row * 95;
+      x.strokeStyle = (row + col) % 2 ? '#b6a68b' : '#98424a'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(xx, yy - 19); x.lineTo(xx + 15, yy); x.lineTo(xx, yy + 19); x.lineTo(xx - 15, yy); x.closePath(); x.stroke();
+    }
+  }
+  // the weave: warp and weft threads, each its own value, so the cloth reads as cloth at any distance
+  for (let i = 0; i < n; i += 3) {
+    x.fillStyle = `rgba(0,0,0,${0.05 + random() * 0.09})`; x.fillRect(i, 0, 1, n);
+    x.fillStyle = `rgba(255,255,255,${0.02 + random() * 0.05})`; x.fillRect(0, i + 1, n, 1);
+  }
+  void DEEP;
+  noise(x, n, 40, 0.06);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  // One figure per hanging, so the pattern is not tiled.
-  return { map: t, normalMap: normalFrom(c, 1.0) };
+  return { map: t, normalMap: normalFrom(c, 1.4) };
 }
 
 /** Gold overlaid on acacia and beaten by hand — Exodus 26:29, 25:31. The

@@ -15,3 +15,36 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
   html[data-surface="gallery"] .yr-selbar { inset-block-end: calc(var(--tabbar-h, 0px) + .75rem); }
   html[data-surface="gallery"] .yr-toast { inset-block-end: calc(var(--tabbar-h, 0px) + 1rem); }
 }
+
+/* ── redesign 2026-11, change 6 (docs/design/world-redesign-spec-2026-11-20.md): the Bible page says the chapter once, the segmented
+   control has a rounded thumb, and Aa is a button. Host-side only: src/reader/reader.css is not edited. ── */
+
+/* The chapter is named by the chapter bar already. The H2 is hidden from sight by a clip, not display: none: it is focused on
+   navigation and read aloud, and the checks read its text. (Visually-hidden, same recipe as .gx-sr.) */
+html[data-surface="gallery"] .yr-chapter .yr-title {
+  position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Segmented control: a capsule with a 3 px inset thumb. The selected segment is a rounded block of gold wash with gold text; the
+   rectangular inset ring (and the overflow clip that squared the thumb's outer corner) are gone. */
+/* flex-wrap and max-inline-size: at the largest text size on a 320 px phone the labels no longer fit one line; they wrap to a second line INSIDE the capsule
+   (the overflow clip that used to hide the spill is gone with the inset, so nothing may spill). The radius is half of one row (44 px button + inset + edge),
+   which is a full capsule on one row and a rounded bar, not a stadium that cuts the thumb's corner, on two. */
+html[data-surface="gallery"] .yr-seg { padding: 3px; gap: 2px; overflow: visible; flex-wrap: wrap; max-inline-size: 100%; border-radius: 26px; }
+/* the inset and the gap cost 8 px, so the labels give back 8: Russian (По стихам / Абзацы / Параллельно) still leaves room for Aa on a 390 px row */
+html[data-surface="gallery"] .yr-seg button { border-radius: var(--r-pill); padding-inline: .625rem; white-space: nowrap; }
+html[data-surface="gallery"] .yr-seg button[aria-pressed="true"] { background: var(--gold-wash); color: var(--gold-text); box-shadow: none; }
+@media (max-width: 300px) {
+  html[data-surface="gallery"] .yr-seg { border-radius: 14px; }
+  html[data-surface="gallery"] .yr-seg button { border-radius: 11px; }
+}
+
+/* Aa: a 44 px outlined round button at the right end of the tools row (the label stays on aria-label) */
+html[data-surface="gallery"] .yr-tools .yr-aa {
+  margin-inline-start: auto; flex: none; inline-size: 2.75rem; block-size: 2.75rem; padding: 0;
+  border: 1px solid var(--edge); border-radius: var(--r-pill); color: var(--ink-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-surface="gallery"] .yr-tools .yr-aa:hover { border-color: var(--line-gold); color: var(--ink); }
+}

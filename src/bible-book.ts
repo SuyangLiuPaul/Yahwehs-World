@@ -2,6 +2,7 @@ import './bible-book.css';
 import { applyStatic, bindSwitch, fullLocale as rawLocale, hant, locale as currentLocale, onLocale, setLocale, t } from './locale.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from './site-shell.ts';
 import { BOOKS } from './books.ts';
+import { legacyBookQueryNumber } from './book-query.ts';
 import type { TrackEvent } from './events-track.ts';
 import {
   eventFullUrl,
@@ -82,8 +83,8 @@ let fullBookMode = false; // false = single chapter (fast, clean), true = whole 
 // Parse initial URL params (?book=1&ch=1 or ?book=Gen&ch=18)
 const initParams = new URLSearchParams(window.location.search);
 const rawBookParam = (initParams.get('book') ?? '').trim();
-const pBookNum = Number(rawBookParam);
-if (pBookNum >= 1 && pBookNum <= 66) {
+const pBookNum = legacyBookQueryNumber(rawBookParam, BOOKS.length);
+if (pBookNum !== null) {
   currentBook = pBookNum;
 } else if (rawBookParam) {
   const q = rawBookParam.toLowerCase();
@@ -95,8 +96,8 @@ if (pBookNum >= 1 && pBookNum <= 66) {
   );
   if (matchIdx >= 0) currentBook = matchIdx + 1;
 }
-const pCh = Number(initParams.get('ch'));
-if (pCh >= 1) currentChapter = pCh;
+const pCh = legacyBookQueryNumber(initParams.get('ch'), Number.MAX_SAFE_INTEGER);
+if (pCh !== null) currentChapter = pCh;
 
 type Translation = 'bsb' | 'cuvs' | 'cuvt';
 const SPLIT = '/data/bible/split';

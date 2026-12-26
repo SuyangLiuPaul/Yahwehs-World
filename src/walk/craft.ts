@@ -97,27 +97,89 @@ export function pressCloth(group:THREE.Group,atY:number,atZ:number,depth:number,
  * semantic bounds are computed before batching; moving/loaded assets opt out. */
 export function batchStatic(root:THREE.Group){
   root.updateMatrixWorld(true);
-  const buckets=new Map<string,{material:THREE.Material;cast:boolean;receive:boolean;geos:THREE.BufferGeometry[]}>();
+  const buckets=new Map<string,{material:THREE.Material;cast:boolean;receive:boolean;geos:THREE.BufferGeometry[];off:boolean[];retired:boolean[]}>();
   const originals:THREE.Mesh[]=[];
   root.traverse(o=>{
     if(!(o instanceof THREE.Mesh)||Array.isArray(o.material)||o.userData.dynamic)return;
     if(o instanceof THREE.InstancedMesh)return;
     const cast=o.userData.noCast!==true;
     const key=o.material.uuid+String(cast);
-    if(!buckets.has(key))buckets.set(key,{material:o.material,cast,receive:true,geos:[]});
+    if(!buckets.has(key))buckets.set(key,{material:o.material,cast,receive:true,geos:[],off:[],retired:[]});
     const cloned=o.geometry.clone().applyMatrix4(o.matrixWorld);
     const geo=cloned.index?cloned.toNonIndexed():cloned;
     if(geo!==cloned)cloned.dispose();
     // All static geometry is PBR position/normal/uv, with no morph attributes.
-    for(const name of Object.keys(geo.attributes))if(!['position','normal','uv'].includes(name))geo.deleteAttribute(name);
+    for(const name of Object.keys(geo.attributes))if(!['position','normal','uv','socketOrigin','loafOffset','crust'].includes(name))geo.deleteAttribute(name);
     if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count*2),2));
-    buckets.get(key)!.geos.push(geo);originals.push(o);
+    buckets.get(key)!.geos.push(geo);buckets.get(key)!.off.push(o.userData.lightmapOff===true);buckets.get(key)!.retired.push(o.userData.retired===true);originals.push(o);
   });
-  for(const {material,cast,geos} of buckets.values()){
+  for(const {material,cast,geos,off,retired} of buckets.values()){
+    // userData.lightmapOff (lightmap.ts): the mesh stays in the batch, so a bake's layout and hashes over the batch still
+    // hold, and its triangles are marked per vertex; applyLightmap() takes them out of the atlas. Only a bucket holding
+    // such a mesh carries the attribute.
+    if(off.some(Boolean))geos.forEach((g,i)=>g.setAttribute('lightmapOff',new THREE.BufferAttribute(new Uint8Array(g.attributes.position!.count).fill(off[i]?1:0),1)));
+    // userData.retired: a form that has been replaced since the bake. It stays in the batch so the bake's layout still matches, and
+    // dropRetired() folds its triangles away once the bake is on (or has failed to load): it is never drawn.
+    if(retired.some(Boolean))geos.forEach((g,i)=>g.setAttribute('retired',new THREE.BufferAttribute(new Uint8Array(g.attributes.position!.count).fill(retired[i]?1:0),1)));
+    if (geos.some(g=>g.hasAttribute('socketOrigin'))) {
+      for (const g of geos) if (!g.hasAttribute('socketOrigin'))
+        g.setAttribute('socketOrigin',new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count*2),2));
+    }
     const geometry=mergeGeometries(geos);if(!geometry)throw Error('Static scene geometry mismatch');
     const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=cast;mesh.receiveShadow=true;mesh.userData.noCast=!cast;
     mesh.name='Batched · '+(material.name||material.type);root.add(mesh);
     geos.forEach(g=>g.dispose());
   }
   originals.forEach(o=>{o.removeFromParent();o.geometry.dispose();});
+}
+
+/** Folds away every triangle marked `retired` (see batchStatic). Call after the lightmap's layout has been matched. Returns how many. */
+export function dropRetired(roots:THREE.Object3D[]):number{
+  let n=0;
+  for(const root of roots)root.traverse(o=>{
+    const geo=(o as THREE.Mesh).geometry as THREE.BufferGeometry|undefined,flag=geo?.attributes.retired;if(!geo||!flag)return;
+    const p=geo.attributes.position as THREE.BufferAttribute;
+    for(let i=0;i+2<flag.count;i+=3)if(flag.getX(i)){for(let j=1;j<3;j++)p.setXYZ(i+j,p.getX(i),p.getY(i),p.getZ(i));n++;}
+    p.needsUpdate=true;geo.deleteAttribute('retired');
+  });
+  return n;
+}
+
+/** The altar of incense's crafted gold (Exod 30:1-5), for a body one cubit square and two high: a plinth, corner stiles,
+ * raised rails round recessed panels on all four faces, the zer (a bead and cove crown) round the top, and the two
+ * gold rings under the crown with their carrying poles (30:4). Code, not texture. `C` is the cubit in metres. */
+export function incenseAltarDetail(C:number,material:THREE.Material){
+  const g=new THREE.Group();
+  const add=(w:number,h:number,d:number,x:number,y:number,z:number,r=.008)=>{const m=bevelBox(w,h,d,material,r);m.position.set(x,y,z);g.add(m);return m;};
+  const half=C/2;
+  add(C*1.1,C*.07,C*1.1,0,C*.035,0,.012*C);                              // plinth
+  const st=C*.09;
+  for(const sx of[-1,1])for(const sz of[-1,1])add(st,C*1.78,st,sx*(half-st/2+.004),C*.96,sz*(half-st/2+.004),.02*C);
+  const rd=C*.03,rail=C*.05,pw=C-st*2,y0=C*.2,y1=C*1.72;
+  for(const sg of[-1,1]){
+    for(const ax of['x','z'] as const){
+      const at=(u:number,y:number,w:number,h:number)=>{
+        if(ax==='z')add(w,h,rd,u,y,sg*(half+rd/2-.006),.008*C);else add(rd,h,w,sg*(half+rd/2-.006),y,u,.008*C);
+      };
+      at(0,y1-rail/2,pw,rail);at(0,y0+rail/2,pw,rail);
+      at(-pw/2+rail/2,(y0+y1)/2,rail,y1-y0-rail*2);at(pw/2-rail/2,(y0+y1)/2,rail,y1-y0-rail*2);
+    }
+  }
+  // the zer: bead over cove over an overhanging fillet
+  add(C*1.04,C*.035,C*1.04,0,C*1.80,0,.008*C);
+  add(C*.99,C*.03,C*.99,0,C*1.84,0,.006*C);
+  add(C*1.12,C*.05,C*1.12,0,C*1.885,0,.014*C);
+  // two rings and poles
+  const ring=new THREE.TorusGeometry(C*.06,C*.016,8,20);
+  for(const sg of[-1,1]){
+    const r=new THREE.Mesh(ring,material);r.rotation.y=Math.PI/2;r.position.set(sg*(half+C*.07),C*1.62,0);g.add(r);
+    add(C*.05,C*.11,C*.11,sg*(half+C*.01),C*1.62,0,.01*C);
+  }
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(C*.03,C*.03,C*2.05,12),material);
+  pole.rotation.x=Math.PI/2;pole.position.set(half+C*.07,C*1.62,0);g.add(pole);
+  const pole2=pole.clone();pole2.position.x=-(half+C*.07);g.add(pole2);
+  for(const sx of[-1,1])for(const sz of[-1,1]){const k=new THREE.Mesh(new THREE.SphereGeometry(C*.04,10,8),material);k.position.set(sx*(half+C*.07),C*1.62,sz*C*1.025);g.add(k);}
+  // added after the atlases were baked: drawn lit by the room's probe, like the ark's parts (lightmap.ts userData.dynamic)
+  g.traverse(o=>{o.userData.dynamic=true;});
+  return g;
 }

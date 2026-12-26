@@ -98,7 +98,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: background 140ms, border-color 140ms;
 }
 
-@media (hover: hover) { .bb-picker-btn:hover {
+@media (hover: hover) and (pointer: fine) { .bb-picker-btn:hover {
   background: rgba(248, 214, 109, 0.3);
   border-color: var(--gold-bright, #f8d66d);
 } }
@@ -140,7 +140,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: background 140ms, border-color 140ms;
 }
 
-@media (hover: hover) { .bb-step-btn:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) { .bb-step-btn:hover:not(:disabled) {
   background: rgba(232, 197, 90, 0.18);
   border-color: var(--gold, #e8c55a);
 } }
@@ -170,7 +170,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: background 140ms, border-color 140ms, color 140ms;
 }
 
-@media (hover: hover) { .bb-pill-btn:hover {
+@media (hover: hover) and (pointer: fine) { .bb-pill-btn:hover {
   background: rgba(232, 197, 90, 0.15);
   border-color: rgba(232, 197, 90, 0.45);
   color: var(--gold-bright, #f6e29c);
@@ -322,7 +322,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: background 140ms;
 }
 
-@media (hover: hover) { .bb-globe-chip:hover {
+@media (hover: hover) and (pointer: fine) { .bb-globe-chip:hover {
   background: rgba(232, 197, 90, 0.24);
 } }
 
@@ -546,7 +546,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: background 140ms, transform 140ms;
 }
 
-@media (hover: hover) { .bb-pager-btn:hover:not(:disabled) {
+@media (hover: hover) and (pointer: fine) { .bb-pager-btn:hover:not(:disabled) {
   background: rgba(232, 197, 90, 0.25);
   transform: translateY(-1px);
 } }
@@ -656,7 +656,7 @@ body:not(.bb-ready) #bible-book-page {
   transition: border-color 120ms, background 120ms;
 }
 
-@media (hover: hover) { .bb-toc-card:hover {
+@media (hover: hover) and (pointer: fine) { .bb-toc-card:hover {
   border-color: var(--gold, #e6ac32);
   background: rgba(248, 214, 109, 0.15);
 } }
@@ -703,7 +703,7 @@ body:not(.bb-ready) #bible-book-page {
   color: var(--gold-bright, #f8d66d);
 }
 
-@media (hover: hover) { .bb-ch-cell:hover {
+@media (hover: hover) and (pointer: fine) { .bb-ch-cell:hover {
   background: rgba(248, 214, 109, 0.26);
   border-color: var(--gold, #e6ac32);
   color: var(--gold-bright, #f8d66d);
@@ -722,7 +722,7 @@ body:not(.bb-ready) #bible-book-page {
   cursor: pointer;
 }
 
-@media (hover: hover) { .bb-search-hit:hover {
+@media (hover: hover) and (pointer: fine) { .bb-search-hit:hover {
   border-color: var(--gold, #e8c55a);
 } }
 

@@ -14,7 +14,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "雅偉之界 · Yahweh's World",
+        "create": false,
+        "title": "Yahweh's World",
         "width": 1280,
         "height": 800,
         "minWidth": 480,
@@ -27,21 +28,15 @@
     "security": {
       "csp": {
         "default-src": "'self'",
-        "script-src": "'self'",
-        "style-src": "'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "img-src": "'self' data: blob: https://world.yahwehword.com asset: http://asset.localhost",
-        "font-src": "'self' data: https://fonts.gstatic.com",
-        "connect-src": "'self' ipc: http://ipc.localhost https://world.yahwehword.com https://api.github.com",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https://world.yahwehword.com",
+        "font-src": "'self'",
+        "connect-src": "'self' blob: ipc: http://ipc.localhost https://world.yahwehword.com/api/feedback https://api.github.com/repos/SuyangLiuPaul/Yahwehs-World/releases/latest",
         "worker-src": "'self' blob:",
         "object-src": "'none'",
         "base-uri": "'self'",
         "form-action": "'self'"
-      },
-      "assetProtocol": {
-        "enable": true,
-        "scope": [
-          "$APPLOCALDATA/pictures/**"
-        ]
       }
     }
   },
@@ -69,11 +64,14 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "resources": {
+      "PrivacyInfo.xcprivacy": "PrivacyInfo.xcprivacy"
+    },
     "publisher": "Yahweh's People",
     "copyright": "Yahweh's People",
     "category": "Education",
     "shortDescription": "1,443 scenes of the Bible, each opening onto its verses",
-    "longDescription": "雅偉之界 / Yahweh's World: 1,443 drawn scenes of the Bible, each one opening onto the verses it comes from, with a Bible reader that works offline.",
+    "longDescription": "Yahweh's World: 1,443 drawn scenes of the Bible, each one opening onto the verses it comes from, with a Bible reader that works offline.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

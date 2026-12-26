@@ -1,0 +1,651 @@
+[
+ {
+  "id": "sheep",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/quaternius/farm-animals/Sheep.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200,
+  "colors": {
+   "White": "#ece7dd",
+   "Black": "#2a2522"
+  }
+ },
+ {
+  "id": "goat",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/polypizza/googlepoly-goat/goat.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "horse",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/quaternius/ultimate-animated-animals/Horse.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "donkey",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/quaternius/ultimate-animated-animals/Donkey.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "llama",
+  "file": "/Volumes/androidbuild/cl-world-assets/work/oga-Llama.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "pig",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/quaternius/farm-animals/Pig.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200,
+  "colors": {
+   "Material.003": "#e7a39d",
+   "Material": "#3a2b2b"
+  }
+ },
+ {
+  "id": "stag",
+  "file": "/Volumes/androidbuild/cl-world-assets/optimized/models/qt-stag.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "wolf",
+  "file": "/Users/pliu0036/Documents/CodingProject/assets-online/quaternius/animal-pack-vol2/Wolf.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "eagle",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/eagle2/eagle2.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "elephant",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/elephant/elephant.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "giraffe",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/giraffe2/giraffe2.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "lion",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/lion/lion.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "zebra",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/zebra/zebra.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "bear",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/bear/bear.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hippo",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/hippo/hippo.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "tiger",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/tiger/tiger.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "rhino",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/rhino/rhino.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "kangaroo",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/kangaroo/kangaroo.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "ostrich",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/ostrich/ostrich.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "turtle",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/turtle/turtle.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "monkey",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/monkey/monkey.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "panda",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/panda/panda.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "crocodile",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/crocodile/crocodile.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "gorilla",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/gorilla/gorilla.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "cheetah",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/cheetah/cheetah.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "emu",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/emu/emu.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hornbill",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/hornbill/hornbill.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "jerboa",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/jerboa/jerboa.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "gazelle",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/gazelle/gazelle.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "cougar",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/cougar/cougar.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "dingo",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/dingo/dingo.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "jaguar",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/jaguar/jaguar.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "koala",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/koala/koala.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "chimpanzee",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/chimpanzee/chimpanzee.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "bobcat",
+  "file": "/Volumes/androidbuild/offload-work/ark-animals-work/polypizza/bobcat/bobcat.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "ibex",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/ibex/ibex.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "roedeer",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/roedeer/roedeer.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "antelope",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/antelope/antelope.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "bighorn",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/bighorn/bighorn.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "bison",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/bison/bison.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "ankole",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/ankole/ankole.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "elk",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/elk/elk.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "muledeer",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/muledeer/muledeer.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "reindeer",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/reindeer/reindeer.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "pigeon",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/pigeon/pigeon.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "turtledove",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/turtledove/turtledove.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "quail",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/quail/quail.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "partridge",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/partridge/partridge.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hen",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hen/hen.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "rooster",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/rooster/rooster.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "duck",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/duck/duck.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "goose",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/goose/goose.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "pheasant",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/pheasant/pheasant.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "rabbit",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/rabbit/rabbit.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hare",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hare/hare.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "fox",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/fox/fox.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "raccoon",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/raccoon/raccoon.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "beaver",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/beaver/beaver.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "squirrel",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/squirrel/squirrel.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hedgehog",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hedgehog/hedgehog.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "mouse",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/mouse/mouse.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "badger",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/badger/badger.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "otter",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/otter/otter.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hyena",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hyena/hyena.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "snowleopard",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/snowleopard/snowleopard.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "polarbear",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/polarbear/polarbear.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200,
+  "colors": {
+   "Brown": "#efece4",
+   "Mat.10": "#2a2826"
+  }
+ },
+ {
+  "id": "sloth",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/sloth/sloth.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "armadillo",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/armadillo/armadillo.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "anteater",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/anteater/anteater.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "porcupine",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/porcupine/porcupine.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "skunk",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/skunk/skunk.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "capybara",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/capybara/capybara.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "cobra",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/cobra/cobra.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "anaconda",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/anaconda/anaconda.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "lizard",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/lizard/lizard.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "gecko",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/gecko/gecko.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "frog",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/frog/frog.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "treefrog",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/treefrog/treefrog.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "alligator",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/alligator/alligator.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "barnowl",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/barnowl/barnowl.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hornedowl",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hornedowl/hornedowl.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "stork",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/stork/stork.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "heron",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/heron/heron.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "macaw",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/macaw/macaw.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "toucan",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/toucan/toucan.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "flamingo",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/flamingo/flamingo.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "pelican",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/pelican/pelican.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "hawk",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/hawk/hawk.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "osprey",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/osprey/osprey.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "vulture",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/vulture/vulture.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ },
+ {
+  "id": "crane",
+  "file": "/Volumes/androidbuild/cl-world-assets/originals/ark-animals/crane/crane.glb",
+  "clip": "idle",
+  "yaw": 0,
+  "maxTris": 2200
+ }
+]

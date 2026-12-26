@@ -145,6 +145,8 @@ function buildUI(mode: CheckMode) {
 
 export function installUpdateChecker() {
   if (!isTauri()) return; // the website has no app to update
+  // The gallery app has its own update check (src/shell/boot.ts) and its own bar; the walks it ships must not add this one.
+  if (import.meta.env.VITE_SURFACE === 'gallery') return;
   if (document.getElementById('settings-open')) return;
 
   const mode = readMode();

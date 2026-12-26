@@ -12,97 +12,130 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .hm-notice { margin: var(--sp-3) var(--sp-4) 0; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line-gold); border-radius: var(--r-2); background: var(--gold-wash); color: var(--ink); font-size: var(--fs-300); line-height: 1.55; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; }
 .hm-notice a { color: var(--gold-bright); }
 
-/* ── hero: the day's plate. Phone: full bleed, the words in a scrim band over its lower edge (the only place
-   words sit over a picture). Wide: plate left, the words beside it, nothing over the picture. ─────────────── */
-.hm-stage { position: relative; }
+/* ── hero: the day's plate. The picture whole, at its own 16:9, with NOTHING over it at any width; the words are on the
+   ground below it (phone) or beside it (wide). Its failure line (src/gallery/media.ts) sits under it, never over. ─────── */
+.hm-stage { position: relative; display: block; }
+.hm-pic { border-bottom: 1px solid var(--line); }
 .hm-plate { display: block; text-decoration: none; }
-.hm-plate .gx-plate, .hm-plate .gx-sk.plate { aspect-ratio: 4 / 3; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); }
-.hm-copy { position: absolute; left: 0; right: 0; bottom: 0; padding: 88px calc(var(--sp-4) + var(--safe-right)) var(--sp-4) calc(var(--sp-4) + var(--safe-left)); background: var(--hero-scrim); display: grid; gap: var(--sp-2); }
-.hm-copy .gx-kicker { color: var(--gold-bright); text-shadow: 0 1px 6px #0009; }
-.hm-title { margin: 0; font: 600 var(--fs-700)/1.2 var(--display); color: #f9f3e6; text-shadow: 0 1px 8px #0008; }
-.hm-copy .gx-mono { color: #e8dcc0e0; }
+.hm-plate .gx-plate, .hm-plate .gx-sk.plate { aspect-ratio: 16 / 9; border-radius: 0; border: 0; }
+#hm-plate-note:empty { display: none; }
+.hm-copy { padding: var(--sp-4) calc(var(--gutter) + var(--safe-right)) var(--sp-2) calc(var(--gutter) + var(--safe-left)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.hm-kick { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.hm-kick .gx-kicker { min-width: 0; color: var(--gold-text, var(--gold-dim)); }
+.hm-title { margin: 0; font: 600 var(--fs-700)/1.15 var(--display); color: var(--ink); text-wrap: balance; overflow-wrap: break-word; }
+html[lang^="zh"] .hm-title { line-height: 1.3; }
+/* A word wider than the line (Russian "Нашествие" at 320 px and 200% text) is hyphenated by the dictionary of <html lang>,
+   never broken bare ("Нашеств / ие"): break-word above stays only as the last resort for a word no dictionary can split.
+   Only on narrow screens, and only words of 6+ letters (3 letters kept on each side), so an ordinary title is never hyphenated where it could wrap whole. */
+@media (max-width: 479px) { .hm-title { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; } }
+.hm-copy .gx-mono { color: var(--ink-3); }
 .hm-lede-desk { display: none; }
 .hm-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-2); }
-.hm-copy .gx-btn.quiet { border-color: #ffffff4d; color: #f9f3e6; }
-.hm-copy .gx-pill { border-color: #ffffff4d; color: #f9f3e6; }
-.hm-sub { margin-top: 0; }
-.hm-days { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; color: #e8dcc0e0; }
-.hm-days .gx-iconbtn { color: #f9f3e6; width: 44px; height: 44px; }
-.hm-days .gx-mono { min-width: 5.5em; text-align: center; }
+.hm-days { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--ink-3); }
+.hm-days .gx-iconbtn { color: var(--ink-2); width: 44px; height: 44px; }
 
-.hm-body { padding: var(--sp-5) calc(var(--sp-4) + var(--safe-right)) calc(var(--sp-5) + var(--safe-bottom)) calc(var(--sp-4) + var(--safe-left)); display: grid; gap: 26px; }
+.hm-body { padding: var(--sp-5) calc(var(--gutter) + var(--safe-right)) calc(var(--sp-5) + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left)); display: grid; gap: var(--section); }
 .hm-lede-phone { display: block; }
 
-.hm-browse { display: grid; gap: var(--sp-3); }
-.hm-browse-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.hm-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.hm-seg button { min-height: 44px; padding: 0 var(--sp-4); background: none; border: 0; color: var(--ink-3); font: var(--fs-300)/1 var(--ui); cursor: pointer; }
-.hm-seg button[aria-pressed="true"] { background: var(--surface-hi); color: var(--ink); font-weight: 600; }
-.hm-books { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.hm-books a {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
-  color: var(--ink-2); text-decoration: none; font-size: var(--fs-300); transition: border-color .16s, color .16s;
+.hm-browse { display: grid; gap: var(--sp-4); }
+/* phone: the heading and the edition share the first row, the Old / New control spans the second */
+.hm-browse-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); }
+.hm-browse-head .gx-h3 { margin: 0; }
+.hm-browse-head #hm-edition { max-width: 100%; }
+.hm-seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 26px; padding: 3px; gap: 2px; }
+/* Two halves that sit side by side while the labels fit and stack when they do not (200% text, 320 px): never clipped. */
+.hm-seg button { flex: 1 1 9rem; white-space: nowrap; min-height: 44px; border-radius: var(--r-pill); padding: var(--sp-2) var(--sp-3); background: none; border: 0; color: var(--ink-3); font: var(--fs-300)/1.2 var(--ui); cursor: pointer; }
+.hm-seg button[aria-pressed="true"] { background: var(--gold-wash); color: var(--gold-text); font-weight: 600; }
+/* The book index: groups under small headings, each a grid of rectangular tiles (they go somewhere: --r-2, not a capsule).
+   Name left, count right. Tiles in one group share a row height; a name wraps rather than truncating. */
+.hm-books { display: grid; gap: var(--sp-5); align-content: start; }
+.hm-group { display: grid; gap: var(--sp-2); }
+.hm-group-h { margin: 0; font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--ink-3); }
+html[lang^="zh"] .hm-group-h { text-transform: none; letter-spacing: var(--tr-cjk); }
+.hm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); grid-auto-rows: 1fr; gap: var(--sp-2); }
+.hm-tiles a {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--sp-2); min-height: 3.5rem; padding: var(--sp-2) 12px;
+  border: 1px solid var(--edge, var(--line)); border-radius: var(--r-2); color: var(--ink-2); text-decoration: none; font-size: var(--fs-300); line-height: 1.25;
+  transition: border-color .16s, color .16s;
 }
-.hm-books a b { font: 500 var(--fs-100) var(--mono); color: var(--ink-3); }
-@media (hover: hover) { .hm-books a:hover { border-color: var(--line-gold); color: var(--ink); } }
-.hm-books .gx-sk.line { flex: 1 1 100%; height: 36px; border-radius: 999px; }
+.hm-tiles a span { min-width: 0; }  /* a long name wraps at its spaces; if even one word is too wide for the tile the count drops under it: nothing is cut or broken */
+.hm-tiles a b { flex: none; font: 500 var(--fs-100) var(--mono); color: var(--ink-3); }
+@media (hover: hover) and (pointer: fine) { .hm-tiles a:hover { border-color: var(--line-gold); color: var(--ink); } }
+.hm-books .gx-sk.line { height: 48px; border-radius: var(--r-2); }
 
 .hm-find { display: grid; gap: var(--sp-3); }
-.hm-find-field { width: 100%; min-height: 48px; border-radius: var(--r-2); border-color: var(--line); }
+.hm-find-field { width: 100%; min-height: 48px; border-radius: var(--r-2); border-color: var(--edge); }
 .hm-find-field .gx-search-t { white-space: normal; }
 
 .hm-footer { display: grid; gap: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--fs-200); line-height: 1.6; }
 .hm-footer h3 { margin: 0 0 6px; font: 600 var(--fs-200) var(--ui); color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; }
 html[lang^="zh"] .hm-footer h3 { text-transform: none; letter-spacing: var(--tr-cjk); }
 .hm-footer p { margin: 0 0 var(--sp-2); }
+.hm-footer > div { min-width: 0; }  /* a footer column is as wide as the screen, not as wide as its widest pill row */
 .hm-footer a, .hm-link { display: block; color: var(--ink-3); padding: 3px 0; min-height: 28px; text-decoration: none; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
-@media (hover: hover) { .hm-footer a:hover, .hm-link:hover { color: var(--gold-bright); } }
+@media (hover: hover) and (pointer: fine) { .hm-footer a:hover, .hm-link:hover { color: var(--gold-bright); } }
 .hm-link { color: var(--gold-bright); }
-.hm-note { margin-top: var(--sp-2) !important; }
-.hm-theme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); }
-.hm-version { margin-top: var(--sp-2); }
+/* The footer's last line (2026-11-22 review): Privacy and Send feedback are one pair in one colour, the version sits at
+   the far end of the same line, and the language note closes the page as a footnote. It used to be a mono "Reading
+   surface" caption, a grey link, a gold button and the version stacked down the third column. */
+/* a flex row that wraps: at the largest text the links take their own line and the version drops under them, still at the end */
+.hm-base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.hm-base-links { display: flex; flex-wrap: wrap; column-gap: var(--sp-5); }
+.hm-footer .hm-base .hm-link { display: inline-flex; align-items: center; color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) { .hm-footer .hm-base .hm-link:hover { color: var(--gold-bright); } }
+.hm-version { margin: 0 0 0 auto; color: var(--ink-3); font-size: var(--fs-100); text-align: end; }
+.hm-footer .hm-note { flex: 1 0 100%; margin: var(--sp-2) 0 0; font-size: var(--fs-100); line-height: 1.5; color: var(--ink-3); } /* no max-width: a flex item wraps by its clamped size, and a 60ch cap put the note beside the version */
+/* The reading surface is a setting with a heading like the columns above; its four pills in one row. */
+.hm-theme { grid-column: 1 / -1; }
+.hm-theme h3 { margin-bottom: var(--sp-2); }
 
-@media (min-width: 900px) {
-  .hm-stage { display: grid; grid-template-columns: 3fr 2fr; gap: 28px; align-items: center; padding: 28px calc(28px + var(--safe-right)) 0 calc(28px + var(--safe-left)); }
-  .hm-plate .gx-plate, .hm-plate .gx-sk.plate { aspect-ratio: 3 / 2; border-radius: var(--r-2); border: 1px solid var(--line); }
-  .hm-copy { position: static; padding: 0; background: none; gap: var(--sp-3); }
-  .hm-title { font-size: var(--fs-700); color: var(--ink); text-shadow: none; }
-  .hm-copy .gx-kicker { text-shadow: none; color: var(--gold-dim); }
-  .hm-copy .gx-mono { color: var(--ink-3); }
+/* The wide hero starts where the SITE CHROME already changes (768 px: the phone tab bar becomes the desktop top
+   bar, src/gallery/chrome.css). It used to start at 900, so every iPad in portrait (820–834 pt) and every phone in
+   landscape fell into the phone branch: a 4:3 plate stretched to `min-height: 75vw` with the words in a scrim at
+   the bottom, which is where the audit's "700–780 px of empty navy" came from (P0-2, P1-12, P2-16). */
+@media (min-width: 768px) {
+  .hm-stage { display: grid; grid-template-columns: 3fr 2fr; gap: var(--gutter); align-items: center; padding: var(--gutter) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left)); }
+  .hm-pic { border-bottom: 0; }
+  /* 16:9 like the picture itself, so object-fit: cover crops nothing, whatever sits in a corner of it */
+  .hm-plate .gx-plate, .hm-plate .gx-sk.plate { border-radius: var(--r-2); border: 1px solid var(--plate-edge); }
+  .hm-copy { padding: 0; gap: var(--sp-3); }
   .hm-lede-desk { display: block; }
   .hm-lede-phone { display: none; }
-  .hm-copy .gx-btn.quiet, .hm-copy .gx-pill { border-color: var(--line); color: var(--ink); }
-  .hm-days { color: var(--ink-3); }
-  .hm-days .gx-iconbtn { color: var(--ink-2); }
-  .hm-body { padding: 34px calc(28px + var(--safe-right)) 48px calc(28px + var(--safe-left)); gap: 34px; }
-  .hm-books { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .hm-books a { justify-content: space-between; border-radius: var(--r-1); min-height: 44px; }
+  .hm-body { padding: var(--section) calc(var(--gutter) + var(--safe-right)) var(--section) calc(var(--gutter) + var(--safe-left)); gap: var(--section); }
+  .hm-browse-head { grid-template-columns: auto auto minmax(0, 1fr); }
+  .hm-seg { grid-column: 2; grid-row: 1; display: inline-flex; flex-wrap: nowrap; border-radius: 999px; }
+  .hm-seg button { flex: none; padding: 0 var(--sp-4); }
+  .hm-browse-head #hm-edition { grid-column: 3; grid-row: 1; justify-self: end; }
+  .hm-tiles { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
   .hm-find { display: none; }
-  .hm-footer { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .hm-footer { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
 }
-@media (max-width: 899px) {
+@media (min-width: 1024px) { .hm-title { font-size: var(--fs-800, 2.75rem); } }
+@media (max-width: 767px) {
   .hm-notice { margin-left: var(--sp-4); }
-  /* The words sit over the plate's lower edge. When they need more than the plate's 4:3 (English wraps its two buttons onto two rows),
-     the stage grows with them instead of the words climbing over the top of the picture: plate and words share one grid cell, the plate fills it. */
-  .hm-stage { display: grid; }
-  .hm-plate, .hm-copy { grid-area: 1 / 1; }
-  .hm-plate .gx-plate, .hm-plate .gx-sk.plate { aspect-ratio: auto; height: 100%; min-height: 75vw; }
-  .hm-copy { position: relative; align-self: end; }
 }
 /* desktop top bar has the search field; the home page's own field is for the phone */
-.gx-lic { padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
-.gx-lic .lic { display: inline-block; white-space: nowrap; margin-left: 6px; border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 5px; }  /* "Общественное достояние" must wrap as one chip, not break inside its border */
+.gx-lic, .gx-credit { padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.gx-credit ul { margin: 4px 0 0; padding-left: 1.2em; font-size: 12px; line-height: 1.5; }
+.gx-credit .lic, .gx-lic .lic { display: inline-block; white-space: nowrap; margin-left: 6px; border: 1px solid var(--line); border-radius: var(--r-1); padding: 1px 5px; }  /* "Общественное достояние" must wrap as one chip, not break inside its border */
 
 /* reserved heights: the skeleton and the real content occupy the same box, so nothing moves when data arrives */
 #hm-kicker { min-height: 1.4em; }
 #hm-title { min-height: 1.2em; }
 #hm-ref { min-height: 1.4em; }
-.hm-books { min-height: 7.5rem; align-content: start; }
 #hm-licences { min-height: 4.2em; }
 #hm-all-licences { min-height: 28px; }
-#hm-version { min-height: 1.6em; }
+#hm-version { min-height: 1.5em; }
 
 @media (pointer: coarse) { .hm-footer a, .hm-link { min-height: 44px; display: flex; align-items: center; } }
+
+/* Tablet and landscape-phone band. The 3fr/2fr split is right at 1280; at 768–1023 it leaves the words about
+   290 px and the hero's two buttons fall into a column. Even halves give each of them a line of their own. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hm-stage { grid-template-columns: 1fr 1fr; gap: var(--gutter); padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right)); }
+  .hm-body { padding-inline: calc(var(--gutter) + var(--safe-left)) calc(var(--gutter) + var(--safe-right)); }
+  .hm-footer { grid-template-columns: repeat(2, 1fr); }
+}
 
 /* the install entry (src/gallery/install.ts): one heading, one sentence, one button; absent once the app is installed */
 .hm-install { margin-top: var(--sp-4); }
@@ -113,3 +146,61 @@ html[lang^="zh"] .hm-footer h3 { text-transform: none; letter-spacing: var(--tr-
 .hm-offline { font-size: var(--fs-200); color: var(--ink-3); }
 .hm-offline .hm-link { display: inline; min-height: 0; padding: 0 0 0 6px; }
 @media (pointer: coarse) { .hm-offline .hm-link { display: inline-flex; } }
+
+/* The reading-surface switch: label above, the four pills in one row that does not break. At 1440 the four used to
+   wrap with "Paper" alone on a second line under "System" (P0-6), which read as a layout accident rather than a set
+   of four. On a narrow phone the row scrolls rather than wrapping, for the same reason the tab strip does. */
+.hm-theme-pills { display: flex; gap: var(--sp-2); flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.hm-theme-pills::-webkit-scrollbar { display: none; }
+.hm-theme-pills .gx-pill { flex: none; }
+
+/* P1-15: at phone width every .gx-search collapsed to a bare 44 px magnifier — including the home page's own
+   "Find a scene" field, which is full width and then held nothing but a centred glyph. It looked like a text input
+   that had lost its placeholder. The bar's field still collapses; this one keeps its words. */
+@media (max-width: 767px) {
+  .gx-search.hm-find-field { width: 100%; height: auto; min-height: 48px; padding: 10px var(--sp-3); justify-content: flex-start; border-radius: var(--r-2); border-color: var(--edge); background: var(--field); }
+  .gx-search.hm-find-field .gx-search-t { display: block; }
+}
+.hm-church { margin-top: var(--sp-3) !important; color: var(--ink-3); }
+
+/* Russian book names are the long case ("1 Фессалоникийцам"): on the narrowest phones a single column keeps every name on one line. */
+@media (max-width: 359px) { html[lang="ru"] .hm-tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── walk inside: the five 3D walks (2026-11-22) ─────────────────────────
+   Tiles (they go somewhere: --r-2, like the book tiles), each a 16:9 still rendered from its walk with the name and the
+   passage under it. A phone gets a shelf that scrolls sideways with the next tile showing at the edge, so it reads as
+   "more this way"; from 1024 the five sit in one row. */
+.hm-walks { display: grid; gap: var(--sp-3); min-width: 0; }
+.hm-walks-head { display: grid; gap: var(--sp-1); }
+.hm-walks-lede { margin: 0; color: var(--ink-3); font-size: var(--fs-300); line-height: 1.55; max-width: 62ch; }
+html[lang="ru"] .hm-walks-lede { -webkit-hyphens: auto; hyphens: auto; }
+.hm-walk-row {
+  list-style: none; margin: 0 calc(-1 * (var(--gutter) + var(--safe-right))) 0 calc(-1 * (var(--gutter) + var(--safe-left)));
+  padding: 2px calc(var(--gutter) + var(--safe-right)) 6px calc(var(--gutter) + var(--safe-left));
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 300px); gap: var(--sp-3);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: calc(var(--gutter) + var(--safe-left));
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.hm-walk-row::-webkit-scrollbar { display: none; }
+.hm-walk-row li { margin: 0; min-width: 0; scroll-snap-align: start; }
+.hm-walk {
+  display: grid; gap: 4px; align-content: start; height: 100%; padding-bottom: var(--sp-2);
+  color: var(--ink); text-decoration: none; border-radius: var(--r-2);
+}
+.hm-walk-still { aspect-ratio: 16 / 9; }
+.hm-walk-t { margin-top: var(--sp-2); font: 600 var(--fs-400)/1.3 var(--display); color: var(--ink); text-wrap: balance; }
+.hm-walk-note { color: var(--gold-text); }
+.hm-walk.is-closed .hm-walk-still img { opacity: .45; }
+.hm-walk-r { font: 500 var(--fs-100)/1.4 var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+@media (hover: hover) and (pointer: fine) {
+  .hm-walk .hm-walk-still { transition: border-color .16s; }
+  a.hm-walk:hover .hm-walk-still { border-color: var(--line-gold); }
+  a.hm-walk:hover .hm-walk-t { color: var(--gold-text); }
+}
+.hm-walk:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (min-width: 768px) {
+  .hm-walk-row { grid-auto-columns: calc((100% - 2 * var(--sp-4) - 2 * (var(--gutter))) / 3.25); gap: var(--sp-4); }
+}
+@media (min-width: 1024px) {
+  .hm-walk-row { margin: 0; padding: 2px 0 6px; grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+}

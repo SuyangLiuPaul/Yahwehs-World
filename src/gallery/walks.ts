@@ -1,0 +1,69 @@
+// The five 3D walks the gallery ships (owner, 2026-11-22): what the home page's "Walk inside" shelf lists and which
+// picture pages point into a walk. One table, so a tile, a link and the build's page list cannot name different walks.
+// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html and nehemiah.html; the build side of the
+// list is WALK_PAGES in scripts/lib/vite-gallery-surface.mjs (a test checks that the two agree).
+// Ezekiel's temple, Herod's temple and the New Jerusalem are NOT in this release and must not be added here.
+
+export interface Walk {
+  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah';
+  href: string;
+  /** the still on the tile: a frame rendered from the walk itself (public/walks/<id>.webp, 16:9) */
+  still: string;
+  title: { en: string; zh: string; ru: string };
+  /** the passage the walk is built from, as a reader sees it */
+  ref: { en: string; zh: string; ru: string };
+  /** the Bible reader's own address for that passage (/bible.html#ref=...) */
+  read: string;
+  /** picture pages (scene ids) whose subject stands in this walk: they carry a link into it */
+  scenes: readonly string[];
+}
+
+export const WALKS: readonly Walk[] = [
+  {
+    id: 'tabernacle', href: '/tabernacle.html', still: '/walks/tabernacle.webp',
+    title: { en: 'The tabernacle', zh: '会幕', ru: 'Скиния' },
+    ref: { en: 'Exodus 25–27', zh: '出埃及记 25–27', ru: 'Исход 25–27' },
+    read: '/bible.html#ref=Exodus%2026:1',
+    scenes: ['exodus-25-1', 'exodus-35-1', 'exodus-40-1'],
+  },
+  {
+    id: 'temple', href: '/temple.html', still: '/walks/temple.webp',
+    title: { en: "Solomon's temple", zh: '所罗门的圣殿', ru: 'Храм Соломона' },
+    ref: { en: '1 Kings 6–7', zh: '列王纪上 6–7', ru: '3 Царств 6–7' },
+    read: '/bible.html#ref=1%20Kings%206:2',
+    scenes: ['1-kings-6-1', '1-kings-8-1', '2-chronicles-3-1', '2-chronicles-5-1'],
+  },
+  {
+    id: 'ark', href: '/ark.html', still: '/walks/ark.webp',
+    title: { en: "Noah's ark", zh: '挪亚方舟', ru: 'Ноев ковчег' },
+    ref: { en: 'Genesis 6–8', zh: '创世记 6–8', ru: 'Бытие 6–8' },
+    read: '/bible.html#ref=Genesis%206:15',
+    scenes: ['genesis-6-9', 'genesis-7-1', 'genesis-8-1'],
+  },
+  {
+    id: 'palace', href: '/palace.html', still: '/walks/palace.webp',
+    title: { en: "Solomon's royal precinct", zh: '所罗门的王宫', ru: 'Дворец Соломона' },
+    ref: { en: '1 Kings 7; 10', zh: '列王纪上 7；10', ru: '3 Царств 7; 10' },
+    read: '/bible.html#ref=1%20Kings%207:2',
+    scenes: ['1-kings-7-1', '1-kings-10-1'],
+  },
+  {
+    id: 'nehemiah', href: '/nehemiah.html', still: '/walks/nehemiah.webp',
+    title: { en: "Nehemiah's Jerusalem", zh: '尼希米的耶路撒冷', ru: 'Иерусалим Неемии' },
+    ref: { en: 'Nehemiah 3; 8; 12', zh: '尼希米记 3；8；12', ru: 'Неемия 3; 8; 12' },
+    read: '/bible.html#ref=Nehemiah%203:1',
+    scenes: ['nehemiah-2-11', 'nehemiah-3-1', 'nehemiah-6-1', 'nehemiah-8-1', 'nehemiah-12-27'],
+  },
+];
+
+/** THE ONE LIST of walks a visitor can open (Paul, 2026-12-26: everything that works, breaks no church rule and says nothing false).
+ *  A walk left out: its page answers with a redirect to Home, it is not in the sitemap, no picture page points into it, and Home shows
+ *  its tile as "In the making", without a link. To open one, add its id here and build; nothing else changes. */
+export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+/** Open, but not yet as good as it should be: Home's tile and the page's first screen say so. Take an id out when its look is finished. */
+export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+export const IMPROVING = { en: 'Still being improved', zh: '仍在完善', ru: 'Дорабатывается' } as const;
+export const isOpenWalk = (id: string): boolean => (OPEN_WALKS as readonly string[]).includes(id);
+
+/** The walk a picture page points into, or null (also when that walk is not open yet). */
+export const walkForScene = (id: string): Walk | null => WALKS.find((w) => w.scenes.includes(id) && isOpenWalk(w.id)) ?? null;

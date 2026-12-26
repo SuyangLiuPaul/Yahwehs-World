@@ -68,18 +68,46 @@ export class Sheet {
     this.dialog.addEventListener('close', () => { this.opener?.focus?.({ preventScroll: true }); this.opener = null; });
   }
 
-  open(label: string, render: () => string, onClick: (el: HTMLElement, ev: MouseEvent) => void): void {
+  /**
+   * `from` is the control that asked for the sheet.
+   *
+   * Two things depend on knowing it (P2-1, P2-3). The sheet opens NEAR it rather than pinned to the window's
+   * top-right — the Aa button sits at x≈655 and the sheet used to appear at x=1024–1408, half a screen away
+   * from the thing that was pressed. And focus goes back to it on close: `document.activeElement` is not a
+   * reliable stand-in, because on macOS a click on a <button> does not give it focus and the fallback was BODY.
+   */
+  open(label: string, render: () => string, onClick: (el: HTMLElement, ev: MouseEvent) => void, from?: HTMLElement | null): void {
     this.dialog.setAttribute('aria-label', label);
     this.render = render;
     this.onClick = onClick;
-    this.opener = document.activeElement as HTMLElement | null;
+    this.opener = from ?? (document.activeElement as HTMLElement | null);
     this.refresh();
     if (!this.dialog.open) this.dialog.showModal();
+    this.anchor(from ?? this.opener);
     // dialog and its content follow the reader's language and direction
     this.dialog.lang = this.s.ui;
     this.dialog.dir = this.s.dir;
     const first = this.dialog.querySelector<HTMLElement>('[autofocus],[aria-checked="true"],[aria-pressed="true"],button');
     first?.focus({ preventScroll: true });
+  }
+
+  /**
+   * Put the sheet under the control that opened it, clamped inside the window. Only on the wide layout: on a
+   * phone the sheet is a bottom sheet across the full width and has nowhere else to be.
+   */
+  private anchor(from: HTMLElement | null | undefined): void {
+    const st = this.dialog.style;
+    st.removeProperty('--yr-anchor-x');
+    st.removeProperty('--yr-anchor-y');
+    if (!from || typeof matchMedia !== 'function' || !matchMedia('(min-width: 720px)').matches) return;
+    const r = from.getBoundingClientRect();
+    if (!r.width && !r.height) return;
+    const w = this.dialog.offsetWidth || 384;
+    const margin = 12;
+    const x = Math.min(Math.max(margin, r.left + r.width / 2 - w / 2), Math.max(margin, innerWidth - w - margin));
+    const y = Math.min(r.bottom + 8, Math.max(margin, innerHeight - 120));
+    st.setProperty('--yr-anchor-x', `${Math.round(x)}px`);
+    st.setProperty('--yr-anchor-y', `${Math.round(y)}px`);
   }
 
   /** Re-render the body keeping the scroll position and the focused control. */
@@ -101,8 +129,19 @@ export class Sheet {
   get isOpen(): boolean { return this.dialog.open; }
 }
 
+const CLOSE_X = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+/** One sheet header everywhere: title, then a close button drawn as \u00d7 (the same glyph the gallery sheets use). */
+const closeBtn = (s: Session): string => `<button type="button" class="yr-ib" data-act="close" aria-label="${escapeHtml(s.tr('close'))}">${CLOSE_X}</button>`;
 const head = (s: Session, title: string): string =>
-  `<header class="yr-sheet-h"><h2 class="yr-sheet-t">${escapeHtml(title)}</h2><button type="button" class="yr-btn yr-btn-quiet" data-act="close">${escapeHtml(s.tr('done'))}</button></header>`;
+  `<header class="yr-sheet-h"><h2 class="yr-sheet-t">${escapeHtml(title)}</h2>${closeBtn(s)}</header>`;
+
+/** Group order: the interface language first; the two Chinese scripts always sit side by side. */
+const groupOrder = (ui: UiLang): UiLang[] => {
+  const rest: UiLang[] = ['en', 'ru', 'zh-Hans', 'zh-Hant'];
+  if (ui === 'zh-Hans') return ['zh-Hans', 'zh-Hant', 'en', 'ru'];
+  if (ui === 'zh-Hant') return ['zh-Hant', 'zh-Hans', 'en', 'ru'];
+  return [ui, ...rest.filter((l) => l !== ui)];
+};
 
 const groupName = (s: Session, l: UiLang): string =>
   s.tr(l === 'en' ? 'groupEnglish' : l === 'zh-Hans' ? 'groupHans' : l === 'zh-Hant' ? 'groupHant' : 'groupRussian');
@@ -111,7 +150,7 @@ const licenceWord = (s: Session, kind: string): string => s.tr(kind === 'cc0' ? 
 
 /** Single edition: grouped by language, the interface language's group first. */
 export function editionSheetHtml(s: Session): string {
-  const order: UiLang[] = [s.ui, ...(['en', 'ru', 'zh-Hans', 'zh-Hant'] as UiLang[]).filter((l) => l !== s.ui)];
+  const order = groupOrder(s.ui);
   const current = s.single().id;
   const groups = order.map((l) => {
     const rows = EDITIONS.filter((e) => e.language === l);
@@ -134,7 +173,7 @@ export function parallelSheetHtml(s: Session): string {
       `<button type="button" class="yr-ib" data-act="up" data-id="${id}" aria-label="${escapeHtml(s.tr('moveUp'))}: ${escapeHtml(e.label)}"${i === 0 ? ' disabled' : ''}><span aria-hidden="true">↑</span></button>` +
       `<button type="button" class="yr-ib" data-act="down" data-id="${id}" aria-label="${escapeHtml(s.tr('moveDown'))}: ${escapeHtml(e.label)}"${i === set.length - 1 ? ' disabled' : ''}><span aria-hidden="true">↓</span></button></li>`;
   }).join('');
-  const order: UiLang[] = [s.ui, ...(['en', 'ru', 'zh-Hans', 'zh-Hant'] as UiLang[]).filter((l) => l !== s.ui)];
+  const order = groupOrder(s.ui);
   const list = order.map((l) => {
     const inGroup = rows.filter((r) => r.group === l && !r.folded);
     if (!inGroup.length) return '';
@@ -157,7 +196,7 @@ export function bookSheetHtml(s: Session, st: BookSheetState): string {
   if (st.step === 'chapters') {
     const b = BOOKS[st.book - 1]!;
     const grid = Array.from({ length: b.chapters }, (_x, i) => `<button type="button" class="yr-ch-btn" data-act="chapter" data-id="${i + 1}">${i + 1}</button>`).join('');
-    return `<header class="yr-sheet-h"><button type="button" class="yr-btn yr-btn-quiet" data-act="back">‹ ${escapeHtml(s.tr('back'))}</button><h2 class="yr-sheet-t" lang="${lang}">${escapeHtml(bookNameIn(st.book, lang))}</h2><button type="button" class="yr-btn yr-btn-quiet" data-act="close">${escapeHtml(s.tr('close'))}</button></header>` +
+    return `<header class="yr-sheet-h"><button type="button" class="yr-btn yr-btn-quiet" data-act="back">‹ ${escapeHtml(s.tr('back'))}</button><h2 class="yr-sheet-t" lang="${lang}">${escapeHtml(bookNameIn(st.book, lang))}</h2>${closeBtn(s)}</header>` +
       `<div class="yr-sheet-body"><h3 class="yr-group">${escapeHtml(s.tr('chapters'))}</h3><div class="yr-ch-grid">${grid}</div></div>`;
   }
   const recent = s.recentRefs();
@@ -172,8 +211,7 @@ export function bookSheetHtml(s: Session, st: BookSheetState): string {
 }
 
 export function displaySheetHtml(s: Session): string {
-  const sizeLabels = ['A−−', 'A−', 'A', 'A+', 'A++'];
-  const sizes = SIZE_STEPS.map((z, i) => `<button type="button" role="radio" aria-checked="${s.prefs.size === z}" data-act="size" data-id="${z}" aria-label="${escapeHtml(s.tr('textSize'))} ${i + 1}/5">${sizeLabels[i]}</button>`).join('');
+  const sizes = SIZE_STEPS.map((z, i) => `<button type="button" role="radio" aria-checked="${s.prefs.size === z}" data-act="size" data-id="${z}" aria-label="${escapeHtml(s.tr('textSize'))} ${i + 1}/5"><span aria-hidden="true">A</span></button>`).join('');
   const themes: [ThemePref, 'themeAuto' | 'themeDark' | 'themeLight' | 'themePaper'][] = [['auto', 'themeAuto'], ['dark', 'themeDark'], ['light', 'themeLight'], ['paper', 'themePaper']];
   const th = themes.map(([v, k]) => `<button type="button" class="yr-opt" role="radio" aria-checked="${s.prefs.theme === v}" data-act="theme" data-id="${v}"><span class="yr-opt-n">${escapeHtml(s.tr(k))}</span><span class="yr-radio" aria-hidden="true"></span></button>`).join('');
   const review = s.ui === 'ru' ? `<p class="yr-hint">${escapeHtml(s.tr('notReviewed'))}</p>` : '';

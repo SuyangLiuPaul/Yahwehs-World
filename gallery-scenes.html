@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="/icon-sm.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>Scenes · Yahweh's World | 画卷 · 雅偉之界</title>
+  <title data-en="Scenes · Yahweh's World" data-zh="画卷 · 雅伟之界" data-ru="Сцены · Yahweh's World">Scenes · Yahweh's World</title>
   <meta name="description" content="1,443 scenes of the Bible, each one drawn and each one opening onto its verses. 圣经里的 1,443 幕画卷。">
   <link rel="canonical" href="https://world.yahwehword.com/scenes.html">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- gallery-fonts -->
 <!-- gallery-head -->
 </head>
@@ -21,11 +19,14 @@
     <!-- the browse view (a hash without p=) -->
     <section id="sc-browse" aria-label="">
       <header class="sc-head">
-        <div class="gx-kicker" id="sc-kicker"></div>
-        <h2 class="gx-h2" id="sc-title"></h2>
-        <div class="sc-count" id="sc-count"></div>
+        <!-- One heading line: the book (or "All scenes") with its count beside it. The site-wide "1,443 scenes · 66 books"
+             kicker lives on Home only (spec change 8). -->
+        <div class="sc-titlerow"><h2 class="gx-h2" id="sc-title"></h2><span class="sc-count" id="sc-count"></span></div>
+        <!-- All / Old / New on their own, then the book chips in a row that fades at both edges -->
+        <div class="sc-scope" id="sc-scope" role="group"></div>
         <div class="sc-strip" id="sc-strip" role="group"></div>
       </header>
+      <p class="sc-missing" id="sc-missing" role="status" hidden></p>
       <div class="sc-grid" id="sc-grid" aria-live="polite">
         <span class="gx-sk plate"></span><span class="gx-sk plate"></span><span class="gx-sk plate"></span><span class="gx-sk plate"></span>
       </div>
@@ -36,24 +37,26 @@
     <section id="sc-picture" hidden>
       <div class="pc-wrap">
         <div class="pc-left">
+          <!-- ONE control row: back, the stepper (‹ 30 / 83 ›), share, flag. From 768 the stepper is split by CSS: the book and count on the
+               left, the two arrows beside share and flag. -->
           <div class="pc-top">
-            <button type="button" class="gx-iconbtn" id="pc-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-            <span class="gx-mono" id="pc-pos"></span>
+            <button type="button" class="gx-iconbtn" id="pc-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+            <div class="pc-step">
+              <a class="gx-iconbtn pc-arrow" id="pc-prev" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg><span class="gx-sr" id="pc-prev-t"></span></a>
+              <span class="gx-mono pc-pos" id="pc-pos"><span class="pc-book" id="pc-book"></span><span class="pc-count" id="pc-count"></span></span>
+              <a class="gx-iconbtn pc-arrow" id="pc-next" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg><span class="gx-sr" id="pc-next-t"></span></a>
+            </div>
             <span class="pc-spacer"></span>
             <button type="button" class="gx-iconbtn" id="pc-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 13v6h14v-6"/></svg></button>
             <button type="button" class="gx-iconbtn" id="pc-feedback" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 5h12l-2.2 4L17 13H5"/></svg></button>
           </div>
           <button type="button" class="pc-plate" id="pc-plate"></button>
-          <div class="pc-nav">
-            <a class="gx-iconbtn" id="pc-prev" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></a>
-            <span class="gx-mono" id="pc-nav-t"></span>
-            <span class="pc-spacer"></span>
-            <a class="gx-iconbtn" id="pc-next" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a>
-          </div>
           <div class="pc-caption">
             <h2 class="gx-h2" id="pc-title"></h2>
-            <p class="gx-lede" id="pc-sum"></p>
             <div class="gx-mono" id="pc-ref"></div>
+            <p class="gx-lede" id="pc-sum"></p>
+            <!-- A picture whose place stands in one of the five 3D walks points into it (src/gallery/walks.ts). -->
+            <a class="pc-walk" id="pc-walk" href="/" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span id="pc-walk-t"></span></a>
             <div class="pc-credit" id="pc-credit"></div>
           </div>
         </div>

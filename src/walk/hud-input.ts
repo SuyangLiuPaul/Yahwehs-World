@@ -10,42 +10,37 @@ import { applyStatic } from '../locale.ts';
 // jump button, a keyboard gets the key legend, a gamepad gets neither, and an
 // iPad with a trackpad gets whichever of them its owner reaches for next.
 
-const LEGEND: Record<InputMode, [string, string][]> = {
+// [en, zh, ru] — kbd entries are keycaps and are the same in every language.
+type LegendItem = ['kbd', string] | [string, string, string];
+const LEGEND: Record<InputMode, LegendItem[]> = {
   key: [
-    ['kbd', 'W'], ['kbd', 'A'], ['kbd', 'S'], ['kbd', 'D'],
-    ['en', 'move'], ['zh', '走动'],
-    ['kbd', '↑'], ['kbd', '↓'], ['en', 'walk'], ['zh', '前后'],
-    ['kbd', '←'], ['kbd', '→'], ['en', 'turn'], ['zh', '转身'],
-    ['kbd', 'Shift'], ['en', 'run'], ['zh', '快走'],
-    ['kbd', 'Space'], ['en', 'jump'], ['zh', '跳'],
-    ['en', 'mouse to look'], ['zh', '鼠标转头'],
-    ['kbd', 'Esc'], ['en', 'exit'], ['zh', '退出'],
+    ['kbd', 'W'], ['kbd', 'A'], ['kbd', 'S'], ['kbd', 'D'], ['move', '走动', 'идти'],
+    ['kbd', '↑'], ['kbd', '↓'], ['walk', '前后', 'вперёд и назад'],
+    ['kbd', '←'], ['kbd', '→'], ['turn', '转身', 'поворот'],
+    ['kbd', 'Shift'], ['run', '快走', 'бежать'],
+    ['kbd', 'Space'], ['jump', '跳', 'прыжок'],
+    ['mouse to look', '鼠标转头', 'мышь — осмотреться'],
+    ['kbd', 'Esc'], ['exit', '退出', 'выход'],
   ],
   touch: [
-    ['en', 'left half: a stick to walk'], ['zh', '左半屏：摇杆走动'],
-    ['en', 'right half: drag to look'], ['zh', '右半屏：拖动转头'],
-    ['en', 'Run and Jump are buttons'], ['zh', '快走与跳是按钮'],
+    ['left half: a stick to walk', '左半屏：摇杆走动', 'левая половина: джойстик для ходьбы'],
+    ['right half: drag to look', '右半屏：拖动转头', 'правая половина: провести пальцем — осмотреться'],
+    ['Run and Jump are buttons', '快走与跳是按钮', 'бег и прыжок — кнопки'],
   ],
   pad: [
-    ['en', 'left stick to walk'], ['zh', '左摇杆走动'],
-    ['en', 'right stick to look'], ['zh', '右摇杆转头'],
-    ['en', 'A to jump, trigger to run'], ['zh', 'A 跳，扳机快走'],
+    ['left stick to walk', '左摇杆走动', 'левый стик — ходьба'],
+    ['right stick to look', '右摇杆转头', 'правый стик — осмотреться'],
+    ['A to jump, trigger to run', 'A 跳，扳机快走', 'A — прыжок, курок — бег'],
   ],
 };
 
-/** Builds the legend for one mode: pairs of (kind, text), where en and zh of
- *  the same phrase sit next to each other and the locale layer picks one. */
+/** Builds the legend for one mode. */
 function legend(mode: InputMode): string {
-  const out: string[] = [];
-  const items = LEGEND[mode];
-  for (let i = 0; i < items.length; i++) {
-    const [kind, text] = items[i]!;
-    if (kind === 'kbd') { out.push(`<kbd>${text}</kbd>`); continue; }
-    if (kind === 'zh') continue;                       // paired with its en
-    const zh = items[i + 1]?.[0] === 'zh' ? items[i + 1]![1] : text;
-    out.push(`<span data-en="${text}" data-zh="${zh}">${text}</span>`);
-  }
-  return out.join('');
+  return LEGEND[mode]
+    .map((it) => (it[0] === 'kbd'
+      ? `<kbd>${it[1]}</kbd>`
+      : `<span data-en="${it[0]}" data-zh="${it[1]}" data-ru="${it[2]}">${it[0]}</span>`))
+    .join('');
 }
 
 export function bindInputUi(walker: Walker) {
