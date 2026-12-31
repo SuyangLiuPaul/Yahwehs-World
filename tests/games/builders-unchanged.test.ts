@@ -48,13 +48,18 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // scripts/bake-walk.mjs and public/walks/bake are unchanged. Two stops of each of the other five were compared with the live site: the same.
 // Moved the same day to 7a99e081: a pause in the dark of a cut (tour-player.ts and the pages' frame loops) and the list of baked walks, no geometry.
 // Moved the same day to c0f909d4: that list turned round (lightmap.ts).
+// Moved the same day to feddb5b3, the last work commit of world/jan1-ezekiel. Read before moving it, c0f909d4 to feddb5b3 over the four paths: the files
+// of Ezekiel's walk and its Measures cards, its rows in the shared tables, a first cubit for a walk's cards (panel.ts, walk-measures.ts), one export in
+// herod-surfaces.ts, and the first tap on a dimmed button (style.css, tour-ui.ts). No geometry of another walk; bake-walk.mjs and public/walks/bake unchanged.
 // Moved the same day to a856addb, the merge of world/jan1-figures (ark animals, small pens, crowd steps, cloth and eyes of the walkers); side-by-side pictures looked at.
 // Moved 2027-01-01 to dfb98013, the walk of Mount Sinai (world/jan1-sinai, on 2f6789d7). Read before moving it, a856addb to dfb98013 over the four paths:
 // new files of that walk alone (src/walk/sinai-*, ru-static/sinai.ts, sinai.css, its far land and still), and its name and settings added to
 // render/looks.ts, render/illumination.ts, render/lightmap.ts and tour-framing.ts. src/structures, scripts/bake-walk.mjs and public/walks/bake are
 // unchanged.
+// 2027-01-01: moved for Ezekiel's temple (living man of 40:3, carved cherubim, trees, opened) on top of the live line with Sinai, Herod and Jericho; two stops of each of the eight open walks were compared with the live site and were the same. The games touched none of the walks.
 // Moved the same day to 449d8a5e, the merge of world/jan1-figures2 (steps, turns, shadows, feet on the ground, the eight, rounder ark animals); pictures looked at.
-const PIN = '449d8a5e';
+// Moved the same day to 4e605cf5, the merge of world/jan1-ezekiel with figures round 2; pictures looked at.
+const PIN = '4e605cf5';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });

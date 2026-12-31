@@ -146,22 +146,15 @@ export const STRUCTURES_LITE: readonly StructureLite[] = [
   {
     "id": "ezekiel-gate",
     "zh": "以西结殿的门楼",
-    "en": "Ezekiel's Monumental Gatehouse",
-    "ref": "Ezekiel 40:6",
+    "en": "A gate of Ezekiel's temple",
+    "ref": "Ezekiel 40:6–7",
     "walk": "ezekiel"
   },
   {
     "id": "ezekiel-altar",
     "zh": "以西结的祭坛",
-    "en": "Ezekiel's Stepped Altar",
-    "ref": "Ezekiel 43:13",
-    "walk": "ezekiel"
-  },
-  {
-    "id": "ezekiel-wheels",
-    "zh": "以西结书第一章水苍玉套轮异象",
-    "en": "Ezekiel's Chariot-Wheels & Expanse",
-    "ref": "Ezekiel 1:16",
+    "en": "The altar of Ezekiel's temple",
+    "ref": "Ezekiel 43:13–15",
     "walk": "ezekiel"
   },
   {

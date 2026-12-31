@@ -390,14 +390,17 @@ kbd {
   #walk-card .wc-place { font-size: 28px; }
 }
 #hud, #hud .hud-side, #hud #plan, #hud #tour-stop, #hud #verse, #hud .hud-text, #tour-bar { transition: opacity 0.2s ease-out, background-color 0.2s ease-out, border-color 0.2s ease-out, -webkit-backdrop-filter 0.2s, backdrop-filter 0.2s; }
-html.walk-idle #hud .hud-side, html.walk-idle #hud #plan, html.walk-idle #hud #tour-stop, html.walk-idle #tour-bar,
+html.walk-idle #hud #plan, html.walk-idle #hud #tour-stop, html.walk-idle #tour-bar,
 html.walk-idle #hud #verse { opacity: 0; transition-duration: 0.4s; transition-timing-function: ease-in; }
 html.walk-idle #hud { background: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition-duration: 0.4s; }
 html.walk-idle #hud::after { opacity: 0; }
-/* Faded controls take no taps: the bar itself catches the finger (through it, the tap would reach the 3D view and end the
+/* The row of buttons only dims, each on its own bit of bar, and acts on the first tap. */
+html.walk-idle #hud .hud-side { opacity: 0.72; transition-duration: 0.4s; }
+html.walk-idle #hud .hud-side button:not(.on, [aria-pressed="true"]) { background: var(--walk-bar, rgba(8, 14, 22, 0.7)); }
+/* What fades away (the plan, the stop list, the verse) takes no taps: the bar itself catches the finger (through it, the tap would reach the 3D view and end the
    tour) and the first tap only brings them back (tour-ui.ts holds walk-waking until that tap is over). */
 html.walk-ui:is(.walk-idle, .walk-waking) #hud { pointer-events: auto; }
-html.walk-ui:is(.walk-idle, .walk-waking) #hud * { pointer-events: none; }
+html.walk-ui:is(.walk-idle, .walk-waking) #hud :not(.hud-side, .hud-side *) { pointer-events: none; }
 html.walk-idle #hud #where { background: var(--walk-bar, rgba(8, 14, 22, 0.7)); border-radius: 10px; padding: 5px 12px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-sizing: border-box; width: fit-content; max-width: min(100%, 60rem); min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; justify-self: center; margin-inline: auto; }
 /* The idle caption spans the safe-area-padded HUD, rather than the column beside the hidden plan. */
 @media (max-width: 767px) {

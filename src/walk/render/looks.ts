@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -147,6 +147,21 @@ export const LOOKS: Record<WalkId, Look> = {
     fog: { density: 0.00016, halfHeight: 160 },
     grade: { ...neutralGrade, slope: 1.22, tint: 0.035 },
     ev: -0.2,
+    hour: { en: 'Morning', zh: '上午', ru: 'Утро' },
+    far: 9000,
+  },
+  ezekiel: {
+    palette: { limestone: '#e6d9bd', paving: '#cbbb97', cedar: '#8a5a38', panel: '#b07f50', olive: '#6f7f4c', water: '#3f6a62' },
+    accent: '#c9a227',
+    // Morning. This walk's +z is south as in Herod's, so the bearing, 122 degrees, is written 180 - 122: the east gate, the porch and the river's upstream
+    // view all stand in the sun.
+    sun: { elevation: 36, azimuth: 58, color: '#ffebcf', intensity: 3.4 },
+    sky: { turbidity: 3.0, rayleigh: 1.45, mie: 0.0035, mieG: 0.8, clouds: 0, ground: '#c9bfa4', desat: 0.3 },
+    ratio: 5,
+    weather: { cirrus: 0.32, heaps: 0.2, seed: 12 },
+    fog: { density: 0.00016, halfHeight: 170 },
+    grade: { ...neutralGrade, slope: 1.24, tint: 0.035 },
+    ev: -0.25,
     hour: { en: 'Morning', zh: '上午', ru: 'Утро' },
     far: 9000,
   },

@@ -13,6 +13,7 @@ export const WALKER_VERSES = {
   glad: [19, 122, 1], prayer: [19, 100, 4],
   crossed: [6, 4, 22], mighty: [6, 4, 24], courage: [6, 1, 9],
   rebuild: [16, 2, 18], work: [16, 4, 6], joy: [16, 8, 10],
+  near: [26, 44, 15], living: [26, 47, 9],
 } as const;
 /** The other four of the eight in the ark (Gen 7:13), who stand and talk: x and z in cubits on the second deck. */
 export const ARK_STANDING: readonly (readonly [number, number, CastName])[] = [[0,-3.4,'woman'],[1.2,3.3,'smith'],[4.5,-2,'maid'],[5.8,2.1,'mason']];
@@ -43,6 +44,11 @@ export const PATROLS: Record<string, readonly Patrol[]> = {
     { id: 'glad', kind: 'man', cast: 'father', verse: 'glad', loop: [[227,-32],[237,-32],[237,-40],[227,-40]] },
     { id: 'courts', kind: 'woman', cast: 'mother', verse: 'courts', loop: [[231,60],[241,60],[241,69],[231,69]] },
     { id: 'prayer', kind: 'man', cast: 'elder', verse: 'prayer', loop: [[131,-14],[143,-14],[143,-21],[131,-21]] },
+  ],
+  ezekiel: [
+    { id: 'near', kind: 'priest', cast: 'priest', verse: 'near', loop: [[-36,-20],[-26,-20],[-26,-25],[-36,-25]] },
+    { id: 'courts', kind: 'woman', cast: 'woman', verse: 'courts', loop: [[150,-24],[160,-24],[160,-33],[150,-33]] },
+    { id: 'living', kind: 'man', cast: 'elder', verse: 'living', loop: [[322,2],[332,2],[332,-5],[322,-5]] },
   ],
   // metres: this walk is built one to one. Two in the camp by the twelve stones, one on the way to the city, outside the ring the column walks
   jericho: [

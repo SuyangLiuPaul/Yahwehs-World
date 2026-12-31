@@ -66,6 +66,14 @@ export const VIEWS = {
     stops: [1, 2, 3, 4, 5, 6, 7],
     free: {},
   },
+  ezekiel: {
+    page: 'ezekiel.html', handle: '__ezekiel',   // +z is south in this walk (src/walk/herod-compass.ts)
+    stops: [1, 2, 3, 5, 6, 8, 12, 16, 18],
+    free: {
+      // the inner court from its south-east, the altar before the house
+      'Z-A': { x: 40, z: 40, at: { x: -50, z: 0 }, y: EYE + 2.1, lookUp: 12 },
+    },
+  },
   herod: {
     page: 'herod.html', handle: '__herod',   // +z is south in this walk (src/walk/herod-compass.ts)
     stops: [1, 2, 4, 6, 8, 10, 12, 13, 18],

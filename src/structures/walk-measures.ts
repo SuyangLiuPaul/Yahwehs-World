@@ -6,6 +6,8 @@ interface WalkMeasuresOptions {
   openers: (Element | null)[];
   beforeOpen?: () => void;
   fallbackIds?: readonly string[];
+  /** The cubit the cards open in when the reader has not chosen one (CUBITS id). */
+  cubit?: string;
 }
 
 /**
@@ -19,6 +21,7 @@ export function installWalkMeasures({
   openers,
   beforeOpen,
   fallbackIds,
+  cubit,
 }: WalkMeasuresOptions): void {
   let installed: Promise<{ open: (id?: string) => void }> | null = null;
   let modulesPromise: Promise<[typeof import('./panel.ts'), typeof import('./specs.ts')]> | null = null;
@@ -44,6 +47,7 @@ export function installWalkMeasures({
           dialog,
           openers: [],
           beforeOpen,
+          cubit,
         });
         loaded = true;
         return api;

@@ -10,7 +10,7 @@ const NOISE = /* glsl */`
   vec2 hh2(vec2 p){ return vec2(hh(p), hh(p + 19.7)); }
   float hn(vec2 p){ vec2 i = floor(p), f = fract(p), u = f*f*(3.0-2.0*f); return mix(mix(hh(i), hh(i+vec2(1,0)), u.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), u.x), u.y); }`;
 
-function worldPattern(mat: THREE.MeshStandardMaterial, key: string, code: string): THREE.MeshStandardMaterial {
+export function worldPattern(mat: THREE.MeshStandardMaterial, key: string, code: string): THREE.MeshStandardMaterial {
   mat.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHW; varying vec3 vHN;')
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>

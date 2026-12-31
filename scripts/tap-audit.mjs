@@ -25,7 +25,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? def : process.argv[i + 1]; };
 const flag = (name) => process.argv.includes(`--${name}`);
 const ENGINES = arg('engines', 'webkit,chrome,webkit-mac').split(',');
-const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'].filter(isOpenWalk);   // a closed walk's address answers with Home
+const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel'].filter(isOpenWalk);   // a closed walk's address answers with Home
 const PAGES = arg('pages', ['home', 'bible', 'scenes', ...WALK_IDS].join(',')).split(',');
 // The Mac app's WKWebView (WebKit, mouse, no pointer lock granted): Home and one walk unless --pages says otherwise.
 const pagesFor = (engine) => (engine === 'webkit-mac' && !arg('pages', null) ? ['home', 'tabernacle'] : PAGES);

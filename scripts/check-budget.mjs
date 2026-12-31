@@ -69,6 +69,7 @@ const GALLERY_PAGES = {
   // 10 KB over their neighbours: both came after the 31 December people round, which put about 25 KB into the code every walk shares (the
   // five above were set before it). JavaScript, what the split is for, stays inside the limit of the others.
   'herod.html':      { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 437 KB, js 349 KB (388 KB before its tour loaded late)
+  'ezekiel.html':    { budget: 460, js: 370, extra: [] },   // measured 2027-01-01: 451 KB, js 364 KB
   'jericho.html':    { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 434 KB, js 344 KB
   'sinai.html':    { budget: 430, js: 365, extra: [] },   // measured 2027-01-01: 418 KB, js 337 KB
 };

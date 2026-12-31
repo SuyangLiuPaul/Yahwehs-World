@@ -192,7 +192,7 @@ function walkParts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai)\.html$/.exec(ctx.path)?.[1];
+        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel)\.html$/.exec(ctx.path)?.[1];
         if (!id) return;
         const chunks = Object.values(ctx.bundle ?? {});
         const parts = {

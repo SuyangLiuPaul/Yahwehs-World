@@ -69,7 +69,7 @@ const PAGES = [
   { path: '/tabernacle.html', handle: '__walk', cards: ['ark', 'court', 'menorah', 'tabernacle-tent', 'showbread-table', 'incense-altar', 'bronze-altar', 'highpriest', 'wilderness-camp'], cubitMoves: true },
   { path: '/temple.html', handle: '__temple', cards: ['temple', 'pillars', 'bronze-sea', 'wheeled-lavers'], cubitMoves: true },
   { path: '/palace.html', handle: '__palace', cards: ['forest-house'], cubitMoves: true },
-  { path: '/ezekiel.html', handle: '__ezekiel', cards: ['ezekiel-gate', 'ezekiel-altar', 'ezekiel-wheels'], cubitMoves: true },
+  { path: '/ezekiel.html', handle: '__ezekiel', cards: ['ezekiel-gate', 'ezekiel-altar'], cubitMoves: true },
   { path: '/nehemiah.html', handle: '__nehemiah', cards: ['nehemiah-wall'], cubitMoves: true },
   { path: '/herod.html', handle: '__herod', cards: ['herod-sanctuary'], cubitMoves: true },
   { path: '/new-jerusalem.html', handle: '__newjerusalem', cards: ['newjerusalem'], cubitMoves: false },
@@ -155,7 +155,7 @@ for (const [vname, width, height] of VIEWPORTS) {
       const sel = p.activeCard ? `#measures-panel .mp-card[data-id="${p.activeCard}"] td.m` : '#measures-panel .mp-card td.m';
       const before = await page.$$eval(sel, (t) => t.map((e) => e.textContent));
       await page.$eval('#mp-c-range', (r) => {
-        r.value = '1';
+        r.value = r.value === '1' ? '0' : '1';   // Ezekiel's cards open in the long cubit
         r.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForTimeout(300);

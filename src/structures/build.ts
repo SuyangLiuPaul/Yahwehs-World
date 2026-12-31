@@ -19,7 +19,6 @@ import {
   buildTabernacleTent,
 } from './monuments.ts';
 import {
-  buildEzekielWheels,
   buildHerodSanctuary,
   buildSecondTemple,
   buildWildernessCamp,
@@ -954,8 +953,6 @@ export function buildStructure(
     case 'wildernessCamp':
       return buildWildernessCamp(C, v === 'compact' ? 'compact' : 'proportional');
 
-    case 'ezekielWheels':
-      return buildEzekielWheels(C, v === 'wheel-detail' ? 'wheel-detail' : 'full-vision');
 
     case 'nehemiahWall':
       return buildNehemiahWall(C, v === 'gate-cutaway' ? 'gate-cutaway' : 'broad-wall');

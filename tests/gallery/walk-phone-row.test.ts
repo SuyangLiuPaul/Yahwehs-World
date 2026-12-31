@@ -48,7 +48,7 @@ test('closed, a phone shows only the caption, the tour\'s buttons, Run and Jump,
   assert.match(phone, /#hud:not\(\.more\) :is\(#plan, #tour-stop, label\)/);
   assert.match(css, /\.hud-side \{[^}]*flex-wrap: wrap/); assert.doesNotMatch(phone, /nowrap/); // long words on a narrow phone wrap: Exit is never pushed off the screen
   assert.match(phone, /#walk-more \{[^}]*min-width: 44px/); // .hud-side button gives every button its 44 px of height
-  for (const file of ['ark', 'tabernacle', 'temple', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai']) {
+  for (const file of ['ark', 'tabernacle', 'temple', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel']) {
     const html = readFileSync(new URL(`../../${file}.html`, import.meta.url), 'utf8');
     const side = html.slice(html.indexOf('class="hud-side"'), html.indexOf('</div>', html.indexOf('class="hud-side"')));
     const ids = [...side.matchAll(/<button id="([\w-]+)"/g)].map((m) => m[1]!);

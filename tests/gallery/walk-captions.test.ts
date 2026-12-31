@@ -14,14 +14,19 @@ const TOURS: [string, string, string][] = [
   ['herod', 'herod-tour.ts', 'HEROD_TOUR'],
   ['jericho', 'jericho-tour.ts', 'JERICHO_TOUR'],
   ['sinai', 'sinai-tour.ts', 'SINAI_TOUR'],
+  ['ezekiel', 'ezekiel-tour.ts', 'EZEKIEL_TOUR'],
 ];
-const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts', 'sinai-main.ts'];
+const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts', 'sinai-main.ts', 'ezekiel-main.ts'];
+
+// Ezekiel 43:4 and 43:5 are shown as the verse itself, with nothing of ours added (walk-ezekiel.test.ts checks the words).
+const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/${p}`, import.meta.url)), 'utf8'));
+const VERSES = new Set([read('bible/bsb-yhwh.json').books[25][42], read('bible/cuvs-yhwh.json').books[25][42], read('reader/text/rst-yhwh/26.json')[42]].flatMap((ch) => [ch[3], ch[4]]));
 
 function captions(file: string, name: string): Record<'en' | 'zh' | 'ru', string[]> {
   const src = readFileSync(join(walkDir, file), 'utf8');
   const start = src.indexOf(`export const ${name}`);
   assert.ok(start >= 0, `${file}: ${name}`);
-  const body = src.slice(start, src.indexOf('\n];', start)).replace(/^ *note: .*$/gm, ''); // Jericho's and Sinai's cards also say what is written and what is likely
+  const body = src.slice(start, src.indexOf('\n];', start)).replace(/^ *note: .*$/gm, '').replace(/title: \{[^}]*\}/g, ''); // Jericho's and Sinai's cards also say what is written and what is likely
   const out = { en: [] as string[], zh: [] as string[], ru: [] as string[] };
   for (const m of body.matchAll(/\b(en|zh|ru):\s*(['"])((?:(?!\2).)*)\2/g)) out[m[1] as 'en' | 'zh' | 'ru'].push(m[3]!);
   return out;
@@ -36,6 +41,7 @@ test('every stop caption is "Name — one fact" in en, zh and ru, with no refere
     assert.equal(c.ru.length, c.en.length, `${walk}: ru count`);
     for (const lang of ['en', 'zh', 'ru'] as const) c[lang].forEach((s, i) => {
       const at = `${walk} ${i + 1} ${lang} "${s}"`;
+      if (walk === 'ezekiel' && VERSES.has(s)) return;
       if (s.split(' — ').length !== 2) bad.push(`${at}: not one " — "`);
       if (/&|：|: | · |\d+:\d+|[A-Za-z]+ \d+:|[（(][^)）]*\d+[:：]/.test(s)) bad.push(`${at}: "&", colon, " · " or a reference`);
     });

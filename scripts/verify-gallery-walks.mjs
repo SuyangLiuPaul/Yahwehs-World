@@ -25,7 +25,7 @@ const arg = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DIR = resolve(ROOT, arg('--dir', 'dist'));
 const SHOTS = argv.includes('--shots') ? resolve(arg('--shots')) : null;
 const SHOTS_ONLY = argv.includes('--shots-only');
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
 const SIZES = { phone: [440, 956, true], ipad: [1032, 1376, true], mac: [1440, 900, false] };
 const sizes = Object.entries(SIZES).filter(([k]) => !argv.includes('--sizes') || arg('--sizes').split(',').includes(k));
 const LANGS = argv.includes('--langs') ? arg('--langs').split(',') : ['en', 'zh-Hans'];
@@ -40,7 +40,7 @@ const check = (c, good, badMsg) => (c ? pass(good) : fail(badMsg ?? good));
 
 /** Where a link on a walk may go in this build. Everything else (the globe, the figures, the panorama, the three walks that
  *  are not in this release, a /#ref= that names the globe) is a link to a page the reader cannot open. */
-const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai)\.html)(?:[#?].*)?$/;
+const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel)\.html)(?:[#?].*)?$/;
 
 const { base, close } = argv.includes('--url') ? { base: arg('--url'), close: () => {} } : await serveDist(DIR);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
@@ -103,6 +103,7 @@ for (const [size, [w, h, touch]] of sizes) {
 
         // ── the guided tour ──
         await page.click('#tour');
+        await page.waitForFunction(() => document.body.dataset.guide === 'ready' && document.documentElement.classList.contains('walk-ui') && !document.getElementById('hud').hidden, null, { timeout: 30000 });   // the tour is loaded after the walk
         await page.waitForTimeout(400);
         const stop0 = await page.locator('#tour-stop').inputValue().catch(() => '');
         // frame rate over the opening of the tour
@@ -128,7 +129,7 @@ for (const [size, [w, h, touch]] of sizes) {
           const out = hud.filter((c) => !c.in);
           check(hud.length >= 5 && !small.length && !out.length, `${tag}: ${hud.length} HUD controls, every one at least 44 px and on screen`, `${tag}: HUD ${JSON.stringify({ small, out })}`);
           const moved = await page.locator('#tour-stop').inputValue().catch(() => '');
-          const where = await page.locator('#where').innerText();
+          const where = (await page.locator('#where').textContent()) ?? '';   // on a phone the title card stands in for the line at first
           check(stop0 !== '' && where.trim().length > 0, `${tag}: the tour runs (stop ${Number(moved) + 1}, "${where.trim().slice(0, 40)}")`, `${tag}: tour stop "${stop0}" where "${where}"`);
           check(perf.fps > 0, `${tag}: frames are drawn during the tour`);
           if (size === 'phone') {
@@ -142,6 +143,7 @@ for (const [size, [w, h, touch]] of sizes) {
         await page.waitForTimeout(400);
         // ── the measurements panel ──
         if (await page.locator('#measures').count()) {   // Jericho has none: Scripture gives no measurement of the city
+        if (await page.locator('#walk-more').isVisible()) await page.click('#walk-more');   // a phone keeps the page's tools under More
         await page.click('#measures');
         await page.waitForSelector('#measures-panel[open]', { timeout: 10000 });
         await page.waitForTimeout(1500);

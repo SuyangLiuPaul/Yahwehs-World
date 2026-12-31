@@ -10,7 +10,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--ign
 mkdirSync(out,{recursive:true});
 const results=[];
 try {
-  for(const [walk,handle] of Object.entries({tabernacle:'__walk',temple:'__temple',ark:'__ark',palace:'__palace',nehemiah:'__nehemiah',herod:'__herod',jericho:'__jericho'})) {
+  for(const [walk,handle] of Object.entries({tabernacle:'__walk',temple:'__temple',ark:'__ark',palace:'__palace',nehemiah:'__nehemiah',herod:'__herod',jericho:'__jericho',ezekiel:'__ezekiel'})) {
     for(const [width,height] of [[375,812],[768,1024],[1440,900]]) for(const locale of ['en','zh-Hans']) {
       const tier=width===375?'phone':width===768?'tablet':'desktop';
       const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});

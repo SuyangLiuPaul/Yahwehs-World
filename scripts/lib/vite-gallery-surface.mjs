@@ -15,7 +15,7 @@ import { writeWebCsp } from './web-csp.mjs';
 //               replaced by gallery-scenes.html, written out as /scenes.html; gallery-bible.html (the reader module's chapter view, src/reader)
 //               is written out as /bible.html. The five 3D walks the owner approved for 1.0.0 (2026-11-22: tabernacle, temple, ark,
 //               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES), and since
-//               2027-01-01 Herod's temple and Jericho; Ezekiel and the New Jerusalem stay hidden.
+//               2027-01-01 Herod's temple and Jericho; Ezekiel's temple is listed but closed; the New Jerusalem stays hidden.
 //   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 圣经 · 画卷);
 //               the head block, loading-screen guard and font link are the ones scripts/build-shell.mjs owns.
 //   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the seven
@@ -78,6 +78,8 @@ export const WALK_PAGES = [
     read: ['Joshua%206:1', 'Read Joshua 6', '读约书亚记 6 章', 'Читать: Иисус Навин 6'], scene: 'joshua-6-1' },
   { id: 'sinai', file: 'sinai.html', pg: ['Mount Sinai', '西乃山', 'Гора Синай'], load: ['Building Mount Sinai…', '正在建造西乃山…', '正在建造西乃山…', 'Строим гору Синай…'],
     read: ['Exodus%2019:1', 'Read Exodus 19', '读出埃及记 19 章', 'Читать: Исход 19'], scene: 'exodus-19-1' },
+  { id: 'ezekiel', file: 'ezekiel.html', pg: ["Ezekiel's temple", '以西结圣殿', 'Храм Иезекииля'], load: ["Measuring Ezekiel's temple…", '正在丈量以西结圣殿…', '正在丈量以西結聖殿…', 'Измеряем храм Иезекииля…'],
+    read: ['Ezekiel%2040:1', 'Read Ezekiel 40', '读以西结书 40 章', 'Читать: Иезекииль 40'], scene: 'ezekiel-40-1' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
   + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`
@@ -119,7 +121,7 @@ export const isExcluded = (rel) => PUBLISH_EXCLUDE.some((x) => under(rel, x))
 
 /** Hidden pages: what a visitor with an old link lands on. */
 const HIDDEN = [
-  '/ezekiel.html', '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
+  '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
   '/video.html', '/scene-assembly.html', '/elephant-preview.html', '/previews/*',
 ];
 

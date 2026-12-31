@@ -185,17 +185,19 @@ const tent = await report('/tabernacle.html', '__walk', [
 ]);
 SHOW(tent, '/tabernacle.html — the same controls, unchanged geometry');
 
-const ezekiel = await report('/ezekiel.html', '__ezekiel', [
-  { name: 'east outer gate & 7 steps', from: [262, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 7, ceiling: 1, climb: true, target: 1.5, want: (r) => r.riseCubits >= 1.5 && r.metres > 12 },
-  { name: 'east inner gate & 8 steps', from: [114, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 7, ceiling: 1, climb: true, target: 1.7, want: (r) => r.riseCubits >= 1.7 && r.metres > 12 },
-  { name: '10 temple steps through porch into hekhal', from: [-42, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 12, ceiling: 2, climb: true, target: 2.2, want: (r) => r.riseCubits >= 2.2 && r.metres > 20 },
-  { name: 'past altar-table into most holy place', from: [-104, 2.0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 6, ceiling: 4, want: (r) => r.metres > 9 && r.rise < 1 },
+const ezekiel = await report('/ezekiel.html', '__ezekiel', [   // +z is south in this walk (src/walk/herod-compass.ts)
+  { name: 'crossing the outer court, walking', from: [150, 150], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 3, ceiling: 0.5, want: (r) => r.speed > 4.2 && r.speed < 5.2 },
+  { name: 'seven steps through the outer east gate', from: [257, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 7, ceiling: -3, climb: true, target: 3.2, want: (r) => r.riseCubits >= 3.2 && r.metres > 14 },
+  { name: 'eight steps through the inner east gate', from: [116, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 7, ceiling: 0.5, climb: true, target: 3.7, want: (r) => r.riseCubits >= 3.7 && r.metres > 18 },
+  { name: 'up the altar from the east', from: [34, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 6, ceiling: 4.5, climb: true, target: 8.5, want: (r) => r.riseCubits >= 8.5 },
+  { name: 'ten steps through the porch into the outer sanctuary', from: [-24, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 9, ceiling: 4.5, climb: true, target: 5.7, want: (r) => r.riseCubits >= 5.7 && r.metres > 18 },
 ]);
-SHOW(ezekiel, '/ezekiel.html — five hundred cubits, four elevations');
+SHOW(ezekiel, '/ezekiel.html — east gates, altar steps, porch and house');
 
 const palace = await report('/palace.html', '__palace', [
   { name: 'crossing the great court, walking', from: [68, -40], face: Math.PI, keys: ['KeyW'],

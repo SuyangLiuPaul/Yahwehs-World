@@ -4,8 +4,9 @@
 //    lower-left third, 0.6 s in, 3.5 s hold, then out (the HUD's one-line caption carries on);
 //  · at the walk's start, the walk's name with its hour ("Early morning — the morning offering");
 //  · one contextual prompt at a time, letter-spaced small caps, bottom centre; keyboard hints only with a keyboard;
-//  · idle fade: 2.5 s without input and all chrome but the caption line fades out; any touch, key or pointer move
-//    brings it back in 0.2 s, and the tap that does so presses nothing; while the tour is paused nothing fades;
+//  · idle fade: 2.5 s without input and the plan, the stop list and the verse fade out; the row of buttons only dims, and
+//    acts on the first tap. Any touch, key or pointer move brings all back in 0.2 s, and a tap where something had faded
+//    away presses nothing; while the tour is paused nothing fades;
 //  · a SOUND toggle in the HUD's one quiet row (off by default; ui/sound.ts).
 //
 // Timing runs on the stage's clock, so a review capture at `shot=1` and t = 1.5 s / 8 s is repeatable.
@@ -150,7 +151,7 @@ export function installTourUi(opts: TourUiOptions) {
     idle = 0;
   };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, wake, { passive: true, capture: true });
-  // A tap on the faded controls only brings them back (style.css): they take no taps from its first touch until its click,
+  // A tap where the plan, the stop list or the verse has faded only brings them back (style.css): they take no taps from its first touch until its click,
   // which a browser aims anew after the finger lifts, has come and gone. Keys and a screen reader's activation still reach them.
   let settle: ReturnType<typeof setTimeout> | undefined;
   addEventListener('pointerdown', () => {

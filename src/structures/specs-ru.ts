@@ -1,10 +1,11 @@
-// Russian for the measurement cards of the walks (tabernacle, temple, ark, palace, nehemiah, herod).
+// Russian for the measurement cards of the walks (tabernacle, temple, ark, palace, nehemiah, herod, ezekiel).
 //
 // Kept beside specs.ts, not inside it: specs.ts is one 3,700-line file whose Chinese and English fields other tools
 // audit, and a card with no entry here simply shows English (panel.ts `tx`). Everything is keyed by card id, and the
 // lists are read by index in the order specs.ts gives them (counts, unstated, compare) or by key (dims, options).
 // The verse references on a card are not here: panel.ts writes them from the English reference with refRu().
 import { RU_CARDS_ARK } from './specs-ru/ark.ts';
+import { RU_CARDS_EZEKIEL } from './specs-ru/ezekiel.ts';
 import { RU_CARDS_HEROD } from './specs-ru/herod.ts';
 import { RU_CARDS_NEHEMIAH } from './specs-ru/nehemiah.ts';
 import { RU_CARDS_PALACE } from './specs-ru/palace.ts';
@@ -35,6 +36,7 @@ export interface CardRu {
 
 export const CARDS_RU: Record<string, CardRu> = {
   ...RU_CARDS_ARK,
+  ...RU_CARDS_EZEKIEL,
   ...RU_CARDS_HEROD,
   ...RU_CARDS_NEHEMIAH,
   ...RU_CARDS_PALACE,

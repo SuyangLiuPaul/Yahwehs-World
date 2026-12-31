@@ -53,3 +53,8 @@ export async function buildHerodWalk(phone = true) {
   const { HEROD_TOUR } = await import('../../../src/walk/herod-tour.ts');
   return buildHerod({ phone, cameras: HEROD_TOUR.map((s) => ({ x: s.x, z: s.z })) });
 }
+export async function buildEzekielWalk(phone = true) {
+  const { buildEzekiel } = await import('../../../src/walk/ezekiel.ts');
+  const { EZEKIEL_TOUR } = await import('../../../src/walk/ezekiel-tour.ts');
+  return buildEzekiel({ phone, cameras: EZEKIEL_TOUR.map((s) => ({ x: s.x, z: s.z })) });
+}

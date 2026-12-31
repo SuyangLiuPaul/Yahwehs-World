@@ -2,9 +2,10 @@
 // independently of viewport/camera; tests project all eight corners through the same camera used by the tour.
 import * as THREE from 'three';
 import type { Stop, Tour } from './tour.ts';
+import { EZEKIEL_PHONE, EZEKIEL_SUBJECTS } from './ezekiel-views.ts';
 import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
 import { SINAI_PHONE, SINAI_SUBJECTS } from './sinai-views.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
 export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
   sinai: SINAI_SUBJECTS,
@@ -51,6 +52,7 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
     [190,5,346,130,40,6], [-10,16,30,120,170,420],
   ],
   jericho: JERICHO_SUBJECTS,
+  ezekiel: EZEKIEL_SUBJECTS,
 };
 export function subjectBox(walk: WalkName, index: number, _stop: Stop, aspect = 1): THREE.Box3 {
   const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk][index];
@@ -82,6 +84,7 @@ const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
     12:{x:240,y:62,z:-40,fov:60,box:[166,40,150,80,90,100]},                // over the Kidron, the one side both gates are seen from
   },
   jericho: JERICHO_PHONE,
+  ezekiel: EZEKIEL_PHONE,
 };
 /** Stops a phone comes to by a cut: from outside the Valley Gate up onto the wall, and from the wall out before the Dung Gate, the way leads
  *  through the wall. */
@@ -93,7 +96,7 @@ export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's
 export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);
   if (phone) return phoneFov(phone.fov, aspect);
-  const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : false;
+  const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : walk === 'ezekiel' ? index===2 || index===7 || index===8 : false;
   if (walk === 'sinai') return [62, 50, 62, 50, 58, 44, 56, 40][index] ?? 50;   // out of doors: wide for the mountain, close for the tablets
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
   if (aspect<1 && walk==='tabernacle' && index===10) return 80;

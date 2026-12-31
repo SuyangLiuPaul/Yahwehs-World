@@ -12,6 +12,7 @@ interface PanelOptions {
   dialog: HTMLDialogElement;
   openers: (Element | null)[];
   beforeOpen?: () => void;
+  cubit?: string;
 }
 
 const isZh = (): boolean => fullLocale().startsWith('zh');
@@ -184,12 +185,12 @@ function cardHTML(s: Structure, index: number, cubitM: number, selectedVariant?:
   </article>`;
 }
 
-export function installMeasures({ cards, dialog, openers, beforeOpen }: PanelOptions): {
+export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: PanelOptions): {
   open: (id?: string) => void;
 } {
   let cubitIdx = 0; // default 0.445 m
   try {
-    const saved = localStorage.getItem('ydh.cubit');
+    const saved = localStorage.getItem('ydh.cubit') ?? cubit;
     const found = CUBITS.findIndex((c) => c.id === saved);
     if (found >= 0) cubitIdx = found;
   } catch { /* ignore storage errors */ }

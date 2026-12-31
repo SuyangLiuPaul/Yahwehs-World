@@ -1,5 +1,5 @@
-// The walk's buttons fade after 2.5 s without input. Faded, they must not be pressed by a tap meant for the picture: the
-// first tap only brings them back (W8). The real tour-ui runs here on a stand-in page; the cascade is read from the real CSS.
+// After 2.5 s without input the plan, the stop list and the verse fade away, and must not be pressed by a tap meant for the
+// picture: the first tap only brings them back (W8). The row of buttons only dims, and its first tap acts (2027-01-01). The real tour-ui runs here on a stand-in page; the cascade is read from the real CSS.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ const fire = (type: string) => { for (const fn of listeners.get(type) ?? []) fn(
 const frame = (dt = 1 / 60) => { for (const fn of frames) fn(dt); };
 const inert = () => root.names.has('walk-idle') || root.names.has('walk-waking');
 
-test('a tap on the faded controls only brings them back; the next one presses', (t) => {
+test('a tap where something has faded away only brings them back; the next one presses', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   frame(); assert.equal(inert(), false, 'shown: they take taps');
   frame(2.6); assert.ok(root.names.has('walk-idle')); assert.equal(inert(), true);
@@ -52,16 +52,21 @@ test('a key brings the controls back ready to press', () => {
   fire('keydown'); frame(); assert.equal(inert(), false);
 });
 
-test('while faded or waking, the bar catches the tap and nothing in it can be hit', () => {
+test('while faded or waking, the bar catches the tap and only the row of buttons, still to be seen, can be hit', () => {
   const css = ['style.css', 'gallery-walk.css'].map((f) => readFileSync(new URL(`../../src/walk/${f}`, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const weight = (sel: string) => (sel.match(/#[\w-]+/g)?.length ?? 0) * 100 + (sel.match(/\.[\w-]+|\[[^\]]+\]/g)?.length ?? 0) * 10;
   const taps = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, decl]) => {
     const value = /pointer-events:\s*(auto|none)/.exec(decl!)?.[1];
     return value ? [{ sel: sel!.trim(), value }] : [];
   });
-  const [bar, inside] = ['#hud', '#hud *'].map((s) => taps.find((r) => r.sel === `html.walk-ui:is(.walk-idle, .walk-waking) ${s}`));
+  const [bar, inside] = ['#hud', '#hud :not(.hud-side, .hud-side *)'].map((s) => taps.find((r) => r.sel === `html.walk-ui:is(.walk-idle, .walk-waking) ${s}`));
   assert.equal(bar?.value, 'auto', 'or the tap falls through to the 3D view, which ends the tour');
   assert.equal(inside?.value, 'none');
   // :is() counts one class, so the two rules weigh one id and two classes; nothing on the page's controls may weigh as much
   for (const r of taps) if (r !== bar && r !== inside) for (const sel of r.sel.split(',')) assert.ok(weight(sel) < 120, `${sel} beats the faded state`);
+  // the row itself: dimmed, never gone, and nothing takes its taps away
+  const dims = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /walk-idle[^,]*\.hud-side/.test(sel!));
+  const opacity = dims.flatMap(([, , d]) => /opacity:\s*([\d.]+)/.exec(d!)?.[1] ?? []).map(Number);
+  assert.ok(opacity.length === 1 && opacity[0]! >= 0.6, `the row stays readable: ${opacity}`);
+  assert.ok(!taps.some((r) => r.value === 'none' && /\.hud-side(?! \*\)|, )/.test(r.sel)), 'no rule makes the row deaf');
 });
