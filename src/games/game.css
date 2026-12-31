@@ -704,6 +704,8 @@ html[data-motion=reduced] .take.now .g-chip{animation:none;box-shadow:0 0 0 3px 
 .game-page .g-card:not(.rolled) h2{font-size:14px;line-height:1.25;margin:0}
 .game-page .g-card:not(.rolled) .g-no{width:19px;height:19px;font-size:11px}
 .game-page .g-card:not(.rolled) .g-body{min-height:0;overflow:hidden auto;overscroll-behavior:contain}
+/* nothing inside may be squeezed: when the order chips arrive and the card begins to scroll, a shrinking reference line pulled the words up */
+.game-page .g-card:not(.rolled) .g-body>div>*{flex-shrink:0}
 .game-page .g-card:not(.rolled) .g-ref{min-height:32px;margin-top:0;padding-top:0}
 .game-page .g-card:not(.rolled) .g-verse{font-size:14.5px;line-height:1.9;margin-top:0}
 .game-page .g-card:not(.rolled) .g-verse:lang(zh){font-size:15px;line-height:1.95}
