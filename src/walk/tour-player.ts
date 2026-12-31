@@ -33,6 +33,8 @@ export class TourPlayer {
   private from = { x: 0, z: 0, y: 1.65, yaw: 0, pitch: 0 };
   running = false;
   paused=false;
+  /** Paused in the dark of a cut: the next update() puts the camera at the stop it was going to, in the light. */
+  settling=false;
   /** Lateral drift during a dwell, metres (spec §2.10: 0.15–0.3 m of slow parallax). Never on a `cut` stop, whose
    *  camera stays exactly as authored. 0 turns it off. */
   drift = 0.22;
@@ -65,13 +67,18 @@ export class TourPlayer {
     this.phase = this.stops[0]!.travel > 0 ? 'travel' : 'dwell';
     this.t = 0;
     this.running = true;
-    this.paused=false;
+    this.paused=this.settling=false;
     this.mark();this.leave();
     this.onStop?.(this.stops[0]!, 0, this.stops.length);
   }
 
-  stop() { this.running = false; this.paused=false; this.mark(); }
-  pause(){this.running=false;this.paused=true;this.mark();}
+  stop() { this.running = false; this.paused=this.settling=false; this.mark(); }
+  pause(){
+    // a pause in the middle of a cut kept the screen black for as long as it lasted
+    const s=this.stops[this.index];
+    if(this.running&&s&&this.phase==='travel'&&this.legOf(s).cut){this.phase='dwell';this.t=0;this.settling=true;}
+    this.running=false;this.paused=true;this.mark();
+  }
   /** While the tour waits, its buttons stay (tour-ui.ts): somebody has to find the one that goes on. */
   private mark(){
     const root=globalThis.document?.documentElement?.classList;
@@ -80,14 +87,14 @@ export class TourPlayer {
   }
   /** The view is about to change: a card about a thing in the old one closes (ui/ask.ts). */
   private leave(){globalThis.document?.dispatchEvent?.(new Event('walk-leave'));}
-  resume(){if(this.paused){this.running=true;this.paused=false;this.heldStop=this.heldPose=undefined;this.mark();this.leave();}}
+  resume(){if(this.paused){this.running=true;this.paused=this.settling=false;this.heldStop=this.heldPose=undefined;this.mark();this.leave();}}
   get fade(){const stop=this.stops[this.index],s=stop&&this.legOf(stop);return s?.cut&&this.phase==='travel'?Math.sin(Math.PI*Math.min(1,this.t/s.travel)):0;}
   /** The barrier being crossed this frame, for a page that wants the crossing
    *  to look like the thing it crosses. */
   get crossing(){const s=this.stops[this.index];return s?.cut&&this.phase==='travel'?s.through??null:null;}
   private heldStop?: Stop;
   private heldPose?: ReturnType<TourPlayer['poseOf']>;
-  hold(stop: Stop, pose?: ReturnType<TourPlayer['poseOf']>) { this.heldStop = stop; this.heldPose = pose; }
+  hold(stop: Stop, pose?: ReturnType<TourPlayer['poseOf']>) { if (this.settling) return; this.heldStop = stop; this.heldPose = pose; }
 
   pathMidpoint(index: number) {
     // The final stop has only the incoming path (tabernacle 11).
@@ -99,7 +106,7 @@ export class TourPlayer {
     return {...xz,y:(from.y+to.y)/2,yaw:from.yaw+.5*wrap(to.yaw-from.yaw),pitch:(from.pitch+to.pitch)/2};
   }
   goTo(index:number){
-    this.heldStop = undefined; this.heldPose = undefined;
+    this.heldStop = undefined; this.heldPose = undefined; this.settling = false;
     this.index=THREE.MathUtils.clamp(index,0,this.stops.length-1);
     const s=this.stops[this.index]!;this.phase='dwell';this.t=0;
     this.mark();this.leave();
@@ -118,6 +125,7 @@ export class TourPlayer {
   update(dt: number): { x: number; z: number; y: number; yaw: number; pitch: number } | null {
     // the words of a stop wait for the camera: while it travels the page says nothing about where it is going (style.css)
     globalThis.document?.documentElement?.classList?.toggle('walk-travel', this.running && this.phase === 'travel');
+    if (!this.running) this.settling = false;
     if (!this.running) return this.paused && this.stops[this.index] ? this.heldPose ?? this.poseOf(this.heldStop ?? this.stops[this.index]!) : null;
     const s = this.stops[this.index];
     if (!s) { this.running = false; this.onEnd?.(); return null; }

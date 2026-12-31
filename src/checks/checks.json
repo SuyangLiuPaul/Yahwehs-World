@@ -1543,6 +1543,576 @@
   ]
  },
  {
+  "id": "david.d1",
+  "game": "david",
+  "stage": "d1",
+  "ref": {
+   "en": "1 Samuel 17:17",
+   "zh-Hans": "撒母耳记上 17:17",
+   "zh-Hant": "撒母耳記上 17:17",
+   "ru": "1 Царств 17:17"
+  },
+  "verse": {
+   "en": "One day Jesse said to his son David, “Take this ephah of roasted grain and these ten loaves of bread for your brothers and hurry to their camp.",
+   "zh-Hans": "一日耶西对他儿子大卫说：“你拿一伊法烘了的穗子和十个饼，速速地送到营里去，交给你哥哥们；",
+   "zh-Hant": "一日耶西對他兒子大衞説：「你拿一伊法烘了的穗子和十個餅，速速地送到營裏去，交給你哥哥們；",
+   "ru": "И сказал Иессей Давиду, сыну своему: возьми для братьев своих ефу сушеных зерен и десять этих хлебов и отнеси поскорее в стан к твоим братьям;"
+  },
+  "ask": {
+   "en": "How many loaves did David take to his brothers?",
+   "zh-Hans": "大卫带了多少饼给哥哥们？",
+   "zh-Hant": "大衛帶了多少餅給哥哥們？",
+   "ru": "Сколько хлебов Давид отнёс братьям?"
+  },
+  "mark": {
+   "en": [
+    "ten loaves"
+   ],
+   "zh-Hans": [
+    "十个饼"
+   ],
+   "zh-Hant": [
+    "十個餅"
+   ],
+   "ru": [
+    "десять этих хлебов"
+   ]
+  },
+  "choices": [
+   {
+    "en": "ten loaves",
+    "zh-Hans": "十个饼",
+    "zh-Hant": "十個餅",
+    "ru": "десять этих хлебов"
+   },
+   {
+    "en": "two loaves",
+    "zh-Hans": "两个饼",
+    "zh-Hant": "兩個餅",
+    "ru": "два хлеба"
+   },
+   {
+    "en": "a hundred loaves",
+    "zh-Hans": "一百个饼",
+    "zh-Hant": "一百個餅",
+    "ru": "сто хлебов"
+   }
+  ]
+ },
+ {
+  "id": "david.d2",
+  "game": "david",
+  "stage": "d2",
+  "ref": {
+   "en": "1 Samuel 17:34",
+   "zh-Hans": "撒母耳记上 17:34",
+   "zh-Hant": "撒母耳記上 17:34",
+   "ru": "1 Царств 17:34"
+  },
+  "verse": {
+   "en": "David replied, “Your servant has been tending his father’s sheep, and whenever a lion or a bear came and carried off a lamb from the flock,",
+   "zh-Hans": "大卫对扫罗说：“你仆人为父亲放羊，有时来了狮子，有时来了熊，从群中衔一只羊羔去。",
+   "zh-Hant": "大衞對掃羅説：「你僕人為父親放羊，有時來了獅子，有時來了熊，從羣中銜一隻羊羔去。",
+   "ru": "И сказал Давид Саулу: раб твой пас овец у отца своего, и когда, бывало, приходил лев или медведь и уносил овцу из стада,"
+  },
+  "ask": {
+   "en": "What used to carry off a lamb from the flock?",
+   "zh-Hans": "从前是什么从羊群中衔走羊羔？",
+   "zh-Hant": "從前是什麼從羊群中銜走羊羔？",
+   "ru": "Кто, бывало, уносил овцу из стада?"
+  },
+  "mark": {
+   "en": [
+    "a lion or a bear"
+   ],
+   "zh-Hans": [
+    "有时来了狮子，有时来了熊"
+   ],
+   "zh-Hant": [
+    "有時來了獅子，有時來了熊"
+   ],
+   "ru": [
+    "лев или медведь"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a lion or a bear",
+    "zh-Hans": "有时来了狮子，有时来了熊",
+    "zh-Hant": "有時來了獅子，有時來了熊",
+    "ru": "лев или медведь"
+   },
+   {
+    "en": "a wolf or a fox",
+    "zh-Hans": "有时来了狼，有时来了狐狸",
+    "zh-Hant": "有時來了狼，有時來了狐狸",
+    "ru": "волк или лисица"
+   },
+   {
+    "en": "an eagle",
+    "zh-Hans": "有时来了鹰",
+    "zh-Hant": "有時來了鷹",
+    "ru": "орёл"
+   }
+  ]
+ },
+ {
+  "id": "david.d3",
+  "game": "david",
+  "stage": "d3",
+  "ref": {
+   "en": "1 Samuel 17:39",
+   "zh-Hans": "撒母耳记上 17:39",
+   "zh-Hant": "撒母耳記上 17:39",
+   "ru": "1 Царств 17:39"
+  },
+  "verse": {
+   "en": "David strapped his sword over the tunic and tried to walk, but he was not accustomed to them. “I cannot walk in these,” David said to Saul. “I am not accustomed to them.” So David took them off.",
+   "zh-Hans": "大卫把刀跨在战衣外，试试能走不能走；因为素来没有穿惯，就对扫罗说：“我穿戴这些不能走，因为素来没有穿惯。”于是摘脱了。",
+   "zh-Hant": "大衞把刀跨在戰衣外，試試能走不能走；因為素來沒有穿慣，就對掃羅説：「我穿戴這些不能走，因為素來沒有穿慣。」於是摘脱了。",
+   "ru": "И опоясался Давид мечом его сверх одежды и начал ходить, ибо не привык к такому вооружению; потом сказал Давид Саулу: я не могу ходить в этом, я не привык. И снял Давид все это с себя."
+  },
+  "ask": {
+   "en": "Why did David take Saul’s armour off?",
+   "zh-Hans": "大卫为什么脱下扫罗的军装？",
+   "zh-Hant": "大衛為什麼脫下掃羅的軍裝？",
+   "ru": "Почему Давид снял доспехи Саула?"
+  },
+  "mark": {
+   "en": [
+    "I am not accustomed to them"
+   ],
+   "zh-Hans": [
+    "素来没有穿惯"
+   ],
+   "zh-Hant": [
+    "素來沒有穿慣"
+   ],
+   "ru": [
+    "я не привык"
+   ]
+  },
+  "choices": [
+   {
+    "en": "I am not accustomed to them",
+    "zh-Hans": "素来没有穿惯",
+    "zh-Hant": "素來沒有穿慣",
+    "ru": "я не привык"
+   },
+   {
+    "en": "I am too tired",
+    "zh-Hans": "我太疲乏了",
+    "zh-Hant": "我太疲乏了",
+    "ru": "я очень устал"
+   },
+   {
+    "en": "they are broken",
+    "zh-Hans": "这些已经坏了",
+    "zh-Hant": "這些已經壞了",
+    "ru": "они сломаны"
+   }
+  ]
+ },
+ {
+  "id": "david.d4",
+  "game": "david",
+  "stage": "d4",
+  "ref": {
+   "en": "1 Samuel 17:40",
+   "zh-Hans": "撒母耳记上 17:40",
+   "zh-Hant": "撒母耳記上 17:40",
+   "ru": "1 Царств 17:40"
+  },
+  "verse": {
+   "en": "And David took his staff in his hand, selected five smooth stones from the brook, and put them in the pouch of his shepherd’s bag. And with his sling in hand, he approached the Philistine.",
+   "zh-Hans": "他手中拿杖，又在溪中挑选了五块光滑石子，放在袋里，就是牧人带的囊里；手中拿着甩石的机弦，就去迎那非利士人。",
+   "zh-Hant": "他手中拿杖，又在溪中挑選了五塊光滑石子，放在袋裏，就是牧人帶的囊裏；手中拿着甩石的機弦，就去迎那非利士人。",
+   "ru": "И взял посох свой в руку свою, и выбрал себе пять гладких камней из ручья, и положил их в пастушескую сумку, которая была с ним; и с сумкою и с пращею в руке своей выступил против Филистимлянина."
+  },
+  "ask": {
+   "en": "Where did David put the stones?",
+   "zh-Hans": "大卫把石子放在哪里？",
+   "zh-Hant": "大衛把石子放在哪裏？",
+   "ru": "Куда Давид положил камни?"
+  },
+  "mark": {
+   "en": [
+    "in the pouch of his shepherd’s bag"
+   ],
+   "zh-Hans": [
+    "放在袋里"
+   ],
+   "zh-Hant": [
+    "放在袋裏"
+   ],
+   "ru": [
+    "в пастушескую сумку"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in the pouch of his shepherd’s bag",
+    "zh-Hans": "放在袋里",
+    "zh-Hant": "放在袋裏",
+    "ru": "в пастушескую сумку"
+   },
+   {
+    "en": "in a clay jar",
+    "zh-Hans": "放在瓦罐里",
+    "zh-Hant": "放在瓦罐裏",
+    "ru": "в глиняный кувшин"
+   },
+   {
+    "en": "in Saul’s helmet",
+    "zh-Hans": "放在扫罗的铜盔里",
+    "zh-Hant": "放在掃羅的銅盔裏",
+    "ru": "в шлем Саула"
+   }
+  ]
+ },
+ {
+  "id": "david.d5",
+  "game": "david",
+  "stage": "d5",
+  "ref": {
+   "en": "1 Samuel 17:45",
+   "zh-Hans": "撒母耳记上 17:45",
+   "zh-Hant": "撒母耳記上 17:45",
+   "ru": "1 Царств 17:45"
+  },
+  "verse": {
+   "en": "But David said to the Philistine, “You come against me with sword and spear and javelin, but I come against you in the name of Yahweh of Hosts, the God of the armies of Israel, whom you have defied.",
+   "zh-Hans": "大卫对非利士人说：“你来攻击我，是靠着刀枪和铜戟；我来攻击你，是靠着万军之雅伟的名，就是你所怒骂带领以色列军队的神。",
+   "zh-Hant": "大衞對非利士人説：「你來攻擊我，是靠着刀槍和銅戟；我來攻擊你，是靠着萬軍之雅偉的名，就是你所怒罵帶領以色列軍隊的神。",
+   "ru": "А Давид отвечал Филистимлянину: ты идешь против меня с мечом и копьем и щитом, а я иду против тебя во имя Яхве Саваофа, Бога воинств Израильских, которые ты поносил;"
+  },
+  "ask": {
+   "en": "In what did David come against Goliath?",
+   "zh-Hans": "大卫去攻击歌利亚，是靠着什么？",
+   "zh-Hant": "大衛去攻擊歌利亞，是靠著什麼？",
+   "ru": "Как Давид идёт против Голиафа?"
+  },
+  "mark": {
+   "en": [
+    "in the name of Yahweh of Hosts"
+   ],
+   "zh-Hans": [
+    "靠着万军之雅伟的名"
+   ],
+   "zh-Hant": [
+    "靠着萬軍之雅偉的名"
+   ],
+   "ru": [
+    "во имя Яхве Саваофа"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in the name of Yahweh of Hosts",
+    "zh-Hans": "靠着万军之雅伟的名",
+    "zh-Hant": "靠着萬軍之雅偉的名",
+    "ru": "во имя Яхве Саваофа"
+   },
+   {
+    "en": "in the strength of his brothers",
+    "zh-Hans": "靠着他哥哥们的力量",
+    "zh-Hant": "靠着他哥哥們的力量",
+    "ru": "силой своих братьев"
+   },
+   {
+    "en": "in the armour of Saul",
+    "zh-Hans": "靠着扫罗的铠甲",
+    "zh-Hant": "靠着掃羅的鎧甲",
+    "ru": "в броне Саула"
+   }
+  ]
+ },
+ {
+  "id": "jonah.o1",
+  "game": "jonah",
+  "stage": "o1",
+  "ref": {
+   "en": "Jonah 1:5",
+   "zh-Hans": "约拿书 1:5",
+   "zh-Hant": "約拿書 1:5",
+   "ru": "Иона 1:5"
+  },
+  "verse": {
+   "en": "The sailors were afraid, and each cried out to his own god. And they threw the ship’s cargo into the sea to lighten the load. But Jonah had gone down to the lowest part of the vessel, where he lay down and fell into a deep sleep.",
+   "zh-Hans": "水手便惧怕，各人哀求自己的神。他们将船上的货物抛在海中，为要使船轻些。约拿已下到底舱，躺卧沉睡。",
+   "zh-Hant": "水手便懼怕，各人哀求自己的神。他們將船上的貨物拋在海中，為要使船輕些。約拿已下到底艙，躺臥沉睡。",
+   "ru": "И устрашились корабельщики, и взывали каждый к своему богу, и стали бросать в море кладь с корабля, чтобы облегчить его от нее; Иона же спустился во внутренность корабля, лег и крепко заснул."
+  },
+  "ask": {
+   "en": "Where was Jonah while the sailors threw the cargo into the sea?",
+   "zh-Hans": "水手把货物抛在海中的时候，约拿在哪里？",
+   "zh-Hant": "水手把貨物拋在海中的時候，約拿在哪裏？",
+   "ru": "Где был Иона, когда корабельщики бросали кладь в море?"
+  },
+  "mark": {
+   "en": [
+    "the lowest part of the vessel"
+   ],
+   "zh-Hans": [
+    "底舱"
+   ],
+   "zh-Hant": [
+    "底艙"
+   ],
+   "ru": [
+    "внутренность корабля"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the lowest part of the vessel",
+    "zh-Hans": "底舱",
+    "zh-Hant": "底艙",
+    "ru": "внутренность корабля"
+   },
+   {
+    "en": "the top of the mast",
+    "zh-Hans": "桅杆顶上",
+    "zh-Hant": "桅杆頂上",
+    "ru": "на верху мачты"
+   },
+   {
+    "en": "the shore",
+    "zh-Hans": "岸上",
+    "zh-Hant": "岸上",
+    "ru": "на берегу"
+   }
+  ]
+ },
+ {
+  "id": "jonah.o2",
+  "game": "jonah",
+  "stage": "o2",
+  "ref": {
+   "en": "Jonah 1:9",
+   "zh-Hans": "约拿书 1:9",
+   "zh-Hant": "約拿書 1:9",
+   "ru": "Иона 1:9"
+  },
+  "verse": {
+   "en": "“I am a Hebrew,” replied Jonah. “I worship Yahweh, the God of the heavens, who made the sea and the dry land.”",
+   "zh-Hans": "他说：“我是希伯来人。我敬畏雅伟，那创造沧海旱地之天上的神。”",
+   "zh-Hant": "他説：「我是希伯來人。我敬畏雅偉，那創造滄海旱地之天上的神。」",
+   "ru": "И он сказал им: я Еврей, чту Яхве Бога небес, сотворившего море и сушу."
+  },
+  "ask": {
+   "en": "What does Jonah say that Yahweh made?",
+   "zh-Hans": "约拿说雅伟创造了什么？",
+   "zh-Hant": "約拿說雅偉創造了什麼？",
+   "ru": "Что, по словам Ионы, сотворил Яхве?"
+  },
+  "mark": {
+   "en": [
+    "the sea and the dry land"
+   ],
+   "zh-Hans": [
+    "沧海旱地"
+   ],
+   "zh-Hant": [
+    "滄海旱地"
+   ],
+   "ru": [
+    "море и сушу"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the sea and the dry land",
+    "zh-Hans": "沧海旱地",
+    "zh-Hant": "滄海旱地",
+    "ru": "море и сушу"
+   },
+   {
+    "en": "only the sea",
+    "zh-Hans": "只有大海",
+    "zh-Hant": "只有大海",
+    "ru": "только море"
+   },
+   {
+    "en": "only the mountains",
+    "zh-Hans": "只有众山",
+    "zh-Hant": "只有眾山",
+    "ru": "только горы"
+   }
+  ]
+ },
+ {
+  "id": "jonah.o3",
+  "game": "jonah",
+  "stage": "o3",
+  "ref": {
+   "en": "Jonah 1:17",
+   "zh-Hans": "约拿书 1:17",
+   "zh-Hant": "約拿書 1:17",
+   "ru": "Иона 1:17"
+  },
+  "verse": {
+   "en": "Now Yahweh had appointed a great fish to swallow Jonah, and Jonah spent three days and three nights in the belly of the fish.",
+   "zh-Hans": "雅伟安排一条大鱼吞了约拿，他在鱼腹中三日三夜。",
+   "zh-Hant": "雅偉安排一條大魚吞了約拿，他在魚腹中三日三夜。",
+   "ru": "И повелел Яхве большому киту поглотить Иону; и был Иона во чреве этого кита три дня и три ночи."
+  },
+  "ask": {
+   "en": "How long was Jonah in the belly of the fish?",
+   "zh-Hans": "约拿在鱼腹中多久？",
+   "zh-Hant": "約拿在魚腹中多久？",
+   "ru": "Сколько времени Иона пробыл во чреве?"
+  },
+  "mark": {
+   "en": [
+    "three days and three nights"
+   ],
+   "zh-Hans": [
+    "三日三夜"
+   ],
+   "zh-Hant": [
+    "三日三夜"
+   ],
+   "ru": [
+    "три дня и три ночи"
+   ]
+  },
+  "choices": [
+   {
+    "en": "three days and three nights",
+    "zh-Hans": "三日三夜",
+    "zh-Hant": "三日三夜",
+    "ru": "три дня и три ночи"
+   },
+   {
+    "en": "one night",
+    "zh-Hans": "一夜",
+    "zh-Hant": "一夜",
+    "ru": "одну ночь"
+   },
+   {
+    "en": "forty days",
+    "zh-Hans": "四十日",
+    "zh-Hant": "四十日",
+    "ru": "сорок дней"
+   }
+  ]
+ },
+ {
+  "id": "jonah.o4",
+  "game": "jonah",
+  "stage": "o4",
+  "ref": {
+   "en": "Jonah 3:4",
+   "zh-Hans": "约拿书 3:4",
+   "zh-Hant": "約拿書 3:4",
+   "ru": "Иона 3:4"
+  },
+  "verse": {
+   "en": "On the first day of his journey, Jonah set out into the city and proclaimed, “Forty more days and Nineveh will be overturned!”",
+   "zh-Hans": "约拿进城走了一日，宣告说：“再等四十日，尼尼微必倾覆了！”",
+   "zh-Hant": "約拿進城走了一日，宣告説：「再等四十日，尼尼微必傾覆了！」",
+   "ru": "И начал Иона ходить по городу, сколько можно пройти в один день, и проповедывал, говоря: еще сорок дней, и Ниневия будет разрушена!"
+  },
+  "ask": {
+   "en": "How much time was there, in what Jonah proclaimed?",
+   "zh-Hans": "约拿宣告说，还有多少日子？",
+   "zh-Hant": "約拿宣告說，還有多少日子？",
+   "ru": "Какой срок назвал Иона, проповедуя?"
+  },
+  "mark": {
+   "en": [
+    "Forty more days"
+   ],
+   "zh-Hans": [
+    "再等四十日"
+   ],
+   "zh-Hant": [
+    "再等四十日"
+   ],
+   "ru": [
+    "еще сорок дней"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Forty more days",
+    "zh-Hans": "再等四十日",
+    "zh-Hant": "再等四十日",
+    "ru": "еще сорок дней"
+   },
+   {
+    "en": "Seven more days",
+    "zh-Hans": "再等七日",
+    "zh-Hant": "再等七日",
+    "ru": "еще семь дней"
+   },
+   {
+    "en": "One more year",
+    "zh-Hans": "再等一年",
+    "zh-Hant": "再等一年",
+    "ru": "еще один год"
+   }
+  ]
+ },
+ {
+  "id": "jonah.o5",
+  "game": "jonah",
+  "stage": "o5",
+  "ref": {
+   "en": "Jonah 4:11",
+   "zh-Hans": "约拿书 4:11",
+   "zh-Hant": "約拿書 4:11",
+   "ru": "Иона 4:11"
+  },
+  "verse": {
+   "en": "So should I not care about the great city of Nineveh, which has more than 120,000 people who cannot tell their right hand from their left, and many cattle as well?”",
+   "zh-Hans": "何况这尼尼微大城，其中不能分辨左手右手的有十二万多人，并有许多牲畜，我岂能不爱惜呢？”",
+   "zh-Hant": "何況這尼尼微大城，其中不能分辨左手右手的有十二萬多人，並有許多牲畜，我豈能不愛惜呢？」",
+   "ru": "Мне ли не пожалеть Ниневии, города великого, в котором более ста двадцати тысяч человек, не умеющих отличить правой руки от левой, и множество скота?”"
+  },
+  "ask": {
+   "en": "Besides the people, what else in Nineveh does Yahweh speak of?",
+   "zh-Hans": "除了人以外，雅伟还说到尼尼微城里有什么？",
+   "zh-Hant": "除了人以外，雅偉還說到尼尼微城裏有什麼？",
+   "ru": "О ком ещё в Ниневии, кроме людей, говорит Яхве?"
+  },
+  "mark": {
+   "en": [
+    "many cattle"
+   ],
+   "zh-Hans": [
+    "许多牲畜"
+   ],
+   "zh-Hant": [
+    "許多牲畜"
+   ],
+   "ru": [
+    "множество скота"
+   ]
+  },
+  "choices": [
+   {
+    "en": "many cattle",
+    "zh-Hans": "许多牲畜",
+    "zh-Hant": "許多牲畜",
+    "ru": "множество скота"
+   },
+   {
+    "en": "many ships",
+    "zh-Hans": "许多船只",
+    "zh-Hant": "許多船隻",
+    "ru": "множество кораблей"
+   },
+   {
+    "en": "much gold",
+    "zh-Hans": "许多金子",
+    "zh-Hant": "許多金子",
+    "ru": "много золота"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

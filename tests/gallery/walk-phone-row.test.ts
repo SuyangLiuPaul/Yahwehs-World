@@ -1,6 +1,6 @@
 // On a phone the walk's panel is the caption and one row of buttons; the plan, the stop list and the tools wait behind
 // "More" (W9). It used to be four rows, 36 % of the screen, where the thumbs go. The real tour-ui runs on a stand-in page;
-// what the row keeps and what it hides is read from the real CSS against the real buttons of the five pages.
+// what the row keeps and what it hides is read from the real CSS against the real buttons of the walks' pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,12 +48,13 @@ test('closed, a phone shows only the caption, the tour\'s buttons, Run and Jump,
   assert.match(phone, /#hud:not\(\.more\) :is\(#plan, #tour-stop, label\)/);
   assert.match(css, /\.hud-side \{[^}]*flex-wrap: wrap/); assert.doesNotMatch(phone, /nowrap/); // long words on a narrow phone wrap: Exit is never pushed off the screen
   assert.match(phone, /#walk-more \{[^}]*min-width: 44px/); // .hud-side button gives every button its 44 px of height
-  for (const file of ['ark', 'tabernacle', 'temple', 'palace', 'nehemiah']) {
+  for (const file of ['ark', 'tabernacle', 'temple', 'palace', 'nehemiah', 'herod', 'jericho']) {
     const html = readFileSync(new URL(`../../${file}.html`, import.meta.url), 'utf8');
     const side = html.slice(html.indexOf('class="hud-side"'), html.indexOf('</div>', html.indexOf('class="hud-side"')));
     const ids = [...side.matchAll(/<button id="([\w-]+)"/g)].map((m) => m[1]!);
     assert.deepEqual(kept.filter((id) => id !== 'walk-more' && !ids.includes(id)), [], `${file}: a button the row counts on is missing`);
-    assert.ok(ids.includes('measures') && !kept.includes('measures'));
+    // Joshua gives no measure of Jericho, so that walk has no such button; its tool behind "More" is the city before and after
+    assert.ok(ids.includes(file === 'jericho' ? 'state-toggle' : 'measures') && !kept.includes('measures') && !kept.includes('state-toggle'), file);
     assert.ok(ids.indexOf('tour-toggle') < ids.indexOf('walk-run'), `${file}: Run follows the pause button that hides it`);
   }
 });

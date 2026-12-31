@@ -3,7 +3,7 @@
 export interface FieldSave { v: 1; at: number; run?: unknown; finished: boolean; settings: { sound: boolean; motion: 'auto' | 'reduced' | 'full' } }
 export const FIELD_SAVE_MAX = 8 * 1024;
 /** How many stages each has: Home reads the saves without loading the games (tests/games/field.test.ts compares them with the games). */
-export const FIELD_STAGES: Readonly<Record<string, number>> = { joseph: 5, ruth: 5 };
+export const FIELD_STAGES: Readonly<Record<string, number>> = { joseph: 5, ruth: 5, david: 5, jonah: 5 };
 /** Where a visitor stands in one of these games: nothing to say, in the middle (counted from 1), or done. */
 export function standing(raw: string | null, id: string): { state: 'new' | 'done' } | { state: 'on'; stage: number; of: number } {
     const of = FIELD_STAGES[id], s = raw === null || !of ? undefined : decode(raw, of);

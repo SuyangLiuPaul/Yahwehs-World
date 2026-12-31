@@ -18,7 +18,7 @@ import { addSmoke } from './render/atmosphere.ts';
 
 /** One goats'-hair tent, 1 × 1 × 1 at the origin (scaled per instance): a sagging roof on three ridge poles, sloping to
  *  low side walls, the front open. +x is the tent's length, the open front faces +z. */
-function tentGeometry(detail: number): THREE.BufferGeometry {
+export function tentGeometry(detail: number): THREE.BufferGeometry {
   const L = detail, W = Math.max(2, Math.round(detail * 0.6));
   const pos: number[] = [], idx: number[] = [];
   const v = (x: number, y: number, z: number) => { pos.push(x, y, z); return pos.length / 3 - 1; };

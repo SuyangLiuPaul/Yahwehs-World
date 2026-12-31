@@ -42,7 +42,13 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // before and after were compared at every stop on phone, tablet and desktop: the same.
 // Moved the same day to 16e9d2ee: only the tour's paused state (tour-player.ts, ui/ask.ts, ui/tour-ui.ts), no geometry.
 // Moved the same day to 0ad94d51, the merge of world/release-1231 (the look round above, live since 31 Dec) with those two.
-const PIN = '0ad94d51';
+// Moved the same day to c6f93e73, the last commit of world/jan1-walks: Herod's temple rebuilt and Jericho added, both open, on the split code. Read
+// before moving it, 0ad94d51 to c6f93e73 over the four paths: the files of those two walks, Herod's rows in src/structures, their looks and tour
+// views, three small shared lines for them (phone-lod.ts, illumination.ts, tabernacle-camp.ts), their far strips and stills.
+// scripts/bake-walk.mjs and public/walks/bake are unchanged. Two stops of each of the other five were compared with the live site: the same.
+// Moved the same day to 7a99e081: a pause in the dark of a cut (tour-player.ts and the pages' frame loops) and the list of baked walks, no geometry.
+// Moved the same day to c0f909d4: that list turned round (lightmap.ts).
+const PIN = 'c0f909d4';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });

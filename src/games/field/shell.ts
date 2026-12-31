@@ -14,9 +14,9 @@ import { verse } from '../ui/card.ts';
 import { Coach } from '../ui/coach.ts';
 import { Sheet } from '../ui/sheet.ts';
 import { label } from '../ui/strings.ts';
-import type { GameSpec, Kit, Piece, Ref, Run, Target } from './kit.ts';
+import type { GameSpec, Kit, Own, Piece, Ref, Run, Stroke, Target } from './kit.ts';
 import { FieldScene, type P3 } from './scene.ts';
-import { bindTouch } from './touch.ts';
+import { bindTouch, SLOP } from './touch.ts';
 import { decode, encode, fieldKey, fresh, type FieldSave } from './save.ts';
 import { F } from './strings.ts';
 
@@ -57,6 +57,8 @@ export function play(spec: GameSpec) {
         const inHand = held?.id ?? chosen;
         if (inHand) for (const g of run.targets(inHand)) put(`ring-${g.id}`, `f-ring${held?.to === g.id ? ' on' : ''}`, g.at, () => {}, reach(g));
         const goal = !inHand && marked(); if (goal) put('mark', 'f-ring', goal.g.at, () => {}, reach(goal.g));
+        const o = inHand ? undefined : run.own?.();
+        if (o) { const r = reach(o); if (o.goal) put('mark', 'f-ring', o.goal, () => {}, Math.max(24, 1.9 * scene.perCubit())); else put('own', `f-dial f-dial--${o.kind}${o.ready ? ' on' : ''}`, o.at, n => { n.style.setProperty('--p', String(Math.min(1, o.full ?? 0))); if (o.letGo !== undefined) { n.style.setProperty('--from', `${(o.letGo - o.wide!) * 180 / Math.PI + 90}deg`); n.style.setProperty('--wide', `${o.wide! * 360 / Math.PI}deg`); } }, r * 1.12); }
         if (chosen) { const p = run.pieces().find(x => x.id === chosen); if (p) put('chosen', 'f-ring f-ring--piece', p.at, () => {}, 26); }
         for (const [id, n] of pinned) if (!want.has(id)) { n.remove(); pinned.delete(id); }
         placeKeys();
@@ -64,7 +66,7 @@ export function play(spec: GameSpec) {
     /** Every thing in the picture has a button of its own for the keyboard and for a screen reader; a finger goes through it to the picture. */
     function placeKeys() {
         if (!run) return;
-        const inHand = chosen, list = inHand ? run.targets(inHand).map(g => ({ g, act: () => put(inHand, g.id) })) : run.pieces().map(g => ({ g, act: () => press(g as Piece) }));
+        const inHand = chosen, own = inHand ? undefined : run.own?.(), list: { g: { id: string; at: P3; name: Words }; act: () => void }[] = inHand ? run.targets(inHand).map(g => ({ g, act: () => put(inHand, g.id) })) : [...(own ? [{ g: own, act: () => once(own) }] : []), ...run.pieces().map(g => ({ g, act: () => press(g as Piece) }))];
         const sig = list.map(x => x.g.id).join();
         if (keys.dataset.sig !== sig) { const had = keys.contains(document.activeElement); keys.dataset.sig = sig; keys.replaceChildren(...list.map(({ g }) => { const b = el('button', 'f-key'); b.type = 'button'; b.dataset.id = g.id; return b; })); if (had) (keys.firstElementChild as HTMLElement | null)?.focus(); }
         list.forEach(({ g, act }, i) => { const b = keys.children[i] as HTMLButtonElement, p = scene.project(g.at); b.setAttribute('aria-label', words(g.name)); b.onclick = act; b.style.left = `${p.x}px`; b.style.top = `${p.y}px`; });
@@ -86,6 +88,22 @@ export function play(spec: GameSpec) {
         for (const g of run?.targets(id) ?? []) { const c = scene.project(g.at), d = Math.min(dist(c, x, y), dist(c, x, y2)) / reach(g); if (d < 1.1 && d < d0) { best = g; d0 = d; } }
         return best;
     }
+    // a doing of the stage's own: the finger is told of from the first touch to the last
+    const STILL = { move: () => false, drop() { /* the story is moving: the picture stays where it is */ }, cancel() { /* as above */ } };
+    const once = (o: Own) => { coach.hide(); coaching = false; o.once(); drawPins(); idle(); };
+    /** A finger is put on the line of the ring as often as inside it, and round a sling it is put well outside: neither may push the picture about instead. */
+    const catches = (o: Own) => reach(o) * (o.kind === 'swing' ? 2.4 : 1.4);
+    function ownAt(x: number, y: number) { const o = mode === 'play' ? run?.own?.() : undefined; return o && dist(scene.project(o.at), x, y) <= catches(o) ? o : undefined; }
+    function hold(o: Own, x: number, y: number) {
+        const t0 = performance.now(), size = reach(o), mine = serial, about = (px: number, py: number) => { const c = scene.project(o.at); return Math.atan2(py - c.y, px - c.x); };
+        let lx = x, ly = y, far = 0, turn = about(x, y), last = t0, over = false;
+        const now = () => { const n = mine === serial ? run?.own?.() : undefined; return n?.id === o.id ? n : undefined; };
+        const stroke = (px: number, py: number): Stroke => { const a = about(px, py), d = Math.atan2(Math.sin(a - turn), Math.cos(a - turn)), step = Math.hypot(px - lx, py - ly), at = performance.now(), ms = at - last; far += step; turn = a; lx = px; ly = py; last = at; return { ground: scene.ground2(px, py), angle: a, turned: d, path: step / size, ms }; };
+        coach.hide(); coaching = false; clearTimeout(idleTimer); o.begin?.();
+        const beat = o.kind === 'hold' ? setInterval(() => { const n = now(); if (!n) { clearInterval(beat); return; } n.move?.(stroke(lx, ly)); drawPins(); }, 90) : undefined;
+        const end = (px: number, py: number, touch: boolean) => { if (over) return; over = true; clearInterval(beat); const n = now(); if (!n) { idle(); return; } const s = stroke(px, py); if (touch && far < SLOP && performance.now() - t0 < 400) n.once(); else n.end?.(s); drawPins(); idle(); };
+        return { now: true, move(px: number, py: number) { const n = now(); if (!n) { clearInterval(beat); return o.kind === 'lead' && mine === serial && !run?.pieces().length && !run?.own?.(); } n.move?.(stroke(px, py)); drawPins(); return true; }, drop(px: number, py: number) { end(px, py, true); }, cancel() { end(lx, ly, false); } };
+    }
     function put(id: string, target: string) { chosen = ''; held = undefined; run?.drop(id, target); drawPins(); idle(); }
     function press(p: Piece) {
         coach.hide(); coaching = false;
@@ -99,10 +117,11 @@ export function play(spec: GameSpec) {
         if (mode !== 'play' || !run) return;
         if (chosen) { const g = targetAt(chosen, x, y); if (g) { put(chosen, g.id); return; } }
         const p = pieceAt(x, y); if (p) { press(p); return; } if (chosen) { chosen = ''; drawPins(); return; }
+        const o = run.own?.(); if (o?.goal && dist(scene.project(o.goal), x, y) <= Math.max(30, 2.4 * scene.perCubit())) { once(o); return; }
         const goal = marked(); if (goal && dist(scene.project(goal.g.at), x, y) <= reach(goal.g)) { coach.hide(); coaching = false; put(goal.piece, goal.g.id); }
     }
     function grab(x: number, y: number, touch: boolean) {
-        const p = pieceAt(x, y); if (!p || p.tap) return undefined;
+        const p = pieceAt(x, y), o = p ? undefined : ownAt(x, y); if (o) return hold(o, x, y); if (mode === 'play' && run && !run.pieces().length && !run.own?.()) return STILL; if (!p || p.tap) return undefined;
         const raise = touch ? 34 : 0, from = scene.at(p.id);
         return {
             move(px: number, py: number) {
@@ -128,12 +147,20 @@ export function play(spec: GameSpec) {
         const bar = ui.querySelector<HTMLElement>('.f-bar i'); if (bar) bar.style.width = `${c.of ? c.n / c.of * 100 : 0}%`;
     }
     const middle = (p: P3) => scene.project(p);
+    /** What the finger does in a doing of the stage's own, on the glass. */
+    function way(o: Own): { x: number; y: number }[] {
+        const c = middle(o.at), r = reach(o);
+        if (o.kind === 'swing') { const n = 30, end = o.letGo ?? 0; return Array.from({ length: n + 1 }, (_, i) => { const a = end - (1 - i / n) * Math.PI * 5; return { x: c.x + Math.cos(a) * r * .8, y: c.y + Math.sin(a) * r * .8 }; }); }
+        if (o.kind === 'rub') return Array.from({ length: 9 }, (_, i) => ({ x: c.x + (i % 2 ? .6 : -.6) * r, y: c.y + (i / 8 - .5) * r * .7 }));
+        return o.trace ? o.trace().map(middle) : [c];
+    }
     /** The hand shows the next thing to do, on the very things in the picture. */
     function show() {
         if (!run || mode !== 'play' || sheet.isOpen || document.querySelector('dialog[open]')) return;
         const h = run.hint(); if (!h) { coach.hide(); return; }
         coaching = true;
         if (h.press) { coach.press(middle(h.press), reduced()); return; }
+        const o = h.own && run.own?.(); if (o) { if (o.kind === 'hold') coach.press(middle(o.at), reduced()); else coach.follow(way(o), reduced(), o.kind === 'swing' ? 3600 : 2600); return; }
         const p = run.pieces().find(x => x.id === h.piece), g = p && run.targets(p.id).find(x => x.id === h.target); if (!p) return;
         if (p.tap || !g) coach.press(middle(p.at), reduced()); else coach.pull(words(p.name), middle(p.at), middle(g.at), reduced());
     }
@@ -156,6 +183,13 @@ export function play(spec: GameSpec) {
     };
     const verseOf = (r: Ref) => verse(cardOf(r), edition(), 0, new Set(), () => {}, false, true, true);
     const stageName = (i: number) => t(`Stage ${i + 1}`, `第 ${i + 1} 关`, `Этап ${i + 1}`);
+    let cardAt = ''; const refNow = () => run?.ref?.() ?? stage()!.ref, refKey = (r: Ref) => `${r.c}:${r.v}`;
+    function playCard() {
+        const s = stage()!, r = refNow(), card = el('section', 'f-card'), h = el('h2'); card.setAttribute('aria-label', words(s.title)); cardAt = refKey(r);
+        h.append(el('span', 'f-no', String(save.at + 1)), words(s.title)); card.append(h, verseOf(r), refRow(r, true)); return card;
+    }
+    /** The verse goes on with the story, where a stage has more than one. */
+    function turnCard() { const old = ui.querySelector('.f-card'); if (mode !== 'play' || !old || !run || cardAt === refKey(refNow())) return; const card = playCard(); card.classList.add('turned'); old.replaceWith(card); applyStatic(); safe(); }
     function paint() {
         const parts: HTMLElement[] = [header()];
         ui.dataset.mode = mode;
@@ -168,9 +202,7 @@ export function play(spec: GameSpec) {
             c.append(row); parts.push(c);
         }
         if (mode === 'play') {
-            const s = stage()!, card = el('section', 'f-card'); card.setAttribute('aria-label', words(s.title));
-            const h = el('h2'); h.append(el('span', 'f-no', String(save.at + 1)), words(s.title));
-            card.append(h, verseOf(s.ref), refRow(s.ref, true)); parts.push(card);
+            parts.push(playCard());
             const task = el('div', 'f-task'); task.setAttribute('role', 'status'); task.append(el('span', 'f-line'), el('span', 'f-count')); const bar = el('span', 'f-bar'); bar.append(el('i')); task.append(bar);
             const hint = gbtn('gold', 'show', words(F.hint), () => { coach.hide(); show(); audio.play('page'); }, 'f-hint'); hint.dataset.k = 'hint';
             const mid = ibtn('frame', words(F.recentre), () => scene.center(), 'g-plate f-mid'); mid.hidden = !scene?.moved;
@@ -209,7 +241,7 @@ export function play(spec: GameSpec) {
     // ── going from stage to stage ────────────────────────────────────────
     const kit = (): Kit => { const mine = serial; return {
         scene, say: (w, k) => { if (mine === serial) say(w, k); }, sound: (id, rate) => audio.play(id, rate), alive: () => mine === serial,
-        changed() { if (mine !== serial || !run) return; save.run = run.state(); store(); line(); drawPins(); if (coaching) { coach.hide(); coaching = false; } idle(); },
+        changed() { if (mine !== serial || !run) return; save.run = run.state(); store(); turnCard(); line(); drawPins(); if (coaching) { coach.hide(); coaching = false; } idle(); },
         done() { if (mine === serial) finishStage(); }, wait: ms => new Promise(r => setTimeout(r, reduced() || capture ? 0 : ms)),
     }; };
     function leave() { serial++; run?.dispose?.(); run = undefined; chosen = ''; held = undefined; said = undefined; coach.hide(); clearTimeout(idleTimer); clearTimeout(sayTimer); scene.clear(); }
@@ -295,7 +327,7 @@ export function play(spec: GameSpec) {
         Object.defineProperty(window, '__gameMetrics', { configurable: true, get: () => ({ ...scene.metrics }) });
         Object.assign(window, { __field: { scene, get run() { return run; }, get mode() { return mode; }, get save() { return save; }, press: (id: string) => { const p = run?.pieces().find(x => x.id === id); return p && middle(p.at); },
             /** The hint, as points on the glass: a check plays the game with a finger by doing what the hand shows. */
-            next() { const h = run?.hint(); if (!h) return null; if (h.press) return { tap: middle(h.press) }; const p = run!.pieces().find(x => x.id === h.piece); if (!p) return null; const g = run!.targets(p.id).find(x => x.id === h.target); return p.tap || !g ? { id: p.id, tap: middle(p.at) } : { id: p.id, from: middle(p.at), to: middle(g.at) }; } } });
+            next() { const h = run?.hint(); if (!h) return null; if (h.press) return { tap: middle(h.press) }; const o = h.own && run!.own?.(); if (o) return { own: o.kind, id: o.id, way: way(o), tap: middle(o.at) }; const p = run!.pieces().find(x => x.id === h.piece); if (!p) return null; const g = run!.targets(p.id).find(x => x.id === h.target); return p.tap || !g ? { id: p.id, tap: middle(p.at) } : { id: p.id, from: middle(p.at), to: middle(g.at) }; } } });
     }
     void boot().catch(error => { console.error('Game boot failed', error); document.getElementById('loading')?.classList.add('failed'); document.getElementById('loading-retry')?.addEventListener('click', () => location.reload(), { once: true }); });
 }

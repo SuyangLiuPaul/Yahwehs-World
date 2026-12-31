@@ -8,7 +8,19 @@ export interface Piece { id: string; at: P3; r: number; name: Words; tap?: boole
 export interface Target { id: string; at: P3; r: number; name: Words }
 /** A plaque standing in the picture: a name, a number. It is never a button. */
 export interface Tag { id: string; at: P3; text: string; colour?: string; strong?: boolean }
-export interface Hint { piece?: string; target?: string; press?: P3 }
+export interface Hint { piece?: string; target?: string; press?: P3; /** the hand shows the stage's own doing */ own?: boolean }
+/** How the finger moved since the last word of it. `angle` is where it stands about the middle of the thing (0 right, a quarter turn = down), `turned`
+ *  how far it went round since, `path` how far it went (1 = the thing's own radius), `ms` how long it has been held. */
+export interface Stroke { ground: [number, number]; angle: number; turned: number; path: number; ms: number }
+/** A doing that is not carrying: to lead a person along a road, to rub, to hold on, to swing round and let go. A touch or a key does a part of it too (`once`). */
+export interface Own {
+    id: string; kind: 'lead' | 'rub' | 'hold' | 'swing'; name: Words; at: P3; r: number;
+    /** lead: the ringed place ahead */ goal?: P3;
+    /** the ring fills from 0 to 1 */ full?: number;
+    /** swing: the middle of the arc in which to let go, half its width, and whether the stone is in it now */ letGo?: number; wide?: number; ready?: boolean;
+    begin?(): void; move?(s: Stroke): void; end?(s: Stroke): void; once(): void;
+    /** the way the hand shows it, in the picture */ trace?(): P3[];
+}
 /** One stage while it is being played. All of its state is in `state()`; the picture is drawn from it. */
 export interface Run {
     begin(): void;
@@ -23,6 +35,8 @@ export interface Run {
     tap?(piece: string): void;
     task(): Words; count(): { n: number; of: number };
     hint(): Hint | undefined;
+    /** The verse of the part now being played, where a stage has more than one. */ ref?(): Ref;
+    own?(): Own | undefined;
     state(): unknown;
     dispose?(): void;
 }
@@ -44,7 +58,7 @@ export interface StageDef {
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

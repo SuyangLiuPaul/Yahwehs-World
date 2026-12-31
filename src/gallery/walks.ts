@@ -1,11 +1,11 @@
-// The five 3D walks the gallery ships (owner, 2026-11-22): what the home page's "Walk inside" shelf lists and which
+// The 3D walks of the gallery (owner, 2026-11-22; Herod's temple and Jericho joined them on 2027-01-01): what the home page's "Walk inside" shelf lists and which
 // picture pages point into a walk. One table, so a tile, a link and the build's page list cannot name different walks.
-// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html and nehemiah.html; the build side of the
+// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html, nehemiah.html, herod.html and jericho.html; the build side of the
 // list is WALK_PAGES in scripts/lib/vite-gallery-surface.mjs (a test checks that the two agree).
-// Ezekiel's temple, Herod's temple and the New Jerusalem are NOT in this release and must not be added here.
+// Ezekiel's temple and the New Jerusalem are NOT in this release and must not be added here.
 
 export interface Walk {
-  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah';
+  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
   href: string;
   /** the still on the tile: a frame rendered from the walk itself (public/walks/<id>.webp, 16:9) */
   still: string;
@@ -54,14 +54,28 @@ export const WALKS: readonly Walk[] = [
     read: '/bible.html#ref=Nehemiah%203:1',
     scenes: ['nehemiah-2-11', 'nehemiah-3-1', 'nehemiah-6-1', 'nehemiah-8-1', 'nehemiah-12-27'],
   },
+  {
+    id: 'herod', href: '/herod.html', still: '/walks/herod.webp',
+    title: { en: "Herod's temple", zh: '希律的圣殿', ru: 'Храм Ирода' },
+    ref: { en: 'Mark 13; Acts 3; 21', zh: '马可福音 13；使徒行传 3；21', ru: 'Марк 13; Деяния 3; 21' },
+    read: '/bible.html#ref=Mark%2013:1',
+    scenes: ['john-2-13', 'mark-12-41', 'mark-13-1', 'john-10-22', 'acts-3-1', 'acts-21-27'],
+  },
+  {
+    id: 'jericho', href: '/jericho.html', still: '/walks/jericho.webp',
+    title: { en: 'Jericho', zh: '耶利哥', ru: 'Иерихон' },
+    ref: { en: 'Joshua 2–6', zh: '约书亚记 2–6', ru: 'Иисус Навин 2–6' },
+    read: '/bible.html#ref=Joshua%206:1',
+    scenes: ['joshua-2-1', 'joshua-4-1', 'joshua-6-1'],
+  },
 ];
 
 /** THE ONE LIST of walks a visitor can open (Paul, 2026-12-26: everything that works, breaks no church rule and says nothing false).
  *  A walk left out: its page answers with a redirect to Home, it is not in the sitemap, no picture page points into it, and Home shows
  *  its tile as "In the making", without a link. To open one, add its id here and build; nothing else changes. */
-export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'];
 /** Open, but not yet as good as it should be: Home's tile and the page's first screen say so. Take an id out when its look is finished. */
-export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'];
 export const IMPROVING = { en: 'Still being improved', zh: '仍在完善', ru: 'Дорабатывается' } as const;
 export const isOpenWalk = (id: string): boolean => (OPEN_WALKS as readonly string[]).includes(id);
 

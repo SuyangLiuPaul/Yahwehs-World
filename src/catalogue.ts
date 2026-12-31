@@ -155,6 +155,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'Nehemiah 3; 8; 12; Ezra 6 — 10 gates, 4 towers, the Broad Wall & 60 × 60 cubit Second Temple', refZh: '尼希米记 3；8；12；以斯拉记 6 —— 十座城门、四座城楼、宽墙与六十肘重建圣殿' },
   { href: '/herod.html', en: "Herod's temple", zh: '希律的圣殿',
     refEn: 'John 2:20; Mishnah Middot & Josephus — 100 × 100 × 100 cubit sanctuary & courts', refZh: '约翰福音 2:20；尺寸篇与约瑟夫 —— 百肘主殿、外邦人院、妇人院与祭司院' },
+  { href: '/jericho.html', en: 'Jericho', zh: '耶利哥',
+    refEn: 'Joshua 2–6 — the twelve stones, the shut gate, Rahab’s house & the march', refZh: '约书亚记 2–6 —— 十二块石头、关严的城门、喇合的房子与绕城' },
   { href: '/new-jerusalem.html', en: 'The New Jerusalem', zh: '新耶路撒冷',
     refEn: 'Revelation 21–22 — 144-cubit jasper wall, 12 pearl gates & River of Life', refZh: '启示录 21–22 —— 一百四十四肘碧玉墙、十二珍珠门与生命水河' },
 ];

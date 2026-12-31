@@ -46,7 +46,7 @@ export class FieldScene {
         this.scene.add(ground, this.far, this.statics);
         const u = this.pipeline.shader.uniforms; u.coast!.value.set(...coast); u.site!.value.set(0, 0, -40, -40); u.streamOn!.value = 0; u.pathN!.value = 0; u.noPool!.value.set(0, 0, 0, 0);
         this.fx = new Fx(this.pipeline.overlayCanvas);
-        this.clock = ambient(tick => { this.tick = tick; this.fx.tick(); if (tick % 4 === 0) this.idle(); u.time!.value = tick / 8; if (tick % 4 === 0 || this.flames.length) this.requestRender(); }, () => hooks.reduced() || this.still);
+        this.clock = ambient(tick => { this.tick = tick; this.fx.tick(); this.ride(); if (tick % 4 === 0) this.idle(); u.time!.value = tick / 8; if (tick % 4 === 0 || this.flames.length) this.requestRender(); }, () => hooks.reduced() || this.still);
         this.relook();
     }
     // ── the land ─────────────────────────────────────────────────────────
@@ -96,7 +96,15 @@ export class FieldScene {
     has(id: string) { return this.things.has(id) || this.actors.has(id); }
     move(id: string, at: P3, lift?: number) { const t = this.things.get(id) ?? this.actors.get(id); if (!t) return; t.at = at; if (lift !== undefined) t.lift = lift; this.settle(t); this.requestRender(); }
     drop(id: string) { for (const map of [this.things, this.actors] as Map<string, Thing>[]) { const t = map.get(id); if (t) { this.scene.remove(t.mesh); map.delete(id); } } const a = id; void a; this.requestRender(); }
-    clear() { for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
+    /** Open water to the horizon in place of the land (`rain` with it), or none. It lasts until the stage is left. */
+    setSea(sea?: { tones: string[]; rain?: boolean; dull?: boolean }) {
+        const u = this.pipeline.shader.uniforms; u.floodOn!.value = sea ? sea.dull ? 1 : .18 : 0; u.rain!.value = sea?.rain ? 1 : 0;
+        u.waterTones!.value = (sea?.tones ?? ['#3a86ad', '#56a3c4', '#84c4d9']).map(h => new T.Vector3(...hexRGB(h))); this.requestRender();
+    }
+    /** How far the whole picture rides up and down on the swell, in cubits: the water stays where it is. */
+    sway = 0;
+    private ride() { if (!this.sway || this.moved || this.tweens.length || !this.subject) return; const o = Math.sin(this.tick / 8 * 1.7) * this.sway + Math.sin(this.tick / 8 * .9 + 1) * this.sway * .5; this.rig.frame([this.home.x + o, this.home.z + o], this.home.zoom, Math.PI / 4); }
+    clear() { this.setSea(); this.sway = 0; for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
     person(id: string, who: Folk, at: [number, number], q = 0, y = 0) { this.actor(id, who, at, q, y); }
     beast(id: string, who: Beast, at: [number, number], q = 0) { this.actor(id, who, at, q, 0); }
     private actor(id: string, who: Folk | Beast, at: [number, number], q: number, y: number) {
@@ -127,7 +135,7 @@ export class FieldScene {
             let left = w.speed * dt;
             while (left > 0 && w.i < w.path.length) {
                 const [tx, tz] = w.path[w.i]!, dx = tx - a.at[0], dz = tz - a.at[2], d = Math.hypot(dx, dz);
-                if (d <= left) { a.at = [tx, a.at[1], tz]; left -= d; w.i++; } else { a.at = [a.at[0] + dx / d * left, a.at[1], a.at[2] + dz / d * left]; a.q = this.facing(dx, dz); left = 0; }
+                if (d <= left) { a.at = [tx, a.at[1], tz]; left -= d; w.i++; } else { a.at = [a.at[0] + dx / d * left, a.at[1], a.at[2] + dz / d * left]; const f = this.facing(dx, dz); a.q = 'kind' in a.who ? [3, 0, 1, 2][f]! : f; left = 0; }
             }
             a.step = Math.floor(performance.now() / 170) % 2 ? 1 : 2;
             if (w.i >= w.path.length) { a.walk = undefined; a.step = 0; this.dress(a); this.settle(a); w.done(); } else { this.dress(a); this.settle(a); }

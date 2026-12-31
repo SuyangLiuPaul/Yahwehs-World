@@ -213,27 +213,27 @@ const palace = await report('/palace.html', '__palace', [
 ]);
 SHOW(palace, '/palace.html — House of the Forest, Porch of Pillars & Ivory Throne');
 
-const herod = await report('/herod.html', '__herod', [
-  { name: 'crossing the gentiles court, walking', from: [220, -140], face: Math.PI, keys: ['KeyW'],
+const herod = await report('/herod.html', '__herod', [   // +z is south in this walk (src/walk/herod-compass.ts)
+  { name: 'crossing the gentiles court, walking', from: [150, 215], face: Math.PI / 2, keys: ['KeyW'],
     seconds: 3, ceiling: 0.5, want: (r) => r.speed > 4.2 && r.speed < 5.2 },
-  { name: 'crossing the gentiles court, running', from: [220, -140], face: Math.PI, keys: ['KeyW', 'ShiftLeft'],
+  { name: 'crossing the gentiles court, running', from: [150, 215], face: Math.PI / 2, keys: ['KeyW', 'ShiftLeft'],
     seconds: 3, ceiling: 0.5, want: (r) => r.speed > 8.4 },
-  { name: 'southern hulda 20 steps into double gate', from: [-54, -378], face: Math.PI, keys: ['KeyW'],
-    seconds: 6, ceiling: 0, climb: true, target: 4.4, want: (r) => r.riseCubits >= 4.4 && r.metres > 16 },
-  { name: 'hulda tunnel exit steps onto esplanade', from: [-54, -286], face: Math.PI, keys: ['KeyW'],
-    seconds: 6, ceiling: 0, climb: true, target: 4.8, want: (r) => r.riseCubits >= 4.8 && r.metres > 14 },
-  { name: 'soreg & 14 chel steps through beautiful gate', from: [200, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 7, ceiling: 3, climb: true, target: 3.5, want: (r) => r.riseCubits >= 3.5 && r.metres > 18 },
-  { name: '15 semicircular steps through nicanor gate', from: [50, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 7, ceiling: 4, climb: true, target: 3.5, want: (r) => r.riseCubits >= 3.5 && r.metres > 15 },
-  { name: 'up the 32-cubit southern ramp to altar', from: [-13, -50], face: Math.PI, keys: ['KeyW'],
-    seconds: 8, ceiling: 6, climb: true, target: 8.5, want: (r) => r.riseCubits >= 8.5 && r.metres > 15 },
-  { name: '12 sanctuary steps through ulam into hekhal', from: [-35, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 9, ceiling: 6, climb: true, target: 5.5, want: (r) => r.riseCubits >= 5.5 && r.metres > 20 },
-  { name: '32 antonia steps to tribune landing', from: [-185, 111], face: Math.PI, keys: ['KeyW'],
-    seconds: 8, ceiling: 3, climb: true, target: 7.5, want: (r) => r.riseCubits >= 7.5 && r.metres > 15 },
+  { name: 'the southern stair up to the double gate', from: [-54, 380], face: 0, keys: ['KeyW'],
+    seconds: 6, ceiling: -9, climb: true, target: 4.4, want: (r) => r.riseCubits >= 4.4 && r.metres > 14 },
+  { name: 'the tunnel steps up into the outer court', from: [-54, 290], face: 0, keys: ['KeyW'],
+    seconds: 6, ceiling: -4, climb: true, target: 4.8, want: (r) => r.riseCubits >= 4.8 && r.metres > 14 },
+  { name: 'balustrade and terrace steps through the eastern gate', from: [204, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 7, ceiling: 0.5, climb: true, target: 3.5, want: (r) => r.riseCubits >= 3.5 && r.metres > 18 },
+  { name: 'fifteen round steps through the inner gate', from: [54, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 7, ceiling: 4, climb: true, target: 2.8, want: (r) => r.riseCubits >= 2.8 && r.metres > 14 },
+  { name: 'up the southern ramp to the altar', from: [-13, 52], face: 0, keys: ['KeyW'],
+    seconds: 8, ceiling: 7.6, climb: true, target: 8.5, want: (r) => r.riseCubits >= 8.5 && r.metres > 14 },
+  { name: 'twelve steps through the porch into the holy place', from: [-34, 0], face: Math.PI / 2, keys: ['KeyW'],
+    seconds: 9, ceiling: 7.6, climb: true, target: 5.5, want: (r) => r.riseCubits >= 5.5 && r.metres > 18 },
+  { name: 'the barracks stair to its landing', from: [-185, -111], face: 0, keys: ['KeyW'],
+    seconds: 8, ceiling: 0.5, climb: true, target: 7.5, want: (r) => r.riseCubits >= 7.5 && r.metres > 14 },
 ]);
-SHOW(herod, '/herod.html — Hulda tunnels, Soreg, Nicanor, Altar ramp, Sanctuary & Antonia');
+SHOW(herod, '/herod.html — southern stair, balustrade, inner gate, altar ramp, sanctuary & barracks');
 
 const newJerusalem = await report('/new-jerusalem.html', '__newjerusalem', [
   { name: 'down the golden street, walking', from: [-14, -20], face: Math.PI / 2, keys: ['KeyW'],

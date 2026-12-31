@@ -50,6 +50,8 @@ export function ownLevels(geo: THREE.BufferGeometry, lists: ArrayLike<number>[],
   if (!all) { const a = new (geo.attributes.position!.count > 65535 ? Uint32Array : Uint16Array)(n); lists.forEach((l, i) => a.set(l, r.at[i]![0])); all = new THREE.BufferAttribute(a, 1); }
   geo.setIndex(all); geo.setDrawRange(...r.at[0]!); levels.set(geo, r); return all;
 }
+/** A second geometry over the same points and list takes the same levels. */
+export function sameLevels(from: THREE.BufferGeometry, to: THREE.BufferGeometry) { const r = levels.get(from); if (r) { to.setIndex(from.index); levels.set(to, r); } }
 /** Several forms of one thing as one geometry with levels: form i serves from `from[i - 1]` metres, form `shade` casts nearby. */
 export function joinLevels(built: THREE.BufferGeometry[], from: number[], shade = 1): THREE.BufferGeometry {
   const forms = built.map((g) => (g.index ? g.toNonIndexed() : g)), geo = mergeGeometries(forms)!, r: Levels = { at: [], from }; let at = 0;

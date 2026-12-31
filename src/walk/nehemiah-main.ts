@@ -698,7 +698,7 @@ renderer.setAnimationLoop(() => {
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
   elapsed += dt;
   nehemiah.update(dt, stage.shot ? stage.time : elapsed, camera);
-  if (tour?.running) {
+  if (tour?.running || tour?.settling) {
     const want = STATE_OF_STOP(tour.currentIndex);
     if (want !== walkState && !stateDissolving) {
       stateDissolving = true;

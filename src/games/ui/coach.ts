@@ -36,6 +36,15 @@ export class Coach {
         this.runs = [this.hand.animate(path(-6, 6), o), this.ghost.animate(word2, o)];
         if (times !== Infinity) this.runs[0]!.onfinish = () => this.hide();
     }
+    /** Follow a way with the finger down: a road, a rubbing to and fro, a circle. */
+    follow(way: P[], still: boolean, ms = 2600) {
+        const key = `follow|${way.map(p => `${Math.round(p.x / 6)},${Math.round(p.y / 6)}`).join(';')}|${still}`;
+        if (key === this.key || !way.length) return;
+        this.hide(); this.key = key; this.root.hidden = false; this.ghost.hidden = this.dots.hidden = this.ring.hidden = true;
+        const pose = (p: P, s = 1) => `translate(${p.x - 6}px,${p.y + 6}px) scale(${s})`;
+        this.hand.style.transform = pose(way.at(-1)!);
+        if (!still) this.runs = [this.hand.animate([{ transform: pose(way[0]!), opacity: 0 }, ...way.map((p, i) => ({ transform: pose(p, .92), opacity: 1, offset: .12 + .74 * i / Math.max(1, way.length - 1) })), { transform: pose(way.at(-1)!), opacity: 0 }], { duration: ms, iterations: Infinity, easing: 'linear' })];
+    }
     /** Point at a button and press it. */
     press(at: P, still: boolean) {
         const key = `press|${Math.round(at.x)},${Math.round(at.y)}|${still}`;

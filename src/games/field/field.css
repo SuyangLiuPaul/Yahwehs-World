@@ -31,6 +31,11 @@ html[data-surf=dark] .f-count{color:var(--gold)}
 .f-ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed var(--gold);border-radius:50%;background:#f8d66d24;animation:g-spot-breathe 2.2s ease-in-out infinite}
 .f-ring.on{border-style:solid;border-color:#fff;background:#f8d66d66;animation:none;box-shadow:0 0 0 4px var(--gold)}
 .f-ring--piece{border-color:#fff;background:none}
+/* a ring that fills while the finger rubs, holds on or swings; for the swing the gold part is where to let go */
+.f-dial{--p:0;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#fff8e666 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.f-dial--swing{background:conic-gradient(from var(--from),var(--gold) var(--wide),#2b211866 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(closest-side,transparent calc(100% - 11px),#000 calc(100% - 10px))}
+.f-dial--swing.on{background:conic-gradient(from var(--from),#fff var(--wide),var(--gold) 0)}
+.f-card.turned .g-verse,.f-card.turned .f-refname{animation:f-turn .5s ease both}@keyframes f-turn{from{opacity:0}to{opacity:1}}html[data-motion=reduced] .f-card.turned *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.f-ring{animation:none}}html[data-motion=reduced] .f-ring{animation:none}
 .f-key{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none;border:0;border-radius:50%;pointer-events:none!important}
 .f-key:focus-visible{outline:4px solid var(--g-focus);box-shadow:0 0 0 8px var(--g-focus-halo)}

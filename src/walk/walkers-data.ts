@@ -10,6 +10,8 @@ export const WALKER_VERSES = {
   praise: [14, 5, 13], stones: [11, 6, 7], courts: [19, 84, 1],
   obey: [1, 6, 22], enter: [1, 7, 1],
   report: [11, 10, 6], gold: [11, 10, 21], wisdom: [11, 3, 9],
+  glad: [19, 122, 1], prayer: [19, 100, 4],
+  crossed: [6, 4, 22], mighty: [6, 4, 24], courage: [6, 1, 9],
   rebuild: [16, 2, 18], work: [16, 4, 6], joy: [16, 8, 10],
 } as const;
 export const PATROLS: Record<string, readonly Patrol[]> = {
@@ -34,6 +36,17 @@ export const PATROLS: Record<string, readonly Patrol[]> = {
     { id: 'report', kind: 'woman', cast: 'maid', verse: 'report', loop: [[29,-112],[38,-112],[38,-106],[29,-106]] },
     { id: 'gold', kind: 'man', cast: 'smith', verse: 'gold', loop: [[-36,-112],[-27,-112],[-27,-105],[-36,-105]] },
     { id: 'wisdom', kind: 'man', cast: 'father', verse: 'wisdom', loop: [[-39,-32],[-32,-32],[-32,-27],[-39,-27]] },
+  ],
+  herod: [
+    { id: 'glad', kind: 'man', cast: 'father', verse: 'glad', loop: [[227,-32],[237,-32],[237,-40],[227,-40]] },
+    { id: 'courts', kind: 'woman', cast: 'mother', verse: 'courts', loop: [[231,60],[241,60],[241,69],[231,69]] },
+    { id: 'prayer', kind: 'man', cast: 'elder', verse: 'prayer', loop: [[131,-14],[143,-14],[143,-21],[131,-21]] },
+  ],
+  // metres: this walk is built one to one. Two in the camp by the twelve stones, one on the way to the city, outside the ring the column walks
+  jericho: [
+    { id: 'crossed', kind: 'man', cast: 'father', verse: 'crossed', loop: [[206,22],[212,22],[212,18.5],[206,18.5]] },
+    { id: 'mighty', kind: 'woman', cast: 'mother', verse: 'mighty', loop: [[205,35],[205,41],[201.5,41],[201.5,35]] },
+    { id: 'courage', kind: 'man', cast: 'young', verse: 'courage', loop: [[150,14],[158,16],[157,20],[149,18]] },
   ],
   nehemiah: [
     { id: 'rebuild', kind: 'man', cast: 'mason', verse: 'rebuild', loop: [[145,362],[155,362],[155,368],[145,368]] },

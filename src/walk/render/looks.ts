@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -135,6 +135,21 @@ export const LOOKS: Record<WalkId, Look> = {
     hour: { en: 'Late afternoon', zh: '下午', ru: 'Ближе к вечеру' },
     far: 9000,
   },
+  herod: {
+    palette: { limestone: '#e8dcc3', paving: '#cdbd9b', white: '#efe7d6', cedar: '#8a5a38', terraRossa: '#8a5a3c', olive: '#6f7752' },
+    accent: '#c9a227',
+    // Morning from the south-east: the front of the house, which faces east, and the great southern wall both stand in the sun.
+    // In this one walk +z is south (herod-compass.ts), so south-east, 128 degrees, is written 180 - 128.
+    sun: { elevation: 34, azimuth: 52, color: '#ffeace', intensity: 3.4 },
+    sky: { turbidity: 3.2, rayleigh: 1.4, mie: 0.004, mieG: 0.8, clouds: 0, ground: '#cfc3a8', desat: 0.4 },
+    ratio: 5,
+    weather: { cirrus: 0.3, heaps: 0.18, seed: 9 },
+    fog: { density: 0.00016, halfHeight: 160 },
+    grade: { ...neutralGrade, slope: 1.22, tint: 0.035 },
+    ev: -0.2,
+    hour: { en: 'Morning', zh: '上午', ru: 'Утро' },
+    far: 9000,
+  },
   nehemiah: {
     palette: { oldStone: '#a79a84', newStone: '#cdbf9f', soot: '#3b3531', mudPlaster: '#b39a78', dryGrass: '#b9a46a', garden: '#5f7046' },
     accent: '#f1ece0',
@@ -159,6 +174,38 @@ export const LOOKS: Record<WalkId, Look> = {
         grade: { ...neutralGrade, slope: 1.45, highlightTint: '#ffc88a', tint: 0.04, saturation: 0.98 },
         ev: -0.8,   // +0.2 over the Building look (walk-meter 11-23); golden is the sun and grade, not exposure
         hour: { en: 'Late afternoon — the dedication', zh: '下午 · 献城墙', ru: 'Ближе к вечеру — освящение' },
+      },
+    },
+  },
+  jericho: {
+    palette: { marl: '#b59a74', mudbrick: '#9a7a55', plaster: '#cdb898', palm: '#66734a', barley: '#b8a160', hills: '#a8866a' },
+    accent: '#a3150f',
+    // this walk's +z is south, so a sun in the south-east stands at 180° − its compass bearing
+    sun: { elevation: 27, azimuth: 62, color: '#ffeacb', intensity: 3.4 },
+    sky: { turbidity: 3.4, rayleigh: 1.35, mie: 0.0018, mieG: 0.74, clouds: 0, ground: '#9d9484' },
+    ratio: 4.4,
+    weather: { cirrus: 0.18, heaps: 0.08, seed: 9 },
+    fog: { density: 0.00034, halfHeight: 170, dust: 0.00012, dustTop: 7 },
+    grade: { ...neutralGrade, slope: 1.30, saturation: 0.98, tint: 0.03, shadowTint: '#a59a93' },
+    ev: -0.45,
+    hour: { en: 'Morning — the city shut up', zh: '上午 · 城门关得严紧', ru: 'Утро — город заперт' },
+    far: 9000,
+    variants: {
+      // the seventh day: they rose early, at the dawning of the day (Josh 6:15)
+      dawn: {
+        sun: { elevation: 9, azimuth: 86, color: '#ffc58c', intensity: 3.0 },
+        sky: { turbidity: 3.2, rayleigh: 1.8, mie: 0.0022, mieG: 0.76, clouds: 0, ground: '#a98d6c' },
+        weather: { cirrus: 0.34, heaps: 0.05, seed: 11 },
+        fog: { density: 0.00048, halfHeight: 90, dust: 0.0001, dustTop: 5 },
+        grade: { ...neutralGrade, slope: 1.24, highlightTint: '#ffc690', tint: 0.05, saturation: 1.0, shadowTint: '#a09aa4' },
+        ev: -0.15,
+        hour: { en: 'Dawn — the seventh day', zh: '黎明 · 第七日', ru: 'Рассвет — седьмой день' },
+      },
+      fallen: {
+        sun: { elevation: 33, azimuth: 56, color: '#ffedd2', intensity: 3.4 },
+        weather: { cirrus: 0.22, heaps: 0.10, seed: 13 },
+        fog: { density: 0.00040, halfHeight: 150, dust: 0.00045, dustTop: 10 },
+        hour: { en: 'The seventh day — after the shout', zh: '第七日 · 呼喊之后', ru: 'Седьмой день — после возгласа' },
       },
     },
   },

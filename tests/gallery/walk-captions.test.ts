@@ -1,4 +1,4 @@
-// Every stop caption of the five walks follows one pattern (owner's ruling D15, 2026-11-25; Fable's store-shot review
+// Every stop caption of the walks follows one pattern (owner's ruling D15, 2026-11-25; Fable's store-shot review
 // §4.6): "Name — one fact" in en, zh and ru, shown in the stop list as "n / N · Name — one fact". The reference lives on
 // its own line (`ref`), never inside the caption; one dash, no "&", no colon, no " · " inside the caption.
 import test from 'node:test';
@@ -11,14 +11,16 @@ const walkDir = fileURLToPath(new URL('../../src/walk/', import.meta.url));
 const TOURS: [string, string, string][] = [
   ['tabernacle', 'tour.ts', 'TOUR'], ['temple', 'temple-tour.ts', 'TEMPLE_TOUR'], ['ark', 'ark-tour.ts', 'ARK_TOUR'],
   ['palace', 'palace-tour.ts', 'PALACE_TOUR'], ['nehemiah', 'nehemiah-tour.ts', 'NEHEMIAH_TOUR'],
+  ['herod', 'herod-tour.ts', 'HEROD_TOUR'],
+  ['jericho', 'jericho-tour.ts', 'JERICHO_TOUR'],
 ];
-const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts'];
+const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts'];
 
 function captions(file: string, name: string): Record<'en' | 'zh' | 'ru', string[]> {
   const src = readFileSync(join(walkDir, file), 'utf8');
   const start = src.indexOf(`export const ${name}`);
   assert.ok(start >= 0, `${file}: ${name}`);
-  const body = src.slice(start, src.indexOf('\n];', start));
+  const body = src.slice(start, src.indexOf('\n];', start)).replace(/^ *note: .*$/gm, ''); // Jericho's cards also say what is written and what is likely
   const out = { en: [] as string[], zh: [] as string[], ru: [] as string[] };
   for (const m of body.matchAll(/\b(en|zh|ru):\s*(['"])((?:(?!\2).)*)\2/g)) out[m[1] as 'en' | 'zh' | 'ru'].push(m[3]!);
   return out;
@@ -28,7 +30,7 @@ test('every stop caption is "Name — one fact" in en, zh and ru, with no refere
   const bad: string[] = [];
   for (const [walk, file, name] of TOURS) {
     const c = captions(file, name);
-    assert.ok(c.en.length >= 10, `${walk}: ${c.en.length} stops`);
+    assert.ok(c.en.length >= (walk === 'jericho' ? 7 : 10), `${walk}: ${c.en.length} stops`);
     assert.equal(c.zh.length, c.en.length, `${walk}: zh count`);
     assert.equal(c.ru.length, c.en.length, `${walk}: ru count`);
     for (const lang of ['en', 'zh', 'ru'] as const) c[lang].forEach((s, i) => {

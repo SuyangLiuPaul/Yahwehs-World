@@ -18,12 +18,13 @@ import { webkit, chromium, devices } from 'playwright';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { serveDist } from './lib/dist-server.mjs';
+import { isOpenWalk } from '../src/gallery/walks.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? def : process.argv[i + 1]; };
 const flag = (name) => process.argv.includes(`--${name}`);
 const ENGINES = arg('engines', 'webkit,chrome,webkit-mac').split(',');
-const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'];
+const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'].filter(isOpenWalk);   // a closed walk's address answers with Home
 const PAGES = arg('pages', ['home', 'bible', 'scenes', ...WALK_IDS].join(',')).split(',');
 // The Mac app's WKWebView (WebKit, mouse, no pointer lock granted): Home and one walk unless --pages says otherwise.
 const pagesFor = (engine) => (engine === 'webkit-mac' && !arg('pages', null) ? ['home', 'tabernacle'] : PAGES);
@@ -386,8 +387,10 @@ async function auditWalk(s, id) {
   const toggleLabel = () => page.evaluate(() => document.getElementById('tour-toggle').getAttribute('aria-label'));
   const wasLabel = await toggleLabel();
   await tapSel('HUD play/pause', '#tour-toggle', async () => (await toggleLabel()) !== wasLabel);
-  await tapSel('HUD Measures', '#measures', dialogOpen('#measures-panel'));
-  await closeDialog('#measures-panel');
+  if (await page.$('#measures')) {
+    await tapSel('HUD Measures', '#measures', dialogOpen('#measures-panel'));
+    await closeDialog('#measures-panel');
+  } else record({ page: id, control: 'HUD Measures', status: 'skip', why: 'not on this page' });   // Jericho: Scripture gives no measurement of the city
   await tapSel('HUD Evidence', '#model-info', dialogOpen('#assumptions'));
   await closeDialog('#assumptions');
   const sound = await page.$('#hud button[id*=sound], #hud .walk-sound, #hud button[aria-label*=ound]');

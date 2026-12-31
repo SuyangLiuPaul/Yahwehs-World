@@ -1,0 +1,13 @@
+/* What is written and what is only likely, under the verse for as long as a stop is held. */
+#said { max-width: 62ch; margin: 0; color: #dbe6f2; font-size: var(--fs-100, 13px); line-height: 1.4; text-wrap: pretty; text-shadow: 0 1px 3px rgba(4, 12, 24, .85); }
+#said:empty { display: none; }
+html.walk-ui #said { transition: opacity .25s; }
+html.walk-ui.walk-travel #said { opacity: 0; }
+/* The bar has gone to rest: the note goes with the title card, and comes back on its own dark ground with the caption. */
+html.walk-idle.walk-card-up #hud #said { opacity: 0; }
+html.walk-idle #hud #said { width: fit-content; justify-self: center; margin-inline: auto; text-align: center; background: var(--walk-bar, rgba(8, 14, 22, .7)); border-radius: 10px; padding: 5px 12px; box-sizing: border-box; }
+/* Two plates, one under the other: the resting bar gives up the empty line between them, and the look-around hint does not stand behind them. */
+html.walk-idle:not(.walk-card-up) #walk-prompt { visibility: hidden !important; }
+@media (max-width: 767px) { html.walk-idle:not(.walk-card-up) #hud #verse { display: none; } }
+body:has(#walk-ask:not([hidden])) #hud :is(#said, #where) { visibility: hidden; }   /* one card at a time */
+html[data-walk] #said { color: var(--ink); text-shadow: none; }   /* the shipped pages: light or dark ground, by the reader's theme */

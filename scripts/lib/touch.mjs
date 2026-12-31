@@ -27,6 +27,12 @@ export async function phone(browser, { width, height, locale = 'zh-Hans', reduce
       if (during) await during();
       await send('touchEnd', []);
     },
+    /** Follow a way of points with the finger down; `hold` ms at the start, then on along it, `ms` for each step. */
+    async path(way, { ms = 16, hold = 0, per = 1 } = {}) {
+      await send('touchStart', [way[0]]); await wait(40); if (hold) await wait(hold);
+      for (let i = 1; i < way.length; i++) for (let k = 1; k <= per; k++) { const u = k / per; await send('touchMove', [{ x: way[i - 1].x + (way[i].x - way[i - 1].x) * u, y: way[i - 1].y + (way[i].y - way[i - 1].y) * u }]); await wait(ms); }
+      await send('touchEnd', []);
+    },
   };
   /** Middle of an element that a finger can really reach, or an error that says what is in the way. */
   const middle = sel => page.evaluate(s => {

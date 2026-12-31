@@ -7,11 +7,13 @@ export const GAMES = [
   // made by hand on src/games/field, each with a save of its own (src/games/field/save.ts). No walk of its own: `walk` is where the game itself opens.
   {id:'joseph',href:'/game-joseph.html',still:'/games/joseph.webp',title:{en:'Joseph’s Storehouses',zh:'约瑟的粮仓',ru:'Житницы Иосифа'},ref:{en:'Genesis 41',zh:'创世记 41',ru:'Бытие 41'},read:'/bible.html#ref=Genesis%2041:33',walk:'/game-joseph.html'},
   {id:'ruth',href:'/game-ruth.html',still:'/games/ruth.webp',title:{en:'Ruth in the Field',zh:'路得在田间',ru:'Руфь на поле'},ref:{en:'Ruth 2',zh:'路得记 2',ru:'Руфь 2'},read:'/bible.html#ref=Ruth%202:1',walk:'/game-ruth.html'},
+  {id:'david',href:'/game-david.html',still:'/games/david.webp',title:{en:'David in the Valley',zh:'大卫在以拉谷',ru:'Давид в долине дуба'},ref:{en:'1 Samuel 17',zh:'撒母耳记上 17',ru:'1 Царств 17'},read:'/bible.html#ref=1%20Samuel%2017:1',walk:'/game-david.html'},
+  {id:'jonah',href:'/game-jonah.html',still:'/games/jonah.webp',title:{en:'Jonah and Nineveh',zh:'约拿与尼尼微',ru:'Иона и Ниневия'},ref:{en:'Jonah 1–4',zh:'约拿书 1–4',ru:'Иона 1–4'},read:'/bible.html#ref=Jonah%201:1',walk:'/game-jonah.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah'];
 /** The same as IMPROVING_WALKS, for the games. */
 export const IMPROVING_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);

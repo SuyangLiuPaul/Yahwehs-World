@@ -6,9 +6,9 @@ export type Pose = 'stand' | 'bend' | 'sit' | 'raise' | 'strike' | 'give' | 'car
 export interface Folk {
     /** 'long' a woman's dress to the ankle; 'tunic' a man's to the shin; 'kilt' an Egyptian's linen from the waist; 'gown' an Egyptian's long linen */
     dress: 'long' | 'tunic' | 'kilt' | 'gown'; robe: string; /** headcloth; on an Egyptian the collar and the sash */ cloth?: string; grey?: boolean; beard?: boolean; chain?: boolean; child?: boolean;
-    pose?: Pose; load?: 'basket' | 'grain' | 'sack' | 'sheaf' | 'ears' | 'empty' | 'bundle'; tool?: 'sickle' | 'stick' | 'staff' | 'reed'; glad?: boolean;
+    /** things worn over the dress (WEAR) */ wear?: string[]; /** times the common height */ tall?: number; pose?: Pose; load?: 'basket' | 'grain' | 'sack' | 'sheaf' | 'ears' | 'empty' | 'bundle'; tool?: 'sickle' | 'stick' | 'staff' | 'reed'; glad?: boolean;
 }
-export interface Beast { kind: string; load?: number; scale?: number }
+export interface Beast { kind: string; load?: number; scale?: number; /** without its saddlecloth */ bare?: boolean; /** a cloth over the back */ cloth?: string }
 
 /** A sack of grain, tied at the neck. */
 export const sackBoxes = (key = 'tentB'): Box[] => [[-.85, 0, -.7, 1.7, 1.25, 1.4, key], [-.7, 1.25, -.55, 1.4, .35, 1.1, `${key}@1`], [-.32, 1.55, -.3, .64, .2, .6, 'hide'], [-.45, 1.75, -.4, .9, .3, .8, key]];
@@ -22,6 +22,10 @@ export const sheafBoxes = (tie = 'hide', s = 1): Box[] => ([
 ] as Box[]).map(([x, y, z, w, h, d, k]) => [x * s, y * s, z * s, w * s, h * s, d * s, k]);
 export const basketBoxes = (full = true): Box[] => [[-.8, 0, -.8, 1.6, .85, 1.6, 'wicker'], [-.9, .8, -.9, 1.8, .22, 1.8, 'wicker@-1'], full ? [-.62, 1, -.62, 1.24, .3, 1.24, 'hay@1'] : [-.68, .98, -.68, 1.36, .06, 1.36, 'post']];
 const raise = (bs: Box[], y: number, x = 0, z = 0): Box[] => bs.map(([a, b, c, w, h, d, k]) => [a + x, b + y, c + z, w, h, d, k]);
+/** What a game's people wear beside the common dress: a helmet, a coat of mail, sackcloth. `body` faces the eye and stands with the chest; `head` turns with the face. */
+export const WEAR: Record<string, { body?: Box[]; head?: Box[] }> = {};
+/** A game's own beasts, made as engine/figures.ts makes its own: they face -x. */
+export const BEASTS: Record<string, (pose: number) => Box[]> = {};
 const LOADS: Record<string, () => Box[]> = {
     basket: () => basketBoxes(true), grain: () => basketBoxes(true), empty: () => basketBoxes(false), sack: () => sackBoxes(),
     sheaf: () => sheafBoxes('hide', .8), ears: () => sheafBoxes('hide', .5), bundle: () => [[-.8, 0, -.8, 1.6, .9, 1.6, 'camel'], [-.5, .9, -.5, 1, .35, 1, 'camel@-1'], [-.2, 1.2, -.2, .4, .3, .4, 'hide']],
@@ -80,19 +84,21 @@ export function folkBoxes(o: Folk, q = 0, step = 0): Box[] {
     if (o.beard) h.push([-.29, 2.86, .26, .58, .42, .14, o.grey ? 'hairWhite' : 'face']);
     h.push([-.26, 3.26, .34, .18, .15, .05, 'charcoal'], [.08, 3.26, .34, .18, .15, .05, 'charcoal'], [-.06, 3.12, .35, .12, .14, .05, 'skin@-1']);
     if (!o.beard) h.push(o.glad ? [-.17, 3.0, .345, .34, .09, .05, 'scarlet'] : [-.14, 3.01, .345, .28, .06, .05, 'hide']);
+    for (const w of o.wear ?? []) { h.push(...WEAR[w]?.head ?? []); for (const [x, yy, z, ww, hh, d, k] of WEAR[w]?.body ?? []) C(x, yy, z, ww, hh, d, k); }
     b.push(...raise(turn(h, q), y - (pose === 'bend' ? .35 : 0), cx * (pose === 'bend' ? 1.45 : 1), cz * (pose === 'bend' ? 1.45 : 1)));
     if (o.load) {
         const l = LOADS[o.load]!();
         if (pose === 'carry') b.push(...raise(l.map(([x, yy, z, w, hh, d, k]) => [x * .9, yy * .9, z * .9, w * .9, hh * .9, d * .9, k] as Box), 4 + y));                         // on the head
         else b.push(...raise(l.map(([x, yy, z, w, hh, d, k]) => [x * .72, yy * .72, z * .72, w * .72, hh * .72, d * .72, k] as Box), (pose === 'sit' ? .72 : 1.66) + (pose === 'sit' ? 0 : y), dir[0] * 1.0 + cx, dir[1] * 1.0 + cz));   // before the chest, in both arms
     }
-    return o.child ? b.map(([x, yy, z, w, hh, d, k]) => [x * .66, yy * .66, z * .66, w * .66, hh * .66, d * .66, k]) : b;
+    const m = (o.child ? .66 : 1) * (o.tall ?? 1); return m === 1 ? b : b.map(([x, yy, z, w, hh, d, k]) => [x * m, yy * m, z * m, w * m, hh * m, d * m, k]);
 }
 /** A beast of burden with 0, 1 or 2 sacks across its back. They face -x when q = 0. */
 export function beastBoxes(o: Beast, q = 0, step = 0): Box[] {
-    const s = o.scale ?? 1, b = animalBoxes(o.kind, step === 3 ? 2 : step === 1 ? 1 : 0, false, true).map(x => [...x] as Box), top = o.kind === 'camel' ? 4.25 : o.kind === 'ox' ? 3.2 : 2.6, w = o.kind === 'camel' ? .75 : o.kind === 'ox' ? .85 : .5;
+    const s = o.scale ?? 1, b = (BEASTS[o.kind]?.(step) ?? animalBoxes(o.kind, step === 3 ? 2 : step === 1 ? 1 : 0, false, true)).map(x => [...x] as Box), top = o.kind === 'camel' ? 4.25 : o.kind === 'ox' ? 3.2 : 2.6, w = o.kind === 'camel' ? .75 : o.kind === 'ox' ? .85 : .5;
     if (step === 1 || step === 2) { let n = 0; for (const p of b) if (p[1] === 0 && p[4] > .4 && n < 4) { p[0] += (n % 3 ? 1 : -1) * (step === 1 ? .22 : -.22); n++; } }
-    if (['ass', 'ox', 'camel'].includes(o.kind)) b.push([-.9, top - .05, -w - .1, 1.9, .16, w * 2 + .2, 'scarlet']);
+    if (['ass', 'ox', 'camel'].includes(o.kind) && !o.bare) b.push([-.9, top - .05, -w - .1, 1.9, .16, w * 2 + .2, 'scarlet']);
+    if (o.cloth) { const c = b[0]!; b.push([c[0] - .1, c[1] + c[4] * .35, c[2] - .12, c[3] + .2, c[4] * .65 + .14, c[5] + .24, o.cloth], [c[0] + .3, c[1] + c[4] + .1, c[2] + .1, c[3] - .6, .1, c[5] - .2, `${o.cloth}@1`]); }
     for (let i = 0; i < (o.load ?? 0); i++) { const z = i ? -w - 1.15 : w + .05; b.push([-.8, top - 1.35, z, 1.7, 1.3, 1.1, 'tentB'], [-.55, top - .1, z + .15, 1.2, .3, .8, 'tentB@1'], [-.15, top - .12, i ? -w - .3 : -.1, .4, .12, w + .5, 'hide']); }
     b.push([-1.6 * s, .012, -.7, 3.2, .02, 1.4, 'goatHair']);
     return turn(b.map(([x, y, z, ww, h, d, k]) => [x * s, y * s, z * s, ww * s, h * s, d * s, k] as Box), q);

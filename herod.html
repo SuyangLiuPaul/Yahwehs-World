@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="/icon-sm.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>Herod's Temple · 走进希律圣殿 · Yahweh's World</title>
+  <title data-en="Herod's Temple · Yahweh's World" data-zh="希律的圣殿 · 雅伟之界" data-ru="Храм Ирода · Yahweh's World">Herod's Temple · Yahweh's World</title>
   <link rel="preload" href="/fonts/Inter-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Spectral-500-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
@@ -48,10 +48,7 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
        that script has run. The globe is a standalone SVG turning on its own
        CSS, so it costs no WebGL context and no module. -->
   <div id="loading" aria-busy="true">
-    <div class="ld-art" aria-hidden="true">
-      <i class="ld-sk ld-sphere"></i>
-      <img id="loading-globe" src="/loading-globe-sm.svg" alt="" width="180" height="180" decoding="async" fetchpriority="high">
-    </div>
+    <div class="ld-walk" aria-hidden="true"><img src="/walks/herod.webp" alt="" width="800" height="500" fetchpriority="high"></div>
     <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>
     <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">Yahweh's World</i><i class="l-hans">雅伟之界</i><i class="l-hant">雅偉之界</i><i class="l-ru">Yahweh's World</i></p>
     <p id="loading-text" class="tri" role="status" aria-live="polite"><i class="l-en">Raising Herod's temple…</i><i class="l-hans">正在重建希律圣殿…</i><i class="l-hant">正在重建希律聖殿…</i><i class="l-ru">Возводим храм Ирода…</i></p>
@@ -266,7 +263,7 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
       else el.textContent = value;
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-})([{"href":"/tabernacle.html","still":"/walks/tabernacle.webp","title":{"en":"The tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/temple.html","still":"/walks/temple.webp","title":{"en":"Solomon's temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/ark.html","still":"/walks/ark.webp","title":{"en":"Noah's ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/palace.html","still":"/walks/palace.webp","title":{"en":"Solomon's royal precinct","zh-Hans":"所罗门的王宫","zh-Hant":"所羅門的王宮","ru":"Дворец Соломона"}},{"href":"/nehemiah.html","still":"/walks/nehemiah.webp","title":{"en":"Nehemiah's Jerusalem","zh-Hans":"尼希米的耶路撒冷","zh-Hant":"尼希米的耶路撒冷","ru":"Иерусалим Неемии"}},{"href":"/game-ark.html","still":"/games/ark.webp","title":{"en":"Noah's Ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/game-tabernacle.html","still":"/games/tabernacle.webp","title":{"en":"The Tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/game-temple.html","still":"/games/temple.webp","title":{"en":"Solomon’s Temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/game-joseph.html","still":"/games/joseph.webp","title":{"en":"Joseph’s Storehouses","zh-Hans":"约瑟的粮仓","zh-Hant":"約瑟的糧倉","ru":"Житницы Иосифа"}},{"href":"/game-ruth.html","still":"/games/ruth.webp","title":{"en":"Ruth in the Field","zh-Hans":"路得在田间","zh-Hant":"路得在田間","ru":"Руфь на поле"}}])</script>
+})([{"href":"/tabernacle.html","still":"/walks/tabernacle.webp","title":{"en":"The tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/temple.html","still":"/walks/temple.webp","title":{"en":"Solomon's temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/ark.html","still":"/walks/ark.webp","title":{"en":"Noah's ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/palace.html","still":"/walks/palace.webp","title":{"en":"Solomon's royal precinct","zh-Hans":"所罗门的王宫","zh-Hant":"所羅門的王宮","ru":"Дворец Соломона"}},{"href":"/nehemiah.html","still":"/walks/nehemiah.webp","title":{"en":"Nehemiah's Jerusalem","zh-Hans":"尼希米的耶路撒冷","zh-Hant":"尼希米的耶路撒冷","ru":"Иерусалим Неемии"}},{"href":"/herod.html","still":"/walks/herod.webp","title":{"en":"Herod's temple","zh-Hans":"希律的圣殿","zh-Hant":"希律的聖殿","ru":"Храм Ирода"}},{"href":"/jericho.html","still":"/walks/jericho.webp","title":{"en":"Jericho","zh-Hans":"耶利哥","zh-Hant":"耶利哥","ru":"Иерихон"}},{"href":"/game-ark.html","still":"/games/ark.webp","title":{"en":"Noah's Ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/game-tabernacle.html","still":"/games/tabernacle.webp","title":{"en":"The Tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/game-temple.html","still":"/games/temple.webp","title":{"en":"Solomon’s Temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/game-joseph.html","still":"/games/joseph.webp","title":{"en":"Joseph’s Storehouses","zh-Hans":"约瑟的粮仓","zh-Hant":"約瑟的糧倉","ru":"Житницы Иосифа"}},{"href":"/game-ruth.html","still":"/games/ruth.webp","title":{"en":"Ruth in the Field","zh-Hans":"路得在田间","zh-Hant":"路得在田間","ru":"Руфь на поле"}},{"href":"/game-david.html","still":"/games/david.webp","title":{"en":"David in the Valley","zh-Hans":"大卫在以拉谷","zh-Hant":"大衛在以拉谷","ru":"Давид в долине дуба"}},{"href":"/game-jonah.html","still":"/games/jonah.webp","title":{"en":"Jonah and Nineveh","zh-Hans":"约拿与尼尼微","zh-Hant":"約拿與尼尼微","ru":"Иона и Ниневия"}}])</script>
   <noscript><style>#loading{display:none}</style></noscript>
 
   <nav class="sitenav">
@@ -312,6 +309,7 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
         <a href="/palace.html"><span class="dd-name" data-en="Solomon's palace (1:1 Walk)" data-zh="所罗门王宫与林宫（第一人称漫游）">Solomon's palace (1:1 Walk)</span><span class="dd-of" data-en="1 Kings 7; 10 · Measured 3D" data-zh="列王纪上 7；10 · 实尺建造">1 Kings 7; 10 · Measured 3D</span></a>
         <a href="/ezekiel.html"><span class="dd-name" data-en="Ezekiel's temple (1:1 Walk)" data-zh="以西结圣殿（第一人称漫游）">Ezekiel's temple (1:1 Walk)</span><span class="dd-of" data-en="Ezekiel 40–47 · Measured 3D" data-zh="以西结书 40–47 · 实尺建造">Ezekiel 40–47 · Measured 3D</span></a>
         <a href="/nehemiah.html"><span class="dd-name" data-en="Nehemiah's Jerusalem (1:1 Walk)" data-zh="尼希米重建城墙与十门（第一人称漫游）">Nehemiah's Jerusalem (1:1 Walk)</span><span class="dd-of" data-en="Nehemiah 3; 8; 12 · Measured 3D" data-zh="尼希米记 3；8；12 · 实尺建造">Nehemiah 3; 8; 12 · Measured 3D</span></a>
+        <a href="/jericho.html"><span class="dd-name" data-en="Jericho (1:1 Walk)" data-zh="耶利哥（第一人称漫游）">Jericho (1:1 Walk)</span><span class="dd-of" data-en="Joshua 2–6 · Two states of the wall" data-zh="约书亚记 2–6 · 城墙塌陷前后">Joshua 2–6 · Two states of the wall</span></a>
         <a href="/herod.html" aria-current="page"><span class="dd-name" data-en="Herod's temple (1:1 Walk)" data-zh="希律圣殿（第一人称漫游）">Herod's temple (1:1 Walk)</span><span class="dd-of" data-en="Gospels & Acts · Middot & Josephus 3D" data-zh="四福音与使徒行传 · 史料实尺复原">Gospels & Acts · Middot & Josephus 3D</span></a>
         <a href="/new-jerusalem.html"><span class="dd-name" data-en="The New Jerusalem (1:1 Walk)" data-zh="新耶路撒冷（第一人称漫游）">The New Jerusalem (1:1 Walk)</span><span class="dd-of" data-en="Revelation 21–22 · Measured 3D" data-zh="启示录 21–22 · 实尺建造">Revelation 21–22 · Measured 3D</span></a>
         <a href="/ark.html"><span class="dd-name" data-en="Noah's ark (1:1 Walk)" data-zh="挪亚方舟（第一人称漫游）">Noah's ark (1:1 Walk)</span><span class="dd-of" data-en="Genesis 6–8 · Measured 3D" data-zh="创世记 6–8 · 实尺建造">Genesis 6–8 · Measured 3D</span></a>
@@ -339,13 +337,13 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
   <!-- shell:end -->
 
   <div id="view-transition" aria-hidden="true"></div>
-  <canvas id="stage" tabindex="0" aria-label="3D Walkthrough Viewport"></canvas>
+  <canvas id="stage" tabindex="0" aria-label="3D walk" data-aria-en="3D walk" data-aria-zh="三维漫游场景" data-aria-ru="Трёхмерная сцена прогулки"></canvas>
 
   <div id="gate">
     <div class="gate-inner">
-      <p class="eyebrow" data-en="Gospels &amp; Acts · Josephus · Mishnah Middot (Cubit ≈ 0.50 m)" data-zh="福音书与使徒行传 · 约瑟夫 · 密西拿尺寸篇（每肘约 0.50 米）">Gospels &amp; Acts · Josephus · Mishnah Middot (Cubit ≈ 0.50 m)</p>
-      <h1 data-en="Herod’s Temple" data-zh="走进希律圣殿" data-zh-narrow="希律圣殿">Herod’s Temple</h1>
-      <p class="lede" data-en="Walk the Second-Temple Mount of the Gospels and Acts: ascend the southern Hulda steps into the Royal Stoa and Solomon’s Portico, read the Soreg warning stelae, pass through the Beautiful Gate and Nicanor Gate past thirteen Treasury chests and the whitewashed Altar, and behold the 100-cubit snow-white and gold Sanctuary." data-zh="踏入福音书与使徒行传时代的第二圣殿山：自南墙户勒大宽阶穿过皇家柱廊与所罗门廊，细看索雷格警告石碑，经美门、十三银库奉献箱与尼迦挪铜门走向刷白石祭坛，仰望百肘高的白石金殿与幕后空无约柜的天然根基石。">Walk the Second-Temple Mount of the Gospels and Acts: ascend the southern Hulda steps into the Royal Stoa and Solomon’s Portico, read the Soreg warning stelae, pass through the Beautiful Gate and Nicanor Gate past thirteen Treasury chests and the whitewashed Altar, and behold the 100-cubit snow-white and gold Sanctuary.</p>
+      <p class="eyebrow" data-en="The Gospels and Acts · with Josephus and the Mishnah" data-zh="福音书与使徒行传 · 参照约瑟夫和《密西拿》" data-ru="Евангелия и Деяния · с Иосифом Флавием и Мишной">The Gospels and Acts · with Josephus and the Mishnah</p>
+      <h1 data-en="Herod's temple" data-zh="希律的圣殿" data-ru="Храм Ирода">Herod's temple</h1>
+      <p class="lede" data-en="Go up to the temple as it stood in the days of the Gospels: from the southern stair to the outer court with its porticoes, past the stones that warned foreigners back, through the gates to the treasury chests, the altar and the house itself, and end on the Mount of Olives across the valley." data-zh="走上福音书时代的圣殿：从南面的台阶上到有廊子的外院，经过警告外族人止步的石碑，穿过一道道门，看见银库、祭坛和殿本身，最后站到山谷对面的橄榄山上。" data-ru="Поднимитесь к храму таким, каким он стоял в дни Евангелий: от южной лестницы во внешний двор с портиками, мимо камней, запрещавших путь иноплеменникам, через ворота к сокровищнице, жертвеннику и самому храму — и закончите на горе Елеонской, по ту сторону долины.">Go up to the temple as it stood in the days of the Gospels: from the southern stair to the outer court with its porticoes, past the stones that warned foreigners back, through the gates to the treasury chests, the altar and the house itself, and end on the Mount of Olives across the valley.</p>
 
       <div class="tally" id="tally"></div>
 
@@ -354,7 +352,7 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
           <span data-en="Walk me through" data-zh="带我走一遍">Walk me through</span>
         </button>
         <button id="enter" type="button"><span data-en="Walk it myself" data-zh="自己走">Walk it myself</span></button>
-        <button id="gate-measures" type="button" data-en="The measurements ↗" data-zh="照着经文的尺寸 ↗">The measurements ↗</button>
+        <button id="gate-measures" type="button" data-en="The measurements ↗" data-zh="尺寸 ↗" data-ru="Размеры ↗">The measurements ↗</button>
         <a class="gate-back" href="/#ref=Mark%2013:1" data-en="This passage on the globe ↗" data-zh="在圣经世界看这段经文 ↗">This passage on the globe ↗</a>
         <p class="keys">
           <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
@@ -372,59 +370,33 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
 
   <div id="hud" hidden>
     <div id="tour-bar" hidden><i></i></div>
-    <!-- Interactive Second-Temple Mount Floor Plan SVG (North UP = svgY = -cz, East RIGHT = +cx) -->
-    <svg id="plan" viewBox="-260 -220 590 640" aria-hidden="true">
-      <!-- Temple Mount Retaining Wall Esplanade (-230..+300 x -340..+190 -> svgY -190..+340) -->
-      <rect class="p-court" x="-232" y="-192" width="534" height="538" rx="4" data-jump="214,0,1.57" />
-
-      <!-- Antonia Fortress at NW Corner (-230..-152, Z=+145..+205 -> svgY=-205..-145) -->
-      <rect x="-230" y="-205" width="78" height="60" style="fill:rgba(195,168,125,0.42);stroke:rgba(248,214,109,0.55)" data-jump="-185,147,0" />
-
-      <!-- Royal Stoa along South Wall (Z=-340..-288 -> svgY=288..340) -->
-      <rect class="p-porch" x="-230" y="288" width="528" height="52" data-jump="-115,-313.5,-1.57" />
-
-      <!-- Southern Hulda Steps & Plaza (Z=-408..-346 -> svgY=346..408) -->
-      <rect x="-86" y="346" width="172" height="58" style="fill:rgba(218,196,156,0.34);stroke:rgba(255,236,195,0.35)" data-jump="-54,-386,3.14" />
-
-      <!-- Solomon's Portico along East Wall (X=+268..+300, Z=-288..+188 -> svgY=-188..+288) -->
-      <rect class="p-porch" x="268" y="-188" width="32" height="476" data-jump="256,-72,3.14" />
-
-      <!-- Soreg Warning Balustrade (-195..+199, Z=-100.5..+100.5 -> svgY=-100.5..+100.5) -->
-      <rect x="-195" y="-100.5" width="394" height="201" style="fill:none;stroke:rgba(232,186,96,0.48);stroke-dasharray:4 3" data-jump="214,0,1.57" />
-
-      <!-- Inner Azarah + Court of the Women Fortress Wall (-167..+171, Z=-72.5..+72.5) -->
+    <!-- Plan, north up: x east, y south -->
+    <svg id="plan" viewBox="-250 -224 570 640" aria-hidden="true">
+      <rect class="p-court" x="-234" y="-192" width="536" height="538" rx="4" data-jump="236,-6,1.5708" />
+      <rect class="p-tent" x="-232" y="-212" width="82" height="67" data-jump="-150,-106,0.94" />
+      <rect class="p-porch" x="-230" y="288" width="528" height="52" data-jump="-118,313.5,-1.5708" />
+      <rect class="p-altar" x="-86" y="346" width="172" height="56" data-jump="2,398,0" />
+      <rect class="p-porch" x="268" y="-188" width="30" height="476" data-jump="276.5,90,0" />
+      <rect class="p-veil" x="-195" y="-100.5" width="394" height="201" fill="none" />
       <rect class="p-court" x="-167" y="-72.5" width="338" height="145" />
-
-      <!-- Court of the Women (135x135c: X=30..165, svgY=-67.5..67.5) & 4 Corner Chambers -->
-      <rect class="p-porch" x="30" y="-67.5" width="135" height="135" data-jump="98,0,1.57" />
-      <rect x="125" y="-67.5" width="40" height="40" style="fill:rgba(218,190,136,0.25)" />
-      <rect x="125" y="27.5" width="40" height="40" style="fill:rgba(218,190,136,0.25)" />
-      <rect x="30" y="-67.5" width="40" height="40" style="fill:rgba(218,190,136,0.25)" />
-      <rect x="30" y="27.5" width="40" height="40" style="fill:rgba(218,190,136,0.25)" />
-
-      <!-- Priests' Court & 32x32 Altar + Southern Ramp -->
-      <rect class="p-altar" x="-29" y="-16" width="32" height="32" data-jump="18,-12,1.57" />
-      <rect class="p-altar" x="-21" y="16" width="16" height="32" data-jump="-13,-52,3.14" />
-
-      <!-- 100x100 T-Plan Sanctuary (Ulam -67..-51 x -50..50; Body -151..-67 x -35..35) -->
-      <rect class="p-tent" x="-67" y="-50" width="16" height="100" data-jump="-33,9,1.57" />
-      <rect class="p-tent" x="-151" y="-35" width="84" height="70" data-jump="-84,0,1.57" />
-      <line class="p-veil" x1="-113.5" y1="-10" x2="-113.5" y2="10" />
-      <rect x="-134.5" y="-10" width="20" height="20" style="fill:rgba(248,214,109,0.52)" data-jump="-118,2.4,1.57" />
-
-      <!-- Player Marker -->
-      <circle id="p-you" class="p-you" cx="214" cy="0" r="10" />
+      <rect class="p-porch" x="30" y="-67.5" width="135" height="135" data-jump="150,-4,1.5708" />
+      <rect class="p-altar" x="-29" y="-16" width="32" height="32" data-jump="18,0,1.5708" />
+      <rect class="p-altar" x="-21" y="16" width="16" height="32" data-jump="-13,54,0" />
+      <rect class="p-tent" x="-67" y="-50" width="16" height="100" data-jump="-46,0,1.5708" />
+      <rect class="p-tent" x="-151" y="-35" width="84" height="70" data-jump="-80,0,1.5708" />
+      <line class="p-veil" x1="-113.4" y1="-10" x2="-113.4" y2="10" />
+      <circle id="p-you" class="p-you" cx="236" cy="-6" r="11" />
     </svg>
     <div class="hud-text">
       <label class="sr-only" for="tour-stop" data-en="Choose a tour stop" data-zh="选择导览站点">Choose a tour stop</label>
       <select id="tour-stop"></select>
-      <div id="where" data-en="Soreg Warning Balustrade &amp; Chel Steps" data-zh="索雷格石雕隔墙与赫尔台阶">Soreg Warning Balustrade &amp; Chel Steps</div>
-      <div id="verse">Acts 21:28 · Eph 2:14</div>
+      <div id="where" data-en="The outer court" data-zh="外院" data-ru="Внешний двор">The outer court</div>
+      <div id="verse"></div>
     </div>
     <div class="hud-side">
-      <button id="tour-prev" type="button" aria-label="Previous stop">‹</button>
-      <button id="tour-toggle" type="button" aria-label="Pause tour" hidden>❚❚</button>
-      <button id="tour-next" type="button" aria-label="Next stop">›</button>
+      <button id="tour-prev" type="button" aria-label="Previous stop" data-aria-en="Previous stop" data-aria-zh="上一站" data-aria-ru="Предыдущая остановка">‹</button>
+      <button id="tour-toggle" type="button" hidden>❚❚</button>
+      <button id="tour-next" type="button" aria-label="Next stop" data-aria-en="Next stop" data-aria-zh="下一站" data-aria-ru="Следующая остановка">›</button>
       <button id="measures" type="button" data-en="Measures" data-zh="尺寸">Measures</button>
       <button id="model-info" type="button" data-en="Evidence" data-zh="依据">Evidence</button>
       <button id="walk-run" type="button" hidden aria-pressed="false" data-en="Run" data-zh="快走">Run</button>
@@ -437,32 +409,37 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
 
   <dialog id="assumptions" aria-labelledby="assumptions-title">
     <form method="dialog"><button id="close-assumptions" class="dialog-close" data-en="Close" data-zh="关闭">Close</button></form>
-    <p class="eyebrow" data-en="Scripture · Josephus · Mishnah Middot" data-zh="希腊圣经 · 约瑟夫 · 密西拿尺寸篇">Scripture · Josephus · Mishnah Middot</p>
-    <h2 id="assumptions-title" data-en="What this reconstruction can claim (Herod’s Temple)" data-zh="这个模型的依据与边界（希律圣殿与第二圣殿山）">What this reconstruction can claim (Herod’s Temple)</h2>
+    <p class="eyebrow" data-en="Scripture · other writers · our choice" data-zh="经文 · 其他记载 · 我们的设计" data-ru="Писание · другие авторы · наш выбор">Scripture · other writers · our choice</p>
+    <h2 id="assumptions-title" data-en="What this model rests on" data-zh="这个模型的依据" data-ru="На что опирается эта модель">What this model rests on</h2>
     <div>
-      <h3 data-en="1. Attested in the Gospels, Acts &amp; Epistles" data-zh="一、希腊圣经明文记载的空间与事件">1. Attested in the Gospels, Acts &amp; Epistles</h3>
+      <h3 data-en="Scripture says" data-zh="经文说的" data-ru="Говорит Писание">Scripture says</h3>
       <ul>
-        <li data-en="Monumental Stones &amp; 46 Years of Building: Massive dressed stones and gilded adornments marveled at by the disciples (Mark 13:1–2; Luke 21:5–6; John 2:20), standing opposite the Mount of Olives across the Kidron (Matt 24:1–3)." data-zh="四十六年建造的巨石与金饰：门徒所惊叹的大石头与殿宇装饰（可 13:1–2；路 21:5–6；约 2:20），隔汲沦溪与橄榄山相对（太 24:1–3）。">Monumental Stones &amp; 46 Years of Building (<a href="https://biblehub.com/mark/13-1.htm" target="_blank" rel="noopener">Mark 13:1–2</a>; <a href="https://biblehub.com/john/2-20.htm" target="_blank" rel="noopener">John 2:20</a>).</li>
-        <li data-en="Outer Courts, Porticoes &amp; Dividing Wall: Court of the Gentiles market tables (Matt 21:12; John 2:14–16); Solomon’s Portico along the east wall (John 10:23; Acts 3:11; 5:12); the Soreg dividing wall beyond which Gentiles could not pass (Acts 21:28–29; Eph 2:14); the Beautiful Gate (Acts 3:2, 10)." data-zh="外院、柱廊与隔断的墙：外邦人院兑换银钱之桌（太 21:12；约 2:14–16）；东侧所罗门廊（约 10:23；徒 3:11；5:12）；禁止外邦人越过的索雷格隔墙（徒 21:28–29；弗 2:14）；美门（徒 3:2, 10）。">Outer Courts, Solomon’s Portico, Soreg &amp; Beautiful Gate (<a href="https://biblehub.com/john/10-23.htm" target="_blank" rel="noopener">John 10:23</a>; <a href="https://biblehub.com/acts/3-2.htm" target="_blank" rel="noopener">Acts 3:2</a>; <a href="https://biblehub.com/acts/21-28.htm" target="_blank" rel="noopener">21:28</a>).</li>
-        <li data-en="Treasury, Nazirite Chambers, Sanctuary &amp; Antonia Steps: Treasury offerings in the Court of the Women (Mark 12:41–44; John 8:12, 20); Nazirite purification vows (Acts 21:23–26); Altar of Burnt Offering (Matt 23:18–19); Golden Altar of Incense, Menorah, Showbread &amp; Sanctuary Veil (Luke 1:8–11; Matt 27:51; Heb 9:2–8); Roman garrison steps of the Antonia Fortress at the northwest corner (Acts 21:31–40)." data-zh="银库、拿细耳人内室、圣所与营楼台阶：女院银库奉献箱与大光讲论（可 12:41–44；约 8:12, 20）；拿细耳人洁净礼（徒 21:23–26）；祭坛（太 23:18–19）；金香坛、金灯台、陈设饼桌与殿里的幔子（路 1:8–11；太 27:51；来 9:2–8）；西北角安东尼亚营楼台阶（徒 21:31–40）。">Treasury, Sanctuary Vessels, Veil &amp; Antonia Steps (<a href="https://biblehub.com/mark/12-41.htm" target="_blank" rel="noopener">Mark 12:41</a>; <a href="https://biblehub.com/luke/1-9.htm" target="_blank" rel="noopener">Luke 1:9</a>; <a href="https://biblehub.com/acts/21-40.htm" target="_blank" rel="noopener">Acts 21:40</a>).</li>
+        <li data-en="The temple had been forty-six years in building (John 2:20). Its stones and buildings made a disciple exclaim, and it was adorned with goodly stones and gifts (Mark 13:1; Luke 21:5)." data-zh="这殿已经造了四十六年（约 2:20）。殿的石头和殿宇让门徒惊叹，又有美石和供物妆饰（可 13:1；路 21:5）。" data-ru="Храм строился сорок шесть лет (Ин 2:20). Его камни и здания изумили ученика; он был украшен дорогими камнями и вкладами (Мк 13:1; Лк 21:5).">The temple had been forty-six years in building (John 2:20). Its stones and buildings made a disciple exclaim, and it was adorned with goodly stones and gifts (Mark 13:1; Luke 21:5).</li>
+        <li data-en="Money changers and sellers of oxen, sheep and doves sat in the temple (John 2:14–16). Solomon&#x27;s portico was a place to walk and to gather (John 10:23; Acts 3:11)." data-zh="殿里有兑换银钱的，也有卖牛、羊、鸽子的（约 2:14–16）。所罗门的廊是人行走、聚集的地方（约 10:23；徒 3:11）。" data-ru="В храме сидели меновщики и продавцы волов, овец и голубей (Ин 2:14–16). В притворе Соломоновом ходили и собирались (Ин 10:23; Деян 3:11).">Money changers and sellers of oxen, sheep and doves sat in the temple (John 2:14–16). Solomon's portico was a place to walk and to gather (John 10:23; Acts 3:11).</li>
+        <li data-en="Paul was seized on the charge of bringing Greeks inside, and the doors were shut; soldiers carried him up the stairs of the barracks (Acts 21:28–40)." data-zh="有人喊叫说保罗带了希腊人进殿，就拿住他，殿门立刻关了；兵丁把他抬上营楼的台阶（徒 21:28–40）。" data-ru="Павла схватили, обвинив, что он ввёл эллинов в храм, и двери тотчас заперли; воины внесли его на лестницу крепости (Деян 21:28–40).">Paul was seized on the charge of bringing Greeks inside, and the doors were shut; soldiers carried him up the stairs of the barracks (Acts 21:28–40).</li>
+        <li data-en="There was a gate called Beautiful (Acts 3:2), a treasury where many gave and a poor widow gave two small coins (Mark 12:41–44; Luke 21:1–4), an altar (Matt 5:23–24), an altar of incense in the holy place (Luke 1:9–11) and a veil (Matt 27:51)." data-zh="有一座门叫美门（徒 3:2）；有银库，许多人投钱，一个穷寡妇投了两个小钱（可 12:41–44；路 21:1–4）；有祭坛（太 5:23–24）；圣所里有香坛（路 1:9–11）；还有幔子（太 27:51）。" data-ru="Были ворота, называемые Красными (Деян 3:2); сокровищница, где клали многие, а бедная вдова положила две лепты (Мк 12:41–44; Лк 21:1–4); жертвенник (Мф 5:23–24); в святилище — жертвенник кадильный (Лк 1:9–11); и завеса (Мф 27:51).">There was a gate called Beautiful (Acts 3:2), a treasury where many gave and a poor widow gave two small coins (Mark 12:41–44; Luke 21:1–4), an altar (Matt 5:23–24), an altar of incense in the holy place (Luke 1:9–11) and a veil (Matt 27:51).</li>
+        <li data-en="Scripture gives no measurements of this building." data-zh="经文没有记载这座殿的尺寸。" data-ru="Размеров этого здания Писание не приводит.">Scripture gives no measurements of this building.</li>
       </ul>
-
-      <h3 data-en="2. Eyewitness Descriptions in Flavius Josephus (War 5.5 · Ant. 15.11)" data-zh="二、第一世纪见证人约瑟夫的记载（《犹太战记》5.5 ·《犹太古史》15.11）">2. Eyewitness Descriptions in Flavius Josephus (War 5.5 · Ant. 15.11)</h3>
+      <h3 data-en="From writers outside Scripture" data-zh="圣经以外的记载" data-ru="У авторов вне Писания">From writers outside Scripture</h3>
       <ul>
-        <li data-en="Royal Stoa &amp; Retaining Esplanade: Drafted-margin Herodian retaining walls with southern underground gates (Ant. 15.410–411); the southern Royal Stoa formed of 162 white Corinthian columns in four rows and three aisles, its central cedar-coffered nave rising double the height of the side aisles (Ant. 15.411–416)." data-zh="护坡巨墙与皇家柱廊：带平滑镶边的希律护坡石墙与南墙地下门道（《古史》15.410–411）；南侧皇家柱廊设四排共一百六十二根科林斯白柱，分三道廊，中央香柏木藻井高殿比两侧高出一倍（《古史》15.411–416）。">Royal Stoa of 162 Corinthian columns &amp; southern gates (Josephus, <i>Ant.</i> 15.411–416).</li>
-        <li data-en="Soreg Stelae, Corinthian Gate, Golden Vine &amp; Veil: Three-cubit stone lattice Soreg bearing Greek and Latin inscriptions forbidding non-Israelite entry—confirmed by two extant limestone tablets found in Jerusalem (War 5.193–194); 14 steps to the Chel terrace (War 5.195); the 50-cubit Corinthian-bronze gate (War 5.201–205); 100-cubit snow-white and gold Sanctuary facade, colossal Golden Vine with man-sized grape clusters over the Hekhal portal, Babylonian Veil of blue, fine linen, scarlet, and purple (excluding zodiac/creature images, War 5.207–214), and four-tower Antonia citadel with its 70-cubit southeast keep (War 5.238–245)." data-zh="索雷格石碑、铜门、金葡萄树与营楼：三肘高石雕隔墙嵌希腊文与拉丁文警告石碑（耶路撒冷已出土两块原碑实物，《战记》5.193–194）；登赫尔平台的十四级石阶（5.195）；五十肘高的哥林多铜门（5.201–205）；百肘高的白石金饰殿面、乌兰廊内悬垂如人身高的巨型金葡萄串、不含生物图像的蓝白朱紫巴比伦绣幔（5.207–214），以及东南塔高七十肘的安东尼亚四塔要塞（5.238–245）。">Soreg inscriptions, Golden Vine, Veil &amp; Antonia keep (Josephus, <i>War</i> 5.193–245).</li>
+        <li data-en="Josephus, who had seen it, describes the porticoes, the balustrade with its notices, fourteen steps, the gates, the front of the house covered with gold plates, the golden vine and the veil, and says there was nothing at all in the inner room (Jewish War 5.184–227; Antiquities 15.380–425)." data-zh="约瑟夫亲眼见过这殿。他写到廊子、立着石碑的隔栏、十四级台阶、各门、包着金片的正面、金葡萄树和幔子，又说最里面的屋子什么也没有（《犹太战记》5.184–227；《犹太古史》15.380–425）。" data-ru="Иосиф Флавий, видевший храм, описывает портики, ограду с надписями, четырнадцать ступеней, ворота, фасад, покрытый золотыми листами, золотую лозу и завесу и говорит, что во внутренней комнате не было совершенно ничего («Иудейская война» 5.184–227; «Древности» 15.380–425).">Josephus, who had seen it, describes the porticoes, the balustrade with its notices, fourteen steps, the gates, the front of the house covered with gold plates, the golden vine and the veil, and says there was nothing at all in the inner room (Jewish War 5.184–227; Antiquities 15.380–425).</li>
+        <li data-en="The Mishnah, written down about 130 years after the temple fell, gives most of the measures used here: the women&#x27;s court, the fifteen round steps, the altar, the rooms, a house one hundred cubits high (Middot 1–5); thirteen chests with horn-shaped mouths (Shekalim 6:5); the great lampstands of the feast (Sukkah 5:2)." data-zh="《密西拿》在圣殿被毁约一百三十年后成书，这里大部分尺寸出自它：女院、十五级半圆台阶、祭坛、各屋、高一百肘的殿（尺寸篇 1–5）；十三个口像羊角的银柜（舍客勒篇 6:5）；过节用的大灯台（住棚篇 5:2）。" data-ru="Мишна, записанная примерно через 130 лет после разрушения храма, даёт большую часть принятых здесь размеров: женский двор, пятнадцать полукруглых ступеней, жертвенник, комнаты, дом высотой сто локтей (Миддот 1–5); тринадцать ящиков с отверстиями в форме рога (Шкалим 6:5); большие праздничные светильники (Сукка 5:2).">The Mishnah, written down about 130 years after the temple fell, gives most of the measures used here: the women's court, the fifteen round steps, the altar, the rooms, a house one hundred cubits high (Middot 1–5); thirteen chests with horn-shaped mouths (Shekalim 6:5); the great lampstands of the feast (Sukkah 5:2).</li>
+        <li data-en="Two of the stone notices have been found in Jerusalem. The Greek on the stones here is that text. The great walls with their drafted stones, and the steps before the southern gates, can still be seen." data-zh="警告外族人的石碑，在耶路撒冷找到过两块；这里石头上的希腊文就是那段文字。有凿边大石的高墙，和南面城门前的台阶，今天还看得见。" data-ru="Два таких камня с надписью найдены в Иерусалиме; греческий текст на камнях здесь — тот самый. Большие стены из камней с обводкой и ступени перед южными воротами видны и сегодня.">Two of the stone notices have been found in Jerusalem. The Greek on the stones here is that text. The great walls with their drafted stones, and the steps before the southern gates, can still be seen.</li>
       </ul>
-
-      <h3 data-en="3. Rabbinic Dimensions in Mishnah Middot (Yoma · Sukkah · Shekalim)" data-zh="三、《密西拿 · 尺寸篇》等文献记录的具体尺度">3. Rabbinic Dimensions in Mishnah Middot (Yoma · Sukkah · Shekalim)</h3>
+      <h3 data-en="Where they differ, or we are not sure" data-zh="记载不一致或不能确定的" data-ru="Где они расходятся или мы не уверены">Where they differ, or we are not sure</h3>
       <ul>
-        <li data-en="Courts, Chambers, Chests &amp; Semicircular Steps: Asymmetric Temple Mount spacing greatest on the South, second East, third North, least West (Middot 2:1); 10-cubit Chel (2:3); 135 × 135-cubit Court of the Women with four open-roofed 40 × 40-cubit corner chambers (Nazirites, Wood, Lepers, Oil) and upper women’s balcony (2:5); 13 trumpet-shaped Treasury chests (Shekalim 6:5); four 50-cubit golden Sukkot lampstands with four bowls and ladders (Sukkah 5:2–4); 15 semicircular Levitical steps up to the burnished bronze Nicanor Gate (Middot 2:5; Yoma 3:10)." data-zh="各院比例、四角室与十五级半圆石阶：外院空间南最阔、东次之、北第三、西最窄（《尺寸篇》2:1）；十肘赫尔平台（2:3）；135 × 135 肘女院设四座 40 × 40 肘敞顶角室（拿细耳人室、柴室、麻风洁净室、油酒室）及上层女廊（2:5）；十三个号角形奉献箱（《舍客勒篇》6:5）；四座五十肘高配四金碗与梯子的住棚节金灯台（《住棚节篇》5:2–4）；通往尼迦挪铜门的十五级半圆形利未石阶（《尺寸篇》2:5）。">135 × 135c Court of the Women, 13 chests, 4 Sukkot lampstands &amp; 15 semicircular steps (<i>Middot</i> 2:1–5).</li>
-        <li data-en="Azarah (187 × 135 c), Whitewashed Altar &amp; T-Plan Sanctuary: 11-cubit Court of Israel, 3-step Levitical Duchan, Chamber of Hewn Stone (Middot 2:6; 5:1, 4); 32 × 32-cubit Altar of unhewn whitewashed stones with southeast base notch, crimson scarlet mid-line, four 1 × 1-cubit hollow horns, and 32 × 16-cubit southern ramp (3:1–4); Bronze Laver on 12-spigot pedestal and 24 northern slaughtering rings with 8 marble tables (3:5–6); 12 steps up to the 100 × 100 × 100-cubit T-plan Sanctuary (100c Ulam facade narrowing to 70c behind, 40 × 20 × 40c Hekhal, 1c Amah Traksin double veil, 20 × 20c Most Holy Place, 38 three-story side chambers, and golden roof spikes, 4:1–7)." data-zh="内院（187 × 135 肘）、刷白祭坛与丁字形本殿：十一肘以色列院、利未唱诗三阶与大公议会凿石厅（2:6；5:1, 4）；未动铁器并刷白的 32 × 32 肘石祭坛，东南底座留缺角，腰束朱红线，四角为空心一肘方角，南接 32 × 16 肘坡道（3:1–4）；十二龙头铜洗濯盆及北侧二十四宰牲环与八张大理石桌（3:5–6）；十二级石阶登 100 × 100 × 100 肘丁字形本殿（前廊宽百肘、后身宽七十肘，40 × 20 × 40 肘圣所，一肘双幔间距，20 × 20 肘至圣所，三十八间三层旁屋，顶设防鸟金尖刺，4:1–7）。">187 × 135c Azarah, 32 × 32c Altar &amp; 100 × 100 × 100c T-plan Sanctuary (<i>Middot</i> 3–5).</li>
+        <li data-en="The altar: thirty-two cubits square in the Mishnah, fifty in Josephus. Drawn at thirty-two." data-zh="祭坛：《密西拿》说三十二肘见方，约瑟夫说五十肘。这里照三十二肘画。" data-ru="Жертвенник: тридцать два локтя в стороне по Мишне, пятьдесят у Иосифа. Здесь — тридцать два.">The altar: thirty-two cubits square in the Mishnah, fifty in Josephus. Drawn at thirty-two.</li>
+        <li data-en="The balustrade: three cubits high in Josephus, ten handbreadths in the Mishnah. The steps behind it: fourteen or twelve. Drawn after Josephus." data-zh="隔栏：约瑟夫说高三肘，《密西拿》说十掌。后面的台阶：十四级或十二级。这里照约瑟夫画。" data-ru="Ограда: три локтя у Иосифа, десять ладоней в Мишне. Ступени за ней: четырнадцать или двенадцать. Здесь — по Иосифу.">The balustrade: three cubits high in Josephus, ten handbreadths in the Mishnah. The steps behind it: fourteen or twelve. Drawn after Josephus.</li>
+        <li data-en="The great doorway: seventy by twenty-five cubits in Josephus, forty by twenty in the Mishnah. Drawn after the Mishnah." data-zh="正面的大门口：约瑟夫说高七十肘、宽二十五肘，《密西拿》说高四十肘、宽二十肘。这里照《密西拿》画。" data-ru="Большой проём: семьдесят на двадцать пять локтей у Иосифа, сорок на двадцать в Мишне. Здесь — по Мишне.">The great doorway: seventy by twenty-five cubits in Josephus, forty by twenty in the Mishnah. Drawn after the Mishnah.</li>
+        <li data-en="The veil: Josephus speaks of one, the Mishnah of two with a cubit between them. One is drawn." data-zh="幔子：约瑟夫只说一幅，《密西拿》说两幅，中间隔一肘。这里画一幅。" data-ru="Завеса: у Иосифа Флавия одна, в Мишне две, с промежутком в локоть. Нарисована одна.">The veil: Josephus speaks of one, the Mishnah of two with a cubit between them. One is drawn.</li>
+        <li data-en="The Mount: a square of five hundred cubits in the Mishnah, a stadion each way in Josephus. The walls that still stand are longer and not square; the plan here is a simple rectangle near their size." data-zh="圣殿山：《密西拿》说五百肘见方，约瑟夫说每边一个斯他丢。现存的墙更长，也不是正方；这里画成大小相近的长方形。" data-ru="Гора: квадрат в пятьсот локтей по Мишне, стадий в каждую сторону у Иосифа. Сохранившиеся стены длиннее и не образуют квадрата; здесь — простой прямоугольник близкого размера.">The Mount: a square of five hundred cubits in the Mishnah, a stadion each way in Josephus. The walls that still stand are longer and not square; the plan here is a simple rectangle near their size.</li>
+        <li data-en="Which gate was called Beautiful is not known. The eastern gate of the women&#x27;s court is the usual view; others take it for the inner gate above the round steps." data-zh="美门究竟是哪一座，不能确定。一般认为是女院的东门；也有人认为是半圆台阶上的内门。" data-ru="Какие ворота назывались Красными, неизвестно. Чаще всего думают о восточных воротах женского двора; другие — о внутренних воротах над полукруглыми ступенями.">Which gate was called Beautiful is not known. The eastern gate of the women's court is the usual view; others take it for the inner gate above the round steps.</li>
+        <li data-en="The height of the lampstands, the look of the columns and the capitals, the pattern of the veil, the houses, the trees and the people are our choice. The valleys are drawn narrower than they are." data-zh="灯台的高度、柱子和柱头的样子、幔子的花纹、房屋、树木和人物，都是我们的设计。山谷画得比实际窄。" data-ru="Высота светильников, вид колонн и капителей, узор завесы, дома, деревья и люди — наш выбор. Долины изображены уже, чем на самом деле.">The height of the lampstands, the look of the columns and the capitals, the pattern of the veil, the houses, the trees and the people are our choice. The valleys are drawn narrower than they are.</li>
       </ul>
-
-      <h3 data-en="4. Source Divergences &amp; Strict Aniconic Fidelity" data-zh="四、史料差异说明与严守无像原则">4. Source Divergences &amp; Strict Aniconic Fidelity</h3>
+      <h3 data-en="What we leave out" data-zh="我们没有画的" data-ru="Чего мы не изображаем">What we leave out</h3>
       <ul>
-        <li data-en="Where Josephus &amp; Mishnah Middot Differ: Chel steps are 14 in Josephus (War 5.195) vs. 12 in Middot 2:3 (modeled at 14); the Altar is 50 × 50 × 15 cubits in War 5.225 vs. 32 × 32 cubits in Middot 3:1 (modeled at 32 × 32 cubits); scholars debate whether Acts 3:2’s Beautiful Gate was the eastern Shushan/Women’s Court gate (modeled here on the primary east axis) or Nicanor’s gate. Default cubit is set at 0.50 m and dynamically adjustable via the Measures slider." data-zh="约瑟夫与《尺寸篇》记载差异：赫尔台阶于《战记》5.195 记十四级、《尺寸篇》2:3 记十二级（本模型采十四级）；祭坛于《战记》5.225 记五十肘见方、《尺寸篇》3:1 记三十二肘见方（本模型采三十二肘）；徒 3:2「美门」学界或指女院东门（本模型置于东轴正门）或指尼迦挪门。默认每肘取 0.50 米，可在「尺寸」面板实时切换。">Source divergences disclosed transparently (<i>War</i> 5 vs. <i>Middot</i> 2–3).</li>
-        <li data-en="Empty Most Holy Place &amp; Zero Graven Images: Both Josephus (War 5.219: &quot;Nothing at all was kept in it; unapproached, inviolable, invisible to all&quot;) and Mishnah (Yoma 5:2; Middot 5:2) record that the Ark of the Covenant was absent in the Second Temple. Behind the double Veil stands ONLY the bare Mount Moriah bedrock Foundation Stone (Even HaShetiyah), rising three fingerbreadths (~6 cm) above the floor where the High Priest set the censer on the Day of Atonement. Zero human, animal, or divine statues or figures appear anywhere in this Sanctuary, honoring Yahweh’s commandment." data-zh="空无约柜的至圣所与严守无像诫命：约瑟夫（《战记》5.219：「其内空无一物」）与《密西拿》（《赎罪日篇》5:2）一致见证第二圣殿至圣所内没有约柜。双层幔子之后唯留摩利亚山天然裸露的「根基石」（高出地面三指宽，约 6 厘米），即大祭司在赎罪日安放香炉之处。全殿恪守雅伟禁止造像的诫命，绝无任何神像、人像或动物雕像。">Empty Second-Temple Most Holy Place &amp; bare Foundation Stone (<i>War</i> 5.219; <i>Yoma</i> 5:2).</li>
+        <li data-en="No one in this walk is meant for anyone in the Gospels or Acts. The people are unnamed pilgrims, priests, Levites and guards." data-zh="这里没有一个人代表福音书或使徒行传里的人物。画的只是没有名字的朝圣者、祭司、利未人和守卫。" data-ru="Никто здесь не изображает лиц из Евангелий и Деяний. Это безымянные паломники, священники, левиты и стража.">No one in this walk is meant for anyone in the Gospels or Acts. The people are unnamed pilgrims, priests, Levites and guards.</li>
+        <li data-en="There is no ark in the most holy place. No source puts one in this house." data-zh="至圣所里没有约柜。没有任何记载说这座殿里有约柜。" data-ru="Во Святом святых ковчега нет. Ни один источник не говорит о нём в этом храме.">There is no ark in the most holy place. No source puts one in this house.</li>
       </ul>
     </div>
   </dialog>

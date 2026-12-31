@@ -21,3 +21,17 @@ test('a paused tour marks the page, so its buttons do not fade; going on, starti
     t.resume(); assert.equal(left, 2, 'going on closes the card');
   } finally { d.documentElement = was; d.dispatchEvent = send; }
 });
+
+// A tap in the dark of a cut paused the tour there: the screen stayed black until somebody pressed play.
+test('a pause in the middle of a cut settles at the stop, in the light', async () => {
+  const { Tour } = await import('../../src/walk/tour.ts'), { ARK_TOUR } = await import('../../src/walk/ark-tour.ts');
+  const stops = ARK_TOUR.map((s) => ({ ...s })), i = 1; Object.assign(stops[i]!, { cut: true, travel: 2 });
+  const t = new Tour(.445, stops); t.start({ x: 0, z: 0, yaw: 0, pitch: 0 });
+  for (let n = 0; n < 4000 && t.currentIndex < i; n++) t.update(.05);
+  for (let n = 0; n < 20; n++) t.update(.05);
+  assert.ok(t.fade > .9, 'in the dark');
+  t.pause(); assert.equal(t.fade, 0); assert.equal(t.settling, true);
+  t.hold(stops[i]!, { x: 99, z: 99, y: 1, yaw: 0, pitch: 0 });          // the tap's own hold must not keep the place between
+  assert.deepEqual(t.update(.05), t.poseOf(stops[i]!)); assert.equal(t.settling, false);
+  t.resume(); assert.equal(t.currentIndex, i); assert.equal(t.fade, 0);
+});

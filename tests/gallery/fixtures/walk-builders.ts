@@ -40,5 +40,13 @@ export async function buildWalks() {
     const previous=NEHEMIAH_TOUR[Math.max(0,i-1)]!;
     return [{x:previous.x,z:previous.z},...(s.via??[]),{x:s.x,z:s.z}];
   });
-  return { tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
+  // Jericho is built in metres (one to one); the framing test scales every walk from a cubit of .445
+  const { buildJericho } = await import('../../../src/walk/jericho.ts');
+  const jericho = { colliders: buildJericho({ phone: true }).colliders.map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
+  return { jericho, tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
+}
+export async function buildHerodWalk(phone = true) {
+  const { buildHerod } = await import('../../../src/walk/herod.ts');
+  const { HEROD_TOUR } = await import('../../../src/walk/herod-tour.ts');
+  return buildHerod({ phone, cameras: HEROD_TOUR.map((s) => ({ x: s.x, z: s.z })) });
 }

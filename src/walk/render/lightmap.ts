@@ -447,9 +447,12 @@ function loadAtlas(url: string, srgb = false, clamp = false): Promise<THREE.Text
   }
   return job;
 }
+/** The walks without a folder in public/walks/bake are not asked for one: each visit logged a 404 (tests/gallery/walk-baked.test.ts). */
+export const UNBAKED = ['herod', 'jericho'];
 /** Fetch and upload a walk variant's atlases now, so applying them later costs nothing (Nehemiah's other state). */
 export async function preloadBake(walk: string, variant?: string | null): Promise<void> {
   const dir = `/walks/bake/${walk}${variant ? '-' + variant : ''}`;
+  if (UNBAKED.includes(walk)) return;
   try {
     const r = await fetch(`${dir}/manifest.json`);
     if (!r.ok) return;
@@ -476,6 +479,7 @@ const applied = new Map<string, { layouts: Partial<Record<LightmapSet, Layout>>;
 export async function applyLightmap(walk: string, roots: THREE.Object3D[], variant?: string | null, interior?: (p: THREE.Vector3) => boolean): Promise<boolean> {
   const dir = `/walks/bake/${walk}${variant ? '-' + variant : ''}`;
   document.body.dataset.lightmapName = 'none';
+  if (UNBAKED.includes(walk)) return false;
   let manifest: BakeManifest;
   try {
     const r = await fetch(`${dir}/manifest.json`);

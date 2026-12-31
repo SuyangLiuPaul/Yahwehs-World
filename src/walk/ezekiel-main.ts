@@ -548,7 +548,7 @@ function tick(now: number): void {
 
   ezekiel.update(dt, elapsed);
 
-  if (tour.running) {
+  if (tour.running || tour.settling) {
     const pose = tour.update(dt);
     if (pose) walker.setPose(pose);
     veilFadeEl.style.opacity = String(tour.fade.toFixed(3));

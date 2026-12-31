@@ -124,7 +124,7 @@ function paintBrowse() {
   $('hm-books').innerHTML = html.join('');
 }
 
-// ── walk inside: the five 3D walks ──────────────────────────────────────
+// ── walk inside: the 3D walks  ──────────────────────────────────────
 type ShelfCard = Pick<(typeof WALKS)[number], 'href' | 'still' | 'title' | 'ref'> & { progress?: string; closed?: boolean; improving?: boolean };
 function paintCards(host: string, entries: readonly ShelfCard[]) {
   // DOM, not markup: the app's content-security policy refuses inline handlers, and the still fades in on its own load event

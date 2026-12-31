@@ -1,629 +1,259 @@
+import * as THREE from 'three';
 import './style.css';
 import '../structures/panel.css';
-import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { Walker } from './controls';
-import { bindInputUi } from './hud-input';
-import { buildHerod } from './herod';
-import { HEROD_TOUR } from './herod-tour';
-import { desertSky } from './textures';
-import { materialsReady } from './materials';
-import { Tour } from './tour';
-import { installWalkMeasures } from '../structures/walk-measures';
-import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale';
-import { installSiteMenu, loadingStep, loadingSteps, onJourneyPick, pageReady } from '../site-shell';
+import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale.ts';
+import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
+import { installWalkMeasures } from '../structures/walk-measures.ts';
+import { installUpdateChecker } from '../updates.ts';
+import { installCapture } from './capture.ts';
+import { Walker } from './controls.ts';
+import { buildHerod, CUBIT } from './herod.ts';
+import { herodOnPhone } from './herod-phone.ts';
+import { LEVEL } from './herod-plan.ts';
+import { buildSetting } from './herod-setting.ts';
+import { HEROD_TOUR } from './herod-tour.ts';
+import { bindInputUi } from './hud-input.ts';
+import { libraryReady } from './library/materials.ts';
+import { materialsReady } from './materials.ts';
+import { freeCopies, freePictures, lighten } from './phone-lod.ts';
+import { addFire, addSmoke } from './render/atmosphere.ts';
+import { addAnimals, addBirds } from './render/life.ts';
+import { createStage } from './render/stage.ts';
+import { addWalkers } from './render/walkers.ts';
+import { prepareGuide } from './guide-loader.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
+import type { Tour } from './tour.ts';
+import { installTourUi, refFor } from './ui/tour-ui.ts';
+import { oilFlame } from './sanctuary-furnishings.ts';
+import { yieldToUI } from './yield.ts';
 
-const DEFAULT_CUBIT = 0.50; // Second-Temple standard cubit (~0.50 m; rescalable via Measures)
-
-interface Zone {
-  id: string;
-  zh: string;
-  en: string;
-  ref: string;
-  test: (cx: number, cz: number) => boolean;
-}
-
-const ZONES: Zone[] = [
-  {
-    id: 'kodesh-kodashim',
-    zh: '至圣所 · 裸露天然根基石（20×20 肘）',
-    en: 'Most Holy Place · Bare Foundation Stone',
-    ref: 'Matt 27:51 · War 5.219 · Yoma 5:2',
-    test: (cx, cz) => cx >= -135 && cx <= -113.8 && Math.abs(cz) <= 10.5,
-  },
-  {
-    id: 'hekhal',
-    zh: '圣所 · 金灯台、陈设饼桌与金香坛（40×20 肘）',
-    en: 'Holy Place (Hekhal) · Menorah, Showbread & Incense Altar',
-    ref: 'Luke 1:8–11 · Heb 9:2',
-    test: (cx, cz) => cx > -113.8 && cx <= -67 && Math.abs(cz) <= 10.5,
-  },
-  {
-    id: 'ulam',
-    zh: '百肘圣殿前廊（乌兰）、金葡萄树与十二级台阶',
-    en: '100-Cubit Sanctuary Porch (Ulam), Golden Vine & 12 Steps',
-    ref: 'John 2:20 · Mark 13:1 · War 5.208–210',
-    test: (cx, cz) => cx > -67 && cx <= -37 && Math.abs(cz) <= 50,
-  },
-  {
-    id: 'altar',
-    zh: '三十二肘刷白石祭坛、朱红中线与南坡道',
-    en: '32×32 Whitewashed Altar, Scarlet Line & Southern Ramp',
-    ref: 'Matt 23:18–19 · Middot 3:1–4',
-    test: (cx, cz) => cx >= -29.5 && cx <= 3.5 && cz >= -48.5 && cz <= 16.5,
-  },
-  {
-    id: 'slaughtering',
-    zh: '祭坛北侧：二十四宰牲环与八张大理石桌',
-    en: 'Northern Slaughtering Rings & Marble Tables',
-    ref: 'Middot 3:5',
-    test: (cx, cz) => cx >= -29 && cx <= 4 && cz > 18 && cz <= 58,
-  },
-  {
-    id: 'azarah',
-    zh: '以色列院、祭司院与大公议会凿石厅',
-    en: 'Court of Israel, Priests’ Court & Chamber of Hewn Stone',
-    ref: 'Middot 2:6 · 5:1, 4',
-    test: (cx, cz) => cx >= -162 && cx <= 25 && Math.abs(cz) <= 67.5,
-  },
-  {
-    id: 'nicanor',
-    zh: '十五级利未半圆石阶与尼迦挪铜门',
-    en: '15 Semicircular Levitical Steps & Nicanor Gate',
-    ref: 'Ps 120–134 · Middot 2:5',
-    test: (cx, cz) => cx > 25 && cx <= 49 && Math.abs(cz) <= 19,
-  },
-  {
-    id: 'women-court',
-    zh: '女院（135×135 肘）、十三银库奉献箱与住棚节金灯台',
-    en: 'Court of the Women · 13 Treasury Chests & 4 Golden Lampstands',
-    ref: 'Mark 12:41–44 · John 8:12, 20',
-    test: (cx, cz) => cx >= 30 && cx <= 165 && Math.abs(cz) <= 67.5,
-  },
-  {
-    id: 'beautiful-gate',
-    zh: '美门（哥林多铜门）',
-    en: 'Beautiful Gate (Corinthian Bronze Gate)',
-    ref: 'Acts 3:2, 10 · War 5.201',
-    test: (cx, cz) => cx > 164 && cx <= 173 && Math.abs(cz) <= 14,
-  },
-  {
-    id: 'soreg-chel',
-    zh: '索雷格石雕隔墙、警告石碑与十肘赫尔平台',
-    en: 'Soreg Warning Balustrade, 14 Steps & 10-Cubit Chel Terrace',
-    ref: 'Acts 21:28 · Eph 2:14 · Middot 2:3',
-    test: (cx, cz) => cx >= -199 && cx <= 201 && Math.abs(cz) <= 102,
-  },
-  {
-    id: 'antonia',
-    zh: '西北角安东尼亚营楼四塔要塞与营楼台阶',
-    en: 'Antonia Fortress Citadel & Steps',
-    ref: 'Acts 21:31–40 · War 5.238–245',
-    test: (cx, cz) => cx <= -150 && cz >= 112 && cz <= 208,
-  },
-  {
-    id: 'royal-stoa',
-    zh: '南侧皇家柱廊（四排共 162 根科林斯白柱）',
-    en: 'Royal Stoa Basilica (162 Corinthian Columns)',
-    ref: 'Matt 21:12 · Ant. 15.411–416',
-    test: (cx, cz) => cz <= -288 && cz >= -344 && cx >= -232 && cx <= 302,
-  },
-  {
-    id: 'solomon-portico',
-    zh: '东墙所罗门廊',
-    en: 'Solomon’s Portico',
-    ref: 'John 10:23 · Acts 3:11, 5:12',
-    test: (cx, cz) => cx >= 266 && cx <= 302 && cz > -288 && cz <= 190,
-  },
-  {
-    id: 'hulda-gates',
-    zh: '南墙户勒大朝圣台阶、双门与三门',
-    en: 'Southern Hulda Steps, Double Gate & Triple Gate',
-    ref: 'Luke 2:46 · Middot 1:3',
-    test: (_cx, cz) => cz < -344,
-  },
-  {
-    id: 'gentiles-court',
-    zh: '圣殿山外邦人院铺石广场',
-    en: 'Temple Mount · Court of the Gentiles',
-    ref: 'Matt 21:12 · Luke 19:45–47',
-    test: () => true,
-  },
-];
-
-// ---------------------------------------------------------------------------
-// BOOTSTRAP RENDERER & SCENE
-// ---------------------------------------------------------------------------
+ruStatic(() => import('./ru-static/herod.ts'));
 loadingSteps(3);
 
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
-
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight, false);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
-
-RectAreaLightUniformsLib.init();
-
-const scene = new THREE.Scene();
-const skyTex = desertSky();
-scene.background = skyTex;
-scene.fog = new THREE.Fog(0xdacdb8, 320, 1450);
-
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envRT = pmrem.fromEquirectangular(skyTex);
-scene.environment = envRT.texture;
-scene.environmentIntensity = 0.65;
-pmrem.dispose();
-
+const stage = createStage({ canvas, walk: 'herod' });
+await yieldToUI();
+const { renderer, scene, camera } = stage, PHONE = stage.tier === 'phone', C = CUBIT;
+stage.bakeAtlas = 4096;
 loadingStep();
 
-const hemi = new THREE.HemisphereLight('#fff3dc', '#8d7554', 0.58);
-scene.add(hemi);
-
-const sun = new THREE.DirectionalLight('#fff1d4', 2.85);
-sun.position.set(190, 185, -165);
-sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
-sun.shadow.camera.near = 20;
-sun.shadow.camera.far = 760;
-const SHADOW_BOX = 225;
-sun.shadow.camera.left = -SHADOW_BOX;
-sun.shadow.camera.right = SHADOW_BOX;
-sun.shadow.camera.top = SHADOW_BOX;
-sun.shadow.camera.bottom = -SHADOW_BOX;
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.04;
-scene.add(sun);
-
-const herod = buildHerod(DEFAULT_CUBIT);
-scene.add(herod.group);
-
+const herod = buildHerod({ phone: PHONE, cameras: HEROD_TOUR.map((s) => ({ x: s.x, z: s.z })) });
+await yieldToUI();
+scene.add(herod.group, herod.life.group);
+stage.addStatic(herod.group);
+stage.addDynamic(herod.life.group);
+{ const setting = buildSetting(stage, herod.materials, C, PHONE); scene.add(setting); stage.addDynamic(setting); setting.userData.moving = false;
+  for (const [x, y, z] of setting.userData.trunks as [number, number, number][]) herod.colliders.push(new THREE.Box3(new THREE.Vector3((x - 0.9) * C, y * C, (-z - 0.9) * C), new THREE.Vector3((x + 0.9) * C, (y + 5) * C, (-z + 0.9) * C))); }   // plan north is world -z
+await yieldToUI();
 loadingStep();
 
-const noAo: THREE.Object3D[] = [];
-herod.group.traverse((o) => {
-  if (o.userData.noAO || (o as THREE.Sprite).isSprite) noAo.push(o);
-});
+/** A world point on the plan: cubits, x east, z NORTH (the world's own z runs south, herod-compass.ts). */
+const cubits = (p: THREE.Vector3): [number, number, number] => [p.x / C, p.y / C, -p.z / C];
+const H = LEVEL.house;
+// Two rooms without windows on the visitor's level: the outer lit by its lamps and the great doorway, the inner by nothing of its own.
+stage.setZones([
+  { name: 'inner', ev: 1.1, sunless: true, fog: false, env: 0.12, test: (p) => { const [x, y, z] = cubits(p); return x < -113.4 && x > -135 && Math.abs(z) < 10 && y > H && y < H + 41; } },
+  { name: 'holy', ev: 0.8, sunless: true, fog: false, env: 0.18, test: (p) => { const [x, y, z] = cubits(p); return x >= -113.4 && x < -72 && Math.abs(z) < 10 && y > H && y < H + 41; } },
+  { name: 'porch', ev: 0.5, test: (p) => { const [x, y, z] = cubits(p); return x >= -72 && x < -56 && Math.abs(z) < 15 && y > H && y < H + 43; } },
+  { name: 'stoa', ev: 0.45, test: (p) => { const [x, y, z] = cubits(p); return z < -290 && z > -340 && y > -0.5 && y < 47 && x > -230 && x < 298; } },
+  { name: 'court', ev: 0 },
+]);
 
-const camera = new THREE.PerspectiveCamera(
-  58,
-  Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight),
-  0.2,
-  1800,
-);
-const composer = new EffectComposer(
-  renderer,
-  new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 }),
-);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-composer.addPass(new RenderPass(scene, camera));
-const gtaoPass = new GTAOPass(scene, camera, 1, 1);
-gtaoPass.updateGtaoMaterial({ radius: 0.8, distanceExponent: 1.3, thickness: 0.2, distanceFallOff: 1, samples: 8 });
-gtaoPass.updatePdMaterial({ radius: 4, rings: 2, samples: 8 });
-gtaoPass.blendIntensity = 0.8;
-if (noAo.length) {
-  const origAoRender = gtaoPass.render.bind(gtaoPass);
-  gtaoPass.render = (ren, writeBuf, readBuf, delta, maskActive) => {
-    for (const o of noAo) o.visible = false;
-    origAoRender(ren, writeBuf, readBuf, delta, maskActive);
-    for (const o of noAo) o.visible = true;
-  };
+addFire(stage, { position: herod.altarFire, size: 1.5, intensity: 14, distance: 18, name: 'Altar fire' });
+addSmoke(stage, { sources: [herod.altarFire.clone().add(new THREE.Vector3(0, 0.8, 0))], height: 3.5, puffs: 16, width: 1.8, opacity: 0.14, shear: [-0.7, -0.3], speed: 0.6 });
+// the seven lamps of the holy place, and the light they give
+{
+  const flame = oilFlame(C * 2.2), m = new THREE.InstancedMesh(flame.geometry, flame.material, herod.flames.length);
+  herod.flames.forEach((p, i) => m.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z))); m.name = 'Lamp flames'; m.userData.dynamic = m.userData.noCast = m.userData.bakeIgnore = true; m.computeBoundingSphere(); scene.add(m); stage.addDynamic(m);
+  const mid = herod.flames.reduce((a, p) => a.add(p), new THREE.Vector3()).divideScalar(herod.flames.length);
+  for (const [dx, power] of [[-1, 6], [4, 2.6], [9, 1.8]] as const) { const lamp = new THREE.PointLight('#ffdcae', power, 30, 1.5); lamp.position.copy(mid).add(new THREE.Vector3(dx, 1.6, -2.8)); lamp.name = 'Lamplight'; scene.add(lamp); }
 }
-composer.addPass(gtaoPass);
-composer.addPass(new OutputPass());
+addBirds(stage, { kind: 'dove', count: PHONE ? 5 : 9, centre: new THREE.Vector3(236 * C, 0, -20 * C), radius: 30, height: 9 });
+addBirds(stage, { kind: 'swallow', count: 9, centre: new THREE.Vector3(0, 0, 0), radius: 90, height: 40 });
 
-// Walker Rig
-const walker = new Walker(camera, canvas, herod.colliders, {
-  platforms: herod.platforms,
-  floorY: (x, z) => herod.floorY(x, z),
-});
+const jobs: Promise<unknown>[] = [herod.ready];
+// Sheep brought for sale (John 2:14), at the edge of the outer court beside the tables
+jobs.push(addAnimals(stage, { url: '/walks/assets/oga-sheep.glb', height: 0.8, tint: '#d6ccb6', tintAmount: 0.55, ground: herod.standY, name: 'Sheep', spots: Array.from({ length: PHONE ? 5 : 8 }, (_, i) => ({ x: (-104 + Math.sin(i * 2.1) * 5) * C, z: (268 + Math.cos(i * 1.7) * 5) * C, yaw: i * 1.3 })) }));
+jobs.push(addAnimals(stage, { url: '/walks/assets/qt-ox.glb', height: 1.45, tint: '#8a6a4c', tintAmount: 0.3, ground: herod.standY, name: 'Oxen', clips: ['Idle', 'Eating'], spots: [{ x: -84 * C, z: 272 * C, yaw: 0.6 }, { x: -77 * C, z: 268 * C, yaw: 1.4 }] }));
+jobs.push(addWalkers(stage, { cubit: () => C, ground: herod.standY, colliders: () => herod.colliders, touring: () => !!tour?.running }).ready);
+
+const walker = new Walker(camera, canvas, herod.colliders, { platforms: herod.platforms, floorY: herod.floorY });
 scene.add(walker.yaw);
 bindInputUi(walker);
+/** Before the opening in the balustrade, with the eastern gate and the front of the house straight ahead. */
+const spawn = () => walker.moveTo(236 * C, 0, Math.PI / 2);
+spawn();
 
-function spawnEastGentiles(): void {
-  walker.moveTo(214 * herod.CUBIT, 0, Math.PI * 0.5, 4 * herod.CUBIT);
-}
-spawnEastGentiles();
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'herod', stops: HEROD_TOUR, cubit: () => C, colliders: () => herod.colliders });
+const ui = installTourUi({
+  stage, title: { en: "Herod's temple", zh: '希律的圣殿', ru: 'Храм Ирода' },
+  sound: { bed: '/walks/sound/temple.m4a', sources: [{ url: '/walks/sound/fire.m4a', position: herod.altarFire.clone(), radius: 14, gain: 0.8 }] },
+});
 
-const tour = new Tour(herod.CUBIT, HEROD_TOUR);
+// ── places, for a visitor walking on his own ──
+interface Zone { en: string; zh: string; ru: string; ref: string; test: (x: number, z: number, y: number) => boolean }
+const ZONES: Zone[] = [
+  { en: 'The most holy place', zh: '至圣所', ru: 'Святое святых', ref: '来 9:7 · Heb 9:7', test: (x, z) => x < -113.4 && x > -135 && Math.abs(z) < 10.5 },
+  { en: 'The holy place', zh: '圣所', ru: 'Святилище', ref: '路 1:8–11 · Luke 1:8–11', test: (x, z) => x < -67 && x >= -113.4 && Math.abs(z) < 10.5 },
+  { en: 'The porch of the house', zh: '殿的门廊', ru: 'Притвор храма', ref: '太 23:16–17 · Matt 23:16–17', test: (x, z) => x < -36 && x >= -67 && Math.abs(z) < 50 },
+  { en: "The priests' court", zh: '祭司院', ru: 'Двор священников', ref: '太 5:23–24 · Matt 5:23–24', test: (x, z) => x < 13.6 && x > -162 && Math.abs(z) < 67.5 },
+  { en: 'The court of Israel', zh: '以色列院', ru: 'Двор Израиля', ref: '诗 134:1–2 · Ps 134:1–2', test: (x, z) => x >= 13.6 && x < 30 && Math.abs(z) < 67.5 },
+  { en: "The women's court and the treasury", zh: '女院和银库', ru: 'Женский двор и сокровищница', ref: '路 21:1–4 · Luke 21:1–4', test: (x, z) => x >= 30 && x < 165 && Math.abs(z) < 67.5 },
+  { en: 'The Beautiful Gate', zh: '美门', ru: 'Красные ворота', ref: '徒 3:1–10 · Acts 3:1–10', test: (x, z) => x >= 165 && x < 197 && Math.abs(z) < 16 },
+  { en: 'Inside the balustrade', zh: '隔栏以内', ru: 'За оградой', ref: '徒 21:28–30 · Acts 21:28–30', test: (x, z) => x > -195 && x < 199 && Math.abs(z) < 100.5 },
+  { en: 'The royal portico', zh: '王家廊子', ru: 'Царский портик', ref: '路 19:47 · Luke 19:47', test: (x, z, y) => z < -288 && z > -340 && y > -1 && x > MOUNT_WEST },
+  { en: "Solomon's portico", zh: '所罗门的廊', ru: 'Притвор Соломонов', ref: '约 10:23 · John 10:23', test: (x, z) => x > 266 && x < 300 && z > -288 && z < 190 },
+  { en: 'The southern stair', zh: '南面的台阶', ru: 'Южная лестница', ref: '路 18:10 · Luke 18:10', test: (_x, z) => z < -340 },
+  { en: 'The outer court', zh: '外院', ru: 'Внешний двор', ref: '约 2:14–16 · John 2:14–16', test: () => true },
+];
+const MOUNT_WEST = -231;
 
-// ---------------------------------------------------------------------------
-// HUD, TALLY, GATE, STOP SELECTOR, PLAN SVG, MEASURES & ASSUMPTIONS
-// ---------------------------------------------------------------------------
-const gateEl = document.getElementById('gate')!;
-const hudEl = document.getElementById('hud')!;
-const whereEl = document.getElementById('where')!;
-const verseEl = document.getElementById('verse')!;
-const pYouEl = document.getElementById('p-you');
-const tourBarEl = document.getElementById('tour-bar')!;
-const tourFillEl = tourBarEl.querySelector('i') as HTMLElement | null;
-const tourToggleEl = document.getElementById('tour-toggle')!;
-const stopSelectEl = document.getElementById('tour-stop') as HTMLSelectElement;
-const veilFadeEl = document.getElementById('view-transition')!;
-const tallyEl = document.getElementById('tally')!;
+const el = (id: string) => document.getElementById(id)!;
+const gateEl = el('gate'), hudEl = el('hud'), whereEl = el('where'), verseEl = el('verse'), tallyEl = el('tally'), veilFadeEl = el('view-transition'), barEl = el('tour-bar'), toggleEl = el('tour-toggle');
+const fillEl = barEl.querySelector('i') as HTMLElement | null, youEl = document.getElementById('p-you'), stopSelect = el('tour-stop') as HTMLSelectElement;
+const showToggle = (next: 'pause' | 'play') => {
+  toggleEl.textContent = next === 'pause' ? '❚❚' : '▶';
+  toggleEl.setAttribute('aria-label', next === 'pause' ? t('Pause tour', '暂停导览', 'Приостановить экскурсию') : t('Resume tour', '继续导览', 'Продолжить экскурсию'));
+};
+const setGate = (on: boolean) => gateEl.classList.toggle('hidden', !on);
 
 function renderTally(): void {
-  const c = herod.counts;
-  const rows = [
-    { n: c.royalStoaColumns, en: 'Royal Stoa columns', zh: '皇家柱廊白柱', ref: 'Ant. 15.413' },
-    { n: c.soregStelae, en: 'Soreg warning stelae', zh: '索雷格警告石碑', ref: 'Acts 21:28' },
-    { n: c.treasuryChests, en: 'Treasury chests', zh: '银库号角奉献箱', ref: 'Mark 12:41' },
-    { n: c.sukkotLamps, en: 'Golden lampstands', zh: '住棚节金灯台', ref: 'John 8:12' },
-    { n: c.leviticalSteps, en: 'Levitical steps', zh: '尼迦挪半圆石阶', ref: 'Middot 2:5' },
-    { n: c.sanctuaryCubits, en: 'Sanctuary cubits tall', zh: '圣殿总高（肘）', ref: 'War 5.207' },
+  const n = herod.counts;
+  // Scripture gives the first number; the others are from writers outside it, and are named as theirs.
+  const josephus = (at: string) => t(`Josephus, Antiquities ${at}`, hant(`约瑟夫《犹太古史》${at}`), `Иосиф Флавий, «Древности» ${at}`);
+  const mishnah = (en: string, zh: string, ru: string) => t(`Mishnah, ${en}`, hant(`《密西拿》${zh}`), `Мишна, ${ru}`);
+  const rows: [number, string, string][] = [
+    [46, t('Years of building so far', '已经造了的年数', 'Лет строился храм к тому времени'), refFor('约 2:20 · John 2:20')],
+    [n.columns, t('Columns in the royal portico', hant('王家廊子的柱子'), 'Колонны царского портика'), josephus('15.414')],
+    [n.steps, t('Round steps to the inner gate', hant('通往内门的半圆台阶'), 'Полукруглые ступени к внутренним воротам'), mishnah('Middot 2:5', hant('尺寸篇 2:5'), 'Миддот 2:5')],
+    [n.chests, t('Chests for offerings', hant('收奉献的银柜'), 'Ящики для приношений'), mishnah('Shekalim 6:5', hant('舍客勒篇 6:5'), 'Шкалим 6:5')],
   ];
-  tallyEl.innerHTML = rows
-    .map((r) => `<div><b>${r.n}</b><span>${t(r.en, hant(r.zh))}</span><i>${hant(r.ref)}</i></div>`)
-    .join('');
+  tallyEl.innerHTML = rows.map(([v, name, source]) => `<div><b>${v}</b><span>${name}</span><i>${source}</i></div>`).join('');
 }
-
 function populateStops(): void {
-  const cur = tour.currentIndex;
-  stopSelectEl.innerHTML = HEROD_TOUR.map(
-    (s, i) => `<option value="${i}">${i + 1}/${HEROD_TOUR.length} · ${t(s.en, hant(s.zh))}</option>`,
-  ).join('');
-  stopSelectEl.value = String(Math.max(0, cur));
+  stopSelect.innerHTML = HEROD_TOUR.map((s, i) => `<option value="${i}">${i + 1} / ${HEROD_TOUR.length} · ${t(s.en, hant(s.zh), s.ru)}</option>`).join('');
+  stopSelect.value = String(Math.max(0, tour?.currentIndex ?? 0));
 }
-
-function setGate(visible: boolean): void {
-  gateEl.classList.toggle('hidden', !visible);
-}
-
 function updateHud(): void {
-  const c = herod.CUBIT;
-  const wp = walker.position;
-  const cx = wp.x / c;
-  const cz = wp.z / c;
-  const cy = (wp.y - herod.GENTILES_Y) / c;
-
-  if (pYouEl) {
-    const px = Math.max(-248, Math.min(312, cx));
-    const py = Math.max(-208, Math.min(405, -cz));
-    pYouEl.setAttribute('cx', px.toFixed(1));
-    pYouEl.setAttribute('cy', py.toFixed(1));
-  }
-
-  let z = ZONES[ZONES.length - 1]!;
-  for (const item of ZONES) {
-    if (item.test(cx, cz)) {
-      z = item;
-      break;
-    }
-  }
-  if (tour.running || tour.paused) {
-    const s = HEROD_TOUR[tour.currentIndex] ?? HEROD_TOUR[0]!;
-    whereEl.textContent = t(s.en, hant(s.zh));
-    verseEl.textContent = `${s.ref} · ${Math.round(cx)}c, ${Math.round(cz)}c · 1c=${c.toFixed(3)}m`;
-    stopSelectEl.value = String(Math.max(0, tour.currentIndex));
-    if (tourFillEl) {
-      tourFillEl.style.width = `${(((tour.currentIndex + 1) / HEROD_TOUR.length) * 100).toFixed(1)}%`;
-    }
+  const [x, eye, z] = cubits(walker.position), y = eye - 1.65 / C;
+  youEl?.setAttribute('cx', THREE.MathUtils.clamp(x, -250, 320).toFixed(1)); youEl?.setAttribute('cy', THREE.MathUtils.clamp(-z, -210, 410).toFixed(1));
+  if (tour?.running || tour?.paused) {
+    const s = HEROD_TOUR[Math.max(0, tour.currentIndex)]!;
+    whereEl.textContent = t(s.en, hant(s.zh), s.ru); verseEl.textContent = refFor(s.ref); stopSelect.value = String(Math.max(0, tour.currentIndex));
+    if (fillEl) fillEl.style.width = `${(((tour.currentIndex + 1) / HEROD_TOUR.length) * 100).toFixed(1)}%`;
   } else {
-    whereEl.textContent = t(z.en, hant(z.zh));
-    verseEl.textContent = `${z.ref} · (${Math.round(cx)}c, ${Math.round(cz)}c, Y ${cy.toFixed(1)}c · 1c=${c.toFixed(3)}m)`;
+    const place = ZONES.find((k) => k.test(x, z, y))!;
+    whereEl.textContent = t(place.en, hant(place.zh), place.ru); verseEl.textContent = refFor(place.ref);
   }
 }
 
 function startTour(): void {
-  setGate(false);
-  hudEl.hidden = false;
-  tourBarEl.hidden = false;
-  tourToggleEl.hidden = false;
-  tour.start(walker.pose);
-  updateHud();
+  if (!tour) return guide.run(startTour);
+  showToggle('pause'); setGate(false); hudEl.hidden = false; barEl.hidden = false; toggleEl.hidden = false;
+  ui.start(); tour.start(walker.pose); updateHud();
 }
-
+/** Where a visitor is set down when he takes over at a stop that hangs in the air or stands outside the Mount. */
+function setDown(): void {
+  const p = walker.position, [x, y, z] = cubits(p), foot = herod.standY(p.x, p.z) / C;
+  const onMount = x > -228 && x < 296 && z > -338 && z < 186 && y - foot < 6 && y >= foot;
+  if (onMount || (z < -346 && z > -430 && Math.abs(x) < 84 && y - foot < 6)) walker.moveTo(p.x, p.z, walker.yaw.rotation.y, p.y); else spawn();
+}
 function endTour(): void {
-  tour.stop();
-  tourToggleEl.hidden = true;
-  tourBarEl.hidden = true;
-  veilFadeEl.style.opacity = '0';
-
-  const c = herod.CUBIT;
-  const wp = walker.position;
-  const cx = wp.x / c;
-  const cz = wp.z / c;
-
-  const onEsplanade = cx >= -226 && cx <= 296 && cz >= -336 && cz <= 186;
-  const onHuldaPlaza = Math.abs(cx) <= 84 && cz >= -404 && cz <= -346;
-
-  if (!onEsplanade && !onHuldaPlaza) {
-    // Aerial stop outside retaining walls hands back cleanly on the East Court of the Gentiles
-    spawnEastGentiles();
-  } else if (wp.y < -0.5 * c) {
-    // Inside subterranean Hulda vault or Southern Plaza: cap below Royal Stoa slab
-    walker.moveTo(wp.x, wp.z, walker.yaw.rotation.y, -0.5 * c);
-  } else {
-    // Cap below all portico/gate/sanctuary roofs while supporting up to Sanctuary & Altar top
-    const ceiling = Math.min(18.0 * c, Math.max(2.5 * c, wp.y));
-    walker.moveTo(wp.x, wp.z, walker.yaw.rotation.y, ceiling);
-  }
-  updateHud();
+  ui.dismissEnd(); guide.cancel(); tour?.stop(); stage.setZone(null); toggleEl.hidden = true; barEl.hidden = true; veilFadeEl.style.opacity = '0'; setDown(); updateHud();
 }
-
-function exitWalk(): void {
-  endTour();
-  walker.exit();
-  setGate(true);
-  hudEl.hidden = true;
-}
-
+function exitWalk(): void { endTour(); walker.exit(); setGate(true); hudEl.hidden = true; }
 function inspectStop(index: number): void {
-  const idx = Math.max(0, Math.min(HEROD_TOUR.length - 1, index));
-  setGate(false);
-  hudEl.hidden = false;
-  tourBarEl.hidden = false;
-  tourToggleEl.hidden = false;
-  tour.pause();
-  veilFadeEl.style.opacity = '0'; // the frame loop writes the veil only while the tour runs: a jump mid-cut left the screen black
-  const pose = tour.goTo(idx);
-  walker.setPose(pose);
-  tourToggleEl.textContent = '▶';
-  updateHud();
-  composer.render();
+  if (!tour) return guide.run(() => inspectStop(index));
+  const i = Math.max(0, Math.min(HEROD_TOUR.length - 1, index));
+  setGate(false); hudEl.hidden = false; barEl.hidden = false; toggleEl.hidden = false; tour.pause(); veilFadeEl.style.opacity = '0';
+  walker.setPose(tour.goTo(i)); showToggle('play'); updateHud();
 }
-
-tour.onStop = () => {
-  tourToggleEl.textContent = '❚❚';
-  updateHud();
-};
-tour.onEnd = () => endTour();
-
-walker.onManualInput = () => {
-  if (tour.running || tour.paused) endTour();
-};
-
-walker.onLockChange = (locked) => {
-  setGate(!locked);
-  hudEl.hidden = !locked;
-};
-
-// Gate & HUD controls
-document.getElementById('enter')!.addEventListener('click', () => {
-  setGate(false);
-  hudEl.hidden = false;
-  spawnEastGentiles();
-  if (Walker.touchOnly || walker.inputMode === 'touch') walker.enterTouch();
-  else canvas.click();
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i) => { if (player.running) showToggle('pause'); updateHud(); ui.stop(stop, i); stage.setZone(stop.zone ?? null); };
+  ui.connect(part, { id: 'herod', tour, count: HEROD_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
+  part.installTakeover({ walker, tour, stops: HEROD_TOUR, canStand: () => { const p = walker.position, [x, y, z] = cubits(p); return y - herod.standY(p.x, p.z) / C < 6 && x > -230 && x < 298 && z > -430 && z < 188; }, endTour });
+  installCapture({ tour, stops: HEROD_TOUR, camera, walker, inspectStop });
 });
-document.getElementById('tour')!.addEventListener('click', startTour);
-document.getElementById('walk-exit')!.addEventListener('click', exitWalk);
-tourToggleEl.addEventListener('click', () => {
-  if (tour.running) {
-    tour.pause();
-    tourToggleEl.textContent = '▶';
-  } else if (tour.paused) {
-    tour.resume();
-    tourToggleEl.textContent = '❚❚';
-  }
-});
-document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
-document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
-stopSelectEl.addEventListener('change', () => inspectStop(Number(stopSelectEl.value)));
+walker.onLockChange = (locked) => { setGate(!locked); hudEl.hidden = !locked; if (locked && !tour?.running) ui.free(); };
 
-// Interactive #plan click-to-jump
-document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((el) => {
-  el.style.cursor = 'pointer';
-  el.addEventListener('click', () => {
-    const raw = el.dataset.jump;
-    if (!raw) return;
-    const [cxStr, czStr, yawStr] = raw.split(',');
-    const cx = Number(cxStr);
-    const cz = Number(czStr);
-    const yaw = yawStr !== undefined ? Number(yawStr) : Math.PI * 0.5;
-    if (tour.running || tour.paused) endTour();
-    setGate(false);
-    hudEl.hidden = false;
-    const ceiling = cz < -344 ? 0 : 18 * herod.CUBIT;
-    walker.moveTo(cx * herod.CUBIT, cz * herod.CUBIT, yaw, ceiling);
-    updateHud();
+el('enter').addEventListener('click', () => {
+  setGate(false); hudEl.hidden = false; spawn();
+  if (Walker.touchOnly || walker.inputMode === 'touch') walker.enterTouch(); else canvas.click();
+});
+el('tour').addEventListener('click', startTour);
+el('walk-exit').addEventListener('click', exitWalk);
+toggleEl.addEventListener('click', () => { if (tour?.running) { tour.pause(); showToggle('play'); } else if (tour?.paused) { tour.resume(); showToggle('pause'); } else startTour(); });
+el('tour-prev').addEventListener('click', () => guide.run(() => inspectStop(tour!.currentIndex - 1)));
+stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)));
+document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((shape) => {
+  shape.style.cursor = 'pointer';
+  shape.addEventListener('click', () => {
+    const [x, z, yaw] = shape.dataset.jump!.split(',').map(Number) as [number, number, number];
+    if (tour?.running || tour?.paused) endTour();
+    setGate(false); hudEl.hidden = false; walker.moveTo(x * C, z * C, yaw, herod.standY(x * C, z * C) + 2.2); updateHud();
   });
 });
 
-// Assumptions dialog
-const assumptionsEl = document.getElementById('assumptions') as HTMLDialogElement;
-document.getElementById('model-info')!.addEventListener('click', () => assumptionsEl.showModal());
-document.getElementById('close-assumptions')!.addEventListener('click', () => assumptionsEl.close());
+const assumptions = el('assumptions') as HTMLDialogElement, measures = el('measures-panel') as HTMLDialogElement;
+el('model-info').addEventListener('click', () => assumptions.showModal());
+el('close-assumptions').addEventListener('click', () => assumptions.close());
+installWalkMeasures({ walk: 'herod', dialog: measures, openers: [el('measures'), el('gate-measures')], beforeOpen: () => { if (tour?.running) { tour.pause(); showToggle('play'); } } });
 
-// Measures drawer + live 3D cubit rescaling
-const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement;
-const rescaledToCubit = (newCubit: number) => {
-  const prevCubit = herod.CUBIT;
-  if (Math.abs(newCubit - prevCubit) < 1e-4) return;
-  const pose = walker.pose;
-  const cx = pose.x / prevCubit;
-  const cy = (pose.y ?? 1.65) / prevCubit;
-  const cz = pose.z / prevCubit;
-
-  herod.rescale(newCubit);
-  renderer.shadowMap.needsUpdate = true;
-  walker.setPose({
-    x: cx * newCubit,
-    y: cy * newCubit,
-    z: cz * newCubit,
-    yaw: pose.yaw,
-    pitch: pose.pitch,
-  });
-  (tour as unknown as { cubit: number }).cubit = newCubit;
-  updateHud();
-};
-
-installWalkMeasures({
-  walk: 'herod',
-  dialog: measuresDialog,
-  openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
-  beforeOpen: () => {
-    if (tour.running) {
-      tour.pause();
-      tourToggleEl.textContent = '▶';
-    }
-  },
-});
-
-const cubitMapByRange: Record<string, number> = {
-  '0': 0.445,
-  '1': 0.518,
-  '2': 0.523,
-};
-const onCubitSlider = (ev: Event) => {
-  const tgt = ev.target as HTMLInputElement | null;
-  if (tgt && tgt.id === 'mp-c-range') {
-    rescaledToCubit(cubitMapByRange[tgt.value] ?? DEFAULT_CUBIT);
-  }
-};
-measuresDialog.addEventListener('input', onCubitSlider);
-measuresDialog.addEventListener('change', onCubitSlider);
-
-// Shell, Locale & Keyboard
+installUpdateChecker();
 installSiteMenu();
 bindSwitch(document.querySelector<HTMLElement>('.lang-switch'));
-const syncAllLocale = () => {
-  applyStatic();
-  renderTally();
-  populateStops();
-  updateHud();
-};
-syncAllLocale();
-onLocale(syncAllLocale);
-onJourneyPick((id) => {
-  window.location.href = `/#journey=${id}`;
-});
-
+const syncLocale = () => { applyStatic(); renderTally(); populateStops(); updateHud(); };
+syncLocale();
+onLocale(syncLocale);
+onRussianReady(syncLocale);
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && !document.querySelector('dialog[open]')) {
-    if (!hudEl.hidden) exitWalk();
-    return;
-  }
-  if (e.key.toLowerCase() === 't' && !document.querySelector('dialog[open]')) {
-    if (tour.running) endTour();
-    else startTour();
-  }
+  if (document.querySelector('dialog[open]')) return;
+  if (e.code === 'Escape') { if (!hudEl.hidden) exitWalk(); return; }
+  if (e.key.toLowerCase() === 't') { if (tour?.running) endTour(); else startTour(); }
 });
 
-function fit(): void {
-  const w = Math.max(1, window.innerWidth);
-  const h = Math.max(1, window.innerHeight);
-  camera.aspect = w / h;
-  camera.fov = w < h ? 76 : 58;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  gtaoPass.setSize(Math.ceil(w * 0.6), Math.ceil(h * 0.6));
-}
-window.addEventListener('resize', fit);
-new ResizeObserver(fit).observe(document.body);
-fit();
+let sceneIsReady = false;
+const sceneReady = Promise.all([materialsReady(), libraryReady(), ...jobs]).then(async () => {
+  sceneIsReady = true;
+  document.body.dataset.materials = 'ready';
+  stage.markShadowsDirty();
+  await stage.useBake();
+  herod.group.traverse((o) => { const m = (o as THREE.Mesh).material; for (const k of Array.isArray(m) ? m : m ? [m] : []) if (k instanceof THREE.MeshStandardMaterial && k.name.startsWith('Interior')) stage.probeMaterials.add(k); });
+  let rooms: (() => void) | null = null;
+  if (PHONE) { rooms = await lighten(scene, camera, stage.statics, herodOnPhone(C)); freeCopies(scene); }
+  const box = (x0: number, x1: number, h: number) => new THREE.Box3(new THREE.Vector3(x0 * C, H * C, -10 * C), new THREE.Vector3(x1 * C, (H + h) * C, 10 * C));
+  await stage.addProbes([{ name: 'holy place', zone: 'holy', position: new THREE.Vector3(-90 * C, (H + 8) * C, 0), box: box(-113, -73, 40), neutral: 0.6 }]);
+  if (rooms) stage.onFrame(rooms);
+  await stage.precompile();
+  if (PHONE) freePictures(scene, renderer);
+  document.body.dataset.reflections = 'ready';
+});
+stage.waitFor(sceneReady);
+let handover: 'waiting' | 'ready' | 'done' = 'waiting';
+void sceneReady.then(() => { loadingStep(); handover = 'ready'; });
 
-// Ready & interior CubeCamera reflection bake
-let readyDone = false;
-let sceneReadyFlag = false;
-const readyPromise = (async () => {
-  await materialsReady();
-  sceneReadyFlag = true;
-  renderer.shadowMap.needsUpdate = true;
-  const target = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
-  const probe = new THREE.CubeCamera(0.2, 180, target);
-  probe.position.set(-93 * herod.CUBIT, herod.TEMPLE_Y + 8 * herod.CUBIT, 0);
-  probe.update(renderer, scene);
-  const bake = new THREE.PMREMGenerator(renderer);
-  const room = bake.fromCubemap(target.texture);
-  herod.group.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    const mat = m.material as THREE.MeshStandardMaterial;
-    if (mat && mat.isMeshStandardMaterial && mat.name && mat.name.startsWith('Interior')) {
-      mat.envMap = room.texture;
-      mat.envMapIntensity = 1.25;
-      mat.needsUpdate = true;
-    }
-  });
-  target.dispose();
-  bake.dispose();
-  renderer.shadowMap.needsUpdate = true;
-  readyDone = true;
-  loadingStep();
-  pageReady();
-})();
-
-let firstFrameDrawn = false;
-let lastT = performance.now();
 let elapsed = 0;
-function tick(now: number): void {
-  if (firstFrameDrawn && (document.hidden || Boolean(measuresDialog?.open))) {
-    lastT = now;
-    requestAnimationFrame(tick);
-    return;
-  }
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
-  lastT = now;
+renderer.setAnimationLoop(() => {
+  const dt = stage.clock();
+  if (handover === 'waiting') return;
+  if (handover === 'done' && (document.hidden || measures.open)) return;
   elapsed += dt;
-
-  herod.update(dt, elapsed);
-
-  if (tour.running) {
-    const pose = tour.update(dt);
-    if (pose) walker.setPose(pose);
-    veilFadeEl.style.background = tour.crossing === 'veil' ? '#1a102c' : '#090b0e';
-    veilFadeEl.style.opacity = String(tour.fade.toFixed(3));
-  } else if (!tour.paused) {
-    walker.update(dt);
-  }
-
+  herod.life.update(stage.shot ? stage.time : elapsed, camera);
+  if (tour?.running || tour?.settling) { const pose = tour.update(dt); if (pose) walker.setPose(pose); veilFadeEl.style.opacity = tour.fade.toFixed(3); } else if (!tour?.paused) walker.update(dt);
   updateHud();
-  composer.render();
-  firstFrameDrawn = true;
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
-
-function snapshot(w = 1400, h = 900): string {
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
-  composer.setSize(w, h);
-  gtaoPass.setSize(Math.ceil(w * 0.6), Math.ceil(h * 0.6));
-  composer.render();
-  const data = canvas.toDataURL('image/png');
-  fit();
-  return data;
-}
+  // From far off, a nearer near plane leaves too little depth to keep thin gold sheets apart from the stone behind them.
+  const eye = walker.position, near = eye.y - herod.standY(eye.x, eye.z) > 12 || eye.x > 320 * C ? 0.8 : 0.04;
+  if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
+  stage.render(dt);
+  if (handover === 'ready') { handover = 'done'; pageReady(); stage.pictureDrawn(); }
+});
 
 (globalThis as unknown as Record<string, unknown>).__herod = {
-  scene,
-  camera,
-  renderer,
-  walker,
-  counts: herod.counts,
-  colliders: herod.colliders,
-  platforms: herod.platforms,
-  floorY: (x: number, z: number) => herod.floorY(x, z),
-  get CUBIT() {
-    return herod.CUBIT;
-  },
-  get materialsReady() {
-    return sceneReadyFlag;
-  },
-  get ready() {
-    return readyDone ? true : readyPromise;
-  },
-  updateHud,
-  tour,
-  startTour,
-  endTour,
-  TOUR: HEROD_TOUR,
-  inspectStop,
-  rescale: rescaledToCubit,
-  snapshot,
-  hant,
+  stage, scene, camera, renderer, walker, counts: herod.counts, colliders: herod.colliders, platforms: herod.platforms,
+  floorY: herod.floorY, standY: herod.standY, CUBIT: C, get tour() { return tour; }, startTour, endTour, TOUR: HEROD_TOUR, inspectStop, updateHud,
+  get materialsReady() { return sceneIsReady; },
+  get ready() { return handover === 'done' ? true : sceneReady; },
+  snapshot: () => { stage.render(0); return canvas.toDataURL('image/png'); },
 };

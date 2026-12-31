@@ -56,5 +56,20 @@ export const VIEWS = {
       'N-C': { stop: 0, state: 'dedication' },
     },
   },
+  jericho: {
+    page: 'jericho.html', handle: '__jericho',   // metres
+    stops: [1, 2, 3, 4, 5, 6, 7],
+    free: {},
+  },
+  herod: {
+    page: 'herod.html', handle: '__herod',   // +z is south in this walk (src/walk/herod-compass.ts)
+    stops: [1, 2, 4, 6, 8, 10, 12, 13, 18],
+    free: {
+      // the court of the nations from its south-east, the whole house over the balustrade
+      'H-A': { x: 250, z: 150, at: { x: 0, z: 0 }, y: EYE, lookUp: 12 },
+      // the altar's ramp and the house front from the court of the priests
+      'H-B': { x: 8, z: 46, at: { x: -51, z: 0 }, y: EYE + 7.55, lookUp: 24 },
+    },
+  },
 };
 

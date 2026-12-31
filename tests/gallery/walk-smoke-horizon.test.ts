@@ -17,7 +17,7 @@ test('every altar uses a low drifting smoke volume, and shared smoke caps legacy
     THREE, softTexture: () => new THREE.Texture(),
   });
   const configs: { height: number; puffs: number; width: number; opacity: number; shear: [number, number]; speed: number }[] = [];
-  for (const main of ['main', 'temple-main', 'palace-main', 'nehemiah-main']) {
+  for (const main of ['main', 'temple-main', 'palace-main', 'nehemiah-main', 'herod-main']) {
     const line = read(`src/walk/${main}.ts`).split('\n').find((line) => line.includes('addSmoke(stage') && /altarFire|templeAltar/.test(line))!;
     assert.ok(line, main);
     const opts = line.slice(line.indexOf('height:'), line.lastIndexOf('}'));

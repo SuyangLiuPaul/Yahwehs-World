@@ -1,5 +1,5 @@
-// The five 3D walks of the gallery (2026-11-22): the page table (src/gallery/walks.ts) and the build's list
-// (scripts/lib/vite-gallery-surface.mjs) name the same five, and what they point at exists.
+// The 3D walks of the gallery (2026-11-22): the page table (src/gallery/walks.ts) and the build's list
+// (scripts/lib/vite-gallery-surface.mjs) name the same ones, and what they point at exists.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -10,8 +10,8 @@ import { WALK_PAGES, PUBLISH_INCLUDE, LITE, isExcluded } from '../../scripts/lib
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-test('the gallery ships exactly the five walks the owner approved, and the build and the pages agree', () => {
-  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah']);
+test('the gallery ships its seven open walks, and the build and the pages agree', () => {
+  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho']);
   assert.deepEqual(WALK_PAGES.map((w: { id: string }) => w.id), WALKS.map((w) => w.id));
   for (const w of WALKS) {
     assert.equal(w.href, `/${w.id}.html`);
@@ -20,7 +20,7 @@ test('the gallery ships exactly the five walks the owner approved, and the build
     assert.match(w.read, /^\/bible\.html#ref=/);
     for (const l of ['en', 'zh', 'ru'] as const) assert.ok(w.title[l] && w.ref[l], `${w.id} has a ${l} title and reference`);
   }
-  for (const banned of ['ezekiel', 'herod', 'new-jerusalem']) assert.ok(!WALKS.some((w) => w.href.includes(banned)), `${banned} is not in this release`);
+  for (const banned of ['ezekiel', 'new-jerusalem']) assert.ok(!WALKS.some((w) => w.href.includes(banned)), `${banned} is not in this release`);
 });
 
 test('every picture a walk names exists, and no picture points into two walks', () => {
@@ -35,7 +35,7 @@ test('every picture a walk names exists, and no picture points into two walks', 
   assert.equal(walkForScene('genesis-1-1'), null);
 });
 
-test('the open walks are named once each, from the five, and the build reads the same list', () => {
+test('the open walks are named once each, from the list, and the build reads the same list', () => {
   assert.ok(OPEN_WALKS.length > 0 && new Set(OPEN_WALKS).size === OPEN_WALKS.length);
   for (const id of OPEN_WALKS) assert.ok(WALKS.some((w) => w.id === id), id);
   const build = readFileSync(join(root, 'scripts/lib/vite-gallery-surface.mjs'), 'utf8');

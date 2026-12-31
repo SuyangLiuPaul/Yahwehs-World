@@ -16,7 +16,7 @@ const WALK = arg('--walk', 'tabernacle');
 const TIER = arg('--tier', 'phone');
 const CPU = Number(arg('--cpu', 4));
 const OUT = arg('--out');
-const handle = { ark: '__ark', temple: '__temple', palace: '__palace', nehemiah: '__nehemiah' }[WALK] ?? '__walk';
+const handle = { ark: '__ark', temple: '__temple', palace: '__palace', nehemiah: '__nehemiah', herod: '__herod', jericho: '__jericho' }[WALK] ?? '__walk';
 const vp = TIER === 'phone' ? { width: 440, height: 956, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : { width: 1440, height: 900, deviceScaleFactor: 2 };
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });

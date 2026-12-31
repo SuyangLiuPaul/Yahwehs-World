@@ -1,4 +1,4 @@
-// Plays a hands-on game (joseph, ruth) with a real finger: it does what the game's own hint shows, from the first screen to the last.
+// Plays a hands-on game (joseph, ruth, david, jonah) with a real finger: it does what the game's own hint shows, from the first screen to the last.
 //   GAMES_URL=http://127.0.0.1:5232 node scripts/play-field.mjs --game=joseph [--size=375x667] [--lang=zh-Hans] [--shots=dir] [--still] [--stage=j2]
 // --still takes one picture of every stage's opening and the finish through the capture route instead of playing.
 import { mkdirSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { launch, locked, phone, ready } from './lib/touch.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) ?? '').split('=')[1] ?? d, has = k => process.argv.includes(`--${k}`);
 const base = process.env.GAMES_URL ?? 'http://127.0.0.1:5232', game = arg('game', 'joseph'), sizes = arg('size', '375x667').split(',').map(s => s.split('x').map(Number)), langs = arg('lang', 'zh-Hans').split(','), shots = arg('shots');
 if (shots) mkdirSync(shots, { recursive: true });
-const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'] }[game], only = arg('stage');
+const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'], david: ['d1', 'd2', 'd3', 'd4', 'd5'], jonah: ['o1', 'o2', 'o3', 'o4', 'o5'] }[game], only = arg('stage');
 await locked(`play-field ${game}`, async () => {
   const browser = await launch(), fails = [];
   try {
@@ -30,6 +30,14 @@ await locked(`play-field ${game}`, async () => {
           if (st.at !== stage) { stage = st.at; await wait(1000); at.push(Math.round((Date.now() - t0) / 1000)); await shot(`${stage + 1}-start`); }
           if (!st.next) { if (++idle > 260) { fails.push(`${name}: nothing to do at stage ${stage + 1}`); break; } await wait(100); continue; }
           idle = 0; const h = st.next;
+          // a doing of the stage's own: every third time by touch alone, else as the hand shows it
+          if (h.own) {
+            if (moves % 5 === 3 && h.own !== 'hold') { await finger.tap(h.own === 'lead' ? h.way.at(-1) : h.tap); if (h.own === 'swing') { await wait(2700); await finger.tap(h.tap); } }
+            else if (h.own === 'hold') await finger.path([h.tap, { x: h.tap.x + 2, y: h.tap.y }], { hold: Number(arg('hold', 5600)) });
+            else if (h.own === 'rub') await finger.path([...h.way, ...h.way.slice().reverse()], { per: 5 });
+            else await finger.path(h.way, { per: h.own === 'lead' ? 8 : 2, ms: h.own === 'swing' ? 30 : 16 });
+            moves++; await wait(h.own === 'swing' ? 1500 : 500); await shot(`${stage + 1}-own${moves}`); if (moves > 400) break; continue;
+          }
           if (h.from) await finger.drag(h.from, { x: h.to.x, y: h.to.y + 34 }, { steps: 8, during: moves % 9 === 4 ? () => shot(`${stage + 1}-hold${moves}`) : undefined }); else await finger.tap(h.tap);
           moves++; await wait(Number(arg('pace', 330))); if (moves % 7 === 0) await shot(`${stage + 1}-m${moves}`);
           if (moves > 400) { fails.push(`${name}: 400 moves and no end`); break; }

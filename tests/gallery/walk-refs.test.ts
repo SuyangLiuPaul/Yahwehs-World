@@ -1,8 +1,8 @@
-// Every verse reference the five walks can show, in every language, is written in that language (2026-11-25: the
+// Every verse reference the walks can show, in every language, is written in that language (2026-11-25: the
 // palace's stops were English-only, "1 Kgs 7:2–3", and the zh-Hans / zh-Hant store shots showed them so).
 //
 // A walk reference is "<Chinese> · <English>" (`refIn` in src/walk/ru.ts picks the half; Russian rewrites the
-// English half the Synodal way). This reads every `ref: '…'` literal in the five walks' sources (tours, zones,
+// English half the Synodal way). This reads every `ref: '…'` literal in the walks' sources (tours, zones,
 // tallies, data tables) and checks what each language gets, plus the walk cards in src/gallery/walks.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { WALKS } from '../../src/gallery/walks.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const walkDir = join(root, 'src/walk');
 // main.ts + tour.ts are the tabernacle walk (TOUR is its stops); the rest are named after their walk.
-const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah)([-\w]*)\.ts$/;
+const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah|herod|jericho)([-\w]*)\.ts$/;
 const LATIN = /[A-Za-z]/;
 const CJK = /[\u3400-\u9fff]/;
 const CYR = /[\u0400-\u04ff]/;
@@ -39,16 +39,16 @@ function walkRefs(): { file: string; line: number; ref: string }[] {
   return out;
 }
 
-test('the five walks\' sources are found and carry references', () => {
+test('the walks\' sources are found and carry references', () => {
   const refs = walkRefs();
-  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah']) {
+  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho']) {
     assert.ok(refs.some((r) => r.file.startsWith(w)), `${w}: references found`);
   }
   assert.ok(refs.length > 100, `${refs.length} references`);
 });
 
-test('intro stat cards of all five walks are scanned and use the HUD reference formatter', () => {
-  const counts = { 'main.ts': 6, 'temple-main.ts': 9, 'ark-main.ts': 13, 'palace-main.ts': 6, 'nehemiah-main.ts': 5 };
+test('intro stat cards of every walk are scanned and use the HUD reference formatter', () => {
+  const counts = { 'main.ts': 6, 'temple-main.ts': 9, 'ark-main.ts': 13, 'palace-main.ts': 6, 'nehemiah-main.ts': 5, 'jericho-main.ts': 4 };
   for (const [file, count] of Object.entries(counts)) {
     const src = readFileSync(join(walkDir, file), 'utf8');
     const start = src.search(/const TALLY:|const tally =|function renderTally/);

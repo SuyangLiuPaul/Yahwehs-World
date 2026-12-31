@@ -1,5 +1,5 @@
 /** One finger on a thing carries it; one finger on bare ground moves the view; two fingers bring it nearer. The view never turns. */
-export interface Held { /** false: it does not come */ move(x: number, y: number): boolean; drop(x: number, y: number): void; cancel(): void }
+export interface Held { /** held from the first touch, before the finger has moved */ now?: boolean; /** false: it does not come */ move(x: number, y: number): boolean; drop(x: number, y: number): void; cancel(): void }
 export interface Hands { grab(x: number, y: number, touch: boolean): Held | undefined; tap(x: number, y: number): void; pan(dx: number, dy: number): void; pinch(ratio: number): void }
 export const SLOP = 7;
 export function bindTouch(canvas: HTMLElement, h: Hands) {
@@ -9,7 +9,7 @@ export function bindTouch(canvas: HTMLElement, h: Hands) {
     const down = (e: PointerEvent) => {
         if (e.button > 0) return; try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer is gone already */ }
         at.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (at.size === 1) one = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), g: h.grab(e.clientX, e.clientY, e.pointerType !== 'mouse'), live: false, moved: false };
+        if (at.size === 1) one = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), g: h.grab(e.clientX, e.clientY, e.pointerType !== 'mouse'), live: false, moved: false }, one.live = one.moved = !!one.g?.now;
         else { if (one?.live) one.g!.cancel(); one = undefined; if (at.size === 2) span = gap(); }
     };
     const move = (e: PointerEvent) => {

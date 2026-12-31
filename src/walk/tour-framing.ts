@@ -2,7 +2,8 @@
 // independently of viewport/camera; tests project all eight corners through the same camera used by the tour.
 import * as THREE from 'three';
 import type { Stop, Tour } from './tour.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah';
+import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
 export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
   tabernacle: [
@@ -39,6 +40,15 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
     [-140,30,-180,35,24,90], [-15,13,-320,76,22,12], [60,15,-282,12,16,24],
     [55,34,-15,22,22,70], [62,34,32,20,10,28], [189.5,53,318,12,16,30], [129,82,250,98,64,70],
   ],
+  // Herod's temple: +z is south in this one walk (herod-compass.ts)
+  herod: [
+    [20,40,30,300,100,290], [-46,2,347,44,18,4], [-40,20,313.5,60,40,24], [-128,7,286,44,14,8],
+    [276.5,10,40,16,18,50], [199.5,3.4,-9,4,7,16], [168,19,0,8,34,32], [66,17,0,70,30,60],
+    [88,6,51,20,6,5], [30,18,0,12,32,36], [-20,12,14,32,14,30], [-53,58,0,12,112,104],
+    [-98,19,0,24,12,16], [-113.4,19.5,0,1,12,14], [-124,17.5,0,16,9,16], [-185,14,-140,40,28,34],
+    [190,5,346,130,40,6], [-10,16,30,120,170,420],
+  ],
+  jericho: JERICHO_SUBJECTS,
 };
 export function subjectBox(walk: WalkName, index: number, _stop: Stop, aspect = 1): THREE.Box3 {
   const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk][index];
@@ -68,6 +78,7 @@ const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
     8:{x:-66,y:8.5,z:-366,fov:60,box:[-45,10,-325,24,22,10]},              // on the ground outside the Dung Gate
     12:{x:240,y:62,z:-40,fov:60,box:[166,40,150,80,90,100]},                // over the Kidron, the one side both gates are seen from
   },
+  jericho: JERICHO_PHONE,
 };
 /** Stops a phone comes to by a cut: from outside the Valley Gate up onto the wall, and from the wall out before the Dung Gate, the way leads
  *  through the wall. */
@@ -79,7 +90,7 @@ export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's
 export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);
   if (phone) return phoneFov(phone.fov, aspect);
-  const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : false;
+  const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : false;
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
   if (aspect<1 && walk==='tabernacle' && index===10) return 80;
   // round 6 A2 R3: the table seen from the door side toward the veil end, a 56 degree vertical field (it was a table against one wall)

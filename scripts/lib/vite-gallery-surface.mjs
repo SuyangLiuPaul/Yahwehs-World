@@ -14,11 +14,11 @@ import { writeWebCsp } from './web-csp.mjs';
 //   INPUT       index.html (the globe) is replaced by home.html, written out as /index.html; scenes.html is
 //               replaced by gallery-scenes.html, written out as /scenes.html; gallery-bible.html (the reader module's chapter view, src/reader)
 //               is written out as /bible.html. The five 3D walks the owner approved for 1.0.0 (2026-11-22: tabernacle, temple, ark,
-//               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES); Ezekiel, Herod and the New
-//               Jerusalem stay hidden.
+//               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES), and since
+//               2027-01-01 Herod's temple and Jericho; Ezekiel and the New Jerusalem stay hidden.
 //   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 圣经 · 画卷);
 //               the head block, loading-screen guard and font link are the ones scripts/build-shell.mjs owns.
-//   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the five
+//   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the seven
 //               walks load (PUBLISH_INCLUDE: their surface textures, the laver, the six figures on the ark, the tabernacle's film).
 //   URLS        dist/_redirects: 302 (not 301: they come back) for every hidden page; /gallery and /pictures
 //               301 to /scenes.html. dist/p/<id>/index.html: one small page per picture, so a shared picture
@@ -58,7 +58,7 @@ export const galleryInput = (root) => ({
   ...Object.fromEntries(WALK_PAGES.map((w) => [`walk-${w.id}`, join(root, w.file)])),
 });
 
-/** The five walks in this release (src/gallery/walks.ts is the same list, for the pages). Labels are the bar's: short. */
+/** The walks in this release (src/gallery/walks.ts is the same list, for the pages). Labels are the bar's: short. */
 // `read`: the passage in the gallery's Bible reader, replacing the full surface's "This passage on the globe" (the globe is not in
 // this release). `scene`: the picture of the same place. The page markup is shared with the full surface, so the swap happens here.
 export const WALK_PAGES = [
@@ -72,6 +72,10 @@ export const WALK_PAGES = [
     read: ['1%20Kings%207:2', 'Read 1 Kings 7', '读列王纪上 7 章', 'Читать: 3 Царств 7'], scene: '1-kings-7-1' },
   { id: 'nehemiah', file: 'nehemiah.html', pg: ["Nehemiah's Jerusalem", '尼希米的耶路撒冷', 'Иерусалим Неемии'], load: ['Rebuilding the wall…', '正在重修城墙…', '正在重修城牆…', 'Восстанавливаем стену…'],
     read: ['Nehemiah%203:1', 'Read Nehemiah 3', '读尼希米记 3 章', 'Читать: Неемия 3'], scene: 'nehemiah-3-1' },
+  { id: 'herod', file: 'herod.html', pg: ["Herod's temple", '希律圣殿', 'Храм Ирода'], load: ["Raising Herod's temple…", '正在建造希律圣殿…', '正在建造希律聖殿…', 'Строим храм Ирода…'],
+    read: ['Mark%2013:1', 'Read Mark 13', '读马可福音 13 章', 'Читать: Марк 13'], scene: 'mark-13-1' },
+  { id: 'jericho', file: 'jericho.html', pg: ['Jericho', '耶利哥', 'Иерихон'], load: ['Building Jericho…', '正在建造耶利哥…', '正在建造耶利哥…', 'Строим Иерихон…'],
+    read: ['Joshua%206:1', 'Read Joshua 6', '读约书亚记 6 章', 'Читать: Иисус Навин 6'], scene: 'joshua-6-1' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
   + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`
@@ -90,7 +94,7 @@ export const PUBLISH_EXCLUDE = [
   'data/bible',             // the globe's own Bible data (11 MB + split): the reader module reads data/reader/ (editions, headings)
   'lite',                   // published at the originals' paths instead (LITE below), never as a folder
 ];
-/** ...except these, which the five walks load at run time (every one is fetched by src/walk; the size is in docs/gallery-shells.md). */
+/** ...except these, which the walks load at run time (every one is fetched by src/walk; the size is in docs/gallery-shells.md). */
 export const PUBLISH_INCLUDE = [
   'materials',              // five surface textures (src/walk/materials.ts), all five used by the tabernacle, rock and ground by the others
   'film/tabernacle-court-v1.mp4', 'film/tabernacle-court-v1.jpg',  // "The same walk, re-rendered" on the tabernacle's intro
@@ -113,7 +117,7 @@ export const isExcluded = (rel) => PUBLISH_EXCLUDE.some((x) => under(rel, x))
 
 /** Hidden pages: what a visitor with an old link lands on. */
 const HIDDEN = [
-  '/ezekiel.html', '/herod.html', '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
+  '/ezekiel.html', '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
   '/video.html', '/scene-assembly.html', '/elephant-preview.html', '/previews/*',
 ];
 

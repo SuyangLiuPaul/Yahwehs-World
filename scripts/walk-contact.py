@@ -12,7 +12,7 @@ def opt(k):
     return None
 outdir = opt('--sheets'); pick = opt('--pick')
 d = args[0]; other = args[1] if len(args) > 1 else None
-WALKS = {'tabernacle': 12, 'temple': 13, 'ark': 15, 'palace': 13, 'nehemiah': 14}
+WALKS = {'tabernacle': 12, 'temple': 13, 'ark': 15, 'palace': 13, 'nehemiah': 14, 'herod': 18}
 STOPS = None
 if pick:
     STOPS = {}

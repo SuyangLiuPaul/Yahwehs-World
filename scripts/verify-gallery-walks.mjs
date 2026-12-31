@@ -25,7 +25,7 @@ const arg = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DIR = resolve(ROOT, arg('--dir', 'dist'));
 const SHOTS = argv.includes('--shots') ? resolve(arg('--shots')) : null;
 const SHOTS_ONLY = argv.includes('--shots-only');
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
 const SIZES = { phone: [440, 956, true], ipad: [1032, 1376, true], mac: [1440, 900, false] };
 const sizes = Object.entries(SIZES).filter(([k]) => !argv.includes('--sizes') || arg('--sizes').split(',').includes(k));
 const LANGS = argv.includes('--langs') ? arg('--langs').split(',') : ['en', 'zh-Hans'];
@@ -40,7 +40,7 @@ const check = (c, good, badMsg) => (c ? pass(good) : fail(badMsg ?? good));
 
 /** Where a link on a walk may go in this build. Everything else (the globe, the figures, the panorama, the three walks that
  *  are not in this release, a /#ref= that names the globe) is a link to a page the reader cannot open. */
-const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah)\.html)(?:[#?].*)?$/;
+const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho)\.html)(?:[#?].*)?$/;
 
 const { base, close } = argv.includes('--url') ? { base: arg('--url'), close: () => {} } : await serveDist(DIR);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
@@ -97,8 +97,8 @@ for (const [size, [w, h, touch]] of sizes) {
           const gate = await page.evaluate(() => { const r = document.querySelector('.gate-inner').getBoundingClientRect(); return { top: r.top, h: r.height, vh: innerHeight }; });
           if (size === 'phone') check(gate.h <= gate.vh * 0.62 && gate.top >= gate.vh * 0.3, `${tag}: the intro is a sheet over the lower part of the screen (${Math.round(gate.h)} of ${gate.vh} px), the model shows above it`, `${tag}: intro covers ${Math.round(gate.h)} of ${gate.vh} px from ${Math.round(gate.top)}`);
           else check(gate.h <= gate.vh, `${tag}: the intro card fits the screen (${Math.round(gate.h)} px)`);
-          const actions = await page.evaluate(() => ['#tour', '#enter', '#gate-measures'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, Math.round(r.height), r.top >= 0 && r.bottom <= innerHeight]; }));
-          check(actions.every(([, hh]) => hh >= 44), `${tag}: the intro's three actions are 44 px or taller`, `${tag}: ${JSON.stringify(actions)}`);
+          const actions = await page.evaluate(() => ['#tour', '#enter', '#gate-measures'].filter((s) => document.querySelector(s)).map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, Math.round(r.height), r.top >= 0 && r.bottom <= innerHeight]; }));
+          check(actions.every(([, hh]) => hh >= 44), `${tag}: the intro's ${actions.length} actions are 44 px or taller`, `${tag}: ${JSON.stringify(actions)}`);
         }
 
         // ── the guided tour ──
@@ -138,6 +138,7 @@ for (const [size, [w, h, touch]] of sizes) {
         }
 
         // ── the measurements panel ──
+        if (await page.locator('#measures').count()) {   // Jericho has none: Scripture gives no measurement of the city
         await page.click('#measures');
         await page.waitForSelector('#measures-panel[open]', { timeout: 10000 });
         await page.waitForTimeout(1500);
@@ -149,6 +150,7 @@ for (const [size, [w, h, touch]] of sizes) {
         await page.locator('#measures-panel .dialog-close').first().click();
         await page.waitForTimeout(300);
         if (!SHOTS_ONLY) check(!(await page.locator('#measures-panel[open]').count()), `${tag}: the panel closes`);
+        }
 
         // ── walking by touch: the stick on the left, looking on the right ──
         if (touch && !SHOTS_ONLY) {

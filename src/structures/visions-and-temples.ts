@@ -1788,7 +1788,7 @@ export const VISION_TEMPLE_SPECS: VisionTempleSpec[] = [
     ref: 'John 2:20',
     refZh: '约翰福音 2:20',
     textZh: '犹太人便说：「这殿是四十六年才造成的，你三日内就再建立起来吗？」',
-    textEn: 'The Jews replied, "It has taken forty-six years to build this temple, and you are going to raise it in three days?"',
+    textEn: '“This temple took forty-six years to build,” the Jews replied, “and you are going to raise it up in three days?”',
     dims: [
       { key: 'facadeW', zh: '东向廊殿（乌兰）总宽', en: 'East facade (Ulam) width', cubits: 100, ref: '尺寸篇 4:6–7；战记 5.207', refEn: 'Middot 4:6–7; War 5.207' },
       { key: 'height',  zh: '主殿总高（含上层楼）', en: 'Total height (incl. upper room)', cubits: 100, ref: '尺寸篇 4:6；战记 5.207', refEn: 'Middot 4:6; War 5.207' },
@@ -1804,7 +1804,7 @@ export const VISION_TEMPLE_SPECS: VisionTempleSpec[] = [
     counts: [
       { zh: '登乌兰前廊台阶', en: 'Steps up to the Ulam porch', n: 12, ref: '尺寸篇 3:6；战记 5.207', refEn: 'Middot 3:6; War 5.207' },
       { zh: '环殿三层旁屋总数', en: 'Three-tier side chambers', n: 38, ref: '尺寸篇 4:3', refEn: 'Middot 4:3' },
-      { zh: '隔开至圣所的双层幔子', en: 'Twin sanctuary veils (1-cubit gap)', n: 2, ref: '尺寸篇 4:7；太 27:51', refEn: 'Middot 4:7; Matt 27:51' },
+      { zh: '至圣所前的幔子（按《密西拿》；约瑟夫只说一幅）', en: 'Veils before the Most Holy Place (Mishnah; Josephus speaks of one)', n: 2, ref: '尺寸篇 4:7', refEn: 'Middot 4:7' },
     ],
     variants: {
       key: 'herodSanctuaryView',
@@ -1841,8 +1841,8 @@ export const VISION_TEMPLE_SPECS: VisionTempleSpec[] = [
         en: 'The Second-Temple Most Holy Place contained no Ark of the Covenant (Josephus War 5.219: "nothing at all lay within it"), only the bare bedrock Foundation Stone rising three fingerbreadths above the floor (Mishnah Yoma 5:2).',
       },
     ],
-    punchZh: '百肘宽、百肘深、百肘高——相当于 **十五层现代高楼（约 45 至 52 米）** 的雪白巨石与纯金立面耸立在圣殿山巅，站在十二级台阶下的 **1.72 米**真人连基座一半都不到；而穿过重重金门与双幔之后，最核心的至圣所却是一间空荡荡的房间，只露出一块天然磐石。',
-    punchEn: '**100 × 100 × 100 cubits** (~44.5 to 51.8 m — fifteen storeys tall) of snow-white stone and blazing gold plates towering above a **1.72 m** visitor, yet behind the monumental twin veil the Most Holy Place stood **completely empty** save for bare bedrock.',
+    punchZh: '百肘宽、百肘深、百肘高——相当于 **十五层现代高楼（约 45 至 52 米）** 的雪白巨石与纯金立面耸立在圣殿山巅，站在十二级台阶下的 **1.72 米**真人还不及台阶顶高；而穿过重重金门与幔子之后，最核心的至圣所却是一间空荡荡的房间，只露出一块天然磐石。',
+    punchEn: '**100 × 100 × 100 cubits** (~44.5 to 51.8 m — fifteen storeys tall) of snow-white stone and blazing gold plates towering above a **1.72 m** visitor, yet behind the veil the Most Holy Place stood **completely empty** save for bare bedrock.',
     compare: [
       { zh: '巴黎凯旋门（高）', en: 'Arc de Triomphe, Paris (height)', m: 50 },
       { zh: '希律圣殿主殿高与宽（100 肘）', en: "Herod's Sanctuary height & width (100 c)", m: 44.5 },
