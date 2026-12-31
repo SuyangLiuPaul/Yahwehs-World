@@ -72,12 +72,12 @@ export class Road {
     way(from: number, to: number): [number, number][] { return [...this.pts.filter((_, i) => this.far[i]! > from + .05 && this.far[i]! < to - .05).map(p => [...p] as [number, number]), this.at(to)]; }
 }
 /** Somebody is led along a road by the finger, from one ringed place to the next. He walks after it at his own pace and stays on the road. */
-export function lead(told: Told, who: string, name: Words, road: Road, o: { speed?: number; /** he comes to the place with this number */ came?(n: number): unknown; tall?: number; /** the ground he walks on stands so high */ y?: number } = {}) {
+export function lead(told: Told, who: string, name: Words, road: Road, o: { speed?: number; /** he comes to the place with this number */ came?(n: number): unknown; tall?: number; /** who goes with him, each so far from him */ with?: readonly (readonly [string, number, number])[]; /** the ground he walks on stands so high */ y?: number } = {}) {
     const { kit } = told, sc = kit.scene, mark = (n: number) => road.far[Math.min(n, road.pts.length - 1)]!, up = o.y ?? 0; let pos = mark(told.n), goal = pos, going = false;
     const go = async () => {
         if (going) return; going = true;
         while (kit.alive() && goal > pos + .3 && told.n < road.pts.length - 1) {
-            const next = mark(told.n + 1), to = Math.min(goal, next); await sc.walk(who, road.way(pos, to), o.speed ?? 9); pos = to;
+            const next = mark(told.n + 1), to = Math.min(goal, next); const way = road.way(pos, to); for (const [id, dx, dz] of o.with ?? []) void sc.walk(id, way.map(([x, z]) => [x + dx, z + dz]), o.speed ?? 9); await sc.walk(who, way, o.speed ?? 9); pos = to;
             if (kit.alive() && to >= next - .01) { const n = told.n; kit.sound('take', .8); told.did(n, () => o.came?.(n + 1), !o.came); if (n + 1 >= road.pts.length - 1) break; while (kit.alive() && told.busy) await kit.wait(60); }
         }
         going = false;
@@ -101,6 +101,16 @@ export function rub(o: { id: string; name: Words; at: P3; r: number; need?: numb
 export function hold(o: { id: string; name: Words; at(): P3; r: number; ms: number; begin?(): void; end?(): void; done(): void; step?(full: number): void }) {
     let full = 0, over = false; const add = (v: number) => { if (over) return; full = Math.min(1, full + v); o.step?.(full); if (full >= 1) { over = true; o.end?.(); o.done(); } };
     return (): Own | undefined => over ? undefined : { id: o.id, kind: 'hold', name: o.name, at: o.at(), r: o.r, full, begin: () => o.begin?.(), move: s => add(Math.min(300, s.ms) / o.ms), end: () => o.end?.(), once: () => add(.34) };
+}
+/** Pulling: a bolt, a rope, a scroll, a door. It goes only its own way, as far as the finger draws it, and stays where it was left. `far` is the whole way in cubits. */
+export function pull(o: { id: string; name: Words; at(): P3; r: number; dir: readonly [number, number]; far: number; done(): void; step?(full: number): void }) {
+    let full = 0, over = false, last: [number, number] | undefined; const l = Math.hypot(o.dir[0], o.dir[1]), dx = o.dir[0] / l, dz = o.dir[1] / l;
+    const add = (v: number) => { if (over || v <= 0) return; full = Math.min(1, full + v); o.step?.(full); if (full >= .985) { over = true; o.done(); } };
+    return (): Own | undefined => over ? undefined : {
+        id: o.id, kind: 'pull', name: o.name, at: o.at(), r: o.r, full, begin() { last = undefined; },
+        move(s) { const was = last; last = [s.ground[0], s.ground[1]]; if (was) add(((last[0] - was[0]) * dx + (last[1] - was[1]) * dz) / o.far); },
+        once: () => add(.34), trace: () => { const p = o.at(), n = Math.max(o.far * (1 - full) + 1, 3); return Array.from({ length: 9 }, (_, i): P3 => [p[0] + dx * n * i / 8, p[1], p[2] + dz * n * i / 8]); },
+    };
 }
 /** Swinging round and letting go. It needs two turns; then it is let go anywhere in a wide arc. At a wrong moment the swing only slackens and is
  *  begun again, and the arc is wider the next time. Touched instead of swung, it goes round by itself and waits in the arc for the second touch. */

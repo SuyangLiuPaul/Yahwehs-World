@@ -157,6 +157,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'John 2:20; Mishnah Middot & Josephus — 100 × 100 × 100 cubit sanctuary & courts', refZh: '约翰福音 2:20；尺寸篇与约瑟夫 —— 百肘主殿、外邦人院、妇人院与祭司院' },
   { href: '/jericho.html', en: 'Jericho', zh: '耶利哥',
     refEn: 'Joshua 2–6 — the twelve stones, the shut gate, Rahab’s house & the march', refZh: '约书亚记 2–6 —— 十二块石头、关严的城门、喇合的房子与绕城' },
+  { href: '/sinai.html', en: 'Mount Sinai', zh: '西乃山',
+    refEn: 'Exodus 19–24; 32–34 — the camp, the bounds, the third morning, the altar & the tablets', refZh: '出埃及记 19–24；32–34 —— 山下的营、山的界限、第三天早晨、坛与石版' },
   { href: '/new-jerusalem.html', en: 'The New Jerusalem', zh: '新耶路撒冷',
     refEn: 'Revelation 21–22 — 144-cubit jasper wall, 12 pearl gates & River of Life', refZh: '启示录 21–22 —— 一百四十四肘碧玉墙、十二珍珠门与生命水河' },
 ];

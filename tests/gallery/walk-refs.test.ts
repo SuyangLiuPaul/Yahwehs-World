@@ -15,7 +15,7 @@ import { WALKS } from '../../src/gallery/walks.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const walkDir = join(root, 'src/walk');
 // main.ts + tour.ts are the tabernacle walk (TOUR is its stops); the rest are named after their walk.
-const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah|herod|jericho)([-\w]*)\.ts$/;
+const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai)([-\w]*)\.ts$/;
 const LATIN = /[A-Za-z]/;
 const CJK = /[\u3400-\u9fff]/;
 const CYR = /[\u0400-\u04ff]/;
@@ -41,14 +41,14 @@ function walkRefs(): { file: string; line: number; ref: string }[] {
 
 test('the walks\' sources are found and carry references', () => {
   const refs = walkRefs();
-  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho']) {
+  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai']) {
     assert.ok(refs.some((r) => r.file.startsWith(w)), `${w}: references found`);
   }
   assert.ok(refs.length > 100, `${refs.length} references`);
 });
 
 test('intro stat cards of every walk are scanned and use the HUD reference formatter', () => {
-  const counts = { 'main.ts': 6, 'temple-main.ts': 9, 'ark-main.ts': 13, 'palace-main.ts': 6, 'nehemiah-main.ts': 5, 'jericho-main.ts': 4 };
+  const counts = { 'main.ts': 6, 'temple-main.ts': 9, 'ark-main.ts': 13, 'palace-main.ts': 6, 'nehemiah-main.ts': 5, 'jericho-main.ts': 4, 'sinai-main.ts': 4 };
   for (const [file, count] of Object.entries(counts)) {
     const src = readFileSync(join(walkDir, file), 'utf8');
     const start = src.search(/const TALLY:|const tally =|function renderTally/);

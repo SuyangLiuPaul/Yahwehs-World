@@ -12,9 +12,9 @@ export interface Hint { piece?: string; target?: string; press?: P3; /** the han
 /** How the finger moved since the last word of it. `angle` is where it stands about the middle of the thing (0 right, a quarter turn = down), `turned`
  *  how far it went round since, `path` how far it went (1 = the thing's own radius), `ms` how long it has been held. */
 export interface Stroke { ground: [number, number]; angle: number; turned: number; path: number; ms: number }
-/** A doing that is not carrying: to lead a person along a road, to rub, to hold on, to swing round and let go. A touch or a key does a part of it too (`once`). */
+/** A doing that is not carrying: to lead a person along a road, to rub, to hold on, to swing round and let go, to pull a thing its own way. A touch or a key does a part of it too (`once`). */
 export interface Own {
-    id: string; kind: 'lead' | 'rub' | 'hold' | 'swing'; name: Words; at: P3; r: number;
+    id: string; kind: 'lead' | 'rub' | 'hold' | 'swing' | 'pull'; name: Words; at: P3; r: number;
     /** lead: the ringed place ahead */ goal?: P3;
     /** the ring fills from 0 to 1 */ full?: number;
     /** swing: the middle of the arc in which to let go, half its width, and whether the stone is in it now */ letGo?: number; wide?: number; ready?: boolean;
@@ -58,7 +58,7 @@ export interface StageDef {
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth' | 'david' | 'jonah'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

@@ -76,6 +76,8 @@ export const WALK_PAGES = [
     read: ['Mark%2013:1', 'Read Mark 13', '读马可福音 13 章', 'Читать: Марк 13'], scene: 'mark-13-1' },
   { id: 'jericho', file: 'jericho.html', pg: ['Jericho', '耶利哥', 'Иерихон'], load: ['Building Jericho…', '正在建造耶利哥…', '正在建造耶利哥…', 'Строим Иерихон…'],
     read: ['Joshua%206:1', 'Read Joshua 6', '读约书亚记 6 章', 'Читать: Иисус Навин 6'], scene: 'joshua-6-1' },
+  { id: 'sinai', file: 'sinai.html', pg: ['Mount Sinai', '西乃山', 'Гора Синай'], load: ['Building Mount Sinai…', '正在建造西乃山…', '正在建造西乃山…', 'Строим гору Синай…'],
+    read: ['Exodus%2019:1', 'Read Exodus 19', '读出埃及记 19 章', 'Читать: Исход 19'], scene: 'exodus-19-1' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
   + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -174,6 +174,38 @@ export const LOOKS: Record<WalkId, Look> = {
         grade: { ...neutralGrade, slope: 1.45, highlightTint: '#ffc88a', tint: 0.04, saturation: 0.98 },
         ev: -0.8,   // +0.2 over the Building look (walk-meter 11-23); golden is the sun and grade, not exposure
         hour: { en: 'Late afternoon — the dedication', zh: '下午 · 献城墙', ru: 'Ближе к вечеру — освящение' },
+      },
+    },
+  },
+  sinai: {
+    palette: { gravel: '#b39579', granite: '#8f6350', varnish: '#3c2c25', goatHair: '#3a2f29', ash: '#8c8780', skyShadow: '#8fa3b8' },
+    accent: '#a8603c',
+    // +x is on the right of one who faces the mountain; the morning sun comes from his left, along the walls
+    sun: { elevation: 25, azimuth: 292, color: '#ffe0b8', intensity: 3.5 },
+    sky: { turbidity: 2.6, rayleigh: 1.45, mie: 0.0018, mieG: 0.76, clouds: 0, ground: '#b39579' },
+    ratio: 5,
+    weather: { cirrus: 0.20, heaps: 0.05, seed: 17 },
+    fog: { density: 0.00022, halfHeight: 160 },
+    grade: { ...neutralGrade, slope: 1.24, shadowTint: '#8f9bad', highlightTint: '#ffd6a0', tint: 0.04, saturation: 1.0 },
+    ev: -0.2,
+    hour: { en: 'Early morning — before the mountain', zh: '清晨 · 山下', ru: 'Раннее утро — перед горой' },
+    far: 9000,
+    variants: {
+      // the third day, when it was morning (Ex 19:16): the light comes in low under the cloud
+      cloud: {
+        sun: { elevation: 13, azimuth: 286, color: '#ffc79a', intensity: 1.5 },
+        sky: { turbidity: 7, rayleigh: 2.2, mie: 0.004, mieG: 0.7, clouds: 0.9, ground: '#5c5049', desat: 0.35 },
+        weather: { cirrus: 0.5, heaps: 0.92, seed: 23 },
+        fog: { density: 0.00034, halfHeight: 140, dust: 0.0002, dustTop: 8 },
+        grade: { ...neutralGrade, slope: 1.20, shadowTint: '#8391a3', highlightTint: '#e8cdb0', tint: 0.04, saturation: 0.94, vignette: 0.12 },
+        ev: -0.35,
+        hour: { en: 'The third day — morning', zh: '第三天 · 早晨', ru: 'Третий день — утро' },
+      },
+      late: {
+        sun: { elevation: 24, azimuth: 68, color: '#ffd49e', intensity: 3.4 },
+        weather: { cirrus: 0.30, heaps: 0.10, seed: 29 },
+        fog: { density: 0.00030, halfHeight: 140 },
+        hour: { en: 'Late in the day', zh: '日头偏西', ru: 'К концу дня' },
       },
     },
   },

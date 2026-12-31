@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/icon-sm.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title data-en="Mount Sinai · Yahweh's World" data-zh="西乃山 · 雅伟之界" data-ru="Гора Синай · Yahweh's World">Mount Sinai · Yahweh's World</title>
+  <link rel="preload" href="/fonts/Inter-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Spectral-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <!-- shell:head --><meta name="theme-color" content="#0e2b4b"><link rel="icon" type="image/png" href="/favicon.png"><style>:root{color-scheme:dark}html,body{background:#0a1e36;margin:0}#loading{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:clamp(12px,2.2vmin,28px);padding:0 20px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,#18426e 0,#0a1e36 72%);text-align:center;transition:opacity .6s ease,visibility 0s linear .6s}.ld-walk{width:min(86vw,560px);aspect-ratio:16/10;overflow:hidden;border-radius:18px;border:1px solid rgba(248,214,109,.24);box-shadow:0 24px 80px #0005;background:#0a1e36}.ld-walk img{width:100%;height:100%;object-fit:cover;display:block}#loading-progress{order:1;appearance:none;-webkit-appearance:none;display:block;border:0;border-radius:4px;overflow:hidden;width:min(72vw,320px);height:4px;background:#b6cbe322;color:#f8d66d}#loading-progress::-webkit-progress-bar{background:#b6cbe322}#loading-progress::-webkit-progress-value{background:linear-gradient(90deg,#80b9d9,#f8d66d)}#loading-progress::-moz-progress-bar{background:linear-gradient(90deg,#80b9d9,#f8d66d)}html[data-capture-loading] #loading{display:none}#loading.done{opacity:0;visibility:hidden;pointer-events:none}
+.walk-leave,#walk-opening-cancel{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.walk-leave:active,#walk-opening-cancel:active{background:#2a4d72;transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.walk-leave:hover,#walk-opening-cancel:hover{background:#17334e}}
+.walk-leave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px);z-index:1001;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid #b8cce0;border-radius:10px;background:#0a1e36;color:#fff;text-decoration:none;font:600 16px/1.3 system-ui;cursor:pointer;pointer-events:auto}
+@media not all and (min-width:768px) and (pointer:fine){html[data-walk-navigation] .sitenav .brand{visibility:hidden}}
+html[data-walk-navigation]:has(#loading:not(.done)) :is(.sitenav,.tabbar){z-index:55}
+#loading-cancel{top:auto;left:auto;position:relative;order:2;z-index:auto}
+.walk-leave:focus-visible,#walk-opening-cancel:focus-visible{outline:3px solid #f8d66d;outline-offset:3px}
+html[data-capture-loading] .walk-leave,html.walk-capture .walk-leave{display:none!important}
+@media (min-width:768px) and (pointer:fine){#walk-home{display:none}}
+/* Where Home shows, an open dialog holds it (keepReachable): both dialogs give it a row of its own beside Close, above the title. */
+@media not all and (min-width:768px) and (pointer:fine){
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head{padding-top:8px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head-top{position:relative;padding-top:52px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head-top .dialog-close{position:absolute;top:0;right:0;width:44px;height:44px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .walk-leave{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 16px)}
+html[data-walk-navigation] #assumptions[open]:has(#walk-home-nav){display:grid;grid-template-columns:auto 1fr;padding-top:0}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>*{grid-column:1/-1;min-width:0}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>form{grid-row:1;position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:12px 0;background:var(--surface,#102d4d)}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>#walk-home-nav{grid-row:1;grid-column:1;position:sticky;top:12px;z-index:2;align-self:start;margin-top:12px}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav) .walk-leave{position:static;color:#fff}
+}
+#walk-opening{position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:#0a1e36;color:#f1f6ff;text-align:center;overflow-y:auto}
+#walk-opening[open]{display:grid;place-items:center}
+.walk-opening-content{display:grid;justify-items:center;gap:16px;width:min(100%,520px);margin:auto}
+#walk-opening img{display:block;width:100%;height:auto;max-height:40dvh;object-fit:cover;border-radius:12px;aspect-ratio:16/9;background:#17334e}
+#walk-opening h2,#walk-opening p{margin:0;font:600 clamp(20px,5vw,28px)/1.4 system-ui;overflow-wrap:anywhere}
+#walk-opening p{font-size:18px;color:#c6d8ec}
+#walk-opening-cancel{min-width:44px;min-height:44px;padding:10px 24px;border:1px solid #b8cce0;border-radius:10px;background:#17334e;color:#fff;font:600 16px/1.3 system-ui;cursor:pointer}
+a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menuitemradio],[role=option]{touch-action:manipulation}@media (hover:none),(pointer:coarse){a[href]:active,button:not(:disabled):active,summary:active,label:active,[role=button]:active,[role=tab]:active,[role=menuitemradio]:active,[role=option]:active{opacity:.68;transition:opacity 0s}}#loading-bar{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#3ba3f8,#f8d66d);transition:width .35s ease;z-index:51}.tri i{font-style:normal;display:none}html[lang="en"] .tri .l-en,html[lang="zh-Hans"] .tri .l-hans,html[lang="zh-Hant"] .tri .l-hant,html[lang="ru"] .tri .l-ru{display:inline}.ld-sk{position:relative;overflow:hidden;background:rgba(198,216,236,.09)}.ld-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(248,214,109,.16) 50%,transparent 70%);transform:translateX(-100%);animation:ld-sh 2.2s ease-in-out infinite}@keyframes ld-sh{to{transform:translateX(100%)}}.ld-art{position:relative;width:min(46vw,34vh,240px);aspect-ratio:1}.ld-mark img{display:block;width:clamp(84px,22vw,112px);height:auto;border-radius:24%;box-shadow:0 10px 30px rgba(10,20,40,.22)}.ld-sphere{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#2b6199,#144070 52%,#0b2745);box-shadow:0 12px 28px rgba(0,0,0,.45),inset -10px -14px 28px rgba(4,14,28,.5),0 0 0 1px rgba(248,214,109,.28);transition:opacity .5s ease}.ld-art.ready .ld-sphere{opacity:0}#loading-globe{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease;filter:drop-shadow(0 12px 28px rgba(0,0,0,.45))}.ld-art.ready #loading-globe{opacity:1}.ld-cards{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px;width:min(88vw,490px)}.ld-card{border-radius:12px;aspect-ratio:16/9}.ld-card:nth-child(n+4){display:none}@media(max-width:520px){.ld-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-card:nth-child(3){display:none}}.ld-lines{display:grid;gap:10px;width:min(80vw,380px)}.ld-line{height:12px;border-radius:6px}.ld-line:nth-child(1){width:55%;height:18px}.ld-line:nth-child(3){width:92%}.ld-line:nth-child(5){width:70%}#loading-title{margin:0;font:600 clamp(18px,4.6vw,26px)/1.2 Spectral,Georgia,"Songti SC","Noto Serif SC",serif;color:#f8d66d;letter-spacing:.06em}#loading-text{margin:0;font:500 clamp(15px,3.8vw,21px)/1.4 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;letter-spacing:.04em;color:#c6d8ec}#loading-error{display:none;gap:14px;justify-items:center;max-width:min(88vw,420px);margin:0;font:500 clamp(15px,3.8vw,18px)/1.5 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:#c6d8ec}#loading.failed #loading-error{display:grid}#loading.failed #loading-text{display:none}#loading.failed .ld-sk::after{animation:none}#loading-retry{font:inherit;min-height:44px;padding:10px 28px;border:0;border-radius:999px;background:#f8d66d;color:#0a1e36;cursor:pointer}#loading-retry:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ld-sk::after{animation:none}#loading,#loading-bar,.ld-sphere,#loading-globe{transition-duration:.01s}}html[data-surf="light"] #loading{background:radial-gradient(circle at 50% 42%,#ffffff 0,#f8f9fb 72%)}html[data-surf="paper"] #loading{background:radial-gradient(circle at 50% 42%,#fbf8f1 0,#f4efe4 72%)}html[data-surf="light"] #loading-title,html[data-surf="paper"] #loading-title{color:#7c5409}html[data-surf="light"] #loading-text,html[data-surf="light"] #loading-error{color:#34455a}html[data-surf="paper"] #loading-text,html[data-surf="paper"] #loading-error{color:#3a4a5e}html[data-surf="light"] .ld-sk,html[data-surf="paper"] .ld-sk{background:rgba(21,33,47,.07)}html[data-surf="light"] .ld-sk::after,html[data-surf="paper"] .ld-sk::after{background:linear-gradient(105deg,transparent 30%,rgba(21,33,47,.08) 50%,transparent 70%)}html[data-surf="light"] #loading-retry,html[data-surf="paper"] #loading-retry{background:#8a5d0c;color:#fffaf0}</style><script>(function(){if(new URLSearchParams(location.search).get("capture")==="1")document.documentElement.setAttribute("data-capture-loading","");try{var l=localStorage.getItem("ydh.locale");if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"&&l!=="ru"){l="en";var t=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];for(var i=0;i<t.length;i++){var g=(t[i]||"").toLowerCase();if(g==="zh"||g.indexOf("zh-")===0){l=/hant|tw|hk|mo/.test(g)?"zh-Hant":"zh-Hans";break}if(g==="ru"||g.indexOf("ru-")===0){l="ru";break}if(g==="en"||g.indexOf("en-")===0){l="en";break}}}document.documentElement.lang=l}catch(e){document.documentElement.lang="en"}})()</script><!-- /shell:head -->
+</head>
+<body>
+  <!-- shell:start — written by scripts/build-shell.mjs. Edit that, not this. -->
+  <!-- The opening screen. It is markup rather than something the page's own
+       script draws, because the whole point of it is to be on screen BEFORE
+       that script has run. The globe is a standalone SVG turning on its own
+       CSS, so it costs no WebGL context and no module. -->
+  <div id="loading" aria-busy="true">
+    <div class="ld-walk" aria-hidden="true"><img src="/walks/sinai.webp" alt="" width="800" height="500" fetchpriority="high"></div>
+    <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>
+    <p id="loading-title" class="tri" aria-hidden="true"><i class="l-en">Yahweh's World</i><i class="l-hans">雅伟之界</i><i class="l-hant">雅偉之界</i><i class="l-ru">Yahweh's World</i></p>
+    <p id="loading-text" class="tri" role="status" aria-live="polite"><i class="l-en">Raising the mountain…</i><i class="l-hans">正在堆起这座山…</i><i class="l-hant">正在堆起這座山…</i><i class="l-ru">Возводим гору…</i></p>
+    <div id="loading-error" role="alert">
+      <p class="tri" style="margin:0"><i class="l-en">Loading did not finish. Check your connection and try again.</i><i class="l-hans">加载没有完成。请检查网络后重试。</i><i class="l-hant">載入沒有完成。請檢查網路後重試。</i><i class="l-ru">Загрузка не завершилась. Проверьте подключение и попробуйте снова.</i></p>
+      <button type="button" id="loading-retry" class="tri"><i class="l-en">Try again</i><i class="l-hans">重试</i><i class="l-hant">重試</i><i class="l-ru">Повторить</i></button>
+    </div>
+  </div>
+  <script>(function(){var L=document.getElementById("loading");if(!L)return;var t=setTimeout(fail,180000);document.addEventListener("walk-load-progress",function(){if(!L.classList.contains("done")){clearTimeout(t);t=setTimeout(fail,180000)}});function fail(){if(L.classList.contains("done"))return;L.classList.add("failed");L.setAttribute("aria-busy","false")}var o=new MutationObserver(function(){if(L.classList.contains("done")){o.disconnect();L.classList.remove("failed");L.setAttribute("aria-busy","false");clearTimeout(t)}});o.observe(L,{attributes:true,attributeFilter:["class"]});addEventListener("error",function(e){var n=e.target;if(n&&n.tagName==="SCRIPT")fail()},true);addEventListener("unhandledrejection",fail);var art=document.getElementById("loading-globe");if(art){function ready(){if(art.naturalWidth)art.parentNode.classList.add("ready")}art.addEventListener("load",ready,{once:true});if(art.complete)ready()}document.getElementById("loading-retry").addEventListener("click",function(){location.reload()})})()</script>
+  <script>(function installWalkNavigation(walks) {
+  // iOS gives :active (the pressed state, build-shell.mjs TOUCH) only to a page that listens for touchstart.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  const capture = new URLSearchParams(location.search).get('capture') === '1';
+  if (capture) return;
+  const own = walks.find((w) => w.href === location.pathname);
+  const source = location.href;
+  const sourceUrl = new URL(source);
+  // Custom WKWebView schemes can have an opaque URL.origin. Compare protocol + host, never two "null" origins.
+  const sameApp = (url) => url.protocol === sourceUrl.protocol && url.host === sourceUrl.host;
+  const key = 'ydh.walk-entry';
+  // A Cancel pressed on the "opening…" overlay after the navigation began. window.stop() does not reliably cancel a
+  // provisional navigation in a WKWebView (the app's custom scheme): the walk page may commit anyway. It reads this and
+  // goes straight back, so Cancel holds wherever the navigation had got to.
+  const cancelKey = 'ydh.walk-cancelled';
+  const text = (en, hans, hant, ru) => ({ en, 'zh-Hans': hans, 'zh-Hant': hant, ru });
+  const homeLabel = text('Home', '首页', '首頁', 'Домой');
+  const cancelLabel = text('Cancel', '取消', '取消', 'Отмена');
+  const openingLabel = text('Opening…', '正在打开…', '正在打開…', 'Открываем…');
+  const labels = [];
+  const localized = (el, readings, attribute = null) => {
+    labels.push([el, readings, attribute]);
+    const value = readings[document.documentElement.lang] || readings.en;
+    if (attribute) el.setAttribute(attribute, value);
+    else el.textContent = value;
+    return el;
+  };
+  const makeLink = (id, readings) => {
+    const a = localized(document.createElement('a'), readings);
+    a.id = id;
+    a.href = '/';
+    a.className = 'walk-leave';
+    return a;
+  };
+  const forget = () => { try { sessionStorage.removeItem(key); } catch { /* storage may be disabled */ } };
+  if (own) {
+    let cancelled = null;
+    try { cancelled = JSON.parse(sessionStorage.getItem(cancelKey) || 'null'); sessionStorage.removeItem(cancelKey); } catch { /* none */ }
+    const age = Date.now() - (cancelled?.at ?? 0);
+    if (cancelled?.to === location.pathname && age >= 0 && age < 60000) {
+      forget();
+      window.stop();
+      let back = '/';
+      try { const from = new URL(cancelled.from, source); if (sameApp(from) && !walks.some((w) => w.href === from.pathname)) back = from.href; } catch { /* Home */ }
+      location.replace(back);
+      return;
+    }
+  }
+  const leave = (back) => {
+    window.stop();
+    if (document.pointerLockElement) document.exitPointerLock();
+    let from = null;
+    try {
+      const entry = JSON.parse(sessionStorage.getItem(key) || 'null');
+      const age = Date.now() - entry?.at;
+      if (entry?.to === location.pathname && age >= 0 && age < 120000) from = new URL(entry.from, source);
+    } catch { /* direct entry */ }
+    if (!from && document.referrer) {
+      try { from = new URL(document.referrer); } catch { /* absent/invalid referrer */ }
+    }
+    forget();
+    // A referrer/entry does not prove what is immediately behind us in session history. Go deterministically. Cancel
+    // replaces the walk's history entry: a walk the reader cancelled must not reopen from the Back button.
+    const go = (url) => (back ? location.replace(url) : location.assign(url));
+    if (back && from && sameApp(from) && !walks.some((w) => w.href === from.pathname)) go(from.href);
+    else go('/');
+  };
+
+  if (own) {
+    const gameHome = document.getElementById('game-home');
+    document.documentElement.setAttribute('data-walk-navigation', '');
+    const home = gameHome || makeLink('walk-home', homeLabel);
+    home.addEventListener('click', (e) => { e.preventDefault(); leave(false); });
+    // A game page brings its own #game-home link and loading Cancel; walk pages get the labelled nav and button.
+    const homeNav = gameHome ? null : localized(document.createElement('nav'), homeLabel, 'aria-label');
+    if (homeNav) {
+      homeNav.id = 'walk-home-nav';
+      homeNav.append(home);
+      document.body.prepend(homeNav);
+    }
+    const loading = document.getElementById('loading');
+    if (loading) {
+      const cancel = document.getElementById('loading-cancel') || localized(document.createElement('button'), cancelLabel);
+      cancel.id = 'loading-cancel';
+      if (!cancel.className) cancel.className = 'walk-leave';
+      if (cancel.tagName.toLowerCase() === 'button') cancel.type = 'button';
+      cancel.addEventListener('click', (e) => { e.preventDefault(); leave(true); });
+      if (!cancel.parentNode) loading.append(cancel);
+      const loaded = () => { if (loading.classList.contains('done')) forget(); };
+      new MutationObserver(loaded).observe(loading, { attributes: true, attributeFilter: ['class'] });
+      loaded();
+    }
+    // Modal dialogs live above z-index and make the rest of the document inert. Keep the SAME Home link in the
+    // active dialog's top layer, returning its labelled nav just after the site nav when it closes.
+    const keepReachable = () => {
+      // only the two dialogs that keep a row for it: on any other it would sit on what the dialog holds
+      const dialogs = [...document.querySelectorAll('#measures-panel[open], #assumptions[open]')];
+      const dialog = dialogs[dialogs.length - 1];
+      // On a game page the sign lives in the game's own top bar (.g-top) and is never re-parented.
+      if (!homeNav) return;
+      const siteNav = document.querySelector('.sitenav');
+      if (dialog) { if (homeNav.parentNode !== dialog) dialog.append(homeNav); }
+      else if (siteNav) { if (homeNav.previousElementSibling !== siteNav) siteNav.after(homeNav); }
+      else if (homeNav.parentNode !== document.body) document.body.prepend(homeNav);
+      // Where a header with a Home link of its own shows, a second Home floating over it is one too many.
+      const header = !dialog && [...document.querySelectorAll('.sitenav a[href="/"], .tabbar a[href="/"]')]
+        .some((a) => a.getBoundingClientRect().width > 0 && getComputedStyle(a).visibility !== 'hidden');
+      if (homeNav.hidden !== header) homeNav.hidden = header;
+    };
+    // The first-paint script runs before the parser reaches .sitenav; childList observes its arrival too.
+    new MutationObserver(keepReachable).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    keepReachable();
+    window.addEventListener('resize', keepReachable);
+    window.addEventListener('load', keepReachable);
+    new MutationObserver(keepReachable).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('pagehide', forget);
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !loading || loading.classList.contains('done') || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      leave(true);
+    }, true);
+  }
+
+  const OPEN_DELAY = 120;
+  let overlay = null, cancel = null, title = null, image = null, status = null;
+  let pending = false, started = false, generation = 0, trigger = null, target = null;
+  const dismiss = () => {
+    generation++;
+    pending = false;
+    if (started) {
+      try { sessionStorage.setItem(cancelKey, JSON.stringify({ to: target, from: source, at: Date.now() })); } catch { /* best effort */ }
+      window.stop();
+    }
+    started = false;
+    forget();
+    overlay?.close();
+    trigger?.focus();
+    // Usually the old document's URL never changed. Restore it if a provisional navigation already changed it.
+    if (location.href !== source) location.replace(source);
+  };
+  const createOverlay = () => {
+    overlay = document.createElement('dialog');
+    overlay.id = 'walk-opening';
+    overlay.setAttribute('aria-labelledby', 'walk-opening-title');
+    const content = document.createElement('div');
+    content.className = 'walk-opening-content';
+    image = document.createElement('img');
+    image.alt = '';
+    image.width = 960; image.height = 540;
+    title = document.createElement('h2');
+    title.id = 'walk-opening-title';
+    status = localized(document.createElement('p'), openingLabel);
+    status.setAttribute('role', 'status');
+    cancel = localized(document.createElement('button'), cancelLabel);
+    cancel.type = 'button';
+    cancel.id = 'walk-opening-cancel';
+    cancel.addEventListener('click', dismiss);
+    overlay.addEventListener('cancel', (e) => { e.preventDefault(); dismiss(); });
+    content.append(image, title, status, cancel);
+    overlay.append(content);
+    document.body.append(overlay);
+  };
+  // Delegation also covers pc-walk, dynamically drawn menus, reader bridges and future links to the five walks.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    const url = new URL(a.href, source);
+    const walk = sameApp(url) && walks.find((w) => w.href === url.pathname);
+    if (!walk) return;
+    e.preventDefault();
+    if (pending) return;
+    if (!overlay) createOverlay();
+    trigger = a;
+    image.src = walk.still;
+    title.textContent = walk.title[document.documentElement.lang] || walk.title.en;
+    status.textContent = openingLabel[document.documentElement.lang] || openingLabel.en;
+    cancel.textContent = cancelLabel[document.documentElement.lang] || cancelLabel.en;
+    pending = true;
+    overlay.showModal(); // visible synchronously, within this click's frame; native focus trap and Escape
+    cancel.focus();
+    const ticket = ++generation;
+    target = url.pathname;
+    try { sessionStorage.removeItem(cancelKey); } catch { /* none */ }
+    // Paint the overlay, then hold the navigation a moment (~150 ms in all) so a Cancel pressed straight away never
+    // races a navigation at all; only a later Cancel has to undo one (cancelKey above).
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      if (!pending || ticket !== generation) return;
+      try { sessionStorage.setItem(key, JSON.stringify({ to: url.pathname, from: source, at: Date.now() })); } catch { /* referrer fallback */ }
+      started = true;
+      location.assign(url.href);
+    }, OPEN_DELAY)));
+  });
+  window.addEventListener('pageshow', () => {
+    // BFCache restores the source DOM exactly as it was when navigation began, including an open entry dialog.
+    if (pending || overlay?.open) dismiss();
+  });
+  new MutationObserver(() => {
+    for (const [el, readings, attribute] of labels) {
+      const value = readings[document.documentElement.lang] || readings.en;
+      if (attribute) el.setAttribute(attribute, value);
+      else el.textContent = value;
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})([{"href":"/tabernacle.html","still":"/walks/tabernacle.webp","title":{"en":"The tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/temple.html","still":"/walks/temple.webp","title":{"en":"Solomon's temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/ark.html","still":"/walks/ark.webp","title":{"en":"Noah's ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/palace.html","still":"/walks/palace.webp","title":{"en":"Solomon's royal precinct","zh-Hans":"所罗门的王宫","zh-Hant":"所羅門的王宮","ru":"Дворец Соломона"}},{"href":"/nehemiah.html","still":"/walks/nehemiah.webp","title":{"en":"Nehemiah's Jerusalem","zh-Hans":"尼希米的耶路撒冷","zh-Hant":"尼希米的耶路撒冷","ru":"Иерусалим Неемии"}},{"href":"/herod.html","still":"/walks/herod.webp","title":{"en":"Herod's temple","zh-Hans":"希律的圣殿","zh-Hant":"希律的聖殿","ru":"Храм Ирода"}},{"href":"/jericho.html","still":"/walks/jericho.webp","title":{"en":"Jericho","zh-Hans":"耶利哥","zh-Hant":"耶利哥","ru":"Иерихон"}},{"href":"/sinai.html","still":"/walks/sinai.webp","title":{"en":"Mount Sinai","zh-Hans":"西乃山","zh-Hant":"西乃山","ru":"Гора Синай"}},{"href":"/game-ark.html","still":"/games/ark.webp","title":{"en":"Noah's Ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/game-tabernacle.html","still":"/games/tabernacle.webp","title":{"en":"The Tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/game-temple.html","still":"/games/temple.webp","title":{"en":"Solomon’s Temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/game-joseph.html","still":"/games/joseph.webp","title":{"en":"Joseph’s Storehouses","zh-Hans":"约瑟的粮仓","zh-Hant":"約瑟的糧倉","ru":"Житницы Иосифа"}},{"href":"/game-ruth.html","still":"/games/ruth.webp","title":{"en":"Ruth in the Field","zh-Hans":"路得在田间","zh-Hant":"路得在田間","ru":"Руфь на поле"}},{"href":"/game-david.html","still":"/games/david.webp","title":{"en":"David in the Valley","zh-Hans":"大卫在以拉谷","zh-Hant":"大衛在以拉谷","ru":"Давид в долине дуба"}},{"href":"/game-jonah.html","still":"/games/jonah.webp","title":{"en":"Jonah and Nineveh","zh-Hans":"约拿与尼尼微","zh-Hant":"約拿與尼尼微","ru":"Иона и Ниневия"}},{"href":"/game-nehemiah.html","still":"/games/nehemiah.webp","title":{"en":"Nehemiah’s Wall","zh-Hans":"尼希米与城墙","zh-Hant":"尼希米與城牆","ru":"Стена Неемии"}},{"href":"/game-daniel.html","still":"/games/daniel.webp","title":{"en":"Daniel in Babylon","zh-Hans":"但以理在巴比伦","zh-Hant":"但以理在巴比倫","ru":"Даниил в Вавилоне"}}])</script>
+  <noscript><style>#loading{display:none}</style></noscript>
+
+  <nav class="sitenav">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/brand-logo.webp" alt="" width="34" height="34">
+      <span class="brand-words">
+        <span class="wm tri" data-brand><i class="l-en">Yahweh's World</i><i class="l-hans">雅伟之界</i><i class="l-hant">雅偉之界</i><i class="l-ru">Yahweh's World</i></span>
+        <span class="en">Yahweh's World</span>
+        <span class="pg" data-en="Sinai" data-zh="西乃山">Sinai</span>
+      </span>
+    </a>
+    <!-- Everything there is, and everything there is going to be. The bar can
+         hold six destinations and the plan has fifty-six units; a bar is the
+         wrong shape for a growing app, so the bar keeps what is built and this
+         button opens the whole index. On a phone the bar drops the tabs and
+         this is the only way through — which is why it is not an afterthought
+         at the end of the row. -->
+    <button type="button" id="all-open" aria-expanded="false" aria-controls="allmenu">
+      <span aria-hidden="true">☰</span> <b data-en="All" data-zh="全部">All</b></button>
+    <!-- THE JOURNEYS, ON EVERY PAGE.
+         They used to be a pill at the bottom-left corner of the globe and
+         nowhere else at all: on the tabernacle, the temple, the ark and the
+         plan there was no way to reach a journey, and on the globe itself it
+         was furniture floating over the map rather than a way through the
+         app. It is a destination, so it stands with the destinations.
+         OUTSIDE the <ol> on purpose — that row is dropped below 980px, and
+         routes must not disappear with it, the same reason 全部 is out here. -->
+    <div class="tab-group" id="routes-group">
+      <button type="button" id="routes-open" aria-expanded="false" aria-controls="routemenu">
+        <b data-en="Routes" data-zh="路线">Routes</b><i class="chev" aria-hidden="true">▾</i></button>
+      <div class="dd" id="routemenu" hidden></div>
+    </div>
+    <ol>
+      <li><a class="tab" href="/" data-en="Globe" data-en-narrow="Globe" data-zh="圣经世界" data-zh-narrow="地球">Globe</a></li>
+      <li><a class="tab" href="/bible.html" data-en="Illustrated Bible" data-en-narrow="Bible" data-zh="画卷圣经" data-zh-narrow="圣经">Illustrated Bible</a></li>
+      <li><a class="tab" href="/scenes.html" data-en="Scenes" data-en-narrow="Scenes" data-zh="圣经画卷" data-zh-narrow="画卷">Scenes</a></li>
+      <li class="tab-group">
+        <button type="button" class="tab" id="walk-open" aria-expanded="false" aria-controls="walkmenu" aria-current="page">
+          <b data-en="3D Spaces" data-zh="走进 3D">3D Spaces</b><i class="chev" aria-hidden="true">▾</i></button>
+        <div class="dd" id="walkmenu" hidden>
+        <a href="/tabernacle.html"><span class="dd-name" data-en="The tabernacle (1:1 Walk)" data-zh="摩西会幕（第一人称漫游）">The tabernacle (1:1 Walk)</span><span class="dd-of" data-en="Exodus 26–27 · Measured 3D" data-zh="出埃及记 26–27 · 实尺建造">Exodus 26–27 · Measured 3D</span></a>
+        <a href="/temple.html"><span class="dd-name" data-en="Solomon's temple (1:1 Walk)" data-zh="所罗门的圣殿（第一人称漫游）">Solomon's temple (1:1 Walk)</span><span class="dd-of" data-en="1 Kings 6–7 · Measured 3D" data-zh="列王纪上 6–7 · 实尺建造">1 Kings 6–7 · Measured 3D</span></a>
+        <a href="/palace.html"><span class="dd-name" data-en="Solomon's palace (1:1 Walk)" data-zh="所罗门王宫与林宫（第一人称漫游）">Solomon's palace (1:1 Walk)</span><span class="dd-of" data-en="1 Kings 7; 10 · Measured 3D" data-zh="列王纪上 7；10 · 实尺建造">1 Kings 7; 10 · Measured 3D</span></a>
+        <a href="/ezekiel.html"><span class="dd-name" data-en="Ezekiel's temple (1:1 Walk)" data-zh="以西结圣殿（第一人称漫游）">Ezekiel's temple (1:1 Walk)</span><span class="dd-of" data-en="Ezekiel 40–47 · Measured 3D" data-zh="以西结书 40–47 · 实尺建造">Ezekiel 40–47 · Measured 3D</span></a>
+        <a href="/nehemiah.html"><span class="dd-name" data-en="Nehemiah's Jerusalem (1:1 Walk)" data-zh="尼希米重建城墙与十门（第一人称漫游）">Nehemiah's Jerusalem (1:1 Walk)</span><span class="dd-of" data-en="Nehemiah 3; 8; 12 · Measured 3D" data-zh="尼希米记 3；8；12 · 实尺建造">Nehemiah 3; 8; 12 · Measured 3D</span></a>
+        <a href="/jericho.html"><span class="dd-name" data-en="Jericho (1:1 Walk)" data-zh="耶利哥（第一人称漫游）">Jericho (1:1 Walk)</span><span class="dd-of" data-en="Joshua 2–6 · Two states of the wall" data-zh="约书亚记 2–6 · 城墙塌陷前后">Joshua 2–6 · Two states of the wall</span></a>
+        <a href="/sinai.html" aria-current="page"><span class="dd-name" data-en="Mount Sinai (1:1 Walk)" data-zh="西乃山（第一人称漫游）">Mount Sinai (1:1 Walk)</span><span class="dd-of" data-en="Exodus 19–24; 32–34 · The camp to the cleft" data-zh="出埃及记 19–24；32–34 · 从山下的营到磐石穴">Exodus 19–24; 32–34 · The camp to the cleft</span></a>
+        <a href="/herod.html"><span class="dd-name" data-en="Herod's temple (1:1 Walk)" data-zh="希律圣殿（第一人称漫游）">Herod's temple (1:1 Walk)</span><span class="dd-of" data-en="Gospels & Acts · Middot & Josephus 3D" data-zh="四福音与使徒行传 · 史料实尺复原">Gospels & Acts · Middot & Josephus 3D</span></a>
+        <a href="/new-jerusalem.html"><span class="dd-name" data-en="The New Jerusalem (1:1 Walk)" data-zh="新耶路撒冷（第一人称漫游）">The New Jerusalem (1:1 Walk)</span><span class="dd-of" data-en="Revelation 21–22 · Measured 3D" data-zh="启示录 21–22 · 实尺建造">Revelation 21–22 · Measured 3D</span></a>
+        <a href="/ark.html"><span class="dd-name" data-en="Noah's ark (1:1 Walk)" data-zh="挪亚方舟（第一人称漫游）">Noah's ark (1:1 Walk)</span><span class="dd-of" data-en="Genesis 6–8 · Measured 3D" data-zh="创世记 6–8 · 实尺建造">Genesis 6–8 · Measured 3D</span></a>
+        </div>
+      </li>
+      <li><a class="tab" href="/figures.html" data-en="Figures" data-en-narrow="Figures" data-zh="人物与活物" data-zh-narrow="人物">Figures</a></li>
+      <li><a class="tab" href="/plan.html" data-en="Panorama" data-en-narrow="Plan" data-zh="圣经全景" data-zh-narrow="全景">Panorama</a></li>
+    </ol>
+    <span class="spacer"></span>
+    <div class="lang-switch" role="group" aria-label="Language / 语言">
+      <button type="button" data-locale="en" lang="en">EN</button>
+      <button type="button" data-locale="zh-Hans" lang="zh-Hans">简</button>
+      <button type="button" data-locale="zh-Hant" lang="zh-Hant">繁</button>
+    </div>
+  </nav>
+  <nav class="tabbar" aria-label="Sections">
+    <a class="tb" href="/"><svg class="tb-i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span data-en="Globe" data-zh="地球">Globe</span></a>
+    <a class="tb" href="/bible.html"><svg class="tb-i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5c2.7-1.2 5.3-1.2 8 .5 2.7-1.7 5.3-1.7 8-.5V19c-2.7-1.2-5.3-1.2-8 .5-2.7-1.7-5.3-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span data-en="Bible" data-zh="圣经">Bible</span></a>
+    <a class="tb" href="/scenes.html"><svg class="tb-i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg><span data-en="Scenes" data-zh="画卷">Scenes</span></a>
+    <button type="button" class="tb" data-opens="walkmenu" aria-haspopup="true" aria-expanded="false" aria-controls="walkmenu" aria-current="page"><svg class="tb-i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span data-en="3D Spaces" data-zh="走进 3D">3D Spaces</span></button>
+    <button type="button" class="tb" data-opens="allmenu" aria-haspopup="true" aria-expanded="false" aria-controls="allmenu"><svg class="tb-i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg><span data-en="All" data-zh="全部">All</span></button>
+  </nav>
+  <!-- Filled by src/site-shell.ts from the same plan the Plan page reads. -->
+  <div id="allmenu" hidden></div>
+  <!-- shell:end -->
+
+  <div id="view-transition" aria-hidden="true"></div>
+  <canvas id="stage" tabindex="0" aria-label="3D Walkthrough Viewport" data-aria-en="3D Walkthrough Viewport" data-aria-zh="三维漫游场景" data-aria-ru="Трёхмерная сцена прогулки"></canvas>
+
+  <div id="gate">
+    <div class="gate-inner">
+      <p class="eyebrow" data-en="Exodus 19–24; 32–34" data-zh="出埃及记 19–24；32–34 章">Exodus 19–24; 32–34</p>
+      <h1 data-en="Mount Sinai" data-zh="西乃山">Mount Sinai</h1>
+      <p class="lede" data-en="Stand in the camp before the mountain, see it on the third morning under cloud, fire and smoke, go up as far as the elders went, and come down to the broken tablets." data-zh="站在山下的营里，看第三天早晨的密云、火和烟，走到长老所到的地方，再下山来到摔碎的石版前。">Stand in the camp before the mountain, see it on the third morning under cloud, fire and smoke, go up as far as the elders went, and come down to the broken tablets.</p>
+
+      <div class="tally" id="tally"></div>
+
+      <div class="gate-go">
+        <button id="tour" type="button" class="primary">
+          <span data-en="Walk me through" data-zh="带我走一遍">Walk me through</span>
+        </button>
+        <button id="enter" type="button"><span data-en="Walk it myself" data-zh="自己走">Walk it myself</span></button>
+        <a class="gate-back" href="/#ref=Exodus%2019:1" data-en="This passage on the globe ↗" data-zh="在圣经世界看这段经文 ↗">This passage on the globe ↗</a>
+        <p class="keys">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+          <span data-en="move" data-zh="走动">move</span>
+          <kbd>Shift</kbd><span data-en="run" data-zh="快走">run</span>
+          <kbd>Space</kbd><span data-en="jump" data-zh="跳">jump</span>
+          <span data-en="mouse to look" data-zh="鼠标转头">mouse to look</span>
+          <kbd>Esc</kbd><span data-en="exit" data-zh="退出">exit</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
+
+  <div id="hud" hidden>
+    <div id="tour-bar" hidden><i></i></div>
+    <!-- The mountain is at the top: svg x and y are the walk's own metres -->
+    <svg id="plan" viewBox="-108 -190 216 344" aria-hidden="true">
+      <path d="M-108 -190 V-52 Q-86 -66 -70 -52 T-28 -58 L-14 -70 L-8 -100 L-22 -130 L-20 -176 H20 L22 -140 L44 -104 L38 -74 L24 -52 Q48 -60 62 -50 T108 -60 V-190 Z" style="fill:rgba(143,99,80,0.75);stroke:rgba(248,214,109,0.45);stroke-width:2" />
+      <path d="M-108 -26 H3 M11 -26 H108" style="stroke:rgba(232,226,214,0.85);stroke-width:4;stroke-dasharray:3 7;fill:none" data-jump="-6,-14,0.2" />
+      <path d="M6 -30 L7 -46 L13 -62 L23 -76 L30 -90 L26 -103 L14 -112 L1 -119 L-9 -129 L-11 -141 L-2 -156" style="fill:none;stroke:rgba(248,228,176,0.95);stroke-width:5;stroke-linejoin:round" />
+      <ellipse cx="0" cy="-163" rx="15" ry="11" style="fill:rgba(248,214,109,0.92);stroke:#0a1e36;stroke-width:2" data-jump="0,-157,0" />
+      <rect x="-104" y="62" width="208" height="92" rx="10" style="fill:rgba(91,75,63,0.6);stroke:rgba(248,214,109,0.6)" data-jump="6,72,0" />
+      <circle cx="34" cy="-20" r="9" style="fill:rgba(210,214,216,0.95);stroke:#0a1e36;stroke-width:2" data-jump="30,-9,-0.25" />
+      <circle id="p-you" class="p-you" cx="6" cy="20" r="8" />
+    </svg>
+    <div class="hud-text">
+      <label class="sr-only" for="tour-stop" data-en="Choose a tour stop" data-zh="选择导览站点">Choose a tour stop</label>
+      <select id="tour-stop"></select>
+      <div id="where"></div>
+      <div id="verse"></div>
+      <p id="said"></p>
+    </div>
+    <div class="hud-side">
+      <button id="tour-prev" type="button" aria-label="Previous stop" data-aria-en="Previous stop" data-aria-zh="上一站" data-aria-ru="Предыдущая остановка">‹</button>
+      <button id="tour-toggle" type="button" hidden>❚❚</button>
+      <button id="tour-next" type="button" aria-label="Next stop" data-aria-en="Next stop" data-aria-zh="下一站" data-aria-ru="Следующая остановка">›</button>
+      <button id="state-toggle" type="button" aria-pressed="false"></button>
+      <button id="model-info" type="button" data-en="Evidence" data-zh="依据">Evidence</button>
+      <button id="walk-run" type="button" hidden aria-pressed="false" data-en="Run" data-zh="快走">Run</button>
+      <button id="walk-jump" type="button" hidden data-en="Jump" data-zh="跳">Jump</button>
+      <button id="walk-exit" type="button" data-en="Exit" data-zh="退出">Exit</button>
+    </div>
+  </div>
+
+  <dialog id="assumptions" aria-labelledby="assumptions-title">
+    <form method="dialog"><button id="close-assumptions" class="dialog-close" data-en="Close" data-zh="关闭">Close</button></form>
+    <p class="eyebrow" data-en="Exodus 19–24; 32–34" data-zh="出埃及记 19–24；32–34 章">Exodus 19–24; 32–34</p>
+    <h2 id="assumptions-title" data-en="What is written, and what is not" data-zh="经文写明的，和没有写的">What is written, and what is not</h2>
+    <div>
+      <h3 data-en="Written" data-zh="经文写明的">Written</h3>
+      <ul>
+        <li data-en="Israel came into the wilderness of Sinai in the third month and camped before the mountain (Exodus 19:1–2)." data-zh="以色列人在第三个月来到西乃的旷野，在山下安营（出埃及记 19:1–2）。">Israel came into the wilderness of Sinai in the third month and camped before the mountain (Exodus 19:1–2).</li>
+        <li data-en="Bounds were set round the mountain, and no one was to go up it or touch it (19:12–13, 23)." data-zh="在山的四围定了界限，谁也不可上山，也不可摸山（19:12–13、23）。">Bounds were set round the mountain, and no one was to go up it or touch it (19:12–13, 23).</li>
+        <li data-en="On the third morning there were thunders, lightnings, a thick cloud, fire, smoke and the sound of a trumpet, and the mountain quaked (19:16–19)." data-zh="第三天早晨有雷轰、闪电、密云、火、烟和角声，遍山震动（19:16–19）。">On the third morning there were thunders, lightnings, a thick cloud, fire, smoke and the sound of a trumpet, and the mountain quaked (19:16–19).</li>
+        <li data-en="Moses built an altar at the foot of the mountain and set up twelve pillars for the twelve tribes (24:4)." data-zh="摩西在山下筑一座坛，按十二支派立十二根柱子（24:4）。">Moses built an altar at the foot of the mountain and set up twelve pillars for the twelve tribes (24:4).</li>
+        <li data-en="Moses, Aaron, Nadab, Abihu and seventy elders went up; Moses alone went near, and the cloud covered the mountain (24:1–2, 9, 15–18)." data-zh="摩西、亚伦、拿答、亚比户和七十个长老上了山；惟独摩西近前去，云彩遮盖了山（24:1–2、9、15–18）。">Moses, Aaron, Nadab, Abihu and seventy elders went up; Moses alone went near, and the cloud covered the mountain (24:1–2, 9, 15–18).</li>
+        <li data-en="The first tablets were broken at the foot of the mountain. The calf was burnt, ground to powder and scattered on the water (32:19–20), a brook that came down from the mountain (Deuteronomy 9:21)." data-zh="先前的石版在山下摔碎了。牛犊被焚烧，磨得粉碎，撒在水面上（32:19–20），就是从山上流下来的溪水（申命记 9:21）。">The first tablets were broken at the foot of the mountain. The calf was burnt, ground to powder and scattered on the water (32:19–20), a brook that came down from the mountain (Deuteronomy 9:21).</li>
+      </ul>
+      <h3 data-en="Not written, or debated" data-zh="经文没有写的，或仍有争议的">Not written, or debated</h3>
+      <ul>
+        <li data-en="Which mountain it is. Several have been proposed; Scripture gives no measurement and no description that settles it. This one is red granite of the size found in the south of the Sinai peninsula, and is a likeness of none of them." data-zh="究竟是哪一座山。有人提出过好几座；经文没有给尺寸，也没有给足以断定的描写。这里画的是红色石头的山，大小像西乃半岛南部的山，但不是照其中任何一座画的。">Which mountain it is. Several have been proposed; Scripture gives no measurement and no description that settles it. This one is red granite of the size found in the south of the Sinai peninsula, and is a likeness of none of them.</li>
+        <li data-en="What the bounds were made of, how the camp was laid out, how high the elders came, which rock had the cleft, and how the twelve pillars stood." data-zh="界限用什么作成，营怎样安排，长老上到多高，哪块磐石有石穴，十二根柱子怎样排列。">What the bounds were made of, how the camp was laid out, how high the elders came, which rock had the cleft, and how the twelve pillars stood.</li>
+        <li data-en="What the writing on the tablets looked like. It was engraved on both sides (32:15–16); no letters are drawn here." data-zh="石版上的字是什么样子。字是刻在两面的（32:15–16）；这里不画字。">What the writing on the tablets looked like. It was engraved on both sides (32:15–16); no letters are drawn here.</li>
+      </ul>
+      <h3 data-en="Ours, for showing" data-zh="我们为了展示而定的">Ours, for showing</h3>
+      <ul>
+        <li data-en="God is not drawn, and nothing in the cloud is meant as a figure, a face or a hand. The people heard a voice and saw no form (Deuteronomy 4:12, 15). What Exodus 24:10–11 and 33:22–23 tell is left to the words themselves." data-zh="这里不画神，云里也没有任何人形、面容或手。百姓只听见声音，没有看见形像（申命记 4:12、15）。出埃及记 24:10–11 和 33:22–23 所说的，只留给经文自己说。">God is not drawn, and nothing in the cloud is meant as a figure, a face or a hand. The people heard a voice and saw no form (Deuteronomy 4:12, 15). What Exodus 24:10–11 and 33:22–23 tell is left to the words themselves.</li>
+        <li data-en="The faces and clothes of the people, the number and shape of the tents, the plants and the stones. A few hundred people stand for the whole people, and some of the elders for the seventy." data-zh="人的面貌和衣服、帐棚的数目和样式、草木和石头。几百人代表全体百姓，一部分长老代表七十人。">The faces and clothes of the people, the number and shape of the tents, the plants and the stones. A few hundred people stand for the whole people, and some of the elders for the seventy.</li>
+        <li data-en="The lightning is soft and slow, and is left out where a device asks for less motion." data-zh="闪电画得柔和而缓慢；设备设定减少动态效果时不显示。">The lightning is soft and slow, and is left out where a device asks for less motion.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/walk/sinai-main.ts"></script>
+  <footer class="source-credit"><p><span data-en="Place data" data-zh="地名数据">Place data</span> <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> · CC BY 4.0 · <span data-en="basemap Natural Earth (public domain)" data-zh="底图 Natural Earth（公有领域）">basemap Natural Earth (public domain)</span></p></footer>
+</body>
+</html>

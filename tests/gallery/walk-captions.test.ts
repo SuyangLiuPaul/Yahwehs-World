@@ -13,14 +13,15 @@ const TOURS: [string, string, string][] = [
   ['palace', 'palace-tour.ts', 'PALACE_TOUR'], ['nehemiah', 'nehemiah-tour.ts', 'NEHEMIAH_TOUR'],
   ['herod', 'herod-tour.ts', 'HEROD_TOUR'],
   ['jericho', 'jericho-tour.ts', 'JERICHO_TOUR'],
+  ['sinai', 'sinai-tour.ts', 'SINAI_TOUR'],
 ];
-const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts'];
+const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts', 'sinai-main.ts'];
 
 function captions(file: string, name: string): Record<'en' | 'zh' | 'ru', string[]> {
   const src = readFileSync(join(walkDir, file), 'utf8');
   const start = src.indexOf(`export const ${name}`);
   assert.ok(start >= 0, `${file}: ${name}`);
-  const body = src.slice(start, src.indexOf('\n];', start)).replace(/^ *note: .*$/gm, ''); // Jericho's cards also say what is written and what is likely
+  const body = src.slice(start, src.indexOf('\n];', start)).replace(/^ *note: .*$/gm, ''); // Jericho's and Sinai's cards also say what is written and what is likely
   const out = { en: [] as string[], zh: [] as string[], ru: [] as string[] };
   for (const m of body.matchAll(/\b(en|zh|ru):\s*(['"])((?:(?!\2).)*)\2/g)) out[m[1] as 'en' | 'zh' | 'ru'].push(m[3]!);
   return out;
@@ -30,7 +31,7 @@ test('every stop caption is "Name — one fact" in en, zh and ru, with no refere
   const bad: string[] = [];
   for (const [walk, file, name] of TOURS) {
     const c = captions(file, name);
-    assert.ok(c.en.length >= (walk === 'jericho' ? 7 : 10), `${walk}: ${c.en.length} stops`);
+    assert.ok(c.en.length >= (walk === 'jericho' ? 7 : walk === 'sinai' ? 8 : 10), `${walk}: ${c.en.length} stops`);
     assert.equal(c.zh.length, c.en.length, `${walk}: zh count`);
     assert.equal(c.ru.length, c.en.length, `${walk}: ru count`);
     for (const lang of ['en', 'zh', 'ru'] as const) c[lang].forEach((s, i) => {

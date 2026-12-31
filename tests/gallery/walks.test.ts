@@ -10,8 +10,8 @@ import { WALK_PAGES, PUBLISH_INCLUDE, LITE, isExcluded } from '../../scripts/lib
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-test('the gallery ships its seven open walks, and the build and the pages agree', () => {
-  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho']);
+test('the gallery ships its eight open walks, and the build and the pages agree', () => {
+  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai']);
   assert.deepEqual(WALK_PAGES.map((w: { id: string }) => w.id), WALKS.map((w) => w.id));
   for (const w of WALKS) {
     assert.equal(w.href, `/${w.id}.html`);

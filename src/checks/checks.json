@@ -2113,6 +2113,576 @@
   ]
  },
  {
+  "id": "nehemiah.n1",
+  "game": "nehemiah",
+  "stage": "n1",
+  "ref": {
+   "en": "Nehemiah 2:17",
+   "zh-Hans": "尼希米记 2:17",
+   "zh-Hant": "尼希米記 2:17",
+   "ru": "Неемия 2:17"
+  },
+  "verse": {
+   "en": "Then I said to them, “You see the trouble we are in. Jerusalem lies in ruins, and its gates have been burned down. Come, let us rebuild the wall of Jerusalem, so that we will no longer be a disgrace.”",
+   "zh-Hans": "以后，我对他们说：“我们所遭的难，耶路撒冷怎样荒凉，城门被火焚烧，你们都看见了。来吧！我们重建耶路撒冷的城墙，免得再受凌辱！”",
+   "zh-Hant": "以後，我對他們説：「我們所遭的難，耶路撒冷怎樣荒涼，城門被火焚燒，你們都看見了。來吧！我們重建耶路撒冷的城牆，免得再受凌辱！」",
+   "ru": "И сказал я им: вы видите бедствие, в каком мы находимся; Иерусалим пуст и ворота его сожжены огнем; пойдем, построим стену Иерусалима, и не будем впредь в таком уничижении."
+  },
+  "ask": {
+   "en": "What does Nehemiah ask the people to do?",
+   "zh-Hans": "尼希米请众人做什么？",
+   "zh-Hant": "尼希米請眾人做什麼？",
+   "ru": "К чему Неемия призывает народ?"
+  },
+  "mark": {
+   "en": [
+    "rebuild the wall of Jerusalem"
+   ],
+   "zh-Hans": [
+    "重建耶路撒冷的城墙"
+   ],
+   "zh-Hant": [
+    "重建耶路撒冷的城牆"
+   ],
+   "ru": [
+    "построим стену Иерусалима"
+   ]
+  },
+  "choices": [
+   {
+    "en": "rebuild the wall of Jerusalem",
+    "zh-Hans": "重建耶路撒冷的城墙",
+    "zh-Hant": "重建耶路撒冷的城牆",
+    "ru": "построим стену Иерусалима"
+   },
+   {
+    "en": "move to another city",
+    "zh-Hans": "搬到别的城去",
+    "zh-Hant": "搬到別的城去",
+    "ru": "перейдем в другой город"
+   },
+   {
+    "en": "plant a vineyard",
+    "zh-Hans": "栽种一个葡萄园",
+    "zh-Hant": "栽種一個葡萄園",
+    "ru": "насадим виноградник"
+   }
+  ]
+ },
+ {
+  "id": "nehemiah.n2",
+  "game": "nehemiah",
+  "stage": "n2",
+  "ref": {
+   "en": "Nehemiah 3:28",
+   "zh-Hans": "尼希米记 3:28",
+   "zh-Hant": "尼希米記 3:28",
+   "ru": "Неемия 3:28"
+  },
+  "verse": {
+   "en": "Above the Horse Gate, each of the priests made repairs in front of his own house.",
+   "zh-Hans": "从马门往上，众祭司各对自己的房屋修造。",
+   "zh-Hant": "從馬門往上，眾祭司各對自己的房屋修造。",
+   "ru": "Далее ворот Конских чинили священники, каждый против своего дома."
+  },
+  "ask": {
+   "en": "Where did each of the priests work on the wall?",
+   "zh-Hans": "众祭司各在哪一段修造？",
+   "zh-Hant": "眾祭司各在哪一段修造？",
+   "ru": "Где чинили стену священники?"
+  },
+  "mark": {
+   "en": [
+    "in front of his own house"
+   ],
+   "zh-Hans": [
+    "对自己的房屋"
+   ],
+   "zh-Hant": [
+    "對自己的房屋"
+   ],
+   "ru": [
+    "против своего дома"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in front of his own house",
+    "zh-Hans": "对自己的房屋",
+    "zh-Hant": "對自己的房屋",
+    "ru": "против своего дома"
+   },
+   {
+    "en": "in front of the king’s palace",
+    "zh-Hans": "对王宫",
+    "zh-Hant": "對王宮",
+    "ru": "против дворца царя"
+   },
+   {
+    "en": "at the sea",
+    "zh-Hans": "在海边",
+    "zh-Hant": "在海邊",
+    "ru": "у моря"
+   }
+  ]
+ },
+ {
+  "id": "nehemiah.n3",
+  "game": "nehemiah",
+  "stage": "n3",
+  "ref": {
+   "en": "Nehemiah 4:17",
+   "zh-Hans": "尼希米记 4:17",
+   "zh-Hant": "尼希米記 4:17",
+   "ru": "Неемия 4:17"
+  },
+  "verse": {
+   "en": "who were rebuilding the wall. The laborers who carried materials worked with one hand and held a weapon with the other.",
+   "zh-Hans": "修造城墙的，扛抬材料的，都一手做工，一手拿兵器。",
+   "zh-Hant": "修造城牆的，扛抬材料的，都一手做工，一手拿兵器。",
+   "ru": "Строившие стену и носившие тяжести, которые налагали на них, одною рукою производили работу, а другою держали копье."
+  },
+  "ask": {
+   "en": "The laborers worked with one hand. What was in the other?",
+   "zh-Hans": "扛抬材料的一手做工，另一手拿什么？",
+   "zh-Hant": "扛抬材料的一手做工，另一手拿什麼？",
+   "ru": "Одной рукой работали. Что держали в другой?"
+  },
+  "mark": {
+   "en": [
+    "a weapon"
+   ],
+   "zh-Hans": [
+    "兵器"
+   ],
+   "zh-Hant": [
+    "兵器"
+   ],
+   "ru": [
+    "копье"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a weapon",
+    "zh-Hans": "兵器",
+    "zh-Hant": "兵器",
+    "ru": "копье"
+   },
+   {
+    "en": "a lamp",
+    "zh-Hans": "灯",
+    "zh-Hant": "燈",
+    "ru": "светильник"
+   },
+   {
+    "en": "a book",
+    "zh-Hans": "书",
+    "zh-Hant": "書",
+    "ru": "книгу"
+   }
+  ]
+ },
+ {
+  "id": "nehemiah.n4",
+  "game": "nehemiah",
+  "stage": "n4",
+  "ref": {
+   "en": "Nehemiah 6:15",
+   "zh-Hans": "尼希米记 6:15",
+   "zh-Hant": "尼希米記 6:15",
+   "ru": "Неемия 6:15"
+  },
+  "verse": {
+   "en": "So the wall was completed in fifty-two days, on the twenty-fifth of Elul.",
+   "zh-Hans": "以禄月二十五日，城墙修完了，共修了五十二天。",
+   "zh-Hant": "以祿月二十五日，城牆修完了，共修了五十二天。",
+   "ru": "Стена была совершена в двадцать пятый день месяца Елула, в пятьдесят два дня."
+  },
+  "ask": {
+   "en": "In how many days was the wall completed?",
+   "zh-Hans": "城墙共修了多少天？",
+   "zh-Hant": "城牆共修了多少天？",
+   "ru": "За сколько дней была совершена стена?"
+  },
+  "mark": {
+   "en": [
+    "fifty-two days"
+   ],
+   "zh-Hans": [
+    "五十二天"
+   ],
+   "zh-Hant": [
+    "五十二天"
+   ],
+   "ru": [
+    "пятьдесят два дня"
+   ]
+  },
+  "choices": [
+   {
+    "en": "fifty-two days",
+    "zh-Hans": "五十二天",
+    "zh-Hant": "五十二天",
+    "ru": "пятьдесят два дня"
+   },
+   {
+    "en": "seven days",
+    "zh-Hans": "七天",
+    "zh-Hant": "七天",
+    "ru": "семь дней"
+   },
+   {
+    "en": "three hundred days",
+    "zh-Hans": "三百天",
+    "zh-Hant": "三百天",
+    "ru": "триста дней"
+   }
+  ]
+ },
+ {
+  "id": "nehemiah.n5",
+  "game": "nehemiah",
+  "stage": "n5",
+  "ref": {
+   "en": "Nehemiah 8:5",
+   "zh-Hans": "尼希米记 8:5",
+   "zh-Hant": "尼希米記 8:5",
+   "ru": "Неемия 8:5"
+  },
+  "verse": {
+   "en": "Ezra opened the book in full view of all the people, since he was standing above them all, and as he opened it, all the people stood up.",
+   "zh-Hans": "以斯拉站在众民以上，在众民眼前展开这书。他一展开，众民就都站起来。",
+   "zh-Hant": "以斯拉站在眾民以上，在眾民眼前展開這書。他一展開，眾民就都站起來。",
+   "ru": "И открыл Ездра книгу пред глазами всего народа, потому что он стоял выше всего народа. И когда он открыл ее, весь народ встал."
+  },
+  "ask": {
+   "en": "What did all the people do as Ezra opened the book?",
+   "zh-Hans": "以斯拉一展开书，众民做了什么？",
+   "zh-Hant": "以斯拉一展開書，眾民做了什麼？",
+   "ru": "Что сделал весь народ, когда Ездра открыл книгу?"
+  },
+  "mark": {
+   "en": [
+    "stood up"
+   ],
+   "zh-Hans": [
+    "站起来"
+   ],
+   "zh-Hant": [
+    "站起來"
+   ],
+   "ru": [
+    "встал"
+   ]
+  },
+  "choices": [
+   {
+    "en": "stood up",
+    "zh-Hans": "站起来",
+    "zh-Hant": "站起來",
+    "ru": "встал"
+   },
+   {
+    "en": "went home",
+    "zh-Hans": "回家去了",
+    "zh-Hant": "回家去了",
+    "ru": "ушел домой"
+   },
+   {
+    "en": "began to build",
+    "zh-Hans": "动手修造",
+    "zh-Hant": "動手修造",
+    "ru": "начал строить"
+   }
+  ]
+ },
+ {
+  "id": "daniel.b1",
+  "game": "daniel",
+  "stage": "b1",
+  "ref": {
+   "en": "Daniel 1:12",
+   "zh-Hans": "但以理书 1:12",
+   "zh-Hant": "但以理書 1:12",
+   "ru": "Даниил 1:12"
+  },
+  "verse": {
+   "en": "“Please test your servants for ten days. Let us be given only vegetables to eat and water to drink.",
+   "zh-Hans": "求你试试仆人们十天，给我们素菜吃，白水喝，",
+   "zh-Hant": "求你試試僕人們十天，給我們素菜吃，白水喝，",
+   "ru": "Сделай опыт над рабами твоими в течение десяти дней; пусть дают нам в пищу овощи и воду для питья;"
+  },
+  "ask": {
+   "en": "For how many days did Daniel ask to be tested?",
+   "zh-Hans": "但以理求人试他们多少天？",
+   "zh-Hant": "但以理求人試他們多少天？",
+   "ru": "На сколько дней Даниил просил сделать опыт?"
+  },
+  "mark": {
+   "en": [
+    "ten days"
+   ],
+   "zh-Hans": [
+    "十天"
+   ],
+   "zh-Hant": [
+    "十天"
+   ],
+   "ru": [
+    "десяти дней"
+   ]
+  },
+  "choices": [
+   {
+    "en": "ten days",
+    "zh-Hans": "十天",
+    "zh-Hant": "十天",
+    "ru": "десяти дней"
+   },
+   {
+    "en": "two days",
+    "zh-Hans": "两天",
+    "zh-Hant": "兩天",
+    "ru": "двух дней"
+   },
+   {
+    "en": "a whole year",
+    "zh-Hans": "整整一年",
+    "zh-Hant": "整整一年",
+    "ru": "целого года"
+   }
+  ]
+ },
+ {
+  "id": "daniel.b2",
+  "game": "daniel",
+  "stage": "b2",
+  "ref": {
+   "en": "Daniel 3:18",
+   "zh-Hans": "但以理书 3:18",
+   "zh-Hant": "但以理書 3:18",
+   "ru": "Даниил 3:18"
+  },
+  "verse": {
+   "en": "But even if He does not, let it be known to you, O king, that we will not serve your gods or worship the golden statue you have set up.”",
+   "zh-Hans": "即或不然，王啊！你当知道我们决不事奉你的神，也不敬拜你所立的金像。”",
+   "zh-Hant": "即或不然，王啊！你當知道我們決不事奉你的神，也不敬拜你所立的金像。」",
+   "ru": "Если же и не будет того, то да будет известно тебе, царь, что мы богам твоим служить не будем и золотому истукану, которого ты поставил, не поклонимся."
+  },
+  "ask": {
+   "en": "“But even if He does not…” What will the three not do?",
+   "zh-Hans": "「即或不然……」这三个人决不做什么？",
+   "zh-Hant": "「即或不然……」這三個人決不做什麼？",
+   "ru": "«Если же и не будет того…» Чего не сделают эти трое?"
+  },
+  "mark": {
+   "en": [
+    "worship the golden statue"
+   ],
+   "zh-Hans": [
+    "敬拜你所立的金像"
+   ],
+   "zh-Hant": [
+    "敬拜你所立的金像"
+   ],
+   "ru": [
+    "золотому истукану, которого ты поставил, не поклонимся"
+   ]
+  },
+  "choices": [
+   {
+    "en": "worship the golden statue",
+    "zh-Hans": "敬拜你所立的金像",
+    "zh-Hant": "敬拜你所立的金像",
+    "ru": "золотому истукану, которого ты поставил, не поклонимся"
+   },
+   {
+    "en": "speak to the king",
+    "zh-Hans": "对王说话",
+    "zh-Hant": "對王說話",
+    "ru": "говорить с царем не будем"
+   },
+   {
+    "en": "stay in Babylon",
+    "zh-Hans": "留在巴比伦",
+    "zh-Hant": "留在巴比倫",
+    "ru": "в Вавилоне не останемся"
+   }
+  ]
+ },
+ {
+  "id": "daniel.b3",
+  "game": "daniel",
+  "stage": "b3",
+  "ref": {
+   "en": "Daniel 3:27",
+   "zh-Hans": "但以理书 3:27",
+   "zh-Hant": "但以理書 3:27",
+   "ru": "Даниил 3:27"
+  },
+  "verse": {
+   "en": "and when the satraps, prefects, governors, and royal advisers had gathered around, they saw that the fire had no effect on the bodies of these men. Not a hair of their heads was singed, their robes were unaffected, and there was no smell of fire on them.",
+   "zh-Hans": "那些总督、钦差、巡抚，和王的谋士一同聚集看这三个人，见火无力伤他们的身体，头发也没有烧焦，衣裳也没有变色，并没有火燎的气味。",
+   "zh-Hant": "那些總督、欽差、巡撫，和王的謀士一同聚集看這三個人，見火無力傷他們的身體，頭髮也沒有燒焦，衣裳也沒有變色，並沒有火燎的氣味。",
+   "ru": "И, собравшись, сатрапы, наместники, военачальники и советники царя усмотрели, что над телами мужей сих огонь не имел силы, и волосы на голове не опалены, и одежды их не изменились, и даже запаха огня не было от них."
+  },
+  "ask": {
+   "en": "What did all who gathered see about the three men?",
+   "zh-Hans": "聚集来看的人见这三个人怎样？",
+   "zh-Hant": "聚集來看的人見這三個人怎樣？",
+   "ru": "Что увидели собравшиеся, глядя на троих?"
+  },
+  "mark": {
+   "en": [
+    "no smell of fire on them"
+   ],
+   "zh-Hans": [
+    "没有火燎的气味"
+   ],
+   "zh-Hant": [
+    "沒有火燎的氣味"
+   ],
+   "ru": [
+    "запаха огня не было от них"
+   ]
+  },
+  "choices": [
+   {
+    "en": "no smell of fire on them",
+    "zh-Hans": "没有火燎的气味",
+    "zh-Hant": "沒有火燎的氣味",
+    "ru": "запаха огня не было от них"
+   },
+   {
+    "en": "their robes were new",
+    "zh-Hans": "衣裳是新的",
+    "zh-Hant": "衣裳是新的",
+    "ru": "одежды их были новые"
+   },
+   {
+    "en": "they were asleep",
+    "zh-Hans": "他们睡着了",
+    "zh-Hant": "他們睡着了",
+    "ru": "они спали"
+   }
+  ]
+ },
+ {
+  "id": "daniel.b4",
+  "game": "daniel",
+  "stage": "b4",
+  "ref": {
+   "en": "Daniel 6:10",
+   "zh-Hans": "但以理书 6:10",
+   "zh-Hant": "但以理書 6:10",
+   "ru": "Даниил 6:10"
+  },
+  "verse": {
+   "en": "Now when Daniel learned that the document had been signed, he went into his house, where the windows of his upper room opened toward Jerusalem, and three times a day he got down on his knees, prayed, and gave thanks to his God, just as he had done before.",
+   "zh-Hans": "但以理知道这禁令盖了玉玺，就到自己家里（他楼上的窗户开向耶路撒冷），一日三次，双膝跪在他神面前，祷告感谢，与素常一样。",
+   "zh-Hant": "但以理知道這禁令蓋了玉璽，就到自己家裏（他樓上的窗戶開向耶路撒冷），一日三次，雙膝跪在他神面前，禱告感謝，與素常一樣。",
+   "ru": "Даниил же, узнав, что подписан такой указ, пошел в дом свой; окна же в горнице его были открыты против Иерусалима, и он три раза в день преклонял колени, и молился своему Богу, и славословил Его, как это делал он и прежде того."
+  },
+  "ask": {
+   "en": "How often did Daniel kneel and pray?",
+   "zh-Hans": "但以理多久跪下祷告？",
+   "zh-Hant": "但以理多久跪下禱告？",
+   "ru": "Как часто Даниил преклонял колени и молился?"
+  },
+  "mark": {
+   "en": [
+    "three times a day"
+   ],
+   "zh-Hans": [
+    "一日三次"
+   ],
+   "zh-Hant": [
+    "一日三次"
+   ],
+   "ru": [
+    "три раза в день"
+   ]
+  },
+  "choices": [
+   {
+    "en": "three times a day",
+    "zh-Hans": "一日三次",
+    "zh-Hant": "一日三次",
+    "ru": "три раза в день"
+   },
+   {
+    "en": "once a year",
+    "zh-Hans": "一年一次",
+    "zh-Hant": "一年一次",
+    "ru": "один раз в год"
+   },
+   {
+    "en": "only at night",
+    "zh-Hans": "只在夜里",
+    "zh-Hant": "只在夜裏",
+    "ru": "только ночью"
+   }
+  ]
+ },
+ {
+  "id": "daniel.b5",
+  "game": "daniel",
+  "stage": "b5",
+  "ref": {
+   "en": "Daniel 6:23",
+   "zh-Hans": "但以理书 6:23",
+   "zh-Hant": "但以理書 6:23",
+   "ru": "Даниил 6:23"
+  },
+  "verse": {
+   "en": "The king was overjoyed and gave orders to lift Daniel out of the den, and when Daniel was lifted out of the den, no wounds whatsoever were found on him, because he had trusted in his God.",
+   "zh-Hans": "王就甚喜乐，吩咐人将但以理从坑里系上来。于是但以理从坑里被系上来，身上毫无伤损，因为信靠他的神。",
+   "zh-Hant": "王就甚喜樂，吩咐人將但以理從坑裏繫上來。於是但以理從坑裏被繫上來，身上毫無傷損，因為信靠他的神。",
+   "ru": "Тогда царь чрезвычайно возрадовался о нем и повелел поднять Даниила изо рва; и поднят был Даниил изо рва, и никакого повреждения не оказалось на нем, потому что он веровал в Бога своего."
+  },
+  "ask": {
+   "en": "Why, says the verse, was no wound found on Daniel?",
+   "zh-Hans": "经文说，但以理身上为什么毫无伤损？",
+   "zh-Hant": "經文說，但以理身上為什麼毫無傷損？",
+   "ru": "Почему, по слову стиха, на Данииле не оказалось повреждения?"
+  },
+  "mark": {
+   "en": [
+    "he had trusted in his God"
+   ],
+   "zh-Hans": [
+    "信靠他的神"
+   ],
+   "zh-Hant": [
+    "信靠他的神"
+   ],
+   "ru": [
+    "он веровал в Бога своего"
+   ]
+  },
+  "choices": [
+   {
+    "en": "he had trusted in his God",
+    "zh-Hans": "信靠他的神",
+    "zh-Hant": "信靠他的神",
+    "ru": "он веровал в Бога своего"
+   },
+   {
+    "en": "the lions were old",
+    "zh-Hans": "狮子老了",
+    "zh-Hant": "獅子老了",
+    "ru": "львы были стары"
+   },
+   {
+    "en": "the king had a key",
+    "zh-Hans": "王有钥匙",
+    "zh-Hant": "王有鑰匙",
+    "ru": "у царя был ключ"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

@@ -25,7 +25,7 @@ function veilAfterJump(name: string): string {
   return veil.style.opacity;
 }
 
-for (const name of ['palace-main', 'nehemiah-main', 'jericho-main', 'herod-main', 'ezekiel-main', 'new-jerusalem-main']) {
+for (const name of ['palace-main', 'nehemiah-main', 'jericho-main', 'sinai-main', 'herod-main', 'ezekiel-main', 'new-jerusalem-main']) {
   test(`${name}: jumping to a stop clears the veil`, () => assert.equal(veilAfterJump(name), '0'));
 }
 

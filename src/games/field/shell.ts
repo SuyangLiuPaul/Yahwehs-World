@@ -296,6 +296,8 @@ export function play(spec: GameSpec) {
         c.append(lang); const note = link('', '/games/THIRD-PARTY-NOTICES.txt', 'g-link'); note.append(ico('next'), 'pixel-plays · pixelfx · MIT'); c.append(note);
         sheet.open(label('settings'), c, ui.querySelector<HTMLElement>('[data-k=settings]')); audio.play('page');
     }
+    // the showing hand never lies over a sheet
+    const openSheet = sheet.open.bind(sheet); sheet.open = (...a: Parameters<typeof openSheet>) => { coach.hide(); openSheet(...a); };
     sheet.onClose = () => idle();
 
     // ── boot ─────────────────────────────────────────────────────────────

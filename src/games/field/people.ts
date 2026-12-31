@@ -2,7 +2,7 @@ import type { Box } from '../core/contracts.ts';
 import { animalBoxes, turn } from '../engine/figures.ts';
 /** The people of the hands-on games. They are cousins of engine/figures.ts personBoxes — four cubits tall, built facing the camera, only the
  *  head turning with the walk — with what those lack: women in long dress and headcloth, Egyptians in linen, and the postures of the harvest. */
-export type Pose = 'stand' | 'bend' | 'sit' | 'raise' | 'strike' | 'give' | 'carry' | 'eat';
+export type Pose = 'stand' | 'bend' | 'sit' | 'raise' | 'strike' | 'give' | 'carry' | 'eat' | 'kneel' | 'bow';
 export interface Folk {
     /** 'long' a woman's dress to the ankle; 'tunic' a man's to the shin; 'kilt' an Egyptian's linen from the waist; 'gown' an Egyptian's long linen */
     dress: 'long' | 'tunic' | 'kilt' | 'gown'; robe: string; /** headcloth; on an Egyptian the collar and the sash */ cloth?: string; grey?: boolean; beard?: boolean; chain?: boolean; child?: boolean;
@@ -36,12 +36,21 @@ export function folkBoxes(o: Folk, q = 0, step = 0): Box[] {
     const hair = o.grey ? 'hairWhite' : 'charcoal@1', veil = o.cloth ?? 'linen';
     const dir: [number, number] = q === 0 ? [0, 1] : q === 3 ? [1, 0] : q === 1 ? [-1, 0] : [0, -1];
     b.push([-.62, .012, -.62, 1.24, .02, 1.24, 'goatHair']);   // the shade under the feet
+    if (pose === 'bow') {   // on the knees, the back stretched forward, the face to the ground and both hands before it
+        const [dx, dz] = dir, L = (d: number, y: number, w: number, h: number, deep: number, k: string, side = 0) => b.push([dx * d - dz * side - (dx ? deep : w) / 2, y, dz * d + dx * side - (dx ? w : deep) / 2, dx ? deep : w, h, dx ? w : deep, k]);
+        L(-.75, 0, 1.2, .95, 1.1, dark); L(-1.3, 0, .9, .22, .5, 'skin'); L(-.1, .42, 1.14, .66, 1.1, robe); L(.55, .26, 1.1, .6, .8, robe); L(1.2, .06, .7, .56, .66, 'skin'); L(1.05, .3, .82, .46, .78, woman ? veil : o.cloth ?? hair); for (const s of [-.52, .52]) L(1.55, 0, .3, .2, .9, 'skin', s);
+        const m = (o.child ? .66 : 1) * (o.tall ?? 1); return m === 1 ? b : b.map(([x, yy, z, w, h, d, k]) => [x * m, yy * m, z * m, w * m, h * m, d * m, k]);
+    }
     const swing = step === 1 ? .26 : step === 2 ? -.26 : 0;
     let y = 0, lean = 0;   // where the chest stands, and how far it leans the way the face looks
     if (pose === 'sit') {
         // seated on the ground: the lap forward, the feet out from under the hem
         b.push([-.7, 0, -.7, 1.4, .72, 1.4, dark], [-.62 + dir[0] * .6, .05, -.62 + dir[1] * .6, 1.24, .62, 1.24, robe], [-.3 + dir[0] * 1.3, 0, -.3 + dir[1] * 1.3, .6, .26, .6, 'skin']);
         y = -1.28;
+    } else if (pose === 'kneel') {
+        // upright on the knees: the thighs under the body, the shins and the feet behind
+        b.push([-.62, 0, -.62, 1.24, 1.02, 1.24, dark], [-.5 - dir[0] * .8, 0, -.5 - dir[1] * .8, 1, .5, 1, robe], [-.36 - dir[0] * 1.25, 0, -.36 - dir[1] * 1.25, .72, .24, .72, 'skin']);
+        y = -1.02;
     } else {
         const f = swing;
         if (!long) b.push([-.46, .17, .1 + f, .34, 1, .4, 'skin'], [.12, .17, -.42 - f, .34, 1, .4, 'skin'], [-.5, 0, .06 + f, .42, .17, .56, 'hide'], [.08, 0, -.48 - f, .42, .17, .56, 'hide']);
@@ -64,7 +73,7 @@ export function folkBoxes(o: Folk, q = 0, step = 0): Box[] {
     const L = (yy: number, h: number, k: string) => C(-.98, yy, .42, .27, h, .5, k), R = (yy: number, h: number, k: string) => C(.71, yy, -.94, .27, h, .5, k);
     if (up) { L(2.3, .5, sleeve); L(2.8, .78, 'skin'); L(3.5, .24, 'skin@1'); if (pose === 'raise') { R(2.3, .5, sleeve); R(2.8, .78, 'skin'); } else { R(2.18, .5, sleeve); R(1.44, .74, 'skin'); } }
     else if (pose === 'bend') { for (const s of [-1, 1]) { const px = -dir[1] * s * .5 + cx * 1.7, pz = dir[0] * s * .5 + cz * 1.7; b.push([px - .16, .5, pz - .16, .32, 1.1, .32, 'skin'], [px - .17, .32, pz - .17, .34, .22, .34, 'skin@1']); } }
-    else if (pose === 'give' || pose === 'eat' || pose === 'strike') {
+    else if (pose === 'give' || pose === 'eat' || pose === 'strike' || pose === 'kneel') {
         const h = pose === 'eat' ? 2.5 : 2.05, r = pose === 'eat' ? .55 : .95;
         L(2.24, .46, sleeve); R(2.24, .46, sleeve);
         for (const s of [-1, 1]) C(-dir[1] * s * .5 + dir[0] * r - .17, h, dir[0] * s * .5 + dir[1] * r - .17, .34, .3, .34, 'skin');

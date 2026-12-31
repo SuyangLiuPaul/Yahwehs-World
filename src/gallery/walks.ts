@@ -1,11 +1,11 @@
-// The 3D walks of the gallery (owner, 2026-11-22; Herod's temple and Jericho joined them on 2027-01-01): what the home page's "Walk inside" shelf lists and which
+// The 3D walks of the gallery (owner, 2026-11-22; Herod's temple, Jericho and Mount Sinai joined them on 2027-01-01): what the home page's "Walk inside" shelf lists and which
 // picture pages point into a walk. One table, so a tile, a link and the build's page list cannot name different walks.
-// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html, nehemiah.html, herod.html and jericho.html; the build side of the
+// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html, nehemiah.html, herod.html, jericho.html and sinai.html; the build side of the
 // list is WALK_PAGES in scripts/lib/vite-gallery-surface.mjs (a test checks that the two agree).
 // Ezekiel's temple and the New Jerusalem are NOT in this release and must not be added here.
 
 export interface Walk {
-  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
+  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai';
   href: string;
   /** the still on the tile: a frame rendered from the walk itself (public/walks/<id>.webp, 16:9) */
   still: string;
@@ -68,14 +68,21 @@ export const WALKS: readonly Walk[] = [
     read: '/bible.html#ref=Joshua%206:1',
     scenes: ['joshua-2-1', 'joshua-4-1', 'joshua-6-1'],
   },
+  {
+    id: 'sinai', href: '/sinai.html', still: '/walks/sinai.webp',
+    title: { en: 'Mount Sinai', zh: '西乃山', ru: 'Гора Синай' },
+    ref: { en: 'Exodus 19–24; 32–34', zh: '出埃及记 19–24；32–34', ru: 'Исход 19–24; 32–34' },
+    read: '/bible.html#ref=Exodus%2019:1',
+    scenes: ['exodus-19-1', 'exodus-24-1', 'exodus-32-1'],
+  },
 ];
 
 /** THE ONE LIST of walks a visitor can open (Paul, 2026-12-26: everything that works, breaks no church rule and says nothing false).
  *  A walk left out: its page answers with a redirect to Home, it is not in the sitemap, no picture page points into it, and Home shows
  *  its tile as "In the making", without a link. To open one, add its id here and build; nothing else changes. */
-export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'];
+export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'];
 /** Open, but not yet as good as it should be: Home's tile and the page's first screen say so. Take an id out when its look is finished. */
-export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'];
+export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'];
 export const IMPROVING = { en: 'Still being improved', zh: '仍在完善', ru: 'Дорабатывается' } as const;
 export const isOpenWalk = (id: string): boolean => (OPEN_WALKS as readonly string[]).includes(id);
 

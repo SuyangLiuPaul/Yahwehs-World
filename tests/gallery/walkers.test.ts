@@ -45,6 +45,7 @@ test('3–6 patrols in every walk clear its actual collider boxes, including clo
   const walks = await buildWalks();
   const results: Record<string,number> = {};
   for (const [id,walk] of Object.entries(walks)) {
+    if (id==="sinai") continue; // its people stand; none is on patrol (src/walk/sinai-people.ts)
     assert.ok(PATROLS[id]!.length>=3 && PATROLS[id]!.length<=6);
     const cubits = 'rescale' in walk ? [.445,.4,.6] : [.445];
     for (const cubit of cubits) {

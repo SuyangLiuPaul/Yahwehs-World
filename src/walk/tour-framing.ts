@@ -3,9 +3,11 @@
 import * as THREE from 'three';
 import type { Stop, Tour } from './tour.ts';
 import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho';
+import { SINAI_PHONE, SINAI_SUBJECTS } from './sinai-views.ts';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
 export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
+  sinai: SINAI_SUBJECTS,
   tabernacle: [
     [0,2.5,0,100,5,50], [-20,5,0,30,10,10], [50,2.5,0,1,5,20], [28,1.5,0,5,3,5],
     [28,1.5,0,5,3,5], [14,1,0,2.6,2,2.6], [-5,5,0,0.5,10,10],
@@ -73,6 +75,7 @@ const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
     10:{x:-147,y:14.4,z:-7.5,fov:72,box:[-126,14.6,.2,8,14,6.4]},           // beside the foot of the aft ramp
     13:{x:38,y:24.2,z:0,fov:62,box:[40,27.5,-9,4,5,4.5]},                   // up into the open hatch in the roof
   },
+  sinai: SINAI_PHONE,
   nehemiah: {
     6:{x:-262,y:14,z:-22,fov:60,box:[-210,22,0,16,30,24]},                  // on the ground outside the Valley Gate
     8:{x:-66,y:8.5,z:-366,fov:60,box:[-45,10,-325,24,22,10]},              // on the ground outside the Dung Gate
@@ -91,6 +94,7 @@ export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);
   if (phone) return phoneFov(phone.fov, aspect);
   const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : false;
+  if (walk === 'sinai') return [62, 50, 62, 50, 58, 44, 56, 40][index] ?? 50;   // out of doors: wide for the mountain, close for the tablets
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
   if (aspect<1 && walk==='tabernacle' && index===10) return 80;
   // round 6 A2 R3: the table seen from the door side toward the veil end, a 56 degree vertical field (it was a table against one wall)

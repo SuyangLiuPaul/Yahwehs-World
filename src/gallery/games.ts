@@ -9,11 +9,13 @@ export const GAMES = [
   {id:'ruth',href:'/game-ruth.html',still:'/games/ruth.webp',title:{en:'Ruth in the Field',zh:'路得在田间',ru:'Руфь на поле'},ref:{en:'Ruth 2',zh:'路得记 2',ru:'Руфь 2'},read:'/bible.html#ref=Ruth%202:1',walk:'/game-ruth.html'},
   {id:'david',href:'/game-david.html',still:'/games/david.webp',title:{en:'David in the Valley',zh:'大卫在以拉谷',ru:'Давид в долине дуба'},ref:{en:'1 Samuel 17',zh:'撒母耳记上 17',ru:'1 Царств 17'},read:'/bible.html#ref=1%20Samuel%2017:1',walk:'/game-david.html'},
   {id:'jonah',href:'/game-jonah.html',still:'/games/jonah.webp',title:{en:'Jonah and Nineveh',zh:'约拿与尼尼微',ru:'Иона и Ниневия'},ref:{en:'Jonah 1–4',zh:'约拿书 1–4',ru:'Иона 1–4'},read:'/bible.html#ref=Jonah%201:1',walk:'/game-jonah.html'},
+  {id:'nehemiah',href:'/game-nehemiah.html',still:'/games/nehemiah.webp',title:{en:'Nehemiah’s Wall',zh:'尼希米与城墙',ru:'Стена Неемии'},ref:{en:'Nehemiah 2–8',zh:'尼希米记 2–8',ru:'Неемия 2–8'},read:'/bible.html#ref=Nehemiah%202:1',walk:'/game-nehemiah.html'},
+  {id:'daniel',href:'/game-daniel.html',still:'/games/daniel.webp',title:{en:'Daniel in Babylon',zh:'但以理在巴比伦',ru:'Даниил в Вавилоне'},ref:{en:'Daniel 1, 3, 6',zh:'但以理书 1、3、6',ru:'Даниил 1, 3, 6'},read:'/bible.html#ref=Daniel%201:1',walk:'/game-daniel.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel'];
 /** The same as IMPROVING_WALKS, for the games. */
 export const IMPROVING_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);

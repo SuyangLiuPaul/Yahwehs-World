@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 const [base, only] = process.argv.slice(2);
-const WALKS = { tabernacle: [''], temple: [''], palace: [''], ark: ['', 'storm'], nehemiah: ['', 'dedication'], herod: [''], jericho: ['', 'dawn', 'fallen'] };
+const WALKS = { tabernacle: [''], temple: [''], palace: [''], ark: ['', 'storm'], nehemiah: ['', 'dedication'], herod: [''], jericho: ['', 'dawn', 'fallen'], sinai: ['', 'cloud', 'late'] };
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-mock-keychain', '--password-store=basic'] });
 mkdirSync(new URL('../public/walks/far/', import.meta.url), { recursive: true });
 for (const walk of only ? only.split(',') : Object.keys(WALKS)) for (const [tier, end] of [['phone', ''], ['desktop', '.wide']]) {

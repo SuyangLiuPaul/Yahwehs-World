@@ -25,7 +25,7 @@ const arg = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DIR = resolve(ROOT, arg('--dir', 'dist'));
 const SHOTS = argv.includes('--shots') ? resolve(arg('--shots')) : null;
 const SHOTS_ONLY = argv.includes('--shots-only');
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
 const SIZES = { phone: [440, 956, true], ipad: [1032, 1376, true], mac: [1440, 900, false] };
 const sizes = Object.entries(SIZES).filter(([k]) => !argv.includes('--sizes') || arg('--sizes').split(',').includes(k));
 const LANGS = argv.includes('--langs') ? arg('--langs').split(',') : ['en', 'zh-Hans'];
@@ -40,7 +40,7 @@ const check = (c, good, badMsg) => (c ? pass(good) : fail(badMsg ?? good));
 
 /** Where a link on a walk may go in this build. Everything else (the globe, the figures, the panorama, the three walks that
  *  are not in this release, a /#ref= that names the globe) is a link to a page the reader cannot open. */
-const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho)\.html)(?:[#?].*)?$/;
+const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai)\.html)(?:[#?].*)?$/;
 
 const { base, close } = argv.includes('--url') ? { base: arg('--url'), close: () => {} } : await serveDist(DIR);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
@@ -137,6 +137,9 @@ for (const [size, [w, h, touch]] of sizes) {
           }
         }
 
+        // the bar rests during the tour; a touch or the mouse brings it back
+        if (touch) await page.touchscreen.tap(w / 2, h * 0.3); else await page.mouse.move(w / 2, h * 0.4);
+        await page.waitForTimeout(400);
         // ── the measurements panel ──
         if (await page.locator('#measures').count()) {   // Jericho has none: Scripture gives no measurement of the city
         await page.click('#measures');

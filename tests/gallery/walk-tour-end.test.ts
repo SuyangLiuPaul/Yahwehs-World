@@ -49,7 +49,7 @@ function page(id: TourEndOptions['id'], gallery = true) {
 }
 
 test('Next reaches the last stop, then finishes, and walking uses the gate control', () => {
-  for (const id of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'] as const) {
+  for (const id of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'] as const) {
     const { dialog, next, tour, actions } = page(id);
     next.click();
     assert.equal(tour.currentIndex, 1);
@@ -88,9 +88,9 @@ test('natural completion, dismiss, Next again, replay and stop changes', () => {
 
 test('only shipped games appear, with the camp exclusive to gallery tabernacle', () => {
   for (const gallery of [true, false]) {
-    for (const id of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho'] as const) {
+    for (const id of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai'] as const) {
       const { dialog } = page(id, gallery);
-      const expected = ['ark', 'tabernacle', 'temple'].includes(id) ? [`/game-${id}.html`] : [];
+      const expected = ['ark', 'tabernacle', 'temple', 'nehemiah'].includes(id) ? [`/game-${id}.html`] : [];
       if (gallery && id === 'tabernacle') expected.push('/camp.html');
       assert.deepEqual(dialog.children.map(el => el.href).filter(Boolean), expected);
     }

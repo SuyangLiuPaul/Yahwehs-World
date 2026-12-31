@@ -21,6 +21,8 @@ export interface Safe { left: number; top: number; right: number; bottom: number
 export interface FieldHooks { reduced(): boolean; dark(): boolean; onFrame(): void }
 interface Thing { mesh: T.Mesh; at: P3; key: string; lift: number }
 interface Actor extends Thing { who: Folk | Beast; q: number; step: number; seed: number; walk?: { path: [number, number][]; i: number; speed: number; done: () => void } }
+/** A flame, where it burns; or, `of` a thing or a person, how far from it: a torch that is carried. */
+export interface Flame { x: number; y: number; z: number; of?: string }
 interface Tween { t0: number; ms: number; f: (t: number) => void; done: () => void }
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const VIEW: P3 = [.612, .5, .612];   // towards the camera, a cubit at a time: moving along it changes what is in front, never the place on the glass
@@ -36,7 +38,9 @@ export class FieldScene {
     private pending = false; private last = 0; private tick = 0; private safe: Safe = { left: 0, top: 0, right: 0, bottom: 0 };
     private subject: Subject | undefined; private home = { x: 0, z: 0, zoom: 1 }; private look: Look; private ground: Ground | undefined;
     moved = false; still = false;
-    private flames: { x: number; y: number; z: number }[] = [];
+    /** Night over the picture whatever the theme: only what stands near a flame (setFlames) is lit. It lasts until the stage is left. */
+    dim = false;
+    private flames: Flame[] = [];
     constructor(readonly canvas: HTMLCanvasElement, look: Look, readonly coast: [number, number, number, number], readonly hooks: FieldHooks) {
         this.look = look; this.pipeline = new PixelPipeline(canvas); this.rig = new CameraRig(coast); this.rig.margin = 0;
         const [x0, z0, x1, z1] = coast, w = x1 - x0 + 48, d = z1 - z0 + 48;
@@ -51,12 +55,13 @@ export class FieldScene {
     }
     // ── the land ─────────────────────────────────────────────────────────
     relook() {
-        this.pipeline.setLook(this.look, this.hooks.dark());
+        this.pipeline.setLook(this.look, this.hooks.dark() || this.dim);
         const g = this.ground, u = this.pipeline.shader.uniforms, v = (h: string) => new T.Vector3(...hexRGB(h));
         if (g) { u.tones!.value = g.tones.map(v); u.dryTones!.value = g.dry.map(v); u.pathTones!.value = g.path.map(v); u.speck!.value = g.specks.map(([c, p]) => new T.Vector4(...hexRGB(c), p)); if (g.water) u.waterTones!.value = g.water.map(v); if (g.bank) u.bank!.value = v(g.bank); }
         this.requestRender();
     }
     setGround(g: Ground, look = this.look) { this.ground = g; this.look = look; this.relook(); }
+    setDim(on: boolean) { this.dim = on; this.relook(); }
     setWays(paths: number[][][], stream?: number[][], brook = false) {
         const u = this.pipeline.shader.uniforms, segs: number[][] = [];
         for (const p of paths) for (let i = 0; i < p.length - 1; i++) segs.push([...p[i]!, ...p[i + 1]!]);
@@ -68,7 +73,9 @@ export class FieldScene {
     /** What does not move. `shade: false` leaves the shadow map alone (a store filling up a little). */
     setStatics(boxes: Box[], shade = true) { this.put(this.statics, boxes); if (shade) this.bake(boxes); this.requestRender(); }
     setCountry(boxes: Box[]) { this.put(this.far, boxes); this.requestRender(); }
-    setFlames(at: { x: number; y: number; z: number }[]) { this.flames = at; const u = this.pipeline.shader.uniforms.flames!.value as T.Vector3[]; u.forEach((f, i) => { const p = at[i]; f.set(p?.x ?? 0, p?.z ?? 0, p ? 1 : 0); }); this.requestRender(); }
+    private burning(): Flame[] { return this.flames.flatMap(f => { if (!f.of) return [f]; const p = this.at(f.of); return p ? [{ x: p[0] + f.x, y: p[1] + f.y, z: p[2] + f.z }] : []; }); }
+    setFlames(at: Flame[]) { this.flames = at; this.light(); this.requestRender(); }
+    private light() { const at = this.burning(), u = this.pipeline.shader.uniforms.flames!.value as T.Vector3[]; u.forEach((f, i) => { const p = at[i]; f.set(p?.x ?? 0, p?.z ?? 0, p ? 1 : 0); }); }
     private bake(boxes: Box[]) {
         const X = 70, n = X * 4, data = new Float32Array(n * n); let max = 0;
         for (const box of boxes) {
@@ -104,7 +111,7 @@ export class FieldScene {
     /** How far the whole picture rides up and down on the swell, in cubits: the water stays where it is. */
     sway = 0;
     private ride() { if (!this.sway || this.moved || this.tweens.length || !this.subject) return; const o = Math.sin(this.tick / 8 * 1.7) * this.sway + Math.sin(this.tick / 8 * .9 + 1) * this.sway * .5; this.rig.frame([this.home.x + o, this.home.z + o], this.home.zoom, Math.PI / 4); }
-    clear() { this.setSea(); this.sway = 0; for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
+    clear() { this.setSea(); this.sway = 0; if (this.dim) this.setDim(false); for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
     person(id: string, who: Folk, at: [number, number], q = 0, y = 0) { this.actor(id, who, at, q, y); }
     beast(id: string, who: Beast, at: [number, number], q = 0) { this.actor(id, who, at, q, 0); }
     private actor(id: string, who: Folk | Beast, at: [number, number], q: number, y: number) {
@@ -191,9 +198,9 @@ export class FieldScene {
         const c0 = performance.now(), dt = Math.min(.05, Math.max(0, (now - this.last) / 1000)); this.last = now;
         const walking = this.stride(dt);
         for (const t of [...this.tweens]) { const p = Math.min(1, Math.max(0, (performance.now() - t.t0) / t.ms)); t.f(p); if (p >= 1) { this.tweens = this.tweens.filter(x => x !== t); t.done(); } }
-        this.pipeline.prepare(this.rig);
+        this.pipeline.prepare(this.rig); if (this.flames.some(f => f.of)) this.light();
         const i = this.pipeline.internal, v = new T.Vector3();
-        const changed = this.fx.draw(i.viewW, i.viewH, (x, y, z) => { v.set(x, y, z).project(this.rig.camera); return { x: (v.x + 1) / 2 * i.viewW, y: (1 - v.y) / 2 * i.viewH }; }, this.rig.zoom, this.hooks.dark(), this.flames);
+        const changed = this.fx.draw(i.viewW, i.viewH, (x, y, z) => { v.set(x, y, z).project(this.rig.camera); return { x: (v.x + 1) / 2 * i.viewW, y: (1 - v.y) / 2 * i.viewH }; }, this.rig.zoom, this.hooks.dark(), this.burning());
         const u = this.pipeline.shader.uniforms; u.hasOverlay!.value = this.fx.active ? 1 : 0;
         this.pipeline.render(this.scene, this.rig, changed);
         this.metrics = { calls: this.pipeline.renderer.info.render.calls, triangles: this.pipeline.renderer.info.render.triangles, internalPixels: i.viewW * i.viewH, cpuMs: performance.now() - c0, frames: this.metrics.frames + 1 };

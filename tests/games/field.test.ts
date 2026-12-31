@@ -6,6 +6,8 @@ import { joseph } from '../../src/games/games/joseph/game.ts';
 import { ruth } from '../../src/games/games/ruth/game.ts';
 import { david } from '../../src/games/games/david/game.ts';
 import { jonah } from '../../src/games/games/jonah/game.ts';
+import { nehemiah } from '../../src/games/games/nehemiah/game.ts';
+import { daniel } from '../../src/games/games/daniel/game.ts';
 import * as J from '../../src/games/games/joseph/rules.ts';
 import * as R from '../../src/games/games/ruth/rules.ts';
 import { FIELD_STAGES, decode, encode, fieldKey, fresh, standing } from '../../src/games/field/save.ts';
@@ -15,7 +17,8 @@ import { transformGalleryHtml } from '../../scripts/lib/vite-gallery-surface.mjs
 import * as JW from '../../src/games/games/joseph/world.ts';
 import * as RW from '../../src/games/games/ruth/world.ts';
 import { folkBoxes } from '../../src/games/field/people.ts';
-const GAMES: GameSpec[] = [joseph, ruth, david, jonah], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+/** Made and registered, not yet open to visitors. */ const WAITING: GameSpec[] = [];
+const GAMES: GameSpec[] = [joseph, ruth, david, jonah, nehemiah, daniel, ...WAITING], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
 /** A stand-in for the picture: it remembers where things are, and every walk and flight ends at once. */
 function stand() {
     const at = new Map<string, unknown>(), calls: string[] = []; let live = true, finished = 0; const said: string[] = [];
@@ -50,9 +53,9 @@ test('played by its own hints every stage ends, once, with its count full; saved
     for (const g of GAMES) for (const s of g.stages) {
         const b = stand(); let run = s.make(b.kit); run.begin(); assert.equal(run.count().n, 0, s.id); let moves = 0, last = 0;
         for (; moves < 60 && !b.finished; moves++) {
-            if (g === david || g === jonah) for (const x of outside(run)) out.add(`${s.id} ${x}`);
+            if (g !== joseph && g !== ruth) for (const x of outside(run)) out.add(`${s.id} ${x}`);
             const own = run.own?.(); if (own && run.hint()?.own) { own.once(); await settle(); await settle(); if (run.own?.()?.ready) run.own!()!.once(); await settle(); const n = run.count().n; assert.ok(n >= last, `${s.id}: the count never goes back`); last = n; continue; }
-            const h = run.hint(); assert.ok(h?.piece, `${s.id}: no hint after ${moves}`); const p = run.pieces().find(x => x.id === h!.piece); assert.ok(p, `${s.id}: hint names ${h!.piece}`); assert.ok(b.at.has(p!.id) || ((g === david || g === jonah) && p!.tap && p!.at.every(Number.isFinite)), `${s.id}: ${p!.id} is in the picture`);
+            const h = run.hint(); assert.ok(h?.piece, `${s.id}: no hint after ${moves}`); const p = run.pieces().find(x => x.id === h!.piece); assert.ok(p, `${s.id}: hint names ${h!.piece}`); assert.ok(b.at.has(p!.id) || (g !== joseph && g !== ruth && p!.tap && p!.at.every(Number.isFinite)), `${s.id}: ${p!.id} is in the picture`);
             const m = run.mark?.(); if (m) assert.deepEqual(m, { piece: h!.piece, target: h!.target }, `${s.id}: the ring in the picture is the hint's own goal`);
             assert.equal(run.refuse?.(p!.id), undefined); if (p!.tap) run.tap!(p!.id); else { assert.ok(run.targets(p!.id).some(x => x.id === h!.target), s.id); run.lift?.(p!.id); run.drop(p!.id, h!.target!); }
             await settle();
@@ -84,8 +87,9 @@ test('every sentence is there in English, Chinese and Russian', () => {
     assert.ok(seen.length > 60); for (const w of seen) { assert.ok(w.en && /[一-鿿]/.test(w.zh) && /[а-я]/i.test(w.ru), w.en); }
     for (const g of GAMES) { const S = readFileSync(new URL(`../../src/games/games/${g.id}/strings.ts`, import.meta.url), 'utf8'); assert.doesNotMatch(S, /耶和华|Jehovah|Иегов/); }
 });
-test('all four are open; every page has a picture for a shared link', () => {
-    for (const g of GAMES) {
+test('the six are open, any others wait; every open page has a picture for a shared link', () => {
+    for (const g of WAITING) { assert.ok(!(OPEN_GAMES as readonly string[]).includes(g.id), g.id); assert.ok(existsSync(new URL(`../../public/games/${g.id}.webp`, import.meta.url)), g.id); }
+    for (const g of GAMES) if (!WAITING.includes(g)) {
         assert.ok((OPEN_GAMES as readonly string[]).includes(g.id), g.id);
         const html = transformGalleryHtml(readFileSync(new URL(`../../game-${g.id}.html`, import.meta.url), 'utf8'), `game-${g.id}.html`);
         assert.ok(existsSync(new URL(`../../public/games/${g.id}.webp`, import.meta.url)), g.id);

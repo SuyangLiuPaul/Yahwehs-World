@@ -3,6 +3,7 @@ import { SKY, SKY_N, darkPlain, type Look } from '../../engine/look.ts';
 import { rng, vnoise } from '../../engine/props.ts';
 import { at } from '../../field/land.ts';
 import { WEAR, folkBoxes, type Beast, type Folk } from '../../field/people.ts';
+import { bits } from '../../field/bits.ts';
 import { Wild, lain, sized, spin, uv } from '../../field/wild.ts';
 import type { Ground, Subject } from '../../field/scene.ts';
 export { at };
@@ -118,12 +119,6 @@ export function belly(): Box[] {
     l.hills(-60, 60, -60, -14, (u, v) => (-14 - v) * .4 + Math.sin(u * .3) * 2, { keys: ['robeBlue@-1', 'blue@-1'], rock: 'iron' }); for (let i = 0; i < 70; i++) { const u = (r() - .5) * 60, v = -20 + r() * 70; const [x, z] = at(u, v); if (Math.abs(x) < 13 && Math.abs(z) < 9) continue; l.add(...weed(x, z, 2 + Math.floor(r() * 4), r)); } return l.boxes;
 }
 // ── dry land ───────────────────────────────────────────────────────────────
-/** Small things that fill the near ground, each at its own place in the picture: [kind, right, near, size]. */
-type Bit = ['stone' | 'bush' | 'grass' | 'log' | 'thorn' | 'shell', number, number, number?];
-const bits = (l: Wild, list: Bit[]) => { for (const [k, u, v, s = 1] of list) { const [x, z] = at(u, v);
-    if (k === 'grass') l.grass(x, z).grass(x + .8, z - .5); else if (k === 'bush') l.bush(x, z, s);
-    else l.add(...spin(sized(k === 'stone' ? [[-1.2, 0, -.8, 2.4, 1, 1.6, 'stone'], [-.4, 1, -.5, 1.2, .6, 1, 'stoneL']] : k === 'log' ? [[-2.4, 0, -.4, 4.8, .7, .8, 'log@1'], [.8, .5, -.2, .5, 1.2, .5, 'log'], [-1.4, .1, .3, .4, .4, 1.4, 'log@1']]
-        : k === 'thorn' ? [[-1, 0, -.1, .22, 1.3, .22, 'acacia'], [-.2, 0, .3, .22, 1.7, .22, 'acacia@1'], [.6, 0, -.3, .22, 1.2, .22, 'acacia'], [-1.3, 1, -.4, 2.4, .3, .3, 'acacia@1'], [-.5, .6, -.8, .3, .3, 1.8, 'acacia']] : [[-.3, 0, -.2, .6, .2, .4, 'wool'], [.7, 0, .5, .4, .16, .3, 'swine@1'], [-1, 0, .9, .36, .16, .36, 'linen']], s), x, z)); } };
 export const SHORE_Y = .5, SHORE_VIEW: Subject = { u: [-10, 10], y: [-9.6, 8.6], max: 26 }, FISH_SEA: [number, number] = at(5.4, 15), FISH_LAND: [number, number] = at(3.4, 11), LANDED: [number, number] = at(-3.2, 3.6);
 export const SHORE_ROAD: [number, number][] = [LANDED, at(2.6, -2), at(-1.6, -7), at(2.6, -11.8)];
 export function shore(): Box[] {
@@ -168,7 +163,7 @@ export const NINEVEH_WAY = [[[0, 90], [0, 60], [0, 20], [0, -26]], [[-7, 5], [16
 export const THRONE: [number, number] = [0, -26.2], ROBE_AT: [number, number] = [5.6, -27], CLOTH_AT: [number, number] = [-3.4, -20], ASH: [number, number] = [2.4, -18.4];
 export const robeBoxes = (): Box[] => [[-1.1, 0, -.9, 2.2, .4, 1.8, 'purple'], [-.8, .4, -.6, 1.6, .3, 1.2, 'purple@1'], [-1.12, .1, -.92, 2.24, .12, 1.84, 'gold'], [-.4, .7, -.3, .8, .3, .6, 'gold']], sackBoxes_ = (): Box[] => [[-1, 0, -.8, 2, .4, 1.6, 'goatHair'], [-.8, .4, -.6, 1.6, .3, 1.2, 'goatHair@1'], [-.9, .16, -.82, 1.8, .06, 1.66, 'charcoal']], ashBoxes = (): Box[] => [[-2.2, 0, -1.8, 4.4, .24, 3.6, 'stone'], [-1.6, .24, -1.3, 3.2, .2, 2.6, 'stoneL'], [-1, .1, .8, 1.4, .3, .8, 'iron'], [.6, .3, -1, .8, .16, .6, 'iron@1']];
 /** Those who put on sackcloth, people and beasts (3:8). */
-export const COVER: { id: string; at: [number, number]; folk?: Folk; beast?: Beast }[] = [{ id: 'k0', at: [-5.4, -14], folk: CITY[3]! }, { id: 'k1', at: [9, -15.6], folk: CITY[4]! }, { id: 'k2', at: [6.8, -12], folk: CITY[6]! }, { id: 'k3', at: [.4, -11.4], beast: { kind: 'ox', bare: true } }, { id: 'k4', at: [7.4, -21.8], beast: { kind: 'ass', bare: true } }, { id: 'k5', at: [3.7, -8.5], beast: { kind: 'sheep' } }];
+export const COVER: { id: string; at: [number, number]; folk?: Folk; beast?: Beast }[] = [{ id: 'k0', at: [-5.4, -14], folk: CITY[3]! }, { id: 'k1', at: [9, -15.6], folk: CITY[4]! }, { id: 'k2', at: [6.8, -12], folk: CITY[6]! }, { id: 'k3', at: [.4, -11.4], beast: { kind: 'ox', bare: true } }, { id: 'k4', at: [7.4, -21.8], beast: { kind: 'ass', bare: true } }, { id: 'k5', at: at(6.4, 1.6), beast: { kind: 'sheep' } }];
 // ── east of the city ───────────────────────────────────────────────────────
 /** The last picture looks further: over the withered plant to the wall and the roofs of the city he is asked about. */ export const LAST_VIEW: Subject = { u: [-9.6, 9.8], y: [-5.6, 17], max: 26 };
 export const EAST_VIEW: Subject = { u: [-10.4, 10.4], y: [-7.8, 11], max: 26 }, TIGRIS = [[-90, -12], [-44, -11.4], [-18, -13], [-4, -11.6], [12, -13.2], [40, -12], [90, -13]].map(([u, v]) => at(u!, v!)) as number[][], SIT: [number, number] = [-1.2, -1.2], HERE: [number, number] = at(5.6, 9);
@@ -183,8 +178,18 @@ export const PLANT: [number, number] = [-4.4, .8];
 /** The plant that came up over him: `n` from 0 (a shoot) to 5; or dried up. */
 export function plantBoxes(n: number, dry = false): Box[] {
     const b: Box[] = [], G = dry ? ['hide', 'gopherDark', 'hay@-1'] : ['leaf', 'leafD', 'leafL'], H = 1.4 + n * 1.35; for (let y = 0; y < H; y += .9) b.push([-.25 + Math.sin(y * .5) * .3 + y * .12, y, -.25 - y * .06, .5, .95, .5, dry ? 'hide' : 'leafL']);
-    const leaf = (x: number, y: number, z: number, s: number, i: number) => { if (dry) { const d = i % 2 ? .24 : .8, e = i % 2 ? .8 : .24; b.push([x - d * .6, y - .1, z - e * .6, d * 1.3, .2, e * 1.3, G[i % 3]!], [x - d * .5, y - .7, z + e * .5, d, .66, .2, G[(i + 1) % 3]!], [x + d * .4, y - 1.1, z + e * .5, .22, .6, .2, G[(i + 1) % 3]!]); return; } b.push([x - s, y, z - s * .5, s * 2, .26, s, G[i % 3]!], [x - s * .5, y + .02, z - s, s, .26, s * 2, G[i % 3]!], [x - s * .72, y + .1, z - s * .72, s * 1.44, .26, s * 1.44, G[(i + 1) % 3]!], [x - s * .08, y + .36, z - s * .7, s * .16, .06, s * 1.4, 'leafBL']); };
-    for (let i = 0; i < 2 + n * 3; i++) { const a = i * 2.4, r = .5 + (i % 4) * .72 * (n / 5 + .3), y = Math.min(H, 1 + i * .5); leaf(Math.cos(a) * r + y * .3, dry ? y + .5 : y, Math.sin(a) * r - y * .2, dry ? .9 : .7 + n * .15, i); }
+    // a castor leaf is a hand: a small palm with long fingers that arch out of it and hang, a pale rib along each; a dry one has let its fingers fall
+    const leaf = (x: number, y: number, z: number, s: number, i: number) => {
+        const k = G[i % 3]!, dark = G[(i + 1) % 3]!, rib = dry ? 'hay@-1' : 'leafBL';
+        b.push([x - s * .34, y, z - s * .34, s * .68, .2, s * .68, k], [x - .09, y - .5, z - .09, .18, .5, .18, dry ? 'hide' : 'leafL']);
+        for (let f = 0; f < 8; f++) {
+            if (dry && (f + i) % 3 === 0) continue; const slant = f % 2 === 1, dx = Math.round(Math.cos(f * Math.PI / 4)), dz = Math.round(Math.sin(f * Math.PI / 4)), long = s * (slant ? .62 : 1);
+            for (let j = 0; j < 3; j++) { const d = long * (.42 + j * .27), w = long * [.46, .4, .22][j]!; b.push([x + dx * d - w / 2, y - (dry ? .42 * j : .08 * j * (j + 1)), z + dz * d - w / 2, w, dry && j ? .5 : .2, w, slant ? dark : j === 2 ? `${k}@1` : k]); }
+            if (!slant) b.push([x + (dx ? dx * long * .5 : 0) - (dx ? long * .3 : .05), y + .2, z + (dz ? dz * long * .5 : 0) - (dz ? long * .3 : .05), dx ? long * .6 : .1, .05, dz ? long * .6 : .1, rib]);
+        }
+    };
+    // the leaves stand on long stalks all round the stem, wide below and closing over it at the top
+    const many = 2 + n * 2; for (let i = 0; i < many; i++) { const a = i * 2.4 + .5, up = (i + 1) / many, r = (1 - up * .72) * (1 + n * .42), y = H * (.45 + up * .6), lean = y * .12; leaf(lean + Math.cos(a) * r * (dry ? .7 : 1), y, Math.sin(a) * r * (dry ? .7 : 1) - lean * .5, (dry ? .95 : 1) * (.7 + n * .17), i); }
     return b;
 }
 export const wormBoxes = (s: number): Box[] => Array.from({ length: 6 }, (_, i): Box => [i * .3 - .9, (i + s) % 2 ? .16 : 0, -.2, .34, .4, .4, i % 2 ? 'swine' : 'swine@-1']).concat([[-1.1, .1, -.18, .26, .36, .36, 'hide']]);

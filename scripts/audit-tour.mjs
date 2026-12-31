@@ -20,6 +20,7 @@ const PAGES = [
   { path: '/ezekiel.html', handle: '__ezekiel' },
   { path: '/nehemiah.html', handle: '__nehemiah' },
   { path: '/jericho.html', handle: '__jericho' },
+  { path: '/sinai.html', handle: '__sinai' },
   { path: '/herod.html', handle: '__herod' },
   { path: '/new-jerusalem.html', handle: '__newjerusalem' },
   { path: '/ark.html', handle: '__ark' },

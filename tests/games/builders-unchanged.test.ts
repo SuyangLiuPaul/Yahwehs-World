@@ -49,7 +49,11 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Moved the same day to 7a99e081: a pause in the dark of a cut (tour-player.ts and the pages' frame loops) and the list of baked walks, no geometry.
 // Moved the same day to c0f909d4: that list turned round (lightmap.ts).
 // Moved the same day to a856addb, the merge of world/jan1-figures (ark animals, small pens, crowd steps, cloth and eyes of the walkers); side-by-side pictures looked at.
-const PIN = 'a856addb';
+// Moved 2027-01-01 to dfb98013, the walk of Mount Sinai (world/jan1-sinai, on 2f6789d7). Read before moving it, a856addb to dfb98013 over the four paths:
+// new files of that walk alone (src/walk/sinai-*, ru-static/sinai.ts, sinai.css, its far land and still), and its name and settings added to
+// render/looks.ts, render/illumination.ts, render/lightmap.ts and tour-framing.ts. src/structures, scripts/bake-walk.mjs and public/walks/bake are
+// unchanged.
+const PIN = 'dfb98013';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
