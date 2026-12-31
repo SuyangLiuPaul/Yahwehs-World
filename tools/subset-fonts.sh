@@ -25,6 +25,11 @@
 # contain, so a verse-only character skips them and lands on the serif face in
 # the same stack rather than on a system font.
 #
+# THE OPENING FACES. tools/cut-first.py (run below) also cuts, from each CJK face,
+# what the walk, game and camp pages open with (lists: tools/font-first.json,
+# rewritten by `node tools/font-first.mjs` from a built site), declared in
+# public/fonts/fonts-first.css. The whole faces are not changed by it.
+#
 # WHY ONE WEIGHT PER CJK FACE. The pages ask for Noto Sans SC/TC at 400, 500
 # and 600 and Noto Serif SC/TC at 500 and 600 — ten CJK files. At the measured
 # character count each one is 1.2-1.9 MB, so ten of them is about 15 MB and the
@@ -234,6 +239,10 @@ for g in cjk-sc-sans cjk-tc-sans; do
     fs.writeFileSync(p, s.slice(0, i + a.length) + "\n  unicode-range: " + process.env.RANGE + ";\n  " + s.slice(j));
   ' || exit 1
 done
+
+echo
+echo "cutting the opening faces by tools/font-first.json"
+python3 -I "$ROOT/tools/cut-first.py" || exit 1
 
 # ---------------------------------------------------------------- report
 

@@ -8,7 +8,7 @@ import { BOOKS, mountReader } from '../reader/index.ts';
 import { legacyBookQueryNumber } from '../book-query.ts';
 import { formatHash } from '../reader/route.ts';
 import { readerSession } from './reader-bridge.ts';
-import { platesFor, readyPlates } from './plates.ts';
+import { loadIndex } from './data.ts';
 
 loadingSteps(1);
 bindSwitch(null); // the globe menu is wired by src/gallery/chrome.ts; this is here for <html lang>
@@ -38,7 +38,11 @@ if (nav && 'ResizeObserver' in window) new ResizeObserver(stick).observe(nav);
 // The chapter and its pictures are one view, but they are two files. The page is ready as soon as the TEXT is on
 // screen; the gallery index is fetched alongside and the plates appear in place when it lands (refresh keeps the
 // reader's scroll anchor, so the words the reader is looking at do not move).
-const plates = readyPlates(); // starts now, in parallel with the chapter's own text
+loadIndex().catch(() => {}); // starts now, in parallel with the chapter's own text
+// The code that turns the index into plates is small and fetched beside them: it is not needed to read the chapter.
+let painter: typeof import('./plates.ts') | null = null;
+const plates = import('./plates.ts').then((m) => { painter = m; return m.readyPlates(); }).catch(() => false);
+const platesFor = (book: number) => painter?.platesFor(book) ?? [];
 // The opening screen lifts on the FIRST PAINT of the chapter (onNavigate fires inside the reader's show(), straight
 // after it has written the verses), not when mountReader's promise settles. The scrim was still fully opaque over a
 // completely rendered, legible chapter four seconds in (P1-4): it made the fastest page on the site feel like the

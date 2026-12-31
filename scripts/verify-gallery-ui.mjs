@@ -622,7 +622,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
   {
     let allow = false;
     const { ctx, page } = await open(vp, 'en');
-    await page.route('**/data/gallery/index.json', (r) => (allow ? r.continue() : r.abort()));
+    await page.route('**/data/gallery/index-pack.json', (r) => (allow ? r.continue() : r.abort()));
     await page.goto(`${base}/`);
     await page.waitForSelector('#hm-books .gx-fail');
     check(/did not load/.test(await page.locator('#hm-books .gx-fail').innerText()), `${tag}: home names a failed scene list and offers Try again`);

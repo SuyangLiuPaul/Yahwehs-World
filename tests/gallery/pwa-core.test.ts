@@ -307,7 +307,7 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
 function precacheFixture(run: (dist: string) => void) {
   const dist = mkdtempSync(join(root, '.pwa-core-test-'));
   try {
-    for (const path of ['index.html', 'scenes.html', 'bible.html', 'camp.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index.json', 'data/gallery/summaries.json', 'data/gallery/lessons.json']) {
+    for (const path of ['index.html', 'scenes.html', 'bible.html', 'camp.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index-pack.json', 'data/gallery/summaries.json', 'data/gallery/lessons.json']) {
       const file = join(dist, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, path);
@@ -332,7 +332,7 @@ test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS
     const paths = list.map(([path]: [string, string]) => path);
     assert.deepEqual(paths, [
       '/404.html', '/apple-touch-icon.png', '/assets/a.css', '/assets/lazy.js', '/assets/z.js', '/bible.html', '/brand-logo.webp', '/camp.html',
-      '/data/gallery/index.json', '/data/gallery/lessons.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
+      '/data/gallery/index-pack.json', '/data/gallery/lessons.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
       '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/privacy.html', '/scenes.html',
     ]);
     let expectedBytes = 0;

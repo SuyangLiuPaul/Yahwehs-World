@@ -53,8 +53,8 @@ const FULL_PAGES = {
 const GAME_BUDGETS = Object.fromEntries(OPEN_GAMES.map(id=>[`game-${id}.html`,{budget:420,js:360,extra:[`/data/games/${id}-cards.json`]}]));
 const GALLERY_PAGES = {
   ...GAME_BUDGETS,
-  'index.html':  { budget: 135, js: 15, extra: ['/data/gallery/index.json'] },   // measured 110 KB, js 12 KB
-  'scenes.html': { budget: 135, js: 19, extra: ['/data/gallery/index.json'] },   // measured 112 KB, js 15 KB
+  'index.html':  { budget: 135, js: 15, extra: ['/data/gallery/index-pack.json'] },   // measured 110 KB, js 12 KB
+  'scenes.html': { budget: 135, js: 19, extra: ['/data/gallery/index-pack.json'] },   // measured 112 KB, js 15 KB
   // measured 130 KB, js 32 KB (+20 %): the reader module's chapter view. Genesis is the largest book file (56 KB) in the default English edition, its headings and paragraph starts
   'bible.html':  { budget: 160, js: 40, extra: ['/data/reader/text/bsb-yhwh/1.json', '/data/reader/headings/english-classic/1.json', '/data/reader/para/1.json'] },
   // The five 3D walks (2026-11-22). Model pages, as on the full surface: the budget is the code and styles needed to start

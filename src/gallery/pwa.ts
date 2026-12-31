@@ -16,6 +16,7 @@ let reloading = false;
 let lastCheck = Date.now();
 
 export async function start(): Promise<void> {
+  wholeFaces();
   const sw = navigator.serviceWorker;
   const wasControlled = !!sw.controller;
   let reg: ServiceWorkerRegistration;
@@ -48,12 +49,31 @@ export async function start(): Promise<void> {
   });
 }
 
+// ── the Chinese faces ─────────────────────────────────────────────────────────────────────────────────────────────
+/** A walk or a game opens with a small cut of each Chinese face (fonts-first.css, tools/cut-first.py). Once one is used,
+ *  the whole face is fetched behind it: no later word waits for its font in the middle of a walk, and the saved copy holds
+ *  every character. Pages without the small cuts have one rule a family, so this asks nothing of them. */
+function wholeFaces() {
+  const fill = () => {
+    const cjk: FontFace[] = [];
+    document.fonts.forEach((f) => { if (/Noto (Sans|Serif) (SC|TC)/.test(f.family)) cjk.push(f); });
+    const used = new Set(cjk.filter((f) => f.status !== 'unloaded').map((f) => f.family));
+    for (const f of cjk) if (f.status === 'unloaded' && used.has(f.family)) void f.load().catch(() => {});
+  };
+  const soon = () => setTimeout(fill, 2000);
+  soon();
+  document.fonts.addEventListener('loadingdone', soon);
+}
+
 // ── the first visit ───────────────────────────────────────────────────────────────────────────────────────────────
 /** What this page fetched before the worker controlled it (its pictures, its Bible data) is handed over to be saved, so "open it once, then it works offline" holds for the first visit too. */
 async function adopt() {
-  const urls = [...new Set(performance.getEntriesByType('resource').map((r) => r.name))]
+  const seen = [...new Set(performance.getEntriesByType('resource').map((r) => r.name))];
+  // the Chinese faces first: they are few, and the worker takes no more than sixty
+  const fonts = seen.filter((u) => u.startsWith(location.origin + '/fonts/Noto'));
+  const urls = [...fonts, ...seen
     .filter((u) => u.startsWith(location.origin + '/pictures/') || u.startsWith(location.origin + '/data/') || u.startsWith('https://fonts.gstatic.com/'))
-    .slice(-60);
+    .slice(-(60 - fonts.length))];
   if (urls.length) navigator.serviceWorker.controller?.postMessage({ type: 'adopt', urls });
 }
 

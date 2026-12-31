@@ -740,7 +740,9 @@ if (flag('--check')) {
     bad++;
     console.log('\nFAIL public/fonts/fonts.css is missing');
   } else {
-    const css = readFileSync(cssPath, 'utf8');
+    // fonts-first.css: the opening faces of the walk and game pages (tools/cut-first.py)
+    const firstPath = P('public/fonts/fonts-first.css');
+    const css = readFileSync(cssPath, 'utf8') + (existsSync(firstPath) ? readFileSync(firstPath, 'utf8') : '');
     const byFile = new Map(known.map((b) => [b.file, b]));
     const parsed = [];
     let rules = 0, seen = new Set();

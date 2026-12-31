@@ -250,7 +250,7 @@ if (want('offline')) {
   await page.waitForSelector('#hm-books a', { timeout: 10000 });
   check(await page.evaluate(() => document.title.length > 3 && !!document.querySelector('#hm-title') && !document.querySelector('#hm-title .gx-sk')), 'offline: home opens from the saved copy and paints its hero title');
   check(await page.evaluate(() => !!document.querySelector('#hm-plate .gx-plate.is-loaded')), "offline: today's picture (saved on the first visit) is on screen");
-  check(await page.locator('#hm-books a').count() > 20, 'offline: the book list (data/gallery/index.json from the precache) is there');
+  check(await page.locator('#hm-books a').count() > 20, 'offline: the book list (data/gallery/index-pack.json from the precache) is there');
   await go(`/scenes.html#p=${picId}`);
   await page.waitForFunction(() => { const i = document.querySelector('#pc-plate img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 }).then(() => pass('offline: the picture page shows the picture it had seen (full size, from the picture cache)'), () => fail('offline: the visited picture did not show'));
   await page.waitForFunction(() => document.querySelectorAll('#pc-passage .yr-v').length > 0, null, { timeout: 10000 }).then(async () => { check((await page.locator('#pc-title').innerText()) === picTitle && (await page.locator('#pc-passage .yr-v').count()) === verses, `offline: its title and its ${verses} verses are there (Bible data cached on use)`); }, () => fail('offline: the passage of the visited picture did not show'));
@@ -270,6 +270,37 @@ if (want('offline')) {
   check(await page.locator('nav a').count() === 3, 'offline page: three links and a retry button');
   srv.state.down = false;
   check(errs.length === 0, 'no uncaught error on any of those pages', errs.join(' | '));
+  await ctx.close();
+  srv.close();
+}
+
+// A game opens with small cuts of the Chinese faces (tools/cut-first.py): a first visit must still leave the whole faces saved, so a character
+// that stands in none of the pages opened is there offline, in its own face.
+if (want('offline')) {
+  const srv = await makeServer(DIR);
+  const ctx = await newContext(srv.base, { lang: 'zh-Hans' });
+  const page = await ctx.newPage();
+  // a game page, not the home page: it draws only the opening characters, so the whole faces arrive only if the
+  // page's own code asks for it (wholeFaces in src/gallery/pwa.ts)
+  await page.goto(`${srv.base}/game-tabernacle.html`);
+  await controlled(page);
+  const parts = () => page.evaluate(async () => (await (await caches.open('ydh-fonts-v1')).keys()).map((r) => new URL(r.url).pathname).filter((p) => /Noto(Sans|Serif)SC/.test(p)).sort());
+  let saved = [];
+  for (let i = 0; i < 80 && saved.length < 4; i++) { saved = await parts(); if (saved.length < 4) await sleep(250); }
+  check(saved.length === 4, 'offline: one visit to a Chinese game saves both Simplified faces, cuts and whole', `offline: saved only ${saved.join(', ')}`);
+  srv.state.down = true;
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  // the home page: a game itself is a network page on the web and is not there offline
+  await page.goto(`${srv.base}/`);
+  await page.waitForSelector('#hm-books a', { timeout: 10000 });
+  // 嗉 (Leviticus 1:16, a bird's crop) is drawn by no page opened here
+  const rare = await page.evaluate(async () => {
+    const faces = await document.fonts.load('500 20px "Noto Serif SC"', '嗉').catch(() => []);
+    return { loaded: faces.filter((f) => f.status === 'loaded').length, asked: faces.length };
+  });
+  check(rare.asked > 0 && rare.loaded === rare.asked, 'offline: a rare character has its own face from the saved copy', `offline: rare character, ${JSON.stringify(rare)}`);
   await ctx.close();
   srv.close();
 }

@@ -85,6 +85,9 @@ html[lang^="zh"] .hm-footer h3 { text-transform: none; letter-spacing: var(--tr-
 @media (hover: hover) and (pointer: fine) { .hm-footer .hm-base .hm-link:hover { color: var(--gold-bright); } }
 .hm-version { margin: 0 0 0 auto; color: var(--ink-3); font-size: var(--fs-100); text-align: end; }
 .hm-footer .hm-note { flex: 1 0 100%; margin: var(--sp-2) 0 0; font-size: var(--fs-100); line-height: 1.5; color: var(--ink-3); } /* no max-width: a flex item wraps by its clamped size, and a 60ch cap put the note beside the version */
+/* an English or Russian foot names a few things in Chinese (the sister apps, the Chinese Bible, the languages): they come
+   from a face of a few KB, not from a whole Chinese face (tools/cut-first.py) */
+.hm-footer:not(:lang(zh)) { --ui: 'Inter', system-ui, -apple-system, 'YW Names', var(--cjk-sans); font-family: var(--ui); }
 /* The reading surface is a setting with a heading like the columns above; its four pills in one row. */
 .hm-theme { grid-column: 1 / -1; }
 .hm-theme h3 { margin-bottom: var(--sp-2); }

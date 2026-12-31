@@ -129,7 +129,7 @@ export function walkParts(dist) {
 /** [[path, integrity], ...]: what the worker verifies at install. Sorted, so the same dist gives the same list. */
 export function collectPrecache(dist) {
   const paths = [...PAGES, '/offline.html', '/404.html', '/privacy.html', '/brand-logo.webp', '/favicon.png', '/icon-sm.svg', '/apple-touch-icon.png',
-    '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/gallery/lessons.json', '/data/reader/catalogue.json'];
+    '/data/gallery/index-pack.json', '/data/gallery/summaries.json', '/data/gallery/lessons.json', '/data/reader/catalogue.json'];
   // Cache the shell graph and the explicitly listed walk parts. A walk already
   // open can finish loading its guide offline without precaching the scenes.
   for (const f of reachableAssets(dist, [...PAGES, '/offline.html', '/404.html', '/privacy.html'])) paths.push(f);

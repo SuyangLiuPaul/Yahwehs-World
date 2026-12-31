@@ -65,7 +65,7 @@ The **build id** is a hash of every byte of the precache plus the worker's own s
 |---|---|
 | Page loads (`/`, `/scenes.html`, `/bible.html`, `/p/<id>`) | **Network first, 3 s**, then this build's saved copy. A deploy is therefore seen on the next load, not after a worker cycle. Offline, `/p/<id>` is answered with a redirect to `/scenes.html#p=<id>`; a page that was never saved gets `offline.html` |
 | `/assets/*` (hashed scripts and styles), brand images, `/pwa/*` | This build's precache, then the network |
-| `/data/*` | Network first (6 s), then the saved copy: the three start-up files (`gallery/index.json`, `gallery/summaries.json`, `reader/catalogue.json`) come from the precache, everything else (Bible text, headings, paragraphs, the Traditional table) is saved on use in `ydh-data-v1` |
+| `/data/*` | Network first (6 s), then the saved copy: the three start-up files (`gallery/index-pack.json`, `gallery/summaries.json`, `reader/catalogue.json`) come from the precache, everything else (Bible text, headings, paragraphs, the Traditional table) is saved on use in `ydh-data-v1` |
 | `/pictures/full/*`, `/pictures/thumb/*` | Cache first with a byte budget (below); a picture older than 3 days is refetched behind the scenes (a corrected picture keeps its file name) |
 | Google Fonts stylesheet | Saved copy at once, a fresh one fetched behind it (asked with CORS so the copy is readable and countable) |
 | Google Fonts files | Cache first, budgeted |
@@ -208,6 +208,20 @@ pages and fails if any Noto Sans/Serif SC/TC file is requested. Missing data
 or unavailable browser checks fail explicitly. Existing font byte targets
 remain unchanged; hiding inactive text does not by itself satisfy the
 300 KiB file / 400 KiB Chinese-page targets for the current unsliced fonts.
+
+**Opening faces (2027-01-01).** The walk, game and camp pages link
+`fonts-first.css` after `fonts.css`: small cuts of the four CJK faces holding
+what those pages open with (lists in `tools/font-first.json`; `node
+tools/font-first.mjs` rewrites them from a built site, `python3 -I
+tools/cut-first.py` cuts; run both after opening text is reworded). The later
+rule is asked first, so the whole face is fetched only for a character the small
+one lacks: a stale list costs speed, never a character. Two seconds after a face
+is used, `src/gallery/pwa.ts` fetches the whole one, so the saved copy is as
+complete as before (`verify-pwa`, section `offline`). A first visit therefore
+downloads a little more in total, and reads its first words much sooner. Home,
+scenes and Bible pages use the whole faces as before. "YW Names" is a 5 KB face
+for the dozen Chinese characters in the foot of an English or Russian home page, which
+used to fetch a whole megabyte face for them.
 
 The grid uses 16:9 plates, matching the served 1672×941 pictures within
 rounding, with content visibility and layout/paint containment per card.

@@ -85,7 +85,7 @@ async function suiteAssets() {
   for (const tag of ['sc', 'tc']) {
     check('assets', `cjk-${tag}`, 'CJK fonts per page KB', +KB(forScript(tag)).toFixed(0), B.assets.maxCjkFontsPerPageKB, 'KB');
   }
-  check('assets', '/data/gallery/index.json', 'compressed KB', +KB(await head('/data/gallery/index.json') ?? NaN).toFixed(0), B.assets.galleryIndexKB, 'KB');
+  check('assets', '/data/gallery/index-pack.json', 'compressed KB', +KB(await head('/data/gallery/index-pack.json') ?? NaN).toFixed(0), B.assets.galleryIndexKB, 'KB');
   // Psalms is the longest book file the reader ever fetches in one go
   check('assets', '/data/reader/text/bsb-yhwh/19.json', 'compressed KB', +KB(await head('/data/reader/text/bsb-yhwh/19.json') ?? NaN).toFixed(0), B.assets.longestChapterJsonKB, 'KB');
 }

@@ -151,6 +151,13 @@ const PAGES = {
   ...Object.fromEntries(WALK_PAGES.map((w) => [w.file, { key: 'walk', walk: w, pg: w.pg, load: w.load }])),
 };
 
+/** fonts.css is in every page's first view; the shipped copy carries no comments or indentation (2.7 KB on the wire). */
+function slimFontCss(outDir) {
+  const file = join(outDir, 'fonts/fonts.css');
+  if (!existsSync(file)) return;
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, ''));
+}
+
 export function galleryShell(file) {
   const page = PAGES[file];
   if(page.game)return gameShell(page.game,{START,END,GUARD,WALK_NAVIGATION});
@@ -404,6 +411,7 @@ export function gallerySurface({ root }) {
         }
         const n = writeExtras(root, outDir);
         console.log(`[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (${n.urls} urls), ${n.pictures} /p/<id> pages`);
+        slimFontCss(outDir);
         await buildPwa({ root, dist: outDir, log: (m) => console.log(`[gallery-surface] ${m}`) });
         if (process.env.VITE_TARGET !== 'shell') writeWebCsp(outDir, 'gallery');
         if (TEST_SITE) appendFileSync(join(outDir, '_headers'), '\n# the test address is not for search engines\n/*\n  X-Robots-Tag: noindex, nofollow\n');

@@ -11,6 +11,7 @@
 //          public/data/gallery/summaries.json one-line summaries in both languages, loaded on the first
 //                                              picture page or the first search
 //
+// index-pack.json is the same index in columns, which is what the pages fetch.
 // index.json is an array of arrays, not objects: 1,443 repeated key names were a third of the file.
 //   ev[i] = [id, book 1..66, startVerse, endVerse, zh title, en title, lqip, served(1|0), ru title, picture version]
 //   verse numbers are the canonical key bbbcccvvv (book * 1e6 + chapter * 1e3 + verse)
@@ -22,6 +23,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packIndex } from '../src/gallery/index-pack.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -88,6 +90,8 @@ const summaries = { v: 1, zh: events.map((e) => NO_TA(e.sum ?? '')), en: events.
 
 const out = {
   'public/data/gallery/index.json': JSON.stringify(index),
+  // what the pages fetch: the same rows as columns (src/gallery/index-pack.ts)
+  'public/data/gallery/index-pack.json': JSON.stringify(packIndex(index)),
   'public/data/gallery/summaries.json': JSON.stringify(summaries),
 };
 let bad = 0;
