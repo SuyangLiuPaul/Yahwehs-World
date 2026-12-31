@@ -5,7 +5,7 @@ import { fullLocale, onLocale } from '../../locale.ts';
 import { CAPTURE } from '../capture.ts';
 import { PATROLS, type Patrol, type WalkerKind } from '../walkers-data.ts';
 import { angleDelta, blocked, headYaw, newVisit, patrolHits, turnToward, visitStep } from '../walker-state.ts';
-import { blink, CAST_FILE, castLevel, castShadows, dressCast, showLevel, standUp, type Dressed } from './cast.ts';
+import type { Dressed } from './cast.ts';
 import { conformModel, loadModel } from './life.ts';
 import { optionalPart } from '../late.ts';
 import { abroad, offDeck } from '../room-to-see.ts';
@@ -28,11 +28,13 @@ interface Actor {
   /** a tailored person's parts and the form they are shown in */
   dressed?: Dressed; level: number;
 }
-const HEIGHT: Record<WalkerKind, number> = { man: 1.72, priest: 1.72, woman: 1.63 };
+const HEIGHT: Record<WalkerKind, number> = { man: 1.72, priest: 1.72, woman: 1.63 }, TALL = [1.025, .98, 1.043, .99];
 // Visual yaw (face vs. the actor's +Z heading) and walk-clip direction per kind.
 export const FACE_YAW: Record<WalkerKind, number> = { man: 0, priest: 0, woman: 0 };
 export const WALK_REVERSE: Record<WalkerKind, boolean> = { man: false, priest: false, woman: false };
-const modelOf = (s: Patrol, tier: Stage['tier']) => s.cast ? CAST_FILE[s.cast] + (tier === 'phone' ? '-s' : '') : s.kind;
+/** the tailored people's finish: a chunk of its own that comes with their models, after the first view */
+let cast: typeof import('./cast.ts');
+const modelOf = (s: Patrol, tier: Stage['tier']) => s.cast ? cast.CAST_FILE[s.cast] + (tier === 'phone' ? '-s' : '') : s.kind;
 const markDynamic = (root: THREE.Object3D) => root.traverse(o => { o.userData.dynamic = true; });
 
 /** Derive pace from the planted foot's excursion, not a guessed walking speed.
@@ -105,16 +107,17 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
   }, data => { lines = data; linesReady = true; });
   void Promise.resolve(stage.firstPicture).then(loadLines);
   const ready = (async () => {
+    cast = await import('./cast.ts');
     const specs = PATROLS[stage.walk]!;
     const models = await Promise.all([...new Set(specs.map(s => modelOf(s, stage.tier)))].map(async k => [k, await loadModel(`/models/walkers/${k}.glb`)] as const));
     const sources = new Map(models);
     for (const [i, spec] of specs.entries()) {
       const source = sources.get(modelOf(spec, stage.tier))!;
       const model = clone(source.scene) as THREE.Group;
-      const dressed = spec.cast ? dressCast(model, spec.cast) : undefined;
-      if (dressed) castShadows(stage, dressed); else conformModel(model);
-      const height = HEIGHT[spec.kind];
-      standUp(model, height);
+      const dressed = spec.cast ? cast.dressCast(model, spec.cast) : undefined;
+      if (dressed) cast.castShadows(stage, dressed); else conformModel(model);
+      const height = HEIGHT[spec.kind] * TALL[(i + stage.walk.length) % 4]!;
+      cast.standUp(model, height);
       // Keep centring below a pivot so the offset also rotates with the visual.
       const pivot = new THREE.Group(); pivot.rotation.y = FACE_YAW[spec.kind]; pivot.add(model);
       const actorRoot = new THREE.Group(); actorRoot.name = spec.id; actorRoot.add(pivot);
@@ -176,14 +179,15 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       if (a.spec.deck !== undefined) a.root.visible = !offDeck(player, a.root.position.y, 27 * options.cubit());
       if (a.dressed) {
         // a narrow lens brings a figure nearer: measure by the size it has on the screen
-        const level = castLevel(horizontal * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) / .47, stage.tier === 'phone', a.level);
-        if (level !== a.level) { a.level = level; showLevel(a.dressed, level); }
+        const level = cast.castLevel(horizontal * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) / .47, stage.tier === 'phone', a.level);
+        if (level !== a.level) { a.level = level; cast.showLevel(a.dressed, level); }
       }
       const sameFloor = Math.abs(player.y - a.root.position.y - 1.6) < 2;
       const canMeet = allowed && sameFloor && horizontal <= 5 && unobstructed(a, player);
       const state = visitStep(a.visit, sameFloor ? horizontal : Infinity, frozen ? 0 : dt, canMeet, active === null);
       if (state.speak) { active = a; showLine(); }
       if (frozen) { stats.culledMixers++; continue; }
+      const oldYaw = a.root.rotation.y;
       a.clock += dt;
       let desired = 'idle';
       if (state.stopped) {
@@ -220,7 +224,11 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       if (horizontal <= 30 && frustum.intersectsSphere(sphere)) {
         // Restore before evaluating clips so a procedural offset never accumulates.
         a.head.quaternion.copy(a.headRest);
-        a.mixer.update(dt); if (a.dressed) a.dressed.lid.value = blink(a.clock, actors.indexOf(a)); a.headRest.copy(a.head.quaternion);
+        a.mixer.update(dt); if (a.dressed) {
+          const n = actors.indexOf(a), step = a.actions.walk!; a.dressed.lid.value = cast.blink(a.clock, n);
+          if (!motion.matches) cast.flowOn(a.dressed.flow, a.clock, n, dt, angleDelta(a.root.rotation.y, oldYaw), step.isRunning() ? step.getEffectiveWeight() : 0, step.time / step.getClip().duration, state.stopped);
+        }
+        a.headRest.copy(a.head.quaternion);
         if (state.stopped) {
           a.root.updateMatrixWorld(true);
           const world = a.head.getWorldQuaternion(new THREE.Quaternion());

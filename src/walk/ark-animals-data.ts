@@ -110,7 +110,7 @@ export const ANIMAL_KINDS: AnimalKind[] = [
   { id: 'otter', en: 'otter', zh: '水獭', ru: 'выдра', count: 2, deck: 1, len: 0.9, pen: 'low' },
   { id: 'porcupine', en: 'porcupine', zh: '豪猪', ru: 'дикобраз', count: 2, deck: 1, len: 0.75, pen: 'low' },
   { id: 'skunk', en: 'skunk', zh: '臭鼬', ru: 'скунс', count: 2, deck: 1, len: 0.55, pen: 'low' },
-  { id: 'cobra', en: 'cobra', zh: '眼镜蛇', ru: 'кобра', count: 2, deck: 0, len: 1.0, pen: 'low' },
+  { id: 'cobra', en: 'cobra', zh: '眼镜蛇', ru: 'кобра', count: 2, deck: 0, len: 0.43, pen: 'cage' },
   { id: 'anaconda', en: 'anaconda', zh: '森蚺', ru: 'анаконда', count: 2, deck: 0, len: 0.8, pen: 'low' },
   { id: 'alligator', en: 'alligator', zh: '短吻鳄', ru: 'аллигатор', count: 2, deck: 0, len: 1.9 },
   // … the smallest in slatted crates on shelves along the rails
@@ -146,6 +146,7 @@ export const ANIMAL_KINDS: AnimalKind[] = [
 
 /** The legacy figures stay as ark.ts placed them; everything else comes from the pack. */
 export const PACK_KINDS = ANIMAL_KINDS.filter((k) => !k.legacy);
+export const DRAW_M = 55;
 export const PACK_URL = '/models/ark-animals.glb';
 
 /** A tally for the page: kinds, and animals, aboard and in the yard. */

@@ -1,3 +1,7 @@
+import { finishCoat, breathe, pattern, eyes, eyeOf, refineCoats } from './ark-animals-coat.ts';
+import { animalMaterial as finish } from './ark-material.ts';
+import { DRAW_M } from './ark-animals-data.ts';
+export { DRAW_M } from './ark-animals-data.ts';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -8,8 +12,8 @@ import { ANIMAL_KINDS, PACK_KINDS, PACK_URL, type AnimalKind } from './ark-anima
 //
 // ONE DRAW PER KIND. Every kind is one static, vertex-coloured mesh (scripts/ark-animals-pack.mjs posed it once from
 // its Idle clip and baked its colours in), drawn as one InstancedMesh with one material shared by all kinds. Nothing
-// here is skinned, so there are no bones to update: the "idle" is whole-model motion (a breath, a nod of the head;
-// a walking bob on the gangway), computed only for animals within ANIMATE_M of the eye.
+// here is skinned. Breath and neck movement run in the vertex shader near the visitor.
+// The phone can reuse the visible instances while the reader stands still.
 //
 // NOT BAKED. Every mesh is `userData.dynamic` (so batchStatic leaves it alone and the lightmap never takes it as a
 // target: it is also an InstancedMesh, which lightmapTargets skips) and `userData.bakeIgnore` (so a re-bake does not
@@ -60,25 +64,12 @@ export function packFromGltf(gltf: { scene: THREE.Object3D }): AnimalPack {
   gltf.scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    const name = m.name || m.parent?.name || '';
-    pack.set(name, coat(name, floatGeometry(m.geometry, m.matrixWorld)));
+    const id = m.name || m.parent?.name || '', g = floatGeometry(m.geometry, m.matrixWorld);
+    const kind = PACK_KINDS.find(k => k.id === id);
+    if (kind) finishCoat(g,kind);
+    pack.set(id,g);
   });
   return pack;
-}
-
-/** The open models' palettes are toy-bright: under the ark's lamps the kangaroos were orange, the pigs salmon and the long-horned cattle blood red. Each kind's
- *  colour is drawn toward its own grey by `keep` and then tinted, so markings stay and the coat is one an animal has. */
-const COAT: Record<string, [number, number, number, number]> = {
-  kangaroo: [.42, .86, .80, .74], pig: [.30, .50, .41, .34], ankole: [.25, 4.4, 3.3, 1.7], dingo: [.60, .88, .84, .80], bison: [.60, 1.2, 1.1, 1], cougar: [.60, .90, .87, .82], jerboa: [.62, .88, .85, .80],
-  mouse: [.40, .62, .58, .54], hedgehog: [.50, .72, .68, .62], hen: [.62, .95, .95, .95], pigeon: [.40, .85, .88, .92], hare: [.60, .88, .86, .82], duck: [.65, .9, .9, .9], rooster: [.75, 1, 1, 1], lion: [.72, .92, .90, .88], horse: [.75, 1, 1, 1], beaver: [.70, 1, 1, 1], tiger: [.85, 1, 1, 1], fox: [.80, 1, 1, 1],
-};
-function coat(name: string, geo: THREE.BufferGeometry) {
-  const c = geo.getAttribute('color') as THREE.BufferAttribute | undefined, [keep, ...tint] = COAT[name] ?? [.85, 1, 1, 1];
-  if (c) for (let i = 0; i < c.count; i++) {
-    const grey = .30 * c.getX(i) + .59 * c.getY(i) + .11 * c.getZ(i);
-    for (let d = 0; d < 3; d++) c.setComponent(i, d, Math.min(1, (grey + (c.getComponent(i, d) - grey) * keep) * tint[d]!));
-  }
-  return geo;
 }
 
 /** The pack is quantized (integer, normalized attributes): decode to floats first, then take the node's transform into the vertices. */
@@ -97,42 +88,6 @@ export function floatGeometry(src: THREE.BufferGeometry, matrix: THREE.Matrix4):
   return geo;
 }
 
-/** A shared material: vertex colours carry the whole palette. The decks light a beast almost evenly from every side, so a form with one colour to it read
- *  as a paper cut-out; the shader gives back what such a room really leaves on a body: the belly and the inside of the legs darker than the back, contact
- *  shade near the floor, and the grain of the thing itself (coat, wood, straw, sackcloth, clay). No texture, no light of its own. `fitting` geometries
- *  carry `grain`: 0 wood, 1 straw, 2 sackcloth, 3 clay. */
-export const animalMaterial = (fitting = false) => {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vBe;\nvarying float vBeUp;\n${fitting ? 'attribute float grain;\nvarying float vBeG;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-	vec3 beS = vec3( 1.0 );
-	#ifdef USE_INSTANCING
-	beS = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) );
-	#endif
-	vBe = position * beS; vBeUp = normalize( objectNormal ).y;${fitting ? ' vBeG = grain;' : ''}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vBe; varying float vBeUp; ${fitting ? 'varying float vBeG;' : ''}
-float beH( vec3 p ) { p = fract( p * 0.3183 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
-float beN( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
-	return mix( mix( mix( beH( i ), beH( i + vec3( 1, 0, 0 ) ), f.x ), mix( beH( i + vec3( 0, 1, 0 ) ), beH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( beH( i + vec3( 0, 0, 1 ) ), beH( i + vec3( 1, 0, 1 ) ), f.x ), mix( beH( i + vec3( 0, 1, 1 ) ), beH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-	{
-		float near = 1.0 - smoothstep( 8.0, 26.0, length( vViewPosition ) );
-		float shade = mix( 0.50, 1.10, smoothstep( -0.85, 0.75, vBeUp ) ) * mix( 0.72, 1.0, smoothstep( 0.0, 0.38, vBe.y ) );
-${fitting ? `		float g;
-		if ( vBeG < 0.5 ) g = 0.80 + 0.40 * beN( vBe * vec3( 5.0, 46.0, 46.0 ) );
-		else if ( vBeG < 1.5 ) { float s1 = beN( vBe * vec3( 9.0, 95.0, 70.0 ) ), s2 = beN( vBe * vec3( 24.0, 60.0, 130.0 ) + 7.0 ); g = 0.56 + 0.52 * s1 + 0.40 * s2 * s2; }
-		else if ( vBeG < 2.5 ) { vec3 w = vBe * 210.0; g = 0.93 + 0.11 * near * sin( w.x + w.z ) * sin( w.y ); g *= 0.80 + 0.36 * beN( vBe * 9.0 ); }
-		else { g = 0.78 + 0.30 * beN( vBe * vec3( 4.0, 13.0, 4.0 ) ) + 0.10 * beN( vBe * 60.0 ); g *= 1.0 - 0.10 * smoothstep( 0.85, 1.0, sin( vBe.y * 55.0 ) ); }` : `		float coat = beN( vBe * vec3( 26.0, 34.0, 11.0 ) ) * 0.6 + beN( vBe * vec3( 85.0, 100.0, 34.0 ) ) * 0.4;
-		float g = 0.90 + 0.20 * beN( vBe * 3.2 + 5.0 ); g *= 1.0 + near * 0.34 * ( coat - 0.5 );`}
-		diffuseColor.rgb *= g * shade;
-	}`);
-  };
-  m.customProgramCacheKey = () => `ark-beast-1${fitting ? 'f' : ''}`;
-  return m;
-};
 
 // ── fixed tables (no Math.random: what is photographed today stands there tomorrow, handoff/FIGURES.md) ────────
 const SIZE = [1.0, 0.975, 1.03, 0.99, 1.02, 0.965, 1.01, 1.035];
@@ -154,8 +109,6 @@ export interface Item {
   /** 0 breathing, 1 walking */
   motion: 0 | 1;
   phase: number;
-  /** a lean forward or back about the feet (a head lowered to graze), radians */
-  pitch?: number;
 }
 
 /** a wooden fitting the small animals stand in: a shelf plank with legs on the rail, a slatted crate, a cage, a low fenced pen */
@@ -183,7 +136,6 @@ export interface ArkAnimals {
 
 export const ANIMATE_M = 25;
 /** kinds farther than this (horizontally, past their own extent) are not drawn: desktop, and the phone tier */
-export const DRAW_M = 55;
 export const DRAW_M_PHONE = 36;
 
 interface Dim { w: number; l: number; h: number; scale: number }
@@ -340,7 +292,6 @@ export function scatterHerd(id: string, d: Dim, count: number, reg: Region, seed
     out.push({
       id, x, y: reg.y, z: reg.z0 + reg.side * dz, yaw: (reg.side > 0 ? Math.PI : 0) + th, scale: s,
       tint: Math.floor(hash(seed + k * 2.9 + 4) * TINT.length), motion: 0, phase: phaseSeq(),
-      pitch: (hash(seed + k * 4.1 + 2) - 0.5) * 0.09,
     });
   }
 }
@@ -421,7 +372,23 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
     if (!pen) return;
     const put = (list: Item[]) => { if (legacyId) list.forEach((it, i) => legacy.push({ id: legacyId, x: it.x, y: it.y, z: it.z, yaw: it.yaw, n: legacy.length + i })); else items.push(...list); };
     const out: Item[] = [];
-    if (shape === 'low') {
+    // The stall's own board runs 0.55 m behind the front of a low pen: a pair too long to stand clear of it lies along the nave, nose to nose.
+    // So do two snakes in a cage on the rail.
+    const low = shape === 'low', wide = d.w > d.l, long = wide ? d.w : d.l, deep = wide ? d.l : d.w;
+    if (n === 2 && !legacyId && (low ? long > 0.39 && 2.06 * long + 0.1 <= ROOM_W + 0.02 && deep * 1.03 + long * 0.05 <= 0.48 : wide && shape === 'cage')) {
+      const x = low ? pen.cx : pen.cx + 0.8 * C, y = low ? pen.y : pen.railTop + 0.04, yaw = pen.side > 0 ? 0 : Math.PI;
+      const z0 = pen.frontZ - pen.side * (low ? 0.55 : 0);
+      if (low) {
+        props.push({ shape: 'pen', x, y, z: z0, yaw, sx: Math.min(ROOM_W, 2.06 * long + 0.2), sz: 0.49 });
+        // the stall behind them would stand bare: it holds stores
+        props.push({ shape: (['bales', 'sacks', 'jars'] as const)[pen.k % 3]!, x: pen.cx, y, z: pen.frontZ + pen.side * 1.1, yaw, sx: 1, sz: 1 });
+        penUse.set(key(pen), 'stores');
+      }
+      else props.push({ shape: 'stand', x, y: pen.railTop, z: z0, yaw, sx: 1, sz: 1 }, { shape, x, y, z: z0, yaw, sx: 1, sz: 1 });
+      for (const sx of [-1, 1]) out.push({ id: kind.id, x: x + sx * (low ? long * 0.515 + 0.01 : 0.225), y: low ? y : y + 0.03, z: z0 + pen.side * (low ? 0.245 : 0.34),
+        yaw: wide ? faceNave(pen.side) + sx * pen.side * 0.05 : -sx * (Math.PI / 2 + pen.side * 0.05),
+        scale: sx > 0 ? 1.02 : 0.98, tint: (base + (sx > 0 ? 1 : 0)) % TINT.length, motion: 0, phase: phase() });
+    } else if (shape === 'low') {
       const cols = Math.max(1, Math.min(n, Math.floor((ROOM_W - 0.12) / cellW(d))));
       const rows = Math.ceil(n / cols);
       const Wp = n > 2 ? ROOM_W : Math.min(ROOM_W, Math.max(0.9, 2 * (d.w * 1.1 + 0.15)));
@@ -459,17 +426,17 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
     const margin = pen.trough ? 1.45 : 0.55;
     const depth = Math.abs(pen.backZ - pen.frontZ) - margin - 0.2;
     // a model whose long side lies across x (the polar bear) is turned a quarter so it faces the nave
-    const turned = d.w > d.l * 1.8, w = turned ? d.l : d.w, l = turned ? d.w : d.l, q = turned ? Math.PI / 2 : 0;
+    const turned = d.w > d.l * 1.8, w = turned ? d.l : d.w, l = turned ? d.w : d.l, q = turned ? -Math.PI / 2 : 0;
     const sbs = Math.min(1, (ROOM_W - 0.4) / (2 * w), depth / l);
     const inl = Math.min(1, (depth - 0.35) / (2 * l), (ROOM_W - 0.3) / w);
     const id = key(pen), face = faceNave(pen.side) + q;
     if (sbs >= inl) {
       const off = (w * sbs) / 2 + 0.12;
       for (const [j, sx] of [[0, -1], [1, 1]] as const) items.push({ id: kind.id, x: pen.cx + sx * off, y: pen.y, z: pen.frontZ + pen.side * (margin + l * sbs / 2), yaw: face + sx * 0.12,
-        scale: sbs * SIZE[(base + j) % SIZE.length]!, tint: (base + j) % TINT.length, motion: 0, phase: phase(), pitch: (hash(base + j) - 0.5) * 0.05, pen: id });
+        scale: sbs * SIZE[(base + j) % SIZE.length]!, tint: (base + j) % TINT.length, motion: 0, phase: phase(), pen: id });
     } else {
       for (const j of [0, 1]) items.push({ id: kind.id, x: pen.cx + (j ? 0.05 : -0.05), y: pen.y, z: pen.frontZ + pen.side * (margin + l * inl / 2 + j * (l * inl + 0.3)), yaw: face + (j ? -0.1 : 0.1),
-        scale: inl * SIZE[(base + j) % SIZE.length]!, tint: (base + j) % TINT.length, motion: 0, phase: phase(), pitch: (hash(base + j) - 0.5) * 0.05, pen: id });
+        scale: inl * SIZE[(base + j) % SIZE.length]!, tint: (base + j) % TINT.length, motion: 0, phase: phase(), pen: id });
     }
   };
 
@@ -477,7 +444,7 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
   const provisions = () => {
     spaces.pens.forEach((pen, n) => {
       const id = key(pen);
-      if (taken.has(id)) { penUse.set(id, pre.has(id) ? 'other' : 'animals'); return; }
+      if (taken.has(id)) { if (!penUse.has(id)) penUse.set(id, pre.has(id) ? 'other' : 'animals'); return; }
       const yaw = pen.side > 0 ? 0 : Math.PI;
       const z0 = pen.frontZ + pen.side * (pen.trough ? 1.5 : 0.5);
       const v = Math.floor(hash(n * 3.7 + 1) * 4);
@@ -568,15 +535,22 @@ export function aisleBoxes(group: THREE.Group, spaces: ArkSpaces): THREE.Box3[] 
   return out;
 }
 
+/** One material for every beast; `fitting`: for the jars, sacks and troughs beside them. */
+export const animalMaterial = (fitting = false, clock = { value: 0 }) => finish(fitting ? undefined : { breathe, pattern, eyes }, clock);
+
 export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { phone?: boolean; drawM?: number } = {}): ArkAnimals {
   const kinds = new Map(PACK_KINDS.map((k) => [k.id, k]));
   const sizes = new Map<string, Dim>();
   for (const [id, geo] of pack) { const k = kinds.get(id); if (k) sizes.set(id, dims(geo, k)); }
   const { items, legacy, props, penUse } = layoutAnimals(sizes, spaces, opts);
 
+  // after the layout: both tiers stand every beast in the same place
+  if (!opts.phone) refineCoats(pack, new Set(PACK_KINDS.filter((k) => k.count > 2).map((k) => k.id)));
+
   const group = new THREE.Group();
   group.name = 'ark-animals';
-  const material = animalMaterial(), fittingMaterial = animalMaterial(true);
+  const clock = { value: 0 };
+  const material = animalMaterial(false, clock), fittingMaterial = animalMaterial(true);
   const byKind = new Map<string, Item[]>();
   for (const it of items) { const a = byKind.get(it.id); if (a) a.push(it); else byKind.set(it.id, [it]); }
 
@@ -586,10 +560,13 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
     mesh.userData.bakeIgnore = true;                    // never an occluder of a re-bake
     mesh.userData.noWear = true;
   };
-  const meshes: { mesh: THREE.InstancedMesh; items: Item[]; k: number; fit: number }[] = [];
+  const meshes: { mesh: THREE.InstancedMesh; items: Item[]; k: number }[] = [];
   const byDeck: ArkAnimals['stats']['byDeck'] = {};
   for (const [id, list] of byKind) {
     const geo = pack.get(id)!; const d = sizes.get(id)!;
+    const eye = eyeOf(geo, id), eyeAt = new Float32Array(list.length * 4);
+    list.forEach((_, i) => eyeAt.set(eye, i * 4));
+    geo.setAttribute('eyeAt', new THREE.InstancedBufferAttribute(eyeAt, 4));
     const mesh = new THREE.InstancedMesh(geo, material, list.length);
     mesh.name = `animals:${id}`;
     flag(mesh);
@@ -597,7 +574,7 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
     // a few source models are near black under the deck lamps (the hippo reads as a hole); lift them, keep their hue
     const lift = LIFT[id] ?? 1;
     list.forEach((it, i) => mesh.setColorAt(i, TINT[it.tint]!.clone().multiplyScalar(lift)));
-    meshes.push({ mesh, items: list, k: d.scale, fit: d.scale });
+    meshes.push({ mesh, items: list, k: d.scale });
     group.add(mesh);
     const deck = String(kinds.get(id)!.deck);
     (byDeck[deck] ??= { kinds: [], animals: 0 }).kinds.push(id);
@@ -636,32 +613,18 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
     }
   }
 
-  const pose = (mesh: THREE.InstancedMesh, list: Item[], k: number, t: number, only?: (it: Item) => boolean) => {
-    for (let i = 0; i < list.length; i++) {
-      const it = list[i]!;
-      if (only && !only(it)) continue;
-      const s = k * it.scale;
-      if (it.motion === 0) {
-        // a breath, and now and then a nod: whole-model motion about the feet
-        const w = t * 1.15 + it.phase;
-        scl.set(s, s * (1 + 0.011 * Math.sin(w)), s);
-        e.set((it.pitch ?? 0) + 0.014 * Math.sin(w * 0.37 + 1.3), it.yaw + 0.02 * Math.sin(w * 0.23), 0);
-        pos.set(it.x, it.y, it.z);
-      } else {
-        // walking in step: the weight rises and falls twice a stride, the body rolls with the legs
-        const w = t * 5.2 + it.phase;
-        scl.set(s, s, s);
-        e.set(0.025 * Math.sin(w), it.yaw, 0.035 * Math.sin(w * 0.5));
-        pos.set(it.x, it.y + 0.03 * Math.abs(Math.sin(w * 0.5)) * Math.max(1, s), it.z);
-      }
-      q.setFromEuler(e);
-      m4.compose(pos, q, scl);
-      mesh.setMatrixAt(i, m4);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  };
+  // The gangway rises along world +Z. Turn the animal in the inclined
+  // support plane. All other feet stay at floor Y.
+  const ramp = spaces.gangway;
+  const pitch = -Math.atan2(ramp.y1-ramp.y0,ramp.headZ-ramp.footZ);
   for (const { mesh, items: list, k } of meshes) {
-    pose(mesh, list, k, 0);
+    list.forEach((it,i) => {
+      const slope = it.motion && it.z >= ramp.footZ && it.z <= ramp.headZ ? pitch : 0;
+      q.setFromEuler(e.set(slope,it.yaw,0,'XYZ'));
+      pos.set(it.x,it.y,it.z);
+      mesh.setMatrixAt(i,m4.compose(pos,q,scl.setScalar(k*it.scale)));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     mesh.boundingSphere!.radius += 2;                   // the motion moves it a little
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -683,17 +646,10 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
     }
   };
 
-  let t = 0;
-  const near2 = ANIMATE_M * ANIMATE_M;
   const update = (dt: number, eye?: THREE.Vector3) => {
-    t += dt;
-    if (eye) cull(eye);
-    if (!eye || dt === 0) return;                       // a held frame (capture, shotAt) holds the pose
-    for (const { mesh, items: list, k } of meshes) {
-      pose(mesh, list, k, t, (it) => {
-        const dx = it.x - eye.x, dz = it.z - eye.z, dy = it.y - eye.y;
-        return dx * dx + dz * dz + dy * dy < near2;     // beyond 25 m: left as it last stood
-      });
+    if (eye) {
+      cull(eye);
+      clock.value += dt;
     }
   };
 

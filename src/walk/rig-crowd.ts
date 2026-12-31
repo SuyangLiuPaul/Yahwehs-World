@@ -6,13 +6,14 @@ import { CONTACT } from './quality.ts';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { loadModel } from './render/life.ts';
 import { holdLevel, ownLevels } from './phone-lod.ts';
+import { CROWD, crowdClock } from './figure-motion.ts';
 import { RobedCrowd, type CrowdOpts, type FigureSpec } from './robed-figures.ts';
 type Rig = 'young' | 'elder' | 'woman' | 'priest';
 // two men in turn; the choice hangs on the same seed as the pose, so it makes no more batches
 const kindOf = (s: Pick<FigureSpec,'kind'|'seed'>): Rig => s.kind === 'woman' ? 'woman' : s.kind === 'priest' || s.kind === 'levite' ? 'priest' : s.kind === 'elder' ? 'elder' : s.kind === 'youth' || s.kind === 'child' || s.seed % 2 === 0 ? 'young' : 'elder';
 type Stance = { position: THREE.Vector3; yaw: number; k: number; fixed?: boolean };
 // A standing crowd is not one pose: standers alternate between idle and looking about, listeners between looking and idle
-const clipOf = (s: FigureSpec) => s.path || s.to || s.action === 'walk' ? 'walk' : ['sing','read','trumpet'].includes(s.action) ? 'speak' : s.action === 'listen' ? (s.seed % 3 === 0 ? 'idle' : 'look') : s.action === 'stand' && s.seed % 2 ? 'look' : 'idle';
+const clipOf = (s: FigureSpec) => s.path || s.to || s.action === 'walk' ? 'walk' : ['sing','read','trumpet'].includes(s.action) ? 'speak' : s.action === 'listen' ? (s.seed % 3 === 0 ? 'idle' : 'look') : s.action === 'stand' ? (['look','idle','speak','idle','look','idle'] as const)[s.seed % 6]! : 'idle';
 const random = (n: number) => { const h = Math.sin(n*127.1+311.7)*43758.5453; return h-Math.floor(h); };
 export interface RigPart { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; feet?: THREE.Vector3[] }
 // Every phase of a given immutable source starts from the same bind box.
@@ -87,14 +88,16 @@ export function clothTint(s: Pick<FigureSpec,'seed'|'kind'>): THREE.Color {
   return new THREE.Color(c[0]*v,c[1]*v,c[2]*v);
 }
 /** One finish for every crowd: painted skin and hair as they are, cloth in its wearer's dye, trim, girdle and mantle each a step from the tunic. */
-let finish: THREE.MeshStandardMaterial | null = null;
-export function crowdFinish(): THREE.MeshStandardMaterial {
-  if (finish) return finish;
-  const m = finish = new THREE.MeshStandardMaterial({ name: 'Crowd person', roughness: .82, metalness: 0, side: THREE.DoubleSide });
+const finish: THREE.MeshStandardMaterial[] = [];
+export function crowdFinish(walks = false, holds = false, bearded = false): THREE.MeshStandardMaterial {
+  const which = (walks ? holds ? 2 : 1 : 0) + (bearded ? 3 : 0); if (finish[which]) return finish[which];
+  const m = finish[which] = new THREE.MeshStandardMaterial({ name: 'Crowd person', roughness: .82, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 figure; varying vec4 vFigure; varying vec3 vBody;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFigure=vec4(figure.rgb*figure.rgb,figure.a*255.); vBody=position;');
+    Object.assign(sh.uniforms, { crTime: crowdClock, crPace: { value: walks ? 1 : 0 }, crHold: { value: holds ? 1 : 0 }, crBeard: { value: bearded ? 1 : 0 } });
+    // vHair: the packed colours are few and exact: iris .013, lips and brows .026, hair .039, beard .051, skin above .09
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 figure; uniform float crTime, crPace, crHold, crBeard; varying vec4 vFigure; varying float vHair; varying vec3 vBody;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFigure=vec4(figure.rgb*figure.rgb,figure.a*255.); vBody=position; { float l=dot(vFigure.rgb,vec3(1./3.)); vHair=step(.02,l)*step(l,.06)*step(vFigure.a,.5)*step(1.3,position.y)*(l<.031?.55*crBeard*(1.-step(1.555,position.y)*step(position.y,1.665)):1.); }' + CROWD);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vFigure; varying vec3 vBody;
+uniform float crBeard; varying vec4 vFigure; varying float vHair; varying vec3 vBody;
 float crHash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float crNoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(crHash(i),crHash(i+vec2(1,0)),f.x),mix(crHash(i+vec2(0,1)),crHash(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <color_fragment>', `
@@ -104,14 +107,16 @@ float crNoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(m
 	#endif
 	float crOwn=fract(dot(crDye,vec3(37.7,91.3,53.9)));   // one number per wearer
 	vec3 crStep=crPart<1.5?vec3(1.):crPart<2.5?mix(vec3(.42,.36,.30),vec3(1.5,1.4,1.2),step(.6,crOwn)):crPart<3.5||crPart>5.5?mix(vec3(.55,.42,.30),vec3(.40,.38,.42),crOwn):crPart<4.5?mix(vec3(1.25,1.18,1.02),vec3(.62,.58,.52),crOwn):vec3(1.1);
-	diffuseColor.rgb*=mix(vFigure.rgb*mix(.72,1.08,crOwn),min(vFigure.rgb*vec3(.47,.41,.32)*crDye*crStep*mix(.86,1.08,crNoise(vec2(vBody.y*90.,vBody.x*9.+vBody.z*9.))),vec3(.72)),crCloth);`)
+	float crAge=fract(crOwn*17.3);   // some hair brown, and a grown man's may be grey
+	vec3 crHead=crBeard*crAge>.72?mix(vec3(.13,.125,.12),vec3(.23,.222,.21),fract(crOwn*41.)):vec3(.058,.038,.028)*mix(vec3(1.),vec3(1.9,1.45,1.15),crAge);
+	diffuseColor.rgb*=mix(vFigure.rgb*mix(.72,1.08,crOwn)*(1.-vHair)+crHead*vHair,min(vFigure.rgb*vec3(.47,.41,.32)*crDye*crStep*mix(.86,1.08,crNoise(vec2(vBody.y*90.,vBody.x*9.+vBody.z*9.))),vec3(.72)),crCloth);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.6,.92,crCloth);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	if(crCloth>.5&&crPart<4.5){ float girth=atan(vBody.x,vBody.z)*2.2, near=1.-smoothstep(.004,.02,length(fwidth(vBody)));
 	  float h=(crNoise(vec2(girth*4.+.9*crNoise(vBody.xy*7.),vBody.y*2.6))*.007+crNoise(vec2(girth*11.,vBody.y*7.))*.0032)*near;
 	  vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx); float det=dot(dx,r1); normal=normalize(abs(det)*normal-sign(det)*(dFdx(h)*r1+dFdy(h)*r2)); }`);
   };
-  m.customProgramCacheKey = () => 'crowd-person-1';
+  m.customProgramCacheKey = () => 'crowd-person-2';
   return m;
 }
 /** Metres up to which each level of a figure is drawn (phone-lod-pack.mjs), and the level its shadow takes. */
@@ -122,8 +127,8 @@ const templates = new Map<string,Promise<RigPart[]>>();
 function template(kind: Rig, clip: string, phase: number, activity: FigureSpec) {
   const key = `${kind}:${clip}:${phase}:${activity.props?.length?activity.action:''}:${(activity.props??[]).join(",")}`;
   if (!templates.has(key)) templates.set(key,loadModel(`/models/walkers/crowd-${kind}.glb`).then(src => {
-    const parts=snapshotRig(src,clip,phase,kind==='woman'?1.63:1.72,activity), body=parts[0]!, lods=body.geometry.userData.lodIndex as THREE.BufferAttribute[]|undefined;
-    body.material=crowdFinish();
+    const parts=snapshotRig(src,clip==='walk'?'idle':clip,phase,kind==='woman'?1.63:1.72,activity), body=parts[0]!, lods=body.geometry.userData.lodIndex as THREE.BufferAttribute[]|undefined;
+    body.material=crowdFinish(clip==='walk',!!activity.props?.length,kind==='elder'||kind==='priest');
     if(lods&&body.geometry.index) { const all=ownLevels(body.geometry,[body.geometry.index,...lods].map(a=>a.array),PICTURE.slice(0,-1),lists.get(kind)); lists.set(kind,all); }
     return parts;
   }));
@@ -214,11 +219,12 @@ export class RigCrowd extends THREE.Group {
       yaw=Math.atan2(end.x-start.x,end.z-start.z)+(progress<1?0:Math.PI);
     }
     // not on a lattice: a standing figure is scattered by up to 0.32 m and turned by up to 0.3 rad, deterministically per figure
+    // (people who listen or stand about: some lean into the talk, by up to 0.43 m and half a radian, others hang back; those at work keep to their place)
     if(!s.fixed&&!s.path?.length&&!s.to&&s.action!=='guard') {
-      const m=.32*this.options.unitsPerMetre;
-      position.x+=(random(s.seed+51)-.5)*2*m;position.z+=(random(s.seed+52)-.5)*2*m;yaw+=(random(s.seed+53)-.5)*.6;
+      const social=s.action==='listen'||s.action==='stand', m=(social?.16+.27*random(s.seed+62):.32)*this.options.unitsPerMetre;
+      position.x+=(random(s.seed+51)-.5)*2*m;position.z+=(random(s.seed+52)-.5)*2*m;yaw+=(random(s.seed+53)-.5)*(social?1.04:.6);
     }
-    const k=this.options.unitsPerMetre*(.92+.15*random(s.seed+3))*(s.kind==='child'?.72:s.kind==='youth'?.91:1);
+    const k=this.options.unitsPerMetre*(.915+.165*random(s.seed+3))*(s.kind==='child'?.72:s.kind==='youth'?.91:1);
     return { position, yaw, k, fixed: s.fixed };
   }
   /** Two figures never stand in one body (REVIEW3 new 9: two walkers read as one two-headed man at palace 1 and 7): any
@@ -251,6 +257,7 @@ export class RigCrowd extends THREE.Group {
     }
   }
   update(t: number, camera?: THREE.Camera) {
+    crowdClock.value=t;
     const matrix=new THREE.Matrix4(), rotation=new THREE.Quaternion(), scale=new THREE.Vector3();
     const eye=camera?this.worldToLocal(camera.getWorldPosition(new THREE.Vector3())):null;
     const states=new Map<FigureSpec,Stance>();

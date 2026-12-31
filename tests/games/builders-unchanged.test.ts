@@ -48,7 +48,8 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // scripts/bake-walk.mjs and public/walks/bake are unchanged. Two stops of each of the other five were compared with the live site: the same.
 // Moved the same day to 7a99e081: a pause in the dark of a cut (tour-player.ts and the pages' frame loops) and the list of baked walks, no geometry.
 // Moved the same day to c0f909d4: that list turned round (lightmap.ts).
-const PIN = 'c0f909d4';
+// Moved the same day to a856addb, the merge of world/jan1-figures (ark animals, small pens, crowd steps, cloth and eyes of the walkers); side-by-side pictures looked at.
+const PIN = 'a856addb';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });

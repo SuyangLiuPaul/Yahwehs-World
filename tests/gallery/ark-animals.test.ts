@@ -152,6 +152,16 @@ test('animals stand in pairs, in their stalls, clear of each other and of the hu
     const [p, q] = kinds.get(k.id)!.pos;
     assert.ok(p!.distanceTo(q!) <= (k.aisle ? 7.5 : 16 * C + 0.3), `${k.id}: the pair stands ${p!.distanceTo(q!).toFixed(1)} m apart`);
   }
+  // the stall's front board never runs through the pair in a low pen, and the pair stays inside its pen
+  for (const k of PACK_KINDS.filter((k: any) => k.count === 2 && k.pen === 'low')) {
+    const mesh = a.group.children.find((o: any) => o.name === `animals:${k.id}`) as THREE.InstancedMesh, m = new THREE.Matrix4(), P = mesh.geometry.getAttribute('position'), v = new THREE.Vector3();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      let near = 9, far = 0;
+      for (let j = 0; j < P.count; j++) { const z = Math.abs(v.fromBufferAttribute(P, j).applyMatrix4(m).z); near = Math.min(near, z); far = Math.max(far, z); }
+      assert.ok(far < 8 * C - 0.02 && near > 8 * C - 0.56, `${k.id}#${i} reaches from ${near.toFixed(2)} to ${far.toFixed(2)} m; the board is at ${(8 * C).toFixed(2)}`);
+    }
+  }
   // not through each other, not through the hull
   for (let i = 0; i < all.length; i++) {
     const p = all[i]!;

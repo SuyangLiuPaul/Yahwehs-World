@@ -4,7 +4,7 @@
 // through those, and from inside the plain is. A deck hides the two others. What is left is drawn as simply as its distance allows (render/lod.ts).
 import * as THREE from 'three';
 import type { Stage } from './render/stage.ts';
-import { DRAW_M } from './ark-animals.ts';
+import { DRAW_M } from './ark-animals-data.ts';
 import { loadLods, Lods, type Seen } from './render/lod.ts';
 import { tileGround } from './render/tiles.ts';
 import { shrinkRelief } from './render/pictures.ts';

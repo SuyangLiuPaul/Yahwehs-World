@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { HEIGHT } from './figures.ts';
 import { CAPTURE } from './capture.ts';
-import { blink, CAST_FILE, castLevel, castShadows, dressCast, showLevel, standUp, type CastName, type Dressed } from './render/cast.ts';
+import type { CastName, Dressed } from './render/cast.ts';
 import { loadModel } from './render/life.ts';
 import { offDeck } from './room-to-see.ts';
 import type { Stage } from './render/stage.ts';
@@ -50,6 +50,7 @@ export async function addStanding(stage: Stage, people: Standing[], parent?: THR
   group.name = 'People near the tour cameras (illustrative)';
   try {
     const end = stage.tier === 'phone' ? '-s' : '';
+    const { blink, CAST_FILE, castLevel, castShadows, dressCast, flowOn, showLevel, standUp } = await import('./render/cast.ts');
     const models = new Map(await Promise.all([...new Set(people.map((p) => CAST_FILE[p.name]))].map(async (f) => [f, await loadModel(`/models/walkers/${f}${end}.glb`)] as const)));
     people.forEach(({ x, y, z, yaw, name }, n) => {
       const source = models.get(CAST_FILE[name])!, model = clone(source.scene), dressed = dressCast(model, name);
@@ -74,7 +75,7 @@ export async function addStanding(stage: Stage, people: Standing[], parent?: THR
         if (hull && !(c.person.visible = !offDeck(eye, c.person.position.y, hull))) continue;
         const d = c.person.getWorldPosition(at).distanceTo(eye), level = castLevel(d * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) / .47, stage.tier === 'phone', c.level);
         if (level !== c.level) showLevel(c.dressed, c.level = level);
-        if (!still && d < 30) { c.mixer.update(Math.min(dt, .1)); c.dressed.lid.value = blink(clock, c.n + 7); }
+        if (!still && d < 30) { c.mixer.update(Math.min(dt, .1)); c.dressed.lid.value = blink(clock, c.n + 7); flowOn(c.dressed.flow, clock + c.n * 3.1, c.n + 7, Math.min(dt, .1), 0, 0, 0, false); }
       }
     });
   } catch (e) { console.warn('stop people:', e); /* optional dressing: the stop reads without them */ }

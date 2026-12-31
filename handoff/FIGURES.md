@@ -518,3 +518,20 @@ zero non-manifold garment edges on both gallery resolutions.
 | young-man / look | 6.6/10.8/9.7/5.8 | 1.2/0.6/1.2/1.5 | 112.0/25.4/0.0 | 0.0/0.0/0.0 |
 | young-man / speak | 15.4/18.7/6.6/2.9 | 2.2/1.0/1.2/1.5 | 153.1/20.2/1.4 | 0.0/0.0/0.0 |
 | young-man / carry | 9.8/7.5/2.7/4.0 | 1.2/0.6/1.2/1.5 | 127.3/6.4/6.1 | 0.0/0.0/0.0 |
+
+## Motion, crowds and coats on top of the tailored cast, 2027-01-01
+
+The walkers and the standing people of the five walks are the tailored cast (`src/walk/render/cast.ts`). The earlier drawn faces for `man`, `woman` and `priest.glb`
+were tried beside them, were worse, and are gone. What was added, all of it in code:
+
+- `src/walk/render/cast.ts` (`CLOTH`, `flowOn`): the skirt and the free ends of a veil come round after a turn, swing with the step and clear the calf; the eyes rest on a thing and go to
+  the next. `flowOn` is called once a frame for each person near enough to be moved. The displacement is in the bind pose, so shadows (a few centimetres) do not follow it.
+- `src/walk/figure-motion.ts`, crowds: a member of a crowd who walks takes steps (they were frozen in mid-stride and slid). He is posed from the idle clip and his legs, skirt and arms move in the
+  shader; about 0.4 m a second, which is what the paths use. Heads are longer or broader, beards of several lengths, some hair brown, some men grey. All of it hangs
+  on the dye, so nothing is stored per person and he stays himself at every distance. The numbers there are metres on a 1.72 m body: a new crowd model must keep that.
+- `src/walk/ark-animals-coat.ts`: `EYES` gives an eye to 55 kinds the pack left blind; `recolour` gives wolf, goat, raccoon, cobra, gorilla, koala and bear their true coats, and
+  `COAT` calms the other palettes; `refineCoats` splits the coarse kinds once on the larger tier only. The phone keeps every vertex and index (its distance levels depend
+  on them). `tests/gallery/ark-coats.test.ts` holds eyes and shapes.
+- `src/walk/ark-material.ts` holds the finish the ark's own jars and sacks share with the beasts, so that the first load does not carry the coats.
+- `cast.ts` is loaded with the people's models, not with the page: import only its types from a file of the first view.
+- Low pens in the ark stand in front of the stall's board. A pair that would reach through it lies along the nave (`house` in `ark-animals.ts`), and the stall behind holds stores. `tests/gallery/ark-animals.test.ts` checks every vertex.

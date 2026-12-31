@@ -4,7 +4,8 @@ import { riverPlain } from './terrain/riverplain.ts';
 import { libraryMaterial } from './library/materials.ts';
 import { loadFigure, place } from './figures.ts';
 import type { Standing } from './stop-people.ts';
-import { aisleBoxes, animalMaterial, buildArkAnimals, loadAnimalPack, DRAW_M, DRAW_M_PHONE, type ArkAnimals, type ArkSpaces, type PenSlot } from './ark-animals.ts';
+import type { ArkAnimals, ArkSpaces, PenSlot } from './ark-animals.ts';
+import { animalMaterial } from './ark-material.ts';
 import { animalTally } from './ark-animals-data.ts';
 import { PHONE } from './quality.ts';
 
@@ -449,7 +450,7 @@ export function buildArk(cubit: number): Ark {
   strawMat.color.set('#c2a265');   // golden straw, not cream
 
   // thrown clay as the stores in the stalls have it: turning marks, a darker foot, a tone of its own for each jar. One flat terracotta read as salmon card (12-31)
-  const jarMat = animalMaterial(true); jarMat.name = 'Earthenware jar';
+  const jarMat = animalMaterial(); jarMat.name = 'Earthenware jar';
 
 
 
@@ -1049,7 +1050,7 @@ export function buildArk(cubit: number): Ark {
       const baleW = C(1.9), baleH = C(0.92), baleD = C(1.25);
       const baleGeo = bevelBox(baleW, baleH, baleD, strawMat, C(0.1)).geometry;
       const strapGeo = (() => { const gs: THREE.BufferGeometry[] = []; for (const x of [-0.55, 0.0, 0.55]) gs.push(strapOf(C(0.07), baleH + C(0.03), baleD + C(0.03), x * baleW * 0.62, 0, 0)); return gs; })();
-      const sackMat = animalMaterial(true); sackMat.name = 'Grain sack';   // sackcloth, not the straw's picture stretched over it
+      const sackMat = animalMaterial(); sackMat.name = 'Grain sack';   // sackcloth, not the straw's picture stretched over it
       { const n = sackParts.body.getAttribute('position').count;
         sackParts.body.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)); sackParts.body.setAttribute('grain', new THREE.Float32BufferAttribute(new Float32Array(n).fill(2), 1)); }
       const SACK = [0xa8966f, 0x978561, 0xb09d75, 0x8f7f62].map((c) => new THREE.Color(c));
@@ -1337,6 +1338,7 @@ export function buildArk(cubit: number): Ark {
 
   // ── Loaded Figures (with procedural fallbacks if any GLB fails) ─────────
   let animals: ArkAnimals | null = null;
+  const breathing: THREE.Group[] = [];
   const ready = (async () => {
     const templates = new Map<string, THREE.Group>();
     let allGlb = true;
@@ -1356,6 +1358,7 @@ export function buildArk(cubit: number): Ark {
     /** a figure that stands where people walk: in the scene, and solid */
     const stand = (o: THREE.Object3D) => { g.add(o); o.updateWorldMatrix(true, true); furniture.push(new THREE.Box3().setFromObject(o)); };
 
+    const rest = (animal: THREE.Group) => { breathing.push(animal); return animal; };
     // 14 of a clean kind (Gen 7:2): 7 bulls north, 7 cows south, each seven a herd in four stalls (rooms 8..11), two to a stall in
     // two rows and four in the last, turned a little each, not seven stalls of one beast in a line
     const room = (n: number) => C(-146.5 + n * 5);
@@ -1369,14 +1372,14 @@ export function buildArk(cubit: number): Ark {
       const z = (ROWS[row] ?? ROWS[0]!) + (j === 6 ? C(3) : 0);
       const yaw = (male ? -Math.PI / 2 : Math.PI / 2) + OX_TURN[(j + (male ? 0 : 3)) % OX_TURN.length]!;
       // the seventh bull and the seventh cow are still outside, last in the line at the gangway's foot (Gen 7:8-9): the fullest model stands nearest the eye there
-      if (j === 6) { stand(place(ox, C(male ? -3.6 : 6.4), -LIFT, C(male ? -46.5 : -47.6), Math.PI / 2 + (male ? -0.22 : 0.13), i)); counts.clean++; continue; }
-      g.add(place(ox, room(n), deckT, male ? z : -z, yaw, i));
+      if (j === 6) { stand(rest(place(ox, C(male ? -3.6 : 6.4), -LIFT, C(male ? -46.5 : -47.6), Math.PI / 2 + (male ? -0.22 : 0.13), i))); counts.clean++; continue; }
+      g.add(rest(place(ox, room(n), deckT, male ? z : -z, yaw, i)));
       counts.clean++;
     }
 
     // 2 of an unclean kind (1 male, 1 female camel, Gen 7:2; Lev 11:4)
     for (let i = 0; i < 2; i++) {
-      g.add(place(camel, room(21 + i * 2), deckT, C(i === 0 ? 14 : -14), i === 0 ? -Math.PI / 2 : Math.PI / 2, i));
+      g.add(rest(place(camel, room(21 + i * 2), deckT, C(i === 0 ? 14 : -14), i === 0 ? -Math.PI / 2 : Math.PI / 2, i)));
       counts.unclean++;
     }
 
@@ -1388,13 +1391,13 @@ export function buildArk(cubit: number): Ark {
     // Doves (Gen 7:3; 8:8) and ravens (8:7) are placed by the same layout, on the rails of the third deck, and made
     // from the earlier figures' templates.
     try {
+      const { loadAnimalPack, buildArkAnimals, aisleBoxes } = await import('./ark-animals.ts');
       const pack = await loadAnimalPack();
-      const phone = PHONE;
-      animals = buildArkAnimals(pack, { cubit, pens, occupied: penTaken, gangway }, { phone, drawM: PHONE ? DRAW_M_PHONE : DRAW_M });
+      animals = buildArkAnimals(pack, { cubit, pens, occupied: penTaken, gangway }, { phone: PHONE });
       g.add(animals.group);
       furniture.push(...aisleBoxes(animals.group, { cubit, pens, occupied: penTaken, gangway }));
       for (const l of animals.legacy) {
-        g.add(place(l.id === 'dove' ? dove : raven, l.x, l.y, l.z, l.yaw, l.n));
+        g.add(rest(place(l.id === 'dove' ? dove : raven, l.x, l.y, l.z, l.yaw, l.n)));
         if (l.id === 'dove') counts.birds++;
       }
       const tally = animalTally();
@@ -1407,10 +1410,10 @@ export function buildArk(cubit: number): Ark {
       // the earlier figures' doves and raven, where they stood before
       for (let i = 0; i < 14; i++) {
         const sz = i % 2 === 0 ? 1 : -1;
-        g.add(place(dove, C(-66 + Math.floor(i / 2) * 8), DECK_H * 2 + deckT + RAIL, sz * C(8), sz > 0 ? 0.35 : Math.PI - 0.35, i));
+        g.add(rest(place(dove, C(-66 + Math.floor(i / 2) * 8), DECK_H * 2 + deckT + RAIL, sz * C(8), sz > 0 ? 0.35 : Math.PI - 0.35, i)));
         counts.birds++;
       }
-      g.add(place(raven, C(-18), DECK_H * 2 + deckT + RAIL, C(8), 0.5));
+      g.add(rest(place(raven, C(-18), DECK_H * 2 + deckT + RAIL, C(8), 0.5)));
     }
 
     // Noah, his wife, his three sons and their three wives amidships on Second Deck (Gen 7:13)
@@ -1451,6 +1454,12 @@ export function buildArk(cubit: number): Ark {
   const update = (dt: number, eye?: THREE.Vector3) => {
     elapsed += dt;
     animals?.update(dt, eye);
+    if (dt && eye) for (let i=0; i<breathing.length; i++) {
+      const animal = breathing[i]!;
+      if (animal.position.distanceToSquared(eye) > 625) continue;
+      const bird = i >= 16;
+      animal.scale.y = animal.scale.x * (1 + (bird ? .017 : .005)*Math.sin(elapsed*(bird ? 3 : 1.15)+i*2.399));
+    }
 
     if (rainLines.visible) {
       const rPos = rainGeo.attributes.position as THREE.BufferAttribute;

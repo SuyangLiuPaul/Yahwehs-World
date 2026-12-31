@@ -39,5 +39,11 @@ test('a crowd wears many cloths, priests wear linen, and the dye leaves skin alo
   assert.ok(tones.size >= 10 && !tones.has(-1), [...tones].join(' '));
   for (let i = 0; i < 50; i++) { const c = clothTint({ seed: i, kind: 'priest' }); assert.ok(Math.max(c.r, c.g, c.b) / Math.min(c.r, c.g, c.b) < 1.05); }
   assert.equal(crowdFinish(), crowdFinish(), 'one program for the whole crowd');
-  const sh = { fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader } as any; crowdFinish().onBeforeCompile(sh, {} as any); assert.match(sh.fragmentShader, /mix\(vFigure\.rgb[^;]*,crCloth\);/);
+  const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader } as any; crowdFinish().onBeforeCompile(sh, {} as any); assert.match(sh.fragmentShader, /mix\(vFigure\.rgb[^;]*,crCloth\);/);
+});
+
+test('those of a crowd who walk have a step, those who stand do not, and full hands do not swing', () => {
+  const uniforms = (...a: Parameters<typeof crowdFinish>) => { const sh = { uniforms: {} as any, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader } as any; crowdFinish(...a).onBeforeCompile(sh, {} as any); assert.match(sh.vertexShader, /crPace\*leg/); return [sh.uniforms.crPace.value, sh.uniforms.crHold.value, sh.uniforms.crBeard.value]; };
+  assert.deepEqual(uniforms(), [0, 0, 0]); assert.deepEqual(uniforms(true), [1, 0, 0]); assert.deepEqual(uniforms(true, true, true), [1, 1, 1]);
+  assert.equal(new Set([crowdFinish(), crowdFinish(true), crowdFinish(false, false, true)].map((m) => m.customProgramCacheKey())).size, 1, 'one program for all of them');
 });

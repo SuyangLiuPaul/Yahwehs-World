@@ -64,6 +64,38 @@ const INDOORS = /* glsl */`
 if ( walkEnv.enabled > .5 && walkEnv.probeOn < .5 && fogDensity < 1e-5 ) iblIrradiance = max( iblIrradiance, .6 * getIBLIrradiance( - geometryNormal ) );
 #endif
 `;
+/** What moves on a person beyond the clip: the loose cloth and the eyes. */
+export interface Flow {
+  /** x: how far the shoulders have turned ahead of the skirt (radians); y: how much of a stride (0 to 1); z: where in the stride (radians); w: seconds */
+  cloth: THREE.IUniform<THREE.Vector4>;
+  /** where the eyes rest, across and up, in radii of the ball */
+  gaze: THREE.IUniform<THREE.Vector2>;
+}
+export const newFlow = (): Flow => ({ cloth: { value: new THREE.Vector4() }, gaze: { value: new THREE.Vector2() } });
+
+/** The skirt from the belt down and the free ends of a veil, in the bind pose (metres, twice the packed units), before the bones carry them:
+ *  the hem comes round after the shoulders and swings from side to side with the step, and the back panel trails and clears the calf. */
+export const CLOTH = /* glsl */`
+{ vec3 b=vBind; float part=floor(castPart.g*255.+.5), veil=step(2.5,part)*step(part,3.5);
+  float fall=mix(smoothstep(.95,.12,b.y),.55*smoothstep(1.62,1.10,b.y),veil), back=smoothstep(.02,-.10,b.z);
+  float air=sin(flow.w*1.25+b.y*6.+b.x*3.)*.6+sin(flow.w*2.1+b.x*17.+b.y*4.)*.4;
+  vec3 m=vec3(b.z,0.,-b.x)*flow.x*.8*fall;
+  m.x+=fall*(.005*air+.010*flow.y*sin(flow.z-.7));
+  m.z+=fall*(.004*air-flow.y*(.016+.010*sin(2.*flow.z))*mix(back,1.,veil));
+  transformed+=.5*m; }
+`;
+
+/** Once a frame: `t` the person's own clock, `turned` radians since the last frame, `walk` 0 to 1, `stride` 0 to 1 through the clip; `met`: someone stands before them. */
+export function flowOn(f: Flow, t: number, who: number, dt: number, turned: number, walk: number, stride: number, met: boolean) {
+  const c = f.cloth.value;
+  c.set(THREE.MathUtils.clamp((c.x + turned) * Math.exp(-5 * dt), -.4, .4), walk, stride * Math.PI * 2, t % 1000);
+  // Eyes rest on a thing for a second or two and then go to the next, quickly. With someone before them they stay near his.
+  const beat = 1.7 + who * .13 % .9, n = Math.floor(t / beat), dart = (k: number) => { const h = Math.sin((n + k * 57) * 12.9898 + who * 78.233) * 43758.5453; return (h - Math.floor(h)) * 2 - 1; };
+  const k = 1 - Math.exp(-28 * dt), reach = met ? .05 : .2;
+  f.gaze.value.x += (dart(1) * reach - f.gaze.value.x) * k;
+  f.gaze.value.y += ((dart(2) - .4) * reach * .4 - f.gaze.value.y) * k;
+}
+
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 /** The upper lid turned down over the ball: `lid` 0 (as packed) to 1 (shut). The same turn as scripts/pack-cast.mjs restLids. */
 const LID = (lash: boolean) => /* glsl */`
@@ -93,11 +125,12 @@ const FORM_NORMAL = /* glsl */`
 { vec3 b0=position*2., t1=normalize(cross(objectNormal,abs(objectNormal.y)<.9?vec3(0,1,0):vec3(1,0,0))), t2=cross(objectNormal,t1);
   if(abs(b0.y-formEye)<.24){ vec3 f0=castForm(b0); objectNormal=normalize(cross(castForm(b0+t1*.0015)-f0,castForm(b0+t2*.0015)-f0)); } }
 `;
-function patch(mat: THREE.MeshStandardMaterial, key: string, uniforms: Record<string, THREE.IUniform>, o: { pars?: string; colour?: string; rough?: string; normal?: string; lit?: string; wrap?: string; lid?: string; form?: boolean }) {
+function patch(mat: THREE.MeshStandardMaterial, key: string, uniforms: Record<string, THREE.IUniform>, o: { pars?: string; colour?: string; rough?: string; normal?: string; lit?: string; wrap?: string; lid?: string; form?: boolean; flow?: boolean }) {
   mat.onBeforeCompile = (s: Shader) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = VERT + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCast=castPart; vBind=position*2.; vThread=uv*8.;' + (o.lid ?? ''));
     if (o.form) s.vertexShader = FORM + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + FORM_NORMAL).replace('vBind=position*2.;', 'vBind=position*2.; transformed=.5*castForm(vBind);');
+    if (o.flow) s.vertexShader = 'uniform vec4 flow;\n' + s.vertexShader.replace('vThread=uv*8.;', 'vThread=uv*8.;' + CLOTH);
     if (o.lid) s.vertexShader = 'uniform vec4 eyeAt[2]; uniform float lid;\n' + s.vertexShader;
     if (key === 'eye') s.vertexShader = s.vertexShader.replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>
 #ifdef USE_SKINNING
@@ -114,7 +147,7 @@ vEx=normalMatrix*(skinMatrix*vec4(1,0,0,0)).xyz; vEy=normalMatrix*(skinMatrix*ve
 }
 const times = (t: THREE.Texture | null) => { if (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); t.anisotropy = 8; } return t; };   // the packer halves the UVs thrice (UV_SCALE)
 
-function finishOf(name: string, look: Look, src: THREE.MeshStandardMaterial, lid: THREE.IUniform<number>, far: THREE.IUniform<number>, eyes?: Eye[]): THREE.MeshStandardMaterial {
+function finishOf(name: string, look: Look, src: THREE.MeshStandardMaterial, lid: THREE.IUniform<number>, far: THREE.IUniform<number>, flow: Flow, eyes?: Eye[]): THREE.MeshStandardMaterial {
   const eyeAt = { value: (eyes ?? []).map((e) => new THREE.Vector4(e.c[0], e.c[1], e.c[2], e.r)) }, lids: Record<string, THREE.IUniform> = eyes ? { eyeAt, lid } : {}, eyeY = eyes ? (eyes[0]!.c[1]! + eyes[1]!.c[1]!) / 2 : 1.63;
   const form = !!look.form, forms: Record<string, THREE.IUniform> = look.form ? { form: { value: look.form }, formEye: { value: eyeY }, formBeard: { value: name === 'beard' || name === 'wisps' ? 1 : 0 } } : {};
   const map = times(src.map), normalMap = times(src.normalMap);
@@ -179,10 +212,10 @@ function finishOf(name: string, look: Look, src: THREE.MeshStandardMaterial, lid
   if (name === 'eye' && eyes) {
     const ax = eyes.map((e) => new THREE.Vector2((e.front[0]! - e.c[0]!) / e.r, (e.front[1]! - e.c[1]!) / e.r));
     const m = new THREE.MeshStandardMaterial({ name: 'Cast eye', color: 0xffffff, roughness: .07, metalness: 0, side: THREE.FrontSide }); m.defines = { ...m.defines, CAST_EYE: '' };
-    return patch(m, 'eye', { eyeAt, eyeAxis: { value: ax }, irisColour: { value: new THREE.Color(look.iris) } }, {
-      pars: 'uniform vec4 eyeAt[2]; uniform vec2 eyeAxis[2]; uniform vec3 irisColour; varying vec3 vEx; varying vec3 vEy; varying vec3 vEz;',
+    return patch(m, 'eye', { eyeAt, eyeAxis: { value: ax }, gaze: flow.gaze, irisColour: { value: new THREE.Color(look.iris) } }, {
+      pars: 'uniform vec4 eyeAt[2]; uniform vec2 eyeAxis[2]; uniform vec2 gaze; uniform vec3 irisColour; varying vec3 vEx; varying vec3 vEy; varying vec3 vEz;',
       colour: /* glsl */`
-        int eyeN=vBind.x<0.?0:1; vec3 eq=(vBind-eyeAt[eyeN].xyz)/eyeAt[eyeN].w; vec2 ed=eq.xy-eyeAxis[eyeN]; const float IR=.395;
+        int eyeN=vBind.x<0.?0:1; vec3 eq=(vBind-eyeAt[eyeN].xyz)/eyeAt[eyeN].w; vec2 ed=eq.xy-eyeAxis[eyeN]-gaze; const float IR=.395;
         vec3 ev=normalize(vViewPosition); vec3 ee=vec3(dot(ev,normalize(vEx)),dot(ev,normalize(vEy)),dot(ev,normalize(vEz)));
         float er=length(ed)/IR, inIris=1.-smoothstep(.93,1.06,er);
         vec2 ei=ed-ee.xy/1.376/max(ee.z,.35)*.17*max(0.,1.-er*er); float ir=length(ei)/IR, ia=atan(ei.y,ei.x);
@@ -218,8 +251,8 @@ function finishOf(name: string, look: Look, src: THREE.MeshStandardMaterial, lid
     return patch(m, 'wisps', { ...forms, greying: { value: look.grey } }, { form, pars: 'uniform float greying;', colour: 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.31,.29),greying*step(.6,castNoise(vBind.xy*600.)));' });
   }
   const cloth = new THREE.MeshStandardMaterial({ ...base, name: 'Cast cloth', roughness: .9, normalScale: new THREE.Vector2(.45, .45) });
-  return patch(cloth, 'cloth', { dye: { value: look.dye.map((c) => new THREE.Color(c)) }, bands: { value: look.bands ? 1 : 0 } }, {
-    pars: 'uniform vec3 dye[6]; uniform float bands;',
+  return patch(cloth, 'cloth', { flow: flow.cloth, dye: { value: look.dye.map((c) => new THREE.Color(c)) }, bands: { value: look.bands ? 1 : 0 } }, {
+    flow: true, pars: 'uniform vec3 dye[6]; uniform float bands;',
     colour: /* glsl */`
       int part=int(vCast.g*255.+.5); vec3 yarn=dye[part];
       if(bands>.5&&(part==2||part==5)){ float t=part==2?vThread.y*3.95:vThread.x*2.94, b=fract(t), e=fwidth(t);
@@ -237,7 +270,7 @@ function finishOf(name: string, look: Look, src: THREE.MeshStandardMaterial, lid
 
 /** Give a freshly cloned person its finish and its simpler forms. */
 export function dressCast(root: THREE.Object3D, name: CastName) {
-  const look = LOOKS[name], lid = { value: 0 }, far = { value: 0 }, parts: { mesh: THREE.Mesh; forms: THREE.BufferGeometry[] }[] = [];
+  const look = LOOKS[name], lid = { value: 0 }, far = { value: 0 }, flow = newFlow(), parts: { mesh: THREE.Mesh; forms: THREE.BufferGeometry[] }[] = [];
   let eyes: Eye[] | undefined; root.traverse((o) => { eyes ??= o.userData.eyes as Eye[] | undefined; });
   root.traverse((o) => {
     const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
@@ -250,11 +283,11 @@ export function dressCast(root: THREE.Object3D, name: CastName) {
     };
     const lods = (from.userData.lodIndex ?? []) as THREE.BufferAttribute[], forms = [from.index, ...lods].map(form);
     if (forms.length === 2) forms.unshift(forms[0]!);   // the phone's file starts at the second form
-    mesh.material = finishOf(mesh.name, look, src, lid, far, eyes);
+    mesh.material = finishOf(mesh.name, look, src, lid, far, flow, eyes);
     mesh.geometry = forms[0]!; mesh.receiveShadow = true; mesh.castShadow = !['eye', 'lash', 'brow', 'wisps'].includes(mesh.name);
     parts.push({ mesh, forms });
   });
-  return Object.assign(parts, { lid, far });
+  return Object.assign(parts, { lid, far, flow });
 }
 export type Dressed = ReturnType<typeof dressCast>;
 
