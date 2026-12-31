@@ -11,6 +11,7 @@ import { STACKED } from './engine/handle-anchors.ts';
 import { emptyProgress, initial, quests, reduce, replay, correctChoice, handleSlots } from './core/state.ts';
 import { slotFor, wrongSlots, remaining, wordsOf, placeOf, stepOf, fixedThings, DROP } from './core/guide.ts';
 import { bindWordDrag, LIFT } from './ui/drag.ts';
+import { steady } from './ui/steady.ts';
 import { Coach } from './ui/coach.ts';
 import { answer } from './core/validate.ts';
 import { ahead, freshSave, load, merge, parsed, writer, SAVE_KEY } from './core/save.ts';
@@ -26,6 +27,9 @@ import { refText } from '../gallery/data.ts';
 import { collectionShelf, collectionTitle } from './ui/collection.ts';
 import { soundCredits, type SoundRow } from './ui/credits.ts';
 import { collection } from './core/collection.ts';
+/** The bundler may put this file's code in one chunk with the engine that Home's little pictures use: only a game's own page starts a game. */
+if (document.documentElement.dataset.game) start();
+function start() {
 const id = (document.documentElement.dataset.game ?? 'ark') as GameId;
 const query = new URLSearchParams(location.search), capture = import.meta.env.DEV && query.get('game') === 'capture';
 const definitions = { ark: () => import('./data/ark.json'), tabernacle: () => import('./data/tabernacle.json'), temple: () => import('./data/temple.json') };
@@ -465,11 +469,12 @@ const wordOf = (b: HTMLElement) => q() ? wordsOf(cardsOf(q()!)).find(w => w.key 
 let held = '';
 const dropRing = el('span', 'g-drop'); dropRing.hidden = true; dropRing.setAttribute('aria-hidden', 'true');
 const coach = new Coach();
+const finger = steady(ui, window, () => paint());
 const drag = bindWordDrag(ui, {
     start: b => { const w = wordOf(b); if (!w || state.phase !== 'playing') return false; held = placeOf(q()!, w.take); coach.hide(); lightUp(held); document.documentElement.classList.add('g-dragging'); sound.play('take'); return true; },
     move: over => lightUp(held, over),
     drop: (b, from) => { const w = wordOf(b); if (w) take(w.take, w.card, from); },
-    end: () => { held = ''; lightUp(undefined); document.documentElement.classList.remove('g-dragging'); idle(); },
+    end: () => { finger.up(); held = ''; lightUp(undefined); document.documentElement.classList.remove('g-dragging'); idle(); },
     reduced: () => reduced(),
 });
 for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, () => idle(), { passive: true });
@@ -1017,12 +1022,13 @@ const FITS = .42;
 function fitCard(current: Quest | undefined) {
     const card = ui.querySelector<HTMLElement>('.g-card--taps:not(.rolled)');
     if (!card || !current || !phoneMQ.matches || state.phase !== 'playing') return;
-    const tight = card.getBoundingClientRect().height > innerHeight * FITS;
+    // an order quest shows its chips when a word is taken: its card is small from the start, or the other word would jump up 61 px at that moment
+    const tight = current.mech === 'order' || card.getBoundingClientRect().height > innerHeight * FITS;
     card.classList.toggle('tight', tight);
     card.dataset.fits = tight ? 'no' : 'yes';
 }
 function paint() {
-    if (!game || !state) return;
+    if (!game || !state || finger.wait()) return;
     finishShelf?.dispose(); finishShelf = undefined;
     const active = document.activeElement as HTMLElement | null, key = active?.dataset?.k ?? '';
     const SCROLLERS = ['.g-verse', '.g-body', '.g-body>div'], shownCard = () => `${state.at}|${state.phase}|${ui.querySelector<HTMLElement>('.g-card .take')?.dataset.card ?? ''}`;
@@ -1060,6 +1066,7 @@ function paint() {
     if (showCamera && !momentOn) parts.push(camera());
     parts.push(handlesLayer, spotsLayer);
     ui.replaceChildren(...parts);
+    const sign = ui.querySelector('.g-sign b'); sign?.classList.toggle('two', sign.scrollWidth > sign.clientWidth);
     fitCard(current);
     handlePills(current && state.phase === 'playing' ? current : undefined);
     const restored = key ? ui.querySelector<HTMLElement>(`[data-k="${key}"]`) : null;
@@ -1185,3 +1192,4 @@ async function boot() {
         get quest() { return q(); }, get zone() { const z = q()?.expect.zone; return z ? game.zones[z] : undefined; }, get think() { return !!q() && THINK.has(q()!.id); } } });
 }
 void boot().catch(error => { console.error('Game boot failed', error); document.getElementById('loading')?.classList.add('failed'); document.getElementById('loading-retry')?.addEventListener('click', () => location.reload(), { once: true }); });
+}

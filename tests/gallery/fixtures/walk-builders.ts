@@ -46,7 +46,10 @@ export async function buildWalks() {
   // Mount Sinai is built in metres (one to one); the framing test scales every walk from a cubit of .445
   const { buildMountain, mountainSolids } = await import('../../../src/walk/sinai-mountain.ts'), { clearFor } = await import('../../../src/walk/sinai-views.ts'), { SINAI_TOUR } = await import('../../../src/walk/sinai-tour.ts');
   const sinai = { colliders: mountainSolids(buildMountain({ phone: true, clear: clearFor(SINAI_TOUR, true) }).blocks).map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
-  return { jericho, sinai, tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
+  // the crossing is in metres too; its water is solid (the two walls: whole, the sea reaches no camera of the tour)
+  const { waterSolids } = await import('../../../src/walk/crossing-plan.ts');
+  const crossing = { colliders: waterSolids(true).map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
+  return { crossing, jericho, sinai, tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
 }
 export async function buildHerodWalk(phone = true) {
   const { buildHerod } = await import('../../../src/walk/herod.ts');

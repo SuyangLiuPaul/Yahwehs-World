@@ -3,7 +3,7 @@
 // Kept beside specs.ts, not inside it: specs.ts is one 3,700-line file whose Chinese and English fields other tools
 // audit, and a card with no entry here simply shows English (panel.ts `tx`). Everything is keyed by card id, and the
 // lists are read by index in the order specs.ts gives them (counts, unstated, compare) or by key (dims, options).
-// The verse references on a card are not here: panel.ts writes them from the English reference with refRu().
+// The verse references on a card are not here (bar CardRu.ref): panel.ts writes them from the English reference with refRu().
 import { RU_CARDS_ARK } from './specs-ru/ark.ts';
 import { RU_CARDS_EZEKIEL } from './specs-ru/ezekiel.ts';
 import { RU_CARDS_HEROD } from './specs-ru/herod.ts';
@@ -18,6 +18,8 @@ export interface CardRu {
   name: string;
   /** The quoted passage (Structure.textEn / textZh): Synodal wording where it is the Synodal's own. */
   text: string;
+  /** English reference of the passage, only where the Russian card quotes another verse than Structure.ref. */
+  ref?: string;
   /** Dimension labels by Dim.key. */
   dims?: Record<string, string>;
   /** Count labels, in the order of Structure.counts. */

@@ -11,6 +11,8 @@ export const GAME_PAGES = [
   {id:'jonah',file:'game-jonah.html',title:['Jonah and Nineveh','约拿与尼尼微','Иона и Ниневия'],still:'/games/jonah.webp'},
   {id:'nehemiah',file:'game-nehemiah.html',title:['Nehemiah’s Wall','尼希米与城墙','Стена Неемии'],still:'/games/nehemiah.webp'},
   {id:'daniel',file:'game-daniel.html',title:['Daniel in Babylon','但以理在巴比伦','Даниил в Вавилоне'],still:'/games/daniel.webp'},
+  {id:'elijah',file:'game-elijah.html',title:['Elijah on Carmel','以利亚在迦密山','Илия на Кармиле'],still:'/games/elijah.webp'},
+  {id:'manna',file:'game-manna.html',title:['Bread from heaven','天降吗哪','Хлеб с неба'],still:'/games/manna.webp'},
 ].map(g=>({...g,load:['Opening the game…','正在打开游戏…','正在打開遊戲…','Открываем игру…']}));
 const readings=(v)=>`<i class="l-en">${v[0]}</i><i class="l-hans">${v[1]}</i><i class="l-hant">${v[2]}</i><i class="l-ru">${v[3]}</i>`;
 /** Same shell guard, progress and first-paint still as walks; plain exit anchors exist before all scripts. */

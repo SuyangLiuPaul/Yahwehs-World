@@ -28,7 +28,7 @@ export interface SkyResult {
   dispose(): void;
 }
 
-const EQ_W = 256, EQ_H = 128;
+export const EQ_W = 256, EQ_H = 128;
 
 function makeDome(look: Look, sun: THREE.Vector3): Sky {
   const sky = new Sky();
@@ -69,7 +69,7 @@ function makeDome(look: Look, sun: THREE.Vector3): Sky {
 }
 
 /** Sky only (no ground), per unit scale: equirect read back to the CPU. */
-function renderEquirect(renderer: THREE.WebGLRenderer, dome: Sky, size: number): { cube: THREE.WebGLCubeRenderTarget; data: Float32Array } {
+export function renderEquirect(renderer: THREE.WebGLRenderer, dome: Sky, size: number): { cube: THREE.WebGLCubeRenderTarget; data: Float32Array } {
   const scene = new THREE.Scene();
   scene.add(dome);
   const cube = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false });
@@ -130,7 +130,7 @@ function irradiance(data: Float32Array, n: THREE.Vector3): THREE.Color {
 }
 const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
-function horizon(data: Float32Array, toward: THREE.Vector3, scale: number): THREE.Color {
+export function horizon(data: Float32Array, toward: THREE.Vector3, scale: number): THREE.Color {
   // average a band 1–4° above the horizon within ±12° of the bearing
   const d = new THREE.Vector3(), out = new THREE.Color(); let n = 0;
   const flat = new THREE.Vector3(toward.x, 0, toward.z).normalize();
@@ -258,6 +258,7 @@ function weatherMap(renderer: THREE.WebGLRenderer, dome: Sky, look: Look, sun: T
 }
 
 export function buildSky(renderer: THREE.WebGLRenderer, look: Look, envSize: number): SkyResult {
+  if (look.dome) return look.dome(renderer, look, envSize);
   const sun = sunVector(look);
   const sunOn = look.sun.on !== false;
   const dome = makeDome(look, sun);

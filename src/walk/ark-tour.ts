@@ -117,9 +117,9 @@ export const ARK_TOUR: Stop[] = [
     via: [{ x: -75, z: 0 }],
     // (the old stop 15, looking out through this band, was cut for 1.0 (art review §5): a cubit-high slot cannot fill
     // a frame, and every camera inside it framed a post and black eaves; this stop now names the view out)
-    zh: '透光处与飞鸟 — 七公七母并乌鸦，从缝里望外面',
-    en: 'The 1-cubit light opening — doves seven and seven, the raven, and a strip of the world outside',
-    ru: 'Окно в один локоть и птицы — голуби по семь пар, ворон и полоска мира снаружи',
+    zh: '顶上一肘的透光处 — 七公七母并乌鸦，从缝里望外面',
+    en: 'The cubit at the top, drawn as a light opening — doves seven and seven, the raven, and the world outside',
+    ru: 'Локоть наверху, показанный отверстием для света — голуби по семь пар, ворон и мир снаружи',
     ref: '创 6:16、7:3、8:7–8 · Gen 6:16, 7:3, 8:7–8',
   },
   {

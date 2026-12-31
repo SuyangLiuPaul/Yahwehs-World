@@ -4,8 +4,9 @@
 // from (0 = north, 90 = east), so the vector toward the sun is (sin az, ·, cos az) in (east, ·, north) = (x, ·, z).
 import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
+import type { SkyResult } from './sky.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -28,7 +29,7 @@ export interface Look {
   /** six albedo swatches (sRGB) and the one accent; the tint pass pulls assets inside them */
   palette: Record<string, string>;
   accent: string;
-  sun: { elevation: number; azimuth: number; color: string; intensity: number; on?: boolean };
+  sun: { elevation: number; azimuth: number; color: string; intensity: number; on?: boolean; /** how much of it reaches the far hills (default 1): a fire at night is no sun */ far?: number };
   /** Preetham sky parameters and the colour of the ground seen in the lower hemisphere of the lighting copy */
   sky: { turbidity: number; rayleigh: number; mie: number; mieG: number; clouds: number; ground: string; desat?: number };
   /** Visible weather only, never sampled by the IBL or lightmap. */
@@ -62,13 +63,16 @@ export interface Look {
   hour: { en: string; zh: string; ru: string };
   /** metres the camera can see */
   far: number;
+  /** a sky that is not the sun's: night, or the grey before dawn (night-sky.ts builds the dome and the light copy) */
+  dome?: (renderer: THREE.WebGLRenderer, look: Look, envSize: number) => SkyResult;
   variants?: Record<string, Partial<Omit<Look, 'variants'>>>;
 }
 
 // shadowTint at roadmap §3.6's '#8f9bad' class (saturation ≤ 20 %), not the old '#7f9ab8'
 const neutralGrade = { slope: 1.10, shadowTint: '#8f9bad', highlightTint: '#ffd9a8', tint: 0.04, saturation: 0.96, vignette: 0.08 };
 
-export const LOOKS: Record<WalkId, Look> = {
+/** The crossing brings its look with it (crossing-look.ts), so that the other walks need not load it. */
+export const LOOKS: Record<Exclude<WalkId, 'crossing'>, Look> & { crossing?: Look } = {
   tabernacle: {
     palette: { gravel: '#b89a7c', granite: '#8c6a57', linen: '#e9e2d0', goatHair: '#3a2f29', bronze: '#9a6b40', skyShadow: '#8fa3b8' },
     accent: '#3d4f8a',
@@ -259,7 +263,7 @@ export const LOOKS: Record<WalkId, Look> = {
 };
 
 export function resolveLook(walk: WalkId, variant: string | null | undefined, override?: Partial<Look>): Look {
-  const base = LOOKS[walk];
+  const base = LOOKS[walk]; if (!base) throw Error(`${walk}: its look is not here yet`);
   const v = variant ? base.variants?.[variant] ?? {} : {};
   return { ...base, ...v, ...override } as Look;
 }

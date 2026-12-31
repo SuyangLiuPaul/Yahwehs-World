@@ -67,7 +67,8 @@ export function herodPeople(ground: (x: number, z: number) => number, phone: boo
 
   // the women's court, and the chests under its southern porch
   knot(90, -30, 5, ['man', 'elder', 'woman', 'man', 'woman']); knot(98, 27, 6, ['woman', 'woman', 'elder', 'woman', 'youth', 'woman']); knot(140, 6, 4, ['man', 'woman', 'man', 'child']); knot(66, -20, 4, ['man', 'elder', 'man']); knot(68, 17, 4, ['man', 'man', 'youth']);
-  party(118, 2, 60, 1, ['man', 'woman', 'youth', 'man']); party(120, 40, 88, 38, ['woman', 'woman', 'child']);
+  // (they turn back before the place where the tour looks up at the gate: nearer than that they were heads along the foot of the picture)
+  party(118, 2, 84, 1.4, ['man', 'woman', 'youth', 'man']); party(120, 40, 88, 38, ['woman', 'woman', 'child']);
   add({ x: 88.4, z: -48.4, yaw: -0.1, action: 'stand', kind: 'woman' });                                          // one who came by herself
   for (const [x, z, y, kind] of [[81.2, -48.4, -0.2, 'man'], [116.8, -48, 0, 'man'], [77.4, -47.6, 0.3, 'youth'], [79, -45.4, -2.4, 'priest'], [112.8, -47.8, 0, 'elder']] as const) add({ x, z, yaw: y, action: 'listen', kind });
   // singers on the fifteen steps: the Mishnah (Sukkah 5:4) sets the Levites there at the feast
@@ -82,7 +83,7 @@ export function herodPeople(ground: (x: number, z: number) => number, phone: boo
 
   // the garrison by the stair of the fortress
   for (const [x, z] of [[-198.6, 111.4], [-171.4, 111.4], [-190, 147.6], [-180, 147.6]] as const) add({ x, z, yaw: 0, action: 'guard', props: ['spear', 'shield'], kind: 'man' });
-  for (const [x, z] of [[-188, 122], [-182, 126], [-187.4, 131]] as const) add({ x, z, yaw: 0.1, action: 'guard', props: ['spear'], kind: 'man' }); knot(-170, 108, 6, ['man', 'elder', 'man', 'youth', 'man']); knot(-203, 104, 5, ['man', 'man', 'woman', 'elder']); knot(-150, 96 + 16, 4, ['man', 'man', 'elder']);
+  for (const [x, z] of [[-188, 122], [-182, 126], [-187.4, 131]] as const) add({ x, z, yaw: 0.1, action: 'guard', props: ['spear'], kind: 'man' }); knot(-177, 108.6, 6, ['man', 'elder', 'man', 'youth', 'man']); knot(-203, 104, 5, ['man', 'man', 'woman', 'elder']); knot(-150, 96 + 16, 4, ['man', 'man', 'elder']);
   return phone ? out.filter((_, i) => i % 5 !== 4) : out;
 }
 

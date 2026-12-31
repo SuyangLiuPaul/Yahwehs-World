@@ -18,11 +18,11 @@
 //   places.json           the OpenBible verse index, from which each event's
 //                         geography is COMPUTED. An event's name and boundary
 //                         are proposals; its places are not.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { makeProseNormaliser, makeEnNormaliser } from './lib/zh-names.mjs';
 import { patchJsonText } from './lib/church-wording-fixes.mjs';
 
-const SS = '../SeekSparks/assets';
+const SS = process.env.SEEKSPARKS_ASSETS ?? '../SeekSparks/assets';
 const BOOKS = JSON.parse(readFileSync('scripts/books.json', 'utf8'));
 const sections = JSON.parse(readFileSync(`${SS}/section_titles.json`, 'utf8'));
 const gospel = JSON.parse(readFileSync(`${SS}/gospel_synopsis.json`, 'utf8'));
@@ -35,6 +35,11 @@ const bundle = JSON.parse(readFileSync('public/data/places.json', 'utf8'));
 // against the passage itself; the rewrites live here so a regeneration keeps
 // them instead of reverting to the blurb.
 const overrides = JSON.parse(readFileSync('data/events/summary-overrides.json', 'utf8')).summaries;
+// The English line of every event, and the titles edited by hand since. The
+// sections set carries no English line we use, so these two files are the source;
+// a hand edit made in all-events.json itself would be lost on the next run.
+const overridesEn = JSON.parse(readFileSync('data/events/summary-overrides-en.json', 'utf8')).summaries;
+const textOverrides = JSON.parse(readFileSync('data/events/text-overrides.json', 'utf8')).events;
 // One inherited section held two different days of creation, so it could carry
 // only one title and one picture for both. data/events/event-splits.json adds
 // the boundary the text itself has; it is pushed into the book's section starts
@@ -251,7 +256,7 @@ for (let bi = 0; bi < BOOKS.length; bi++) {
   for (const sp of splits) {
     if (sp.book !== meta.en && sp.book !== nameForSet) continue;
     if (starts.some((s2) => s2.c === sp.at.c && s2.v === sp.at.v)) continue;
-    starts.push({ c: sp.at.c, v: sp.at.v, title: sp.zh, context: sp.context, splitEn: sp.en });
+    starts.push({ c: sp.at.c, v: sp.at.v, title: sp.zh, context: sp.context, splitEn: sp.en, imgMode: sp.imgMode });
   }
   starts.sort((a, b) => a.c - b.c || a.v - b.v);
 
@@ -297,6 +302,9 @@ for (let bi = 0; bi < BOOKS.length; bi++) {
       placeNamesZh: pl.map((i2) => bundle.places[i2].zh ?? null),
       status: 'candidate',
       notes: '',
+      summaryEn: overridesEn[`${slug(meta.en)}-${s.c}-${s.v}`] ?? '',
+      imgMode: s.imgMode ?? 'm',
+      ...textOverrides[`${slug(meta.en)}-${s.c}-${s.v}`],
     };
   });
 
@@ -307,9 +315,14 @@ for (let bi = 0; bi < BOOKS.length; bi++) {
 // ── write ─────────────────────────────────────────────────────────────────
 const provenance = '段落边界、标题与导语取自 SeekSparks assets/section_titles.json（app 自撰，非某一出版译本的分段）；平行经文取自 gospel_synopsis.json（Robertson 1922，公有领域）与 ot_synopsis.json；年代取自 SeekSparks 年表，未直接收录者按正典顺序夹逼；地点由脚本从 OpenBible.info 逐节索引算出（CC BY 4.0），不是人工指定。全部 status=candidate，等待审阅。';
 
-writeFileSync('data/events/all-events.json', JSON.stringify({
+const unwritten = all.filter((e) => !e.summaryEn).map((e) => e.id);
+if (unwritten.length) console.warn(`  no English line in summary-overrides-en.json: ${unwritten.join(' ')}`);
+
+const OUT = 'data/events/all-events.json';
+const before = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
+const doc = {
   meta: {
-    generated: new Date().toISOString(),
+    generated: before ? JSON.parse(before).meta.generated : new Date().toISOString(),
     count: all.length,
     books: perBook.size,
     provenance,
@@ -325,9 +338,17 @@ writeFileSync('data/events/all-events.json', JSON.stringify({
       basis: 'scripts/audit-events.mjs 全部归零：引用可解析、年代无越代、全书 31,102 节无遗漏、发往浏览器的两个 JSON 无「耶和华」、地名在所引经节中确实出现。',
       notReviewed: '事件的切分粒度、有争议年代是否登载、有分歧的地点考据是否背书——这三类未逐条审阅。',
     },
+    splits: 'data/events/event-splits.json 为本项目自加的分段边界，见该文件内的说明。',
   },
   events: all,
-}, null, 2));
+};
+// Church wording (data/church-wording-fixes.json): the sibling snapshot's prose still carries vocabulary the
+// owner's church does not use (旧约/新约 for the canon, LORD, 祂, creedal terms). Re-apply the fixes so a
+// regeneration cannot bring it back; scripts/apply-church-wording.mjs makes the same change in place.
+const text = () => patchJsonText('events', JSON.stringify(doc, null, 2) + '\n').text;
+// The date says when the events last changed, so a run that changes nothing leaves the file alone.
+if (text() !== before) doc.meta.generated = new Date().toISOString();
+writeFileSync(OUT, text());
 
 const withPlaces = all.filter((e) => e.placeIds.length).length;
 const withYear = all.filter((e) => e.yearEarly !== null).length;
@@ -337,11 +358,3 @@ console.log(`  ${withPlaces} 个关联到至少一处地点 (${(withPlaces / all
 console.log(`  ${withYear} 个有年代 (${(withYear / all.length * 100).toFixed(0)}%)`);
 console.log(`  ${withPar} 个有平行经文 (${(withPar / all.length * 100).toFixed(0)}%)`);
 console.log(`  ${noTitleEn} 段没有英文标题，暂用中文标题占位`);
-
-// Church wording (data/church-wording-fixes.json): the sibling snapshot's prose still carries vocabulary the
-// owner's church does not use (旧约/新约 for the canon, LORD, 祂, creedal terms). Re-apply the fixes so a
-// regeneration cannot bring it back; scripts/apply-church-wording.mjs makes the same change in place.
-{
-  const f = 'data/events/all-events.json';
-  writeFileSync(f, patchJsonText('events', readFileSync(f, 'utf8')).text);
-}

@@ -612,7 +612,7 @@
           "prompt": {
             "en": "Tap the words that tell where the stone was dressed; it is cut at the quarry and carried to the site.",
             "zh": "点出经文里说明石头在哪里凿成的词；它在山中凿好，再运到工地。",
-            "ru": "Коснитесь слов, которые говорят, где обтёсывали камни; их обтёсывают в каменоломне и везут на место."
+            "ru": "Коснитесь слов о том, какие камни брали на строение; их обтёсывают в каменоломне и везут на место."
           },
           "refs": [
             {
@@ -2497,9 +2497,9 @@
           },
           "interp": [
             {
-              "en": "The text gives no size or form for the oxen; theirs is ours.",
+              "en": "The text gives no size or form for the oxen; the ones shown here are ours.",
               "zh": "经文没有给出铜牛的大小和形状；这里的大小和形状是我们定的。",
-              "ru": "Текст не даёт ни размера, ни облика быков; они у нас — наши."
+              "ru": "Текст не даёт ни размера, ни облика волов; здесь то и другое выбрано нами."
             },
             {
               "en": "The approach to the bronze altar is not described in Kings or Chronicles; the game draws a ramp.",

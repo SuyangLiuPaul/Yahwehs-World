@@ -43,6 +43,8 @@ export interface WorksInput {
   avoid: { x: number; z: number }[][];
   /** the hills as their triangles are drawn (cubits) */
   drawn?: (x: number, z: number) => number;
+  /** the wall-walk as its rows are drawn (nehemiah.ts drawnWallTop) */
+  wallWalk?: (s: number) => number;
 }
 
 export interface Works {
@@ -197,7 +199,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   const site = cityFooting(cubit, phone);
   const doorstep = site && cityLanes(site.tracks, plan);
   for (const h of plan.houses) doorstep?.(h.x,h.z,h.w,h.d,0);
-  const ground = (x: number, z: number) => plan.terrainVisualC(x, z);
+  const ground = (x: number, z: number) => plan.terrainVisualC(x, z), walkAt = inp.wallWalk ?? plan.wallTop;
   const building = new THREE.Group(); building.name = 'Nehemiah · building state (Neh 3–4; 6:1)';
   const dedication = new THREE.Group(); dedication.name = 'Nehemiah · dedication state (Neh 8; 12:27–43)';
   const always = new THREE.Group(); always.name = 'Nehemiah · the city inside (Neh 7:4)';
@@ -427,7 +429,9 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
         const n = FOOTING.rubble[phone ? 'phone' : 'desktop'] / stations.length;
         for (let j = 0; j < n; j++) {
           const seed = 26000+stationIx*153+j*5;
-          const p = along((rand(seed)-.5)*(st.L+12),v0+rand(seed+1)**2*10);
+          const u = (rand(seed)-.5)*(st.L+12), v = v0+rand(seed+1)**2*10, p = along(u,v);
+          // none under the two at the lever, nor on the way of the one who brings them a stone
+          if (Math.abs(u + 1) < 2.2 && Math.abs(v - v1 - 2.2) < 1.3 || u < 0 && Math.abs(v - v1 - 5.2) < 1.8) continue;
           if (tracks.at(p.x,p.z) > .57 || inp.avoid.some(pl => distToPolyline(p.x,p.z,pl) < 3.5)) continue;
           const size = .13 + .78*rand(seed+2)**3;
           const q = new THREE.Quaternion().setFromAxisAngle(V(0,1,0),rand(seed+3)*6.28);
@@ -485,8 +489,8 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       }
       // two on a lever at the foot, setting a block
       for (let k = 0; k < 2; k++) {
-        const p = along((st.name === 'hananel' ? 0 : -2) + k * 1.3, v1 + 2.2);
-        if (keep(k + 1)) person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'lever', kind: gangKind, props: k ? ['sword'] : undefined });
+        const p = along(st.name === 'hananel' ? k * 1.3 : -1.95 + k * 1.95, v1 + 2.2);   // one on each side of the lever
+        if (keep(k + 1)) person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, fixed: true, action: 'lever', kind: gangKind, props: k ? ['sword'] : undefined });
       }
       B.pole.pole(V(along(-1.4, v1 + 1.2).x, ground(along(-1.4, v1 + 1.2).x, along(-1.4, v1 + 1.2).z) + 0.4, along(-1.4, v1 + 1.2).z), V(along(-0.6, v1 + 3.0).x, ground(along(-0.6, v1 + 3).x, along(-0.6, v1 + 3).z) + 1.6, along(-0.6, v1 + 3.0).z), 0.09);
       // carriers with rubble: basket on the shoulder, sword in the other hand. They pass outside the lime pit, the jars and the baskets, not through them
@@ -495,7 +499,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
         if (keep(k)) person(people.building, { x: a.x, y: ground(a.x, a.z), z: a.z, yaw, action: 'carry-basket', kind: st.tag === 'daughters' && k === 1 ? 'woman' : gangKind, props: ['basket', 'sword'], to: [b.x, ground(b.x, b.z), b.z] });
       }
       // one who carries a stone in both hands, from the stack (or, where a bank lies over it, from the baulks) to the men at the lever
-      { const bank = st.ramp || st.name === 'hananel', a = bank ? along(st.L / 2 + 0.6, v1 + 4) : along(-st.L / 2 - 4, v1 + 5.4), b = along(bank ? 1.8 : -0.8, bank ? v1 + 3.8 : v1 + 5);
+      { const bank = st.ramp || st.name === 'hananel', a = bank ? along(st.L / 2 + 0.6, v1 + 4) : along(-st.L / 2 - 4, v1 + 5.4), b = along(bank ? 1.8 : -1.8, bank ? v1 + 3.8 : v1 + 5);
         if (keep(2)) person(people.building, { x: a.x, y: ground(a.x, a.z), z: a.z, yaw, action: 'carry-stone', kind: gangKind, props: ['stone'], to: [b.x, ground(b.x, b.z), b.z] }); }
       if (st.tag === 'daughters') {
         // Shallum "repaired, he and his daughters" (3:12)
@@ -503,7 +507,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       }
       if (st.tag === 'gold') {
         // goldsmiths and perfumers (3:8) — distinguished only by finer mantles: lighter accent cloth via their seed.
-        for (let k = 0; k < 2; k++) { const p = along(-4 + k * 3, v1 + 8.2); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'pass', props: ['basket'] }); }
+        for (let k = 0; k < 2; k++) { const p = along(-5.2 + k * 3, v1 + 8.2); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'pass', props: ['basket'] }); }
       }
       // a guard with spear and shield, facing out (4:16, 21)
       { const p = along(st.L / 2 + 1, v1 + 15.6);
@@ -524,16 +528,16 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   // ── the trumpeter beside a cloaked figure, on the wall near the Valley Gate (4:18–20) — unlabelled, at a distance
   {
     const w = wallAt(gate('valley').s - 40);
-    const y = w.top;
+    const y = walkAt(gate('valley').s - 40);
     person(people.building, { x: w.x - w.nx * 1.5, y, z: w.z - w.nz * 1.5, yaw: Math.atan2(-w.nx, -w.nz), action: 'stand', kind: 'elder' });
     person(people.building, { x: w.x - w.nx * 1.5 + w.dx * 1.4, y, z: w.z - w.nz * 1.5 + w.dz * 1.4, yaw: Math.atan2(-w.nx, -w.nz), action: 'trumpet', props: ['trumpet'] });
   }
 
   // ── the Broad Wall's width, the subject of stop 5: three abreast across the walk, guards, masons at the parapet ──
   {
-    const top = (z: number) => plan.wallTop(ringS(-210, z));
+    const top = (z: number) => walkAt(ringS(-210, z));
     for (const [k, x] of [-215.5, -210, -204.5].entries()) person(people.building, { x, y: top(150), z: 150 + k * 0.7, yaw: 0, action: k === 1 ? 'carry-stone' : 'walk', props: k === 1 ? ['stone'] : ['sword'], to: [x, top(128), 128 + k * 0.7] });
-    for (let k = 0; k < 2; k++) { const w = wallAt(ringS(-210, 122 - k * 3.4)); person(people.building, { x: w.x - w.nx * 1.2, y: w.top, z: w.z - w.nz * 1.2, fixed: true, yaw: Math.PI / 2, action: 'guard', props: ['spear', 'shield'] }); }
+    for (let k = 0; k < 2; k++) { const w = wallAt(ringS(-210, 122 - k * 3.4)); person(people.building, { x: w.x - w.nx * 1.2, y: top(w.z), z: w.z - w.nz * 1.2, fixed: true, yaw: Math.PI / 2, action: 'guard', props: ['spear', 'shield'] }); }
     for (let k = 0; k < 3; k++) person(people.building, { x: -216.2, y: top(146 - k * 5), z: 146 - k * 5, yaw: -Math.PI / 2, action: k === 1 ? 'set-stone' : 'hammer', props: k === 1 ? ['sword'] : ['mallet', 'sword'] });
     // squared blocks waiting on the walk for the parapet
     for (let k = 0; k < 4; k++) B.block.box(-213.5, top(136 + k * 1.6), 136 + k * 1.6, 1.4, 0.6, 1.0, 0, undefined, new THREE.Euler(0, (rand(k) - 0.5) * 0.2, 0));
@@ -552,12 +556,14 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       const { x: cx, z: cz } = site(side);
       const gy = ground(cx, cz);
       const rot = Math.atan2(seg.dx, seg.dz);
+      // the ground slopes across the work: every trestle leg ends on its own bit of it
+      const foot = (x: number, z: number) => V(x, ground(x, z) - 0.05, z);
       for (const off of [-1.6, 1.6]) {
         // trestles: two A-frames
         for (const e of [-2.6, 2.6]) {
           const tx = cx + seg.dx * e + inX * off, tz = cz + seg.dz * e + inZ * off;
-          B.pole.pole(V(tx - inX * 0.6, gy, tz - inZ * 0.6), V(tx, gy + 1.9, tz), 0.07);
-          B.pole.pole(V(tx + inX * 0.6, gy, tz + inZ * 0.6), V(tx, gy + 1.9, tz), 0.07);
+          B.pole.pole(foot(tx - inX * 0.6, tz - inZ * 0.6), V(tx, gy + 1.9, tz), 0.07);
+          B.pole.pole(foot(tx + inX * 0.6, tz + inZ * 0.6), V(tx, gy + 1.9, tz), 0.07);
         }
         // the leaf lying flat: vertical planks on ledges, 0.12 m thick
         B.door.box(cx + inX * off, gy + 1.95, cz + inZ * off, 3.4, 0.27, 7.4, 0, undefined, new THREE.Euler(0, rot, 0));
@@ -585,9 +591,11 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   // ── rubble: long heaps at the inner foot of the wall, and choking the east slope (2:14; 4:10) ─────────────────────
   {
     // Reallocate part of the old wall-wide scatter budget to the work bays.
+    // no stone where somebody has his feet, nor on the way he goes
+    const feet = people.building.map((p) => p.to ? [p, { x: p.to[0], z: p.to[2] }] : [p, p]);
     const N = (phone ? 900 : 1900) - B.rubble.mats.length;
     let placed = 0;
-    for (let i = 0; placed < N && i < N * 6; i++) {
+    for (let i = 0; placed < N && i < N * 12; i++) {
       const s = rand(i * 3 + 1) * PERIM;
       const heap = fbm(s * 0.04, 3.3, 2);
       if (heap < 0.52) continue;
@@ -596,8 +604,8 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       const east = w.x > 55 && w.z < 120;
       const v = east && rand(i * 5) < 0.5 ? (w.T / 2 + 2 + rand(i * 7) * 22) : -(w.T / 2 + 1.5 + rand(i * 7) ** 1.6 * 7);
       const x = w.x + w.nx * v + w.dx * (rand(i * 11) - 0.5) * 3, z = w.z + w.nz * v + w.dz * (rand(i * 11) - 0.5) * 3;
-      if (inp.avoid.some((pl) => distToPolyline(x, z, pl) < 3.5)) continue;
       const size = 0.25 + rand(i * 13) ** 3 * 1.5;
+      if (inp.avoid.some((pl) => distToPolyline(x, z, pl) < 3.5) || feet.some((pl) => distToPolyline(x, z, pl) < 1.4 + size * .6)) continue;
       site?.tracks.dab('edge',x,z,size*1.7,.67);
       const y = ground(x, z) + size * 0.15 + Math.max(0, (heap - 0.52) * 3.5) * (v < 0 ? 1 : 0.3) * rand(i * 17);
       B.rubble.at(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(i) * 3, rand(i * 2) * 6, rand(i * 4) * 3)), V(size * 1.3, size, size)), new THREE.Color().setScalar(0.82 + rand(i * 19) * 0.3));
@@ -747,7 +755,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       const path: [number, number, number][] = [];
       const start = sV + r.dir * 10;
       const L = 240;
-      for (let d = 0; d <= L; d += 6) {
+      for (let d = 0; d <= L; d += 2) {
         const s = start + r.dir * d;
         const w = wallAt(s);
         path.push([w.x - w.nx * 0.6, w.top, w.z - w.nz * 0.6]);
@@ -765,7 +773,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
         const shifted = path.map(([x, y, z]) => [x, y, z] as [number, number, number]);
         // lateral offset applied as a constant shift perpendicular to the first leg (the wall-walk is straight here)
         const w0 = wallAt(start);
-        for (const p of shifted) { p[0] -= w0.nx * lateral; p[2] -= w0.nz * lateral; p[1] = plan.wallTop(ringS(p[0], p[2])); }
+        for (const p of shifted) { p[0] -= w0.nx * lateral; p[2] -= w0.nz * lateral; p[1] = walkAt(ringS(p[0], p[2])); }
         person(people.dedication, {
           x: shifted[0]![0], y: shifted[0]![1], z: shifted[0]![2], yaw: 0, action,
           kind: role === 'leader' ? (i % 4 === 0 ? 'elder' : 'man') : role === 'priest' ? 'priest' : 'levite',
@@ -778,7 +786,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   // leaving this entire side of the dedication wall empty at capture time.
   for (let i=0;i<18;i++) {
     const z=308+Math.floor(i/2)*2.6, x=189+(i%2?1:-1)*1.1;
-    person(people.dedication,{x,y:plan.wallTop(ringS(190,z)),z,yaw:Math.PI,action:i%3?'sing':'trumpet',
+    person(people.dedication,{x,y:walkAt(ringS(190,z)),z,yaw:Math.PI,action:i%3?'sing':'trumpet',
       kind:i%3?'levite':'priest',props:i%3?[]:['trumpet']});
   }
   // Ezra on the platform with six on his right and seven on his left (8:4), the scroll ruled tone only; the assembly.
@@ -794,17 +802,22 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
     for (let k = 0; k < 7; k++) person(people.dedication, { x: k === 6 ? ex + 6.9 : ex + 1.7 + Math.floor(k / 2) * 2 - (k % 2) * .3, y: deck, z: k === 6 ? ez - .9 : ez - 1.75 - (k % 2) * 1.95, fixed: true, yaw: facing, action: 'stand', kind: k === 1 ? 'elder' : 'man' });
     // the assembly: men, women and older children, standing, facing the platform; Levites among them (8:2–3, 7)
     const N = phone ? 180 : 400;
+    // where the tour stands before the square: the rows nearest to it (as far as `rows`) are each to be seen, none behind another's back
+    const eyes = inp.avoid.map((leg) => leg[leg.length - 1]!).filter(Boolean), rows = 32;
     let placed = 0;
-    for (let i = 0; placed < N && i < N * 4; i++) {
+    for (let i = 0; placed < N && i < N * 12; i++) {
       const x = sq.x0 + 3 + rand(i * 3) * (sq.x1 - sq.x0 - 6);
       const z = sq.z0 + 2.5 + rand(i * 3 + 1) * (sq.z1 - sq.z0 - 5);
       if (x > pd.x0 - 3 && x < pd.x1 + 3 && z > pd.z0 - 3 && z < pd.z1 + 3) continue;   // the platform
       if (x > pd.x0 - 10 && x < pd.x0 && Math.abs(z - ez) < 4.5) continue;            // the steps up
       if (x > pd.x0 - 3 && Math.abs(z - ez) < 9) continue;                              // keep the front of it clear
       if (people.dedication.some((p) => p.action === 'listen' && Math.hypot(p.x - x, p.z - z) < 1.55)) continue;
+      const eye = eyes.find((e) => Math.hypot(e.x - x, e.z - z) < rows);
+      if (eye && people.dedication.some((p) => p.action === 'listen' && Math.hypot(p.x - eye.x, p.z - eye.z) < rows
+        && Math.abs(Math.atan2((p.x - eye.x) * (z - eye.z) - (p.z - eye.z) * (x - eye.x), (p.x - eye.x) * (x - eye.x) + (p.z - eye.z) * (z - eye.z))) * Math.hypot(x - eye.x, z - eye.z) < 1.3)) continue;
       const r = rand(i * 7);
       const kind = r < 0.42 ? 'man' : r < 0.82 ? 'woman' : r < 0.92 ? 'youth' : 'levite';
-      person(people.dedication, { x, y: sq.level, z, yaw: Math.atan2(-(ex - x), -(ez - z)), action: 'listen', kind });
+      person(people.dedication, { x, y: sq.level, z, yaw: Math.atan2(-(ex - x), -(ez - z)) + (eye ? (rand(i * 7 + 1) - .5) * .9 : 0), action: 'listen', kind, ...(eye ? { fixed: true } : {}) });
       placed++;
     }
   }
@@ -822,7 +835,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
         const x = hm.x + (k - .5) * 1.8, z = hm.z;
         const podium = plan.square.podium;
         const yaw = Math.atan2(-(podium.x0 - x), -((podium.z0 + podium.z1) / 2 - z));
-        person(people.dedication, { x, y: hm.roofY, z, yaw, action: 'stand', kind: k ? 'child' : 'woman' });
+        person(people.dedication, { x, y: hm.roofY + .4, z, yaw, action: 'stand', kind: k ? 'child' : 'woman' });
       }
       r++;
     }

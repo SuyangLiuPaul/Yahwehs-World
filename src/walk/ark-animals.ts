@@ -1,4 +1,4 @@
-import { finishCoat, breathe, pattern, eyes, eyeOf, refineCoats } from './ark-animals-coat.ts';
+import { finishCoat, breathe, pattern, eyes, eyeOf, refineAgain, refineCoats, roundFaceted } from './ark-animals-coat.ts';
 import { animalMaterial as finish } from './ark-material.ts';
 import { DRAW_M } from './ark-animals-data.ts';
 export { DRAW_M } from './ark-animals-data.ts';
@@ -546,10 +546,8 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
   const { items, legacy, props, penUse } = layoutAnimals(sizes, spaces, opts);
 
   // after the layout: both tiers stand every beast in the same place
-  if (!opts.phone) {
-    refineCoats(pack, new Set(PACK_KINDS.filter((k) => k.count > 2).map((k) => k.id)));
-    const reindeer = pack.get('reindeer'); if (reindeer) refineCoats(new Map([['reindeer', reindeer]]), new Set());   // the largest planes of all: once more
-  }
+  if (opts.phone) roundFaceted(pack);   // lods.bin holds the forms they are drawn in
+  else { refineCoats(pack, new Set(PACK_KINDS.filter((k) => k.count > 2).map((k) => k.id))); refineAgain(pack); }
 
   const group = new THREE.Group();
   group.name = 'ark-animals';

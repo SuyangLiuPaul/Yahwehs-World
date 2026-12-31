@@ -21,6 +21,7 @@ const PAGES = [
   { path: '/nehemiah.html', handle: '__nehemiah' },
   { path: '/jericho.html', handle: '__jericho' },
   { path: '/sinai.html', handle: '__sinai' },
+  { path: '/crossing.html', handle: '__crossing' },
   { path: '/herod.html', handle: '__herod' },
   { path: '/new-jerusalem.html', handle: '__newjerusalem' },
   { path: '/ark.html', handle: '__ark' },

@@ -173,7 +173,7 @@ function cardHTML(s: Structure, index: number, cubitM: number, selectedVariant?:
     <header>
       <div class="mp-card-title-row">
         <h3>${esc(tx(s.en, s.zh, r?.name))}</h3>
-        <span class="mp-ref">${esc(r ? refRu(s.ref) : tx(s.ref, s.refZh))}</span>
+        <span class="mp-ref">${esc(r ? refRu(r.ref ?? s.ref) : tx(s.ref, s.refZh))}</span>
       </div>
     </header>
     <blockquote class="mp-quote">${esc(tx(s.textEn, s.textZh, r?.text))}</blockquote>
@@ -334,7 +334,7 @@ export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: P
 
   function updateCaption(s: Structure): void {
     const rc = cardRu(s);
-    capName.textContent = `${tx(s.en, s.zh, rc?.name)} · ${rc ? refRu(s.ref) : tx(s.ref, s.refZh)}`;
+    capName.textContent = `${tx(s.en, s.zh, rc?.name)} · ${rc ? refRu(rc.ref ?? s.ref) : tx(s.ref, s.refZh)}`;
     const cM = (CUBITS[cubitIdx] ?? CUBITS[0]!).m;
     const varId = chosenVariants.get(s.id);
     if (s.kind === 'cube') {
@@ -576,8 +576,8 @@ export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: P
     const reliefView = isReliefOrDiorama(s, varId);
     const isPlanHeavy =
       s.kind === 'court' || s.kind === 'ezekielGate' || s.kind === 'tabernacleTent' || s.kind === 'ezekielAltar' ||
-      s.kind === 'wildernessCamp' || s.kind === 'rev4ThroneRoom' || s.kind === 'shushanCourt' ||
-      s.kind === 'jordanCrossing' || s.kind === 'arkToZion' || s.kind === 'bethlehemManger' || s.kind === 'isaiahThrone' ||
+      s.kind === 'wildernessCamp' || s.kind === 'shushanCourt' ||
+      s.kind === 'jordanCrossing' || s.kind === 'arkToZion' || s.kind === 'bethlehemManger' ||
       s.kind === 'davidPreparations' || s.kind === 'enclosedGarden' || s.kind === 'perpetualAltar' || s.kind === 'caesareaHall';
     defaultYaw = reliefView ? 0.36 : s.kind === 'highpriest' || s.kind === 'goliath' ? 0.38 : 0.62;
     defaultPitch = reliefView ? 0.56 : isPlanHeavy ? 0.48 : s.kind === 'cube' ? 0.28 : 0.34;
@@ -885,7 +885,6 @@ export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: P
       }
       const keepOrbit =
         isReliefOrDiorama(s, prevVar) === isReliefOrDiorama(s, btn.dataset.opt) &&
-        s.kind !== 'isaiahThrone' &&
         s.kind !== 'bethlehemManger';
       show(idx, keepOrbit);
       return;

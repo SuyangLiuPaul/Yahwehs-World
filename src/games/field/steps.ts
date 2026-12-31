@@ -97,6 +97,18 @@ export function rub(o: { id: string; name: Words; at: P3; r: number; need?: numb
     let full = 0, over = false; const need = o.need ?? 9, add = (v: number) => { if (over) return; const was = Math.floor(full * 4); full = Math.min(1, full + v); if (Math.floor(full * 4) !== was) o.step?.(full); if (full >= 1) { over = true; o.done(); } };
     return (): Own | undefined => over ? undefined : { id: o.id, kind: 'rub', name: o.name, at: o.at, r: o.r, full, move: s => add(Math.min(1.2, s.path) / need), once: () => add(.34) };
 }
+/** Gathering: the finger is swept over what lies about, and takes what it passes. What is left when nearly all is taken comes with it. `far` is how near it must pass, in cubits. */
+export function gather(o: { id: string; name: Words; spots: readonly (readonly [number, number])[]; /** the share that is enough */ enough?: number; far?: number; at?(ground: [number, number]): void; done(): void; step(left: boolean[], full: number): void }) {
+    const left = o.spots.map(() => true), need = Math.ceil(o.spots.length * (o.enough ?? .92)), far = o.far ?? 1.9; let got = 0, over = false, last: [number, number] | undefined;
+    const take = (which: (p: readonly [number, number], i: number) => boolean) => { let n = 0; o.spots.forEach((p, i) => { if (left[i] && got + n < need && which(p, i)) { left[i] = false; n++; } }); if (!n) return; got += n; o.step(left, got / need); if (got >= need) { over = true; o.done(); } };
+    const next = () => o.spots[Math.max(0, left.indexOf(true))]!, rest = () => o.spots.filter((_, i) => left[i]);
+    return (): Own | undefined => over ? undefined : {
+        id: o.id, kind: 'pull', name: o.name, at: [next()[0], .3, next()[1]], r: 1.8, about: 26, full: got / need, begin() { last = undefined; },
+        move(s) { if (over) return; const [x, z] = s.ground, a = last ?? [x, z], dx = x - a[0], dz = z - a[1], l = dx * dx + dz * dz; last = [x, z]; o.at?.([x, z]); take(p => { const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l)) : 0; return Math.hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1]) < far; }); },
+        once() { const p = next(), some = rest().slice(0, Math.ceil(need / 3)); o.at?.([p[0], p[1]]); take(q => some.includes(q)); },
+        trace: () => rest().map(p => [p[0], .1, p[1]] as P3),
+    };
+}
 /** Holding on: something goes forward as long as the finger stays. What is gained is not lost when it lets go. A touch does a third of it. */
 export function hold(o: { id: string; name: Words; at(): P3; r: number; ms: number; begin?(): void; end?(): void; done(): void; step?(full: number): void }) {
     let full = 0, over = false; const add = (v: number) => { if (over) return; full = Math.min(1, full + v); o.step?.(full); if (full >= 1) { over = true; o.end?.(); o.done(); } };

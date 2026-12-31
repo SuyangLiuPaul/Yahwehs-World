@@ -8,7 +8,7 @@ import type { AnimalKind } from './ark-animals-data.ts';
 const rounded = new Set(['elephant','rhino','hippo','bear','gorilla','panda','wolf','pig','sheep','llama','goat','tiger','koala','emu']);
 const markings: Record<string,number> = { giraffe:1, tiger:2, cheetah:3, jaguar:4, snowleopard:6, bobcat:3, hyena:5 };
 /** Kinds the pack built of a few flat planes, each in one paint: their planes are joined, and their colours run into one another as in a coat. */
-const faceted = new Set(['gazelle','reindeer','ibex','roedeer','muledeer']);
+export const faceted = new Set(['gazelle','reindeer','ibex','roedeer','muledeer']);
 const quick = new Set(['jerboa','squirrel','mouse','rabbit','hare','partridge','hen','rooster','quail','duck','goose','pigeon','turtledove']);
 
 /** Where the eye sits on kinds the pack gave none: across, up, forward of the middle, radius, in thousandths of the body's length; 1 = a light iris. */
@@ -106,6 +106,11 @@ export function refineCoats(pack: Map<string, THREE.BufferGeometry>, herds: Set<
     g.setIndex(out); g.computeBoundingBox();
   }
 }
+
+/** The reindeer's planes are the largest of all: split once more. */
+export const refineAgain = (pack: Map<string, THREE.BufferGeometry>) => { const g = pack.get('reindeer'); if (g) refineCoats(new Map([['reindeer', g]]), new Set()); };
+/** The phone: the faceted kinds alone, drawn from the lists scripts/figure-lods.mjs made of these very triangles. Change one and run the other. */
+export function roundFaceted(pack: Map<string, THREE.BufferGeometry>) { refineCoats(new Map([...pack].filter(([id]) => faceted.has(id))), new Set()); refineAgain(pack); }
 
 export function finishCoat(g: THREE.BufferGeometry, kind: AnimalKind) {
   const {id} = kind, p = g.getAttribute('position'), n = g.getAttribute('normal'), c = g.getAttribute('color');

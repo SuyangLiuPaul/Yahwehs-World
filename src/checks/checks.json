@@ -76,7 +76,7 @@
    "en": "Which decks was the ark to have?",
    "zh-Hans": "方舟要分几层？",
    "zh-Hant": "方舟要分幾層？",
-   "ru": "Какие жилья должны были быть в ковчеге?"
+   "ru": "Какое жильё, то есть какие ярусы, надо было устроить в ковчеге?"
   },
   "mark": {
    "en": [
@@ -2683,6 +2683,576 @@
   ]
  },
  {
+  "id": "elijah.e1",
+  "game": "elijah",
+  "stage": "e1",
+  "ref": {
+   "en": "1 Kings 17:14",
+   "zh-Hans": "列王纪上 17:14",
+   "zh-Hant": "列王紀上 17:14",
+   "ru": "3 Царств 17:14"
+  },
+  "verse": {
+   "en": "for this is what Yahweh, the God of Israel, says: ‘The jar of flour will not be exhausted and the jug of oil will not run dry until the day Yahweh sends rain upon the face of the earth.’”",
+   "zh-Hans": "因为雅伟以色列的神如此说：坛内的面必不减少，瓶里的油必不缺短，直到雅伟使雨降在地上的日子。”",
+   "zh-Hant": "因為雅偉以色列的神如此説：罈內的麵必不減少，瓶裏的油必不缺短，直到雅偉使雨降在地上的日子。」",
+   "ru": "ибо так говорит Яхве Бог Израилев: мука в кадке не истощится, и масло в кувшине не убудет до того дня, когда Яхве даст дождь на землю."
+  },
+  "ask": {
+   "en": "What would not be used up before the rain came?",
+   "zh-Hans": "降雨以前，什么必不减少？",
+   "zh-Hant": "降雨以前，什麼必不減少？",
+   "ru": "Что не истощится, пока не пойдёт дождь?"
+  },
+  "mark": {
+   "en": [
+    "The jar of flour"
+   ],
+   "zh-Hans": [
+    "坛内的面"
+   ],
+   "zh-Hant": [
+    "罈內的麵"
+   ],
+   "ru": [
+    "мука в кадке"
+   ]
+  },
+  "choices": [
+   {
+    "en": "The jar of flour",
+    "zh-Hans": "坛内的面",
+    "zh-Hant": "罈內的麵",
+    "ru": "мука в кадке"
+   },
+   {
+    "en": "The water in the brook",
+    "zh-Hans": "溪里的水",
+    "zh-Hant": "溪裏的水",
+    "ru": "вода в потоке"
+   },
+   {
+    "en": "The wood by the hearth",
+    "zh-Hans": "火塘边的柴",
+    "zh-Hant": "火塘邊的柴",
+    "ru": "дрова у очага"
+   }
+  ]
+ },
+ {
+  "id": "elijah.e2",
+  "game": "elijah",
+  "stage": "e2",
+  "ref": {
+   "en": "1 Kings 18:21",
+   "zh-Hans": "列王纪上 18:21",
+   "zh-Hant": "列王紀上 18:21",
+   "ru": "3 Царств 18:21"
+  },
+  "verse": {
+   "en": "Then Elijah approached all the people and said, “How long will you waver between two opinions? If Yahweh is God, follow Him. But if Baal is God, follow him.” But the people did not answer a word.",
+   "zh-Hans": "以利亚前来对众民说：“你们心持两意要到几时呢？若雅伟是神，就当顺从雅伟；若巴力是神，就当顺从巴力。众民一言不答。”",
+   "zh-Hant": "以利亞前來對眾民説：「你們心持兩意要到幾時呢？若雅偉是神，就當順從雅偉；若巴力是神，就當順從巴力。眾民一言不答。」",
+   "ru": "И подошел Илия ко всему народу и сказал: долго ли вам хромать на оба колена? если Яхве есть Бог, то последуйте Ему; а если Ваал, то ему последуйте. И не отвечал народ ему ни слова."
+  },
+  "ask": {
+   "en": "What did the people do when Elijah asked them?",
+   "zh-Hans": "以利亚问的时候，众民怎样？",
+   "zh-Hant": "以利亞問的時候，眾民怎樣？",
+   "ru": "Что сделал народ, когда Илия спросил его?"
+  },
+  "mark": {
+   "en": [
+    "did not answer a word"
+   ],
+   "zh-Hans": [
+    "一言不答"
+   ],
+   "zh-Hant": [
+    "一言不答"
+   ],
+   "ru": [
+    "не отвечал"
+   ]
+  },
+  "choices": [
+   {
+    "en": "did not answer a word",
+    "zh-Hans": "一言不答",
+    "zh-Hant": "一言不答",
+    "ru": "не отвечал"
+   },
+   {
+    "en": "shouted for joy",
+    "zh-Hans": "大声欢呼",
+    "zh-Hant": "大聲歡呼",
+    "ru": "громко радовался"
+   },
+   {
+    "en": "went down to the sea",
+    "zh-Hans": "下到海边去",
+    "zh-Hant": "下到海邊去",
+    "ru": "пошёл к морю"
+   }
+  ]
+ },
+ {
+  "id": "elijah.e3",
+  "game": "elijah",
+  "stage": "e3",
+  "ref": {
+   "en": "1 Kings 18:31",
+   "zh-Hans": "列王纪上 18:31",
+   "zh-Hant": "列王紀上 18:31",
+   "ru": "3 Царств 18:31"
+  },
+  "verse": {
+   "en": "And Elijah took twelve stones, one for each tribe of the sons of Jacob, to whom the word of Yahweh had come and said, “Israel shall be your name.”",
+   "zh-Hans": "以利亚照雅各子孙支派的数目，取了十二块石头（雅伟的话曾临到雅各说：“你的名要叫以色列”），",
+   "zh-Hant": "以利亞照雅各子孫支派的數目，取了十二塊石頭（雅偉的話曾臨到雅各説：「你的名要叫以色列」），",
+   "ru": "И взял Илия двенадцать камней, по числу колен сынов Иакова, которому Яхве сказал так: Израиль будет имя твое."
+  },
+  "ask": {
+   "en": "How many stones did Elijah take?",
+   "zh-Hans": "以利亚取了多少块石头？",
+   "zh-Hant": "以利亞取了多少塊石頭？",
+   "ru": "Сколько камней взял Илия?"
+  },
+  "mark": {
+   "en": [
+    "twelve"
+   ],
+   "zh-Hans": [
+    "十二块"
+   ],
+   "zh-Hant": [
+    "十二塊"
+   ],
+   "ru": [
+    "двенадцать"
+   ]
+  },
+  "choices": [
+   {
+    "en": "twelve",
+    "zh-Hans": "十二块",
+    "zh-Hant": "十二塊",
+    "ru": "двенадцать"
+   },
+   {
+    "en": "seven",
+    "zh-Hans": "七块",
+    "zh-Hant": "七塊",
+    "ru": "семь"
+   },
+   {
+    "en": "forty",
+    "zh-Hans": "四十块",
+    "zh-Hant": "四十塊",
+    "ru": "сорок"
+   }
+  ]
+ },
+ {
+  "id": "elijah.e4",
+  "game": "elijah",
+  "stage": "e4",
+  "ref": {
+   "en": "1 Kings 18:44",
+   "zh-Hans": "列王纪上 18:44",
+   "zh-Hant": "列王紀上 18:44",
+   "ru": "3 Царств 18:44"
+  },
+  "verse": {
+   "en": "On the seventh time the servant reported, “There is a cloud as small as a man’s hand rising from the sea.” And Elijah replied, “Go and tell Ahab, ‘Prepare your chariot and go down before the rain stops you.’”",
+   "zh-Hans": "第七次仆人说：“我看见有一小片云从海里上来，不过如人手那样大。”以利亚说：“你上去告诉亚哈，当套车下去，免得被雨阻挡。”",
+   "zh-Hant": "第七次僕人説：「我看見有一小片雲從海裏上來，不過如人手那樣大。」以利亞説：「你上去告訴亞哈，當套車下去，免得被雨阻擋。」",
+   "ru": "В седьмой раз тот сказал: вот, небольшое облако поднимается от моря, величиною в ладонь человеческую. Он сказал: пойди, скажи Ахаву: “запрягай колесницу твою и поезжай, чтобы не застал тебя дождь”."
+  },
+  "ask": {
+   "en": "How big was the cloud that rose from the sea?",
+   "zh-Hans": "从海里上来的那片云有多大？",
+   "zh-Hant": "從海裏上來的那片雲有多大？",
+   "ru": "Какой величины было облако над морем?"
+  },
+  "mark": {
+   "en": [
+    "as small as a man’s hand"
+   ],
+   "zh-Hans": [
+    "如人手那样大"
+   ],
+   "zh-Hant": [
+    "如人手那樣大"
+   ],
+   "ru": [
+    "в ладонь человеческую"
+   ]
+  },
+  "choices": [
+   {
+    "en": "as small as a man’s hand",
+    "zh-Hans": "如人手那样大",
+    "zh-Hant": "如人手那樣大",
+    "ru": "в ладонь человеческую"
+   },
+   {
+    "en": "as high as a mountain",
+    "zh-Hans": "像山那样高",
+    "zh-Hant": "像山那樣高",
+    "ru": "с высокую гору"
+   },
+   {
+    "en": "as wide as the whole sky",
+    "zh-Hans": "像天那样宽",
+    "zh-Hant": "像天那樣寬",
+    "ru": "во всё небо"
+   }
+  ]
+ },
+ {
+  "id": "elijah.e5",
+  "game": "elijah",
+  "stage": "e5",
+  "ref": {
+   "en": "1 Kings 19:12",
+   "zh-Hans": "列王纪上 19:12",
+   "zh-Hant": "列王紀上 19:12",
+   "ru": "3 Царств 19:12"
+  },
+  "verse": {
+   "en": "After the earthquake there was a fire, but Yahweh was not in the fire. And after the fire came a still, small voice.",
+   "zh-Hans": "地震后有火，雅伟也不在火中；火后有微小的声音。",
+   "zh-Hant": "地震後有火，雅偉也不在火中；火後有微小的聲音。",
+   "ru": "после землетрясения огонь, но не в огне Яхве; после огня веяние тихого ветра, и там Господь."
+  },
+  "ask": {
+   "en": "What came after the fire?",
+   "zh-Hans": "火后有什么？",
+   "zh-Hant": "火後有什麼？",
+   "ru": "Что было после огня?"
+  },
+  "mark": {
+   "en": [
+    "a still, small voice"
+   ],
+   "zh-Hans": [
+    "微小的声音"
+   ],
+   "zh-Hant": [
+    "微小的聲音"
+   ],
+   "ru": [
+    "веяние тихого ветра"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a still, small voice",
+    "zh-Hans": "微小的声音",
+    "zh-Hant": "微小的聲音",
+    "ru": "веяние тихого ветра"
+   },
+   {
+    "en": "a loud trumpet",
+    "zh-Hans": "响亮的号角",
+    "zh-Hant": "響亮的號角",
+    "ru": "громкая труба"
+   },
+   {
+    "en": "a heavy rain",
+    "zh-Hans": "一场大雨",
+    "zh-Hant": "一場大雨",
+    "ru": "сильный дождь"
+   }
+  ]
+ },
+ {
+  "id": "manna.m1",
+  "game": "manna",
+  "stage": "m1",
+  "ref": {
+   "en": "Exodus 16:14",
+   "zh-Hans": "出埃及记 16:14",
+   "zh-Hant": "出埃及記 16:14",
+   "ru": "Исход 16:14"
+  },
+  "verse": {
+   "en": "When the layer of dew had evaporated, there were thin flakes on the desert floor, as fine as frost on the ground.",
+   "zh-Hans": "露水上升之后，不料，野地面上有如白霜的小圆物。",
+   "zh-Hant": "露水上升之後，不料，野地面上有如白霜的小圓物。",
+   "ru": "роса поднялась, и вот, на поверхности пустыни нечто мелкое, круповидное, мелкое, как иней на земле."
+  },
+  "ask": {
+   "en": "What lay on the desert floor when the dew was gone?",
+   "zh-Hans": "露水上升之后，野地面上有什么？",
+   "zh-Hant": "露水上升之後，野地面上有什麼？",
+   "ru": "Что лежало на поверхности пустыни, когда поднялась роса?"
+  },
+  "mark": {
+   "en": [
+    "thin flakes"
+   ],
+   "zh-Hans": [
+    "小圆物"
+   ],
+   "zh-Hant": [
+    "小圓物"
+   ],
+   "ru": [
+    "нечто мелкое"
+   ]
+  },
+  "choices": [
+   {
+    "en": "thin flakes",
+    "zh-Hans": "小圆物",
+    "zh-Hant": "小圓物",
+    "ru": "нечто мелкое"
+   },
+   {
+    "en": "green grass",
+    "zh-Hans": "青草",
+    "zh-Hant": "青草",
+    "ru": "зелёная трава"
+   },
+   {
+    "en": "smooth stones",
+    "zh-Hans": "光滑的石头",
+    "zh-Hant": "光滑的石頭",
+    "ru": "гладкие камни"
+   }
+  ]
+ },
+ {
+  "id": "manna.m2",
+  "game": "manna",
+  "stage": "m2",
+  "ref": {
+   "en": "Exodus 16:18",
+   "zh-Hans": "出埃及记 16:18",
+   "zh-Hant": "出埃及記 16:18",
+   "ru": "Исход 16:18"
+  },
+  "verse": {
+   "en": "When they measured it by the omer, he who gathered much had no excess, and he who gathered little had no shortfall. Each one gathered as much as he needed to eat.",
+   "zh-Hans": "及至用俄梅珥量一量，多收的也没有余，少收的也没有缺；各人按着自己的饭量收取。",
+   "zh-Hant": "及至用俄梅珥量一量，多收的也沒有餘，少收的也沒有缺；各人按着自己的飯量收取。",
+   "ru": "и меряли гомором, и у того, кто собрал много, не было лишнего, и у того, кто мало, не было недостатка: каждый собрал, сколько ему съесть."
+  },
+  "ask": {
+   "en": "He who gathered little: how was it with him?",
+   "zh-Hans": "少收的怎样？",
+   "zh-Hant": "少收的怎樣？",
+   "ru": "Что было у того, кто собрал мало?"
+  },
+  "mark": {
+   "en": [
+    "no shortfall"
+   ],
+   "zh-Hans": [
+    "也没有缺"
+   ],
+   "zh-Hant": [
+    "也沒有缺"
+   ],
+   "ru": [
+    "не было недостатка"
+   ]
+  },
+  "choices": [
+   {
+    "en": "no shortfall",
+    "zh-Hans": "也没有缺",
+    "zh-Hant": "也沒有缺",
+    "ru": "не было недостатка"
+   },
+   {
+    "en": "an empty bowl",
+    "zh-Hans": "只有空碗",
+    "zh-Hant": "只有空碗",
+    "ru": "пустая чаша"
+   },
+   {
+    "en": "bread for a year",
+    "zh-Hans": "有一年的食物",
+    "zh-Hant": "有一年的食物",
+    "ru": "хлеб на целый год"
+   }
+  ]
+ },
+ {
+  "id": "manna.m3",
+  "game": "manna",
+  "stage": "m3",
+  "ref": {
+   "en": "Exodus 16:21",
+   "zh-Hans": "出埃及记 16:21",
+   "zh-Hant": "出埃及記 16:21",
+   "ru": "Исход 16:21"
+  },
+  "verse": {
+   "en": "Every morning each one gathered as much as was needed, and when the sun grew hot, it melted away.",
+   "zh-Hans": "他们每日早晨，按着各人的饭量收取，日头一发热，就消化了。",
+   "zh-Hant": "他們每日早晨，按着各人的飯量收取，日頭一發熱，就消化了。",
+   "ru": "И собирали его рано поутру, каждый сколько ему съесть; когда же обогревало солнце, оно таяло."
+  },
+  "ask": {
+   "en": "What happened to it when the sun grew hot?",
+   "zh-Hans": "日头一发热，它就怎样？",
+   "zh-Hant": "日頭一發熱，它就怎樣？",
+   "ru": "Что с ним было, когда обогревало солнце?"
+  },
+  "mark": {
+   "en": [
+    "it melted away"
+   ],
+   "zh-Hans": [
+    "就消化了"
+   ],
+   "zh-Hant": [
+    "就消化了"
+   ],
+   "ru": [
+    "оно таяло"
+   ]
+  },
+  "choices": [
+   {
+    "en": "it melted away",
+    "zh-Hans": "就消化了",
+    "zh-Hant": "就消化了",
+    "ru": "оно таяло"
+   },
+   {
+    "en": "it turned to stone",
+    "zh-Hans": "变成石头",
+    "zh-Hant": "變成石頭",
+    "ru": "оно становилось камнем"
+   },
+   {
+    "en": "it began to grow",
+    "zh-Hans": "长大了",
+    "zh-Hant": "長大了",
+    "ru": "оно росло"
+   }
+  ]
+ },
+ {
+  "id": "manna.m4",
+  "game": "manna",
+  "stage": "m4",
+  "ref": {
+   "en": "Exodus 16:22",
+   "zh-Hans": "出埃及记 16:22",
+   "zh-Hant": "出埃及記 16:22",
+   "ru": "Исход 16:22"
+  },
+  "verse": {
+   "en": "On the sixth day, they gathered twice as much food—two omers per person—and all the leaders of the congregation came and reported this to Moses.",
+   "zh-Hans": "到第六天，他们收了双倍的食物，每人两俄梅珥。会众的官长来告诉摩西；",
+   "zh-Hant": "到第六天，他們收了雙倍的食物，每人兩俄梅珥。會眾的官長來告訴摩西；",
+   "ru": "В шестой же день собрали хлеба вдвое, по два гомора на каждого. И пришли все начальники общества и донесли Моисею."
+  },
+  "ask": {
+   "en": "How much did they gather for each person on the sixth day?",
+   "zh-Hans": "到第六天，每人收了多少？",
+   "zh-Hant": "到第六天，每人收了多少？",
+   "ru": "По сколько собрали на каждого в шестой день?"
+  },
+  "mark": {
+   "en": [
+    "two omers"
+   ],
+   "zh-Hans": [
+    "两俄梅珥"
+   ],
+   "zh-Hant": [
+    "兩俄梅珥"
+   ],
+   "ru": [
+    "по два гомора"
+   ]
+  },
+  "choices": [
+   {
+    "en": "two omers",
+    "zh-Hans": "两俄梅珥",
+    "zh-Hant": "兩俄梅珥",
+    "ru": "по два гомора"
+   },
+   {
+    "en": "half an omer",
+    "zh-Hans": "半俄梅珥",
+    "zh-Hant": "半俄梅珥",
+    "ru": "по половине гомора"
+   },
+   {
+    "en": "ten omers",
+    "zh-Hans": "十俄梅珥",
+    "zh-Hant": "十俄梅珥",
+    "ru": "по десять гоморов"
+   }
+  ]
+ },
+ {
+  "id": "manna.m5",
+  "game": "manna",
+  "stage": "m5",
+  "ref": {
+   "en": "Exodus 16:35",
+   "zh-Hans": "出埃及记 16:35",
+   "zh-Hant": "出埃及記 16:35",
+   "ru": "Исход 16:35"
+  },
+  "verse": {
+   "en": "The Israelites ate manna forty years, until they came to a land where they could settle; they ate manna until they reached the border of Canaan.",
+   "zh-Hans": "以色列人吃吗哪共四十年，直到进了有人居住之地，就是迦南的境界。",
+   "zh-Hant": "以色列人吃嗎哪共四十年，直到進了有人居住之地，就是迦南的境界。",
+   "ru": "Сыны Израилевы ели манну сорок лет, доколе не пришли в землю обитаемую; манну ели они, доколе не пришли к пределам земли Ханаанской."
+  },
+  "ask": {
+   "en": "How long did the Israelites eat manna?",
+   "zh-Hans": "以色列人吃吗哪共多少年？",
+   "zh-Hant": "以色列人吃嗎哪共多少年？",
+   "ru": "Сколько времени сыны Израилевы ели манну?"
+  },
+  "mark": {
+   "en": [
+    "forty years"
+   ],
+   "zh-Hans": [
+    "四十年"
+   ],
+   "zh-Hant": [
+    "四十年"
+   ],
+   "ru": [
+    "сорок лет"
+   ]
+  },
+  "choices": [
+   {
+    "en": "forty years",
+    "zh-Hans": "四十年",
+    "zh-Hant": "四十年",
+    "ru": "сорок лет"
+   },
+   {
+    "en": "seven days",
+    "zh-Hans": "七天",
+    "zh-Hant": "七天",
+    "ru": "семь дней"
+   },
+   {
+    "en": "twelve months",
+    "zh-Hans": "十二个月",
+    "zh-Hant": "十二個月",
+    "ru": "двенадцать месяцев"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",
@@ -2766,21 +3336,21 @@
     "Moses, Aaron, and Aaron’s sons"
    ],
    "zh-Hans": [
-    "摩西、亚伦"
+    "摩西、亚伦，和亚伦的儿子"
    ],
    "zh-Hant": [
-    "摩西、亞倫"
+    "摩西、亞倫，和亞倫的兒子"
    ],
    "ru": [
-    "Моисей и Аарон"
+    "Моисей и Аарон и сыны его"
    ]
   },
   "choices": [
    {
     "en": "Moses, Aaron, and Aaron’s sons",
-    "zh-Hans": "摩西、亚伦",
-    "zh-Hant": "摩西、亞倫",
-    "ru": "Моисей и Аарон"
+    "zh-Hans": "摩西、亚伦，和亚伦的儿子",
+    "zh-Hant": "摩西、亞倫，和亞倫的兒子",
+    "ru": "Моисей и Аарон и сыны его"
    },
    {
     "en": "Reuben and Simeon",

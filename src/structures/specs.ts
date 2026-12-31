@@ -108,7 +108,6 @@ export type StructureKind =
   | 'shunammiteChamber'
   | 'shushanCourt'
   | 'paulShip'
-  | 'rev4ThroneRoom'
   | 'sevenLampstands'
   | 'pentecostRoom'
   | 'canaanAllotment'
@@ -122,7 +121,6 @@ export type StructureKind =
   | 'redSeaCrossing'
   | 'sinaiBounds'
   | 'zionAscent'
-  | 'isaiahThrone'
   | 'ninevehRelief'
   | 'beatitudesHillside'
   | 'galileeBoat'
@@ -191,7 +189,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Genesis 6:15',
     refZh: '创世记 6:15',
     textZh: '方舟的造法乃是这样：要长三百肘，宽五十肘，高三十肘。',
-    textEn: 'This is how you are to build it: the ark is to be three hundred cubits long, fifty cubits wide and thirty cubits high.',
+    textEn: 'And this is how you are to build it: The ark is to be 300 cubits long, 50 cubits wide, and 30 cubits high.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 300, ref: '创 6:15', refEn: 'Gen 6:15' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 50,  ref: '创 6:15', refEn: 'Gen 6:15' },
@@ -201,7 +199,7 @@ export const STRUCTURES: Structure[] = [
     walk: 'ark',
     counts: [
       { zh: '甲板层数（上中下三层）', en: 'Decks (lower, second, third)', n: 3, ref: '创 6:16', refEn: 'Gen 6:16' },
-      { zh: '透光处高度（一肘）', en: 'Roof light opening (cubit)', n: 1, ref: '创 6:16', refEn: 'Gen 6:16' },
+      { zh: '上边的一肘（屋顶或透光处）', en: 'Cubit at the top (roof or light opening)', n: 1, ref: '创 6:16', refEn: 'Gen 6:16' },
     ],
     variants: {
       key: 'arkView',
@@ -212,8 +210,8 @@ export const STRUCTURES: Structure[] = [
           id: 'cutaway',
           zh: '三层甲板剖面 · 内部隔间',
           en: 'Three-deck cutaway · internal bays',
-          note: '切开近侧船壁，露出经文所记的上中下三层（创 6:16）、分间（6:14）与顶上一肘透光处。',
-          noteEn: 'Cuts away the near side wall to reveal the three decks (Gen 6:16), rooms (6:14), and one-cubit light opening.',
+          note: '切开近侧船壁，露出经文所记的上中下三层（创 6:16）、分间（6:14）与顶上的一肘（这里造成透光处）。',
+          noteEn: 'Cuts away the near side wall to reveal the three decks (Gen 6:16), rooms (6:14), and the cubit at the top, drawn here as an opening for light.',
         },
         {
           id: 'enclosed',
@@ -234,8 +232,8 @@ export const STRUCTURES: Structure[] = [
         en: 'Exact room layout, internal ramps or stairs between decks, and the botanical species of gopher wood.',
       },
     ],
-    punchZh: '三个数字，一艘 134 米长的船。比一个标准足球场还长，容积超过四万立方米，比大多数人想象的大得多。',
-    punchEn: 'Three numbers: a vessel **133.5 metres long** — longer than a football pitch, with three full decks and over 40,000 m³ of volume.',
+    punchZh: '三个数字，一艘 134 米长的船。比一个标准足球场还长，容积将近四万立方米，比大多数人想象的大得多。',
+    punchEn: 'Three numbers: a vessel **133.5 metres long** — longer than a football pitch, with three full decks and almost 40,000 m³ of volume.',
     compare: [
       { zh: '标准足球场（长）', en: 'Football pitch (length)', m: 105 },
       { zh: '波音 747（机身长）', en: 'Boeing 747 fuselage', m: 70.6 },
@@ -249,7 +247,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 25:10',
     refZh: '出埃及记 25:10',
     textZh: '要用皂荚木做一柜，长二肘半，宽一肘半，高一肘半。',
-    textEn: 'Have them make an ark of acacia wood — two and a half cubits long, a cubit and a half wide, and a cubit and a half high.',
+    textEn: 'And they are to construct an ark of acacia wood, two and a half cubits long, a cubit and a half wide, and a cubit and a half high.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 2.5, ref: '出 25:10', refEn: 'Exod 25:10' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 1.5, ref: '出 25:10', refEn: 'Exod 25:10' },
@@ -271,8 +269,8 @@ export const STRUCTURES: Structure[] = [
         en: 'Gold-overlay thickness and exact pole length (fixed permanently in the rings, visible from the Holy Place in 1 Kgs 8:8).',
       },
     ],
-    punchZh: '一米一。整个以色列民族最神圣的器物，尺寸只有一个大号行李箱。两个人抬得动——事实上经文规定就是要用杠抬。',
-    punchEn: '**1.11 metres long.** The most sacred vessel of Israel was the size of a large chest — light enough for two poles on priests’ shoulders.',
+    punchZh: '一米一。整个以色列民族最神圣的器物，尺寸只有一个大号行李箱。经文规定要用两根杠来抬（出 25:13–15）。',
+    punchEn: '**1.11 metres long.** The most sacred vessel of Israel was the size of a large chest, made to be carried with two poles (Exod 25:13–15).',
     compare: [
       { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
       { zh: '标准行李箱', en: 'Large suitcase', m: 0.75 },
@@ -285,7 +283,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 27:18',
     refZh: '出埃及记 27:18',
     textZh: '院子要长一百肘，宽五十肘，高五肘，帷子要用捻的细麻做，带卯的座要用铜做。',
-    textEn: 'The courtyard shall be a hundred cubits long and fifty cubits wide, with curtains of finely twisted linen five cubits high.',
+    textEn: 'The entire courtyard shall be a hundred cubits long and fifty cubits wide, with curtains of finely spun linen five cubits high, and with bronze bases.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 100, ref: '出 27:18', refEn: 'Exod 27:18' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 50,  ref: '出 27:18', refEn: 'Exod 27:18' },
@@ -305,8 +303,8 @@ export const STRUCTURES: Structure[] = [
         en: 'Exact curtain weave, pillar shaft material, and guy-rope tension geometry (Exod 27:19 mentions only bronze tent pegs).',
       },
     ],
-    punchZh: '45 米 × 22 米，围墙只有两米二高——比一个标准篮球场大不了多少。六十根柱子围起的院子，一个人站在外面就能看见里面升起的烟。',
-    punchEn: '**44.5 × 22.3 metres**, ringed by 60 pillars and linen hangings just **2.23 m high** — barely larger than two tennis courts.',
+    punchZh: '45 米 × 22 米，围墙只有两米二高——比两个标准篮球场大一点。六十根柱子围起的院子，一个人站在外面就能看见里面升起的烟。',
+    punchEn: '**44.5 × 22.3 metres**, ringed by 60 pillars and linen hangings just **2.23 m high** — a little more than two basketball courts.',
     compare: [
       { zh: '标准篮球场（长）', en: 'Basketball court (length)', m: 28 },
       { zh: '网球场（长）', en: 'Tennis court (length)', m: 23.77 },
@@ -320,7 +318,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 25:31-40',
     refZh: '出埃及记 25:31-40',
     textZh: '要用精金做一个灯台。灯台的座和干与杯、球、花，都要接连一块锤出来。灯台两旁要杈出六个枝子：这旁三个，那旁三个。这旁每枝上有三个杯，形状像杏花，有球有花……',
-    textEn: 'Make a lampstand of pure gold. Hammer out its base and shaft, and its flowerlike cups, buds and blossoms shall be of one piece with it. Six branches are to extend from the sides of the lampstand — three on one side and three on the other.',
+    textEn: 'Then you are to make a lampstand of pure, hammered gold. It shall be made of one piece, including its base and shaft, its cups, and its buds and petals. Six branches are to extend from the sides of the lampstand—three on one side and three on the other.',
     dims: [],
     counts: [
       { zh: '枝子', en: 'Side branches', n: 6, ref: '出 25:32', refEn: 'Exod 25:32' },
@@ -386,7 +384,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 26:15',
     refZh: '出埃及记 26:15',
     textZh: '你要用皂荚木做帐幕的竖板。每块要长十肘，宽一肘半；每块必有两榫相对。帐幕一切的板都要这样做。',
-    textEn: 'Make upright frames of acacia wood for the tabernacle. Each frame is to be ten cubits long and a cubit and a half wide, with two projections set parallel to each other.',
+    textEn: 'You are to construct upright frames of acacia wood for the tabernacle. Each frame is to be ten cubits long and a cubit and a half wide.',
     dims: [
       { key: 'length', zh: '帐幕总长（二十块板）', en: 'Tent length (20 boards)', cubits: 30, ref: '出 26:18', refEn: 'Exod 26:18' },
       { key: 'width',  zh: '帐幕宽', en: 'Tent width', cubits: 10, ref: '出 26:22–25', refEn: 'Exod 26:22–25' },
@@ -429,7 +427,7 @@ export const STRUCTURES: Structure[] = [
         en: 'Board thickness and corner-board joinery (Exod 26:23–24) — modelled at ~0.3 cubits so six rear boards plus two corner boards match the 10-cubit span.',
       },
       {
-        zh: '圣所二十肘与至圣所十肘的分界位置——由四层幔子接缝比例（出 26:33 放在钩子下）推算。',
+        zh: '圣所二十肘与至圣所十肘的分界位置——由五十个金钩的位置（出 26:33，幔子垂在钩子下）推算。',
         en: 'Exact veil placement dividing the 20-cubit Holy Place from the 10-cubit Most Holy Place, inferred from the 50 gold clasps in Exod 26:33.',
       },
       {
@@ -452,7 +450,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 25:23',
     refZh: '出埃及记 25:23',
     textZh: '要用皂荚木做一张桌子，长二肘，宽一肘，高一肘半。要包上精金，四围镶上金牙边。',
-    textEn: 'Make a table of acacia wood — two cubits long, a cubit wide and a cubit and a half high. Overlay it with pure gold and make a gold molding around it.',
+    textEn: 'You are also to make a table of acacia wood two cubits long, a cubit wide, and a cubit and a half high. Overlay it with pure gold and make a gold molding around it.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 2,   ref: '出 25:23', refEn: 'Exod 25:23' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 1,   ref: '出 25:23', refEn: 'Exod 25:23' },
@@ -475,7 +473,7 @@ export const STRUCTURES: Structure[] = [
           zh: '纯金包覆 · 十二个陈设饼与器皿',
           en: 'Full gold overlay · 12 loaves & vessels',
           note: '照出 25:23–30 与利 24:5–7 摆设两行各六个饼、乳香钵以及精金盘、调羹、爵与瓶。',
-          noteEn: 'Complete gold-overlaid table with 12 loaves in two stacks of 6 (Lev 24:5–6), frankincense bowls, dishes, and flagons (Exod 25:29).',
+          noteEn: 'Complete gold-overlaid table with 12 loaves in two rows of 6, drawn here as two stacks (Lev 24:5–6), frankincense bowls, dishes, and flagons (Exod 25:29).',
         },
         {
           id: 'cutaway',
@@ -496,8 +494,8 @@ export const STRUCTURES: Structure[] = [
         en: 'Dimensions of the gold plates, ladles, pitchers, and bowls named in Exod 25:29.',
       },
     ],
-    punchZh: '长二肘、宽一肘、高一肘半——大约 **89 × 45 × 67 厘米**，正好是一张矮餐桌的尺度。桌上常年摆着十二个饼，代表以色列十二支派留在雅伟面前。',
-    punchEn: '**89 × 45 × 67 cm** — the size of a compact side table, yet crowned with double gold moldings and holding **12 loaves** in two stacks of six before Yahweh.',
+    punchZh: '长二肘、宽一肘、高一肘半——大约 **89 × 45 × 67 厘米**，正好是一张矮餐桌的尺度。桌上常摆着十二个饼，在雅伟面前（利 24:5–8）。',
+    punchEn: '**89 × 45 × 67 cm** — the size of a compact side table, yet crowned with double gold moldings and holding **12 loaves** in two rows of six before Yahweh, drawn as two stacks.',
     compare: [
       { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
       { zh: '约柜（长）', en: 'Ark of the Covenant (length)', m: 1.1125 },
@@ -511,7 +509,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 30:1',
     refZh: '出埃及记 30:1',
     textZh: '你要用皂荚木做一座烧香的坛。这坛要四方的，长一肘，宽一肘，高二肘；坛的四角要与坛接连一块。',
-    textEn: 'Make an altar of acacia wood for burning incense. It is to be square, a cubit long and a cubit wide, and two cubits high — its horns of one piece with it.',
+    textEn: 'You are also to make an altar of acacia wood for the burning of incense. It is to be square, a cubit long, a cubit wide, and two cubits high. Its horns must be of one piece.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 1, ref: '出 30:2', refEn: 'Exod 30:2' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 1, ref: '出 30:2', refEn: 'Exod 30:2' },
@@ -570,7 +568,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Exodus 27:1',
     refZh: '出埃及记 27:1',
     textZh: '你要用皂荚木做坛，这坛要四方的，长五肘，宽五肘，高三肘。要在坛的四拐角上做四个角，与坛接连一块，用铜把坛包裹。',
-    textEn: 'Build an altar of acacia wood, three cubits high; it is to be square, five cubits long and five cubits wide. Make a horn at each of the four corners, so that the horns and the altar are of one piece, and overlay the altar with bronze.',
+    textEn: 'You are to build an altar of acacia wood. The altar must be square, five cubits long, five cubits wide, and three cubits high. Make a horn on each of its four corners, so that the horns are of one piece, and overlay it with bronze.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 5,   ref: '出 27:1', refEn: 'Exod 27:1' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 5,   ref: '出 27:1', refEn: 'Exod 27:1' },
@@ -629,8 +627,8 @@ export const STRUCTURES: Structure[] = [
     en: 'Garments of the High Priest',
     ref: 'Exodus 28:16',
     refZh: '出埃及记 28:16',
-    textZh: '要用巧匠的手工做决断的胸牌。胸牌要四方，叠为两层，长一虎口，宽一虎口。',
-    textEn: 'Fashion the breastpiece of skilled work — it is to be a square, a span long and a span wide, and folded double.',
+    textZh: '这胸牌要四方的，叠为两层，长一虎口，宽一虎口。',
+    textEn: 'It must be square when folded over double, a span long and a span wide.',
     dims: [
       { key: 'span', zh: '胸牌长宽（一虎口）', en: 'Breastpiece square (1 span)', cubits: 0.5, ref: '出 28:16', refEn: 'Exod 28:16' },
     ],
@@ -683,7 +681,7 @@ export const STRUCTURES: Structure[] = [
       },
     ],
     punchZh: '**一虎口见方**（半肘，约 22 厘米）的胸牌叠为两层，镶十二块宝石四行三列；冠冕正面蓝细带系着纯金牌，上刻「归雅伟为圣」。这是整本出埃及记尺寸与工艺最精密的一套衣物。',
-    punchEn: 'A **1-span square** (~22.3 cm) breastpiece folded double with **12 gems in 4×3 rows**, onyx shoulder stones, bells and pomegranates on a blue hem, and a pure gold crown reading **HOLINESS TO YAHWEH**.',
+    punchEn: 'A **1-span square** (~22.3 cm) breastpiece folded double with **12 gems in 4×3 rows**, onyx shoulder stones, bells and pomegranates on a blue hem, and a plate of pure gold engraved **HOLY TO YAHWEH**.',
     compare: [
       { zh: '展示人体身高（未记）', en: 'Human scale figure (display)', m: 1.72 },
       { zh: '约柜（长，2.5 肘）', en: 'Ark of the Covenant (length)', m: 1.1125 },
@@ -697,7 +695,7 @@ export const STRUCTURES: Structure[] = [
     ref: 'Numbers 2:2',
     refZh: '民数记 2:2',
     textZh: '以色列人要各归自己的纛下，在本族的旗号那里，对着会幕的四围安营。',
-    textEn: 'The Israelites are to camp around the tent of meeting some distance from it, each of them under their standard and holding the banners of their family.',
+    textEn: 'The Israelites are to camp around the Tent of Meeting at a distance from it, each man under his standard, with the banners of his family.',
     dims: [
       { key: 'courtL', zh: '中心会幕院子长', en: 'Central court length',      cubits: 100, ref: '出 27:18',     refEn: 'Exod 27:18' },
       { key: 'courtW', zh: '中心会幕院子宽', en: 'Central court width',       cubits: 50,  ref: '出 27:18',     refEn: 'Exod 27:18' },
@@ -724,7 +722,7 @@ export const STRUCTURES: Structure[] = [
           id: 'proportional',
           zh: '严守人数面积比例 · 留出圣所缓冲带（民 2:2）',
           en: 'Strictly census-proportional · open sacred buffer',
-          note: '外圈十二支派每一营区的占地面积与帐棚密度严格正比于民数记 2 章核点人数：东营犹大（**186,400**）比西营以法莲（**108,100**）宽出近七成，内圈由利未四营护卫会幕（民 1:53；3:21–38）。',
+          note: '外圈十二支派每一营区的占地面积与帐棚密度严格正比于民数记 2 章核点人数：东营犹大（**186,400**）比西营以法莲（**108,100**）多出七成多，内圈由利未四营护卫会幕（民 1:53；3:21–38）。',
           noteEn: 'Every tribal parcel is strictly proportional in footprint area to its Numbers 2 census count — Judah on the east (**186,400**) visibly outweighs Ephraim on the west (**108,100**) by 72% — ringed around the four Levite divisions and 100×50 cubit Tabernacle.',
         },
         {
@@ -766,7 +764,7 @@ export const STRUCTURES: Structure[] = [
     ref: '1 Kings 6:2',
     refZh: '列王纪上 6:2',
     textZh: '所罗门王为雅伟所建的殿，长六十肘，宽二十肘，高三十肘。',
-    textEn: 'The temple that King Solomon built for Yahweh was sixty cubits long, twenty wide and thirty high.',
+    textEn: 'The house that King Solomon built for Yahweh was sixty cubits long, twenty cubits wide, and thirty cubits high.',
     dims: [
       { key: 'length',     zh: '殿长',       en: 'House length', cubits: 60, ref: '王上 6:2',  refEn: '1 Kgs 6:2' },
       { key: 'width',      zh: '殿宽',       en: 'House width',  cubits: 20, ref: '王上 6:2',  refEn: '1 Kgs 6:2' },
@@ -864,16 +862,16 @@ export const STRUCTURES: Structure[] = [
         {
           id: 'chronicles-35',
           zh: '历代志下 3:15 · 柱高 35 肘 · 100 石榴',
-          en: '2 Chronicles 3:15 · 35-cubit shaft · 100 pomegranates',
+          en: '2 Chronicles 3:15 · 35 cubits for the two together · 100 pomegranates',
           note: '代下 3:15 作「高三十五肘」（许多学者认为是将两根 18 肘柱身总长合记，减去接口约 35 肘），并作 100 石榴。',
-          noteEn: 'Follows 2 Chr 3:15–16 (35-cubit shaft — often interpreted as combined length of both pillars — and 100 pomegranates).',
+          noteEn: 'Follows 2 Chr 3:15–16 (thirty-five cubits for the two pillars together, and 100 pomegranates).',
         },
       ],
     },
     unstated: [
       {
         zh: '**柱高的两处记载不一致。** 王上 7:15、王下 25:17 与耶 52:21 记每根高十八肘；代下 3:15 记三十五肘。上面的开关把两种读法完整呈现。',
-        en: '**Two textual figures for height:** 18 cubits in 1 Kgs 7:15 / Jer 52:21 vs. 35 cubits in 2 Chr 3:15. Both can be inspected using the toggle above.',
+        en: '**Two textual figures for height:** 18 cubits in 1 Kgs 7:15 / Jer 52:21 vs. 35 cubits for the two together in 2 Chr 3:15. Both can be inspected using the toggle above.',
       },
       {
         zh: '**石榴的数目也不一致。** 王上 7:20 每柱顶两行二百个；代下 3:16 作一百个（耶 52:23 说每面露九十六个，总共一百个）。',
@@ -884,7 +882,7 @@ export const STRUCTURES: Structure[] = [
         en: 'Hollow cast bronze wall thickness (Jer 52:21 adds "hollow, four fingers thick") and casting seams.',
       },
     ],
-    punchZh: '单根高十八肘、围十二肘——柱身直径约 **1.7 米**，连五肘柱顶高达 **10.2 米**。立在圣殿廊前左右，各自有名字：右边「雅斤」（立定），左边「波阿斯」（在力量中）。',
+    punchZh: '单根高十八肘、围十二肘——柱身直径约 **1.7 米**，连五肘柱顶高达 **10.2 米**。立在圣殿廊前左右，各自有名字：右边「雅斤」，左边「波阿斯」。',
     punchEn: 'Each shaft **1.70 m thick** and **10.2 m high** including its 5-cubit lily-and-pomegranate capital — two free-standing bronze monuments named **Jachin** and **Boaz** before the porch.',
     compare: [
       { zh: '雅斤/波阿斯总高（18+5肘）', en: 'Pillar total height (18+5 cubits)', m: 10.235 },
@@ -899,7 +897,7 @@ export const STRUCTURES: Structure[] = [
     ref: '1 Kings 7:23',
     refZh: '列王纪上 7:23',
     textZh: '他又铸一个铜海，样式是圆的，高五肘，径十肘，围三十肘。',
-    textEn: 'He made the Sea of cast metal, circular in shape, ten cubits from rim to rim and five cubits high. It took a line of thirty cubits to measure around it.',
+    textEn: 'He also made the Sea of cast metal. It was circular in shape, measuring ten cubits from rim to rim, five cubits in height, and thirty cubits in circumference.',
     dims: [
       { key: 'diameter', zh: '直径', en: 'Diameter',      cubits: 10, ref: '王上 7:23', refEn: '1 Kgs 7:23' },
       { key: 'height',   zh: '高',   en: 'Height',        cubits: 5,  ref: '王上 7:23', refEn: '1 Kgs 7:23' },
@@ -915,11 +913,11 @@ export const STRUCTURES: Structure[] = [
     ],
     unstated: [
       {
-        zh: '**容量不一致。** 王上 7:26 记二千罢特；代下 4:5 记三千罢特。按十肘径五肘高半球或圆柱估算约合二千罢特（约 45,000 升）。',
+        zh: '**容量不一致。** 王上 7:26 记二千罢特；代下 4:5 记三千罢特。二千罢特约合 45,000 升；盆形按经文的十肘径、五肘高来画。',
         en: '**Capacity differs:** 2,000 baths in 1 Kgs 7:26 (~45,000 L) vs. 3,000 baths in 2 Chr 4:5. The bowl geometry matches the stated 10×5 cubits.',
       },
       {
-        zh: '「一虎口厚」的铜壁（代下作「一掌厚」）、百合花外翻边沿的精确曲线，以及十二只铜牛的造型比例。',
+        zh: '「厚一掌」的铜壁、百合花外翻边沿的精确曲线，以及十二只铜牛的造型比例。',
         en: 'Wall thickness ("a handbreadth"), exact lily-brim flare curve, and sculpted ox anatomy.',
       },
       {
@@ -928,7 +926,7 @@ export const STRUCTURES: Structure[] = [
       },
     ],
     punchZh: '直径十肘、高五肘、围三十肘 —— 大约 **4.45 米宽、2.23 米高**，重二三十吨的巨型铜盆稳稳压在十二只面向东南西北的铜牛背上。',
-    punchEn: '**4.45 m wide and 2.23 m high**, weighing tens of tonnes of cast bronze resting on **12 oxen** facing the four compass points — holding ~45,000 litres of water.',
+    punchEn: '**4.45 m wide and 2.23 m high**, weighing tens of tonnes of cast bronze resting on **12 oxen** facing the four compass points; 1 Kgs 7:26 gives it 2,000 baths of water.',
     compare: [
       { zh: '标准轿车长度', en: 'Standard sedan (length)', m: 4.5 },
       { zh: '铜海直径（10 肘）', en: 'Molten Sea diameter (10 cubits)', m: 4.45 },
@@ -941,8 +939,8 @@ export const STRUCTURES: Structure[] = [
     en: 'Ten Bronze Wheeled Stands & Lavers',
     ref: '1 Kings 7:27',
     refZh: '列王纪上 7:27',
-    textZh: '他又用铜制造十个盆座，每座长四肘，宽四肘，高三肘。',
-    textEn: 'He also made ten movable stands of bronze; each was four cubits long, four cubits wide and three cubits high.',
+    textZh: '他用铜制造十个盆座，每座长四肘，宽四肘，高三肘。',
+    textEn: 'In addition, he made ten movable stands of bronze, each four cubits long, four cubits wide, and three cubits high.',
     dims: [
       { key: 'length',   zh: '盆座长', en: 'Stand length', cubits: 4,   ref: '王上 7:27', refEn: '1 Kgs 7:27' },
       { key: 'width',    zh: '盆座宽', en: 'Stand width',  cubits: 4,   ref: '王上 7:27', refEn: '1 Kgs 7:27' },
@@ -1005,7 +1003,7 @@ export const STRUCTURES: Structure[] = [
     ref: '1 Kings 7:2',
     refZh: '列王纪上 7:2',
     textZh: '又建造利巴嫩林宫，长一百肘，宽五十肘，高三十肘，有香柏木柱三行，柱上有香柏木柁梁。',
-    textEn: 'He built the House of the Forest of Lebanon a hundred cubits long, fifty wide and thirty high, with four rows of cedar pillars supporting trimmed cedar beams.',
+    textEn: 'He built the House of the Forest of Lebanon a hundred cubits long, fifty cubits wide, and thirty cubits high, with four rows of cedar pillars supporting the cedar beams.',
     dims: [
       { key: 'length', zh: '宫长', en: 'Length', cubits: 100, ref: '王上 7:2', refEn: '1 Kgs 7:2' },
       { key: 'width',  zh: '宫宽', en: 'Width',  cubits: 50,  ref: '王上 7:2', refEn: '1 Kgs 7:2' },
@@ -1014,7 +1012,7 @@ export const STRUCTURES: Structure[] = [
     kind: 'forestHouse',
     walk: 'palace',
     counts: [
-      { zh: '香柏木柱总数（每行 15 根）', en: 'Cedar pillars (15 per row, v. 3)', n: 45, ref: '王上 7:3', refEn: '1 Kgs 7:3' },
+      { zh: '香柏木柱总数（每行 15 根）', en: 'Pillars at 15 per row (v. 3; our English text says beams)', n: 45, ref: '王上 7:3', refEn: '1 Kgs 7:3' },
       { zh: '相对齐的方窗层数', en: 'Tiers of opposing square windows', n: 3, ref: '王上 7:4–5', refEn: '1 Kgs 7:4–5' },
     ],
     variants: {
@@ -1027,7 +1025,7 @@ export const STRUCTURES: Structure[] = [
           zh: '三行柱 × 15 根 = 45 根（剖面显露）',
           en: '3 rows × 15 = 45 pillars (cutaway)',
           note: '七十士译本与王上 7:3「柱子共四十五根，每行十五根」完全一致；剖开外墙显示殿内如香柏树林般的柱列。',
-          noteEn: 'Follows v. 3 ("45 pillars, 15 in a row") and LXX, with cutaway wall revealing the forest-like cedar colonnade.',
+          noteEn: 'Follows v. 3 read as 45 pillars, 15 in a row (our English text says beams), and LXX, with cutaway wall revealing the forest-like cedar colonnade.',
         },
         {
           id: '4-rows',
@@ -1253,8 +1251,8 @@ export const STRUCTURES: Structure[] = [
     en: "Nehemiah's Rebuilt Wall of Jerusalem",
     ref: 'Nehemiah 3:8',
     refZh: '尼希米记 3:8',
-    textZh: '其次是银匠哈海雅的儿子乌薛修造；其次是做香的哈拿尼雅修造。他们修坚耶路撒冷，直到宽墙。',
-    textEn: 'Uzziel son of Harhaiah, one of the goldsmiths, repaired the next section; and Hananiah, one of the perfume-makers, made repairs next to that. They restored Jerusalem as far as the Broad Wall.',
+    textZh: '其次是银匠哈海雅的儿子乌薛修造。其次是做香的哈拿尼雅修造。这些人修坚耶路撒冷，直到宽墙。',
+    textEn: 'Next to them, Uzziel son of Harhaiah, one of the goldsmiths, made repairs. And next to him, Hananiah, one of the perfumers, made repairs. They fortified Jerusalem as far as the Broad Wall.',
     dims: [
       { key: 'valleyToDung', zh: '谷门到粪厂门城墙段长', en: 'Valley Gate to Dung Gate span', cubits: 1000, ref: '尼 3:13', refEn: 'Neh 3:13' },
     ],
@@ -1262,7 +1260,7 @@ export const STRUCTURES: Structure[] = [
     walk: 'nehemiah',
     counts: [
       { zh: '尼希米记第三章点名的城门', en: 'Named gates in Nehemiah 3', n: 10, ref: '尼 3:1–32', refEn: 'Neh 3:1–32' },
-      { zh: '点名的城楼（哈米亚楼、哈楠业楼、炉楼、凸出来的楼）', en: 'Named towers (Meah, Hananel, Furnaces, Projecting)', n: 4, ref: '尼 3:1, 11, 25–27', refEn: 'Neh 3:1, 11, 25–27' },
+      { zh: '点名的城楼（哈米亚楼、哈楠业楼、炉楼、凸出来的楼）', en: 'Named towers (the Hundred, Hananel, the Ovens, the projecting tower)', n: 4, ref: '尼 3:1, 11, 25–27', refEn: 'Neh 3:1, 11, 25–27' },
       { zh: '城墙完工所用日数', en: 'Days to finish the wall', n: 52, ref: '尼 6:15', refEn: 'Neh 6:15' },
       { zh: '在城墙上行走称谢的大队', en: 'Wall-top thanksgiving choirs', n: 2, ref: '尼 12:31', refEn: 'Neh 12:31' },
     ],
@@ -1301,8 +1299,8 @@ export const STRUCTURES: Structure[] = [
         en: 'Gate dimensions, tower height, and guardroom layout follow Iron Age and Persian-period gate archaeology; the text records only setting up the doors, bolts, and bars. The two thanksgiving choirs are recorded in the counts rather than sculpted as figures.',
       },
     ],
-    punchZh: '单是谷门到粪厂门这一段就达 **一千肘（约 445 米）**，整圈十座城门、四座城楼却只用 **五十二天** 修完（尼 6:15）。站在约 **7 米厚** 的宽墙切面旁，四个 **1.72 米** 的成年人首尾相接躺下，才刚刚够横跨墙顶的步道——难怪两大队称谢诗班能在城墙顶上并肩游行（尼 12:31、38）。',
-    punchEn: '**1,000 cubits (~445 m)** between the Valley Gate and Dung Gate alone — yet all ten gates and the entire circuit were completed in **52 days** (Neh 6:15). Beside a **1.72 m** person, the **~7 m** Broad Wall is wide enough for four adults lying head-to-toe across the wall-walk where the two thanksgiving choirs marched (Neh 12:31, 38).',
+    punchZh: '单是谷门到粪厂门这一段就达 **一千肘（约 445 米）**，整圈城墙却只用 **五十二天** 修完（尼 6:15）。站在约 **7 米厚** 的宽墙切面旁，四个 **1.72 米** 的成年人首尾相接躺下，才刚刚够横跨墙顶的步道——难怪两大队称谢诗班能在城墙顶上并肩游行（尼 12:31、38）。',
+    punchEn: '**1,000 cubits (~445 m)** between the Valley Gate and Dung Gate alone — yet the whole wall was finished in **52 days** (Neh 6:15). Beside a **1.72 m** person, the **~7 m** Broad Wall is wide enough for four adults lying head-to-toe across the wall-walk where the two thanksgiving choirs marched (Neh 12:31, 38).',
     compare: [
       { zh: '谷门到粪厂门段长（1000 肘）', en: 'Valley Gate to Dung Gate span (1,000 c)', m: 445 },
       { zh: '宽墙城楼参照高（18 肘）', en: 'Tower reference height (18 c)', m: 8.01 },
@@ -1842,66 +1840,6 @@ export const STRUCTURES: Structure[] = [
     compare: [
       { zh: '每座灯台（展示参照）', en: 'Each lampstand (display)', m: 1.5 },
       { zh: '会幕金灯台（传统估算）', en: 'Tabernacle menorah (traditional)', m: 1.5 },
-      { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
-    ],
-  },
-  {
-    id: 'rev4-throne-room',
-    zh: '启示录第四章天上的宝座',
-    en: 'The Throne Room of Revelation 4',
-    ref: 'Revelation 4:4',
-    refZh: '启示录 4:4',
-    textZh: '宝座的周围又有二十四个座位，其上坐着二十四位长老，身穿白衣，头上戴着金冠冕。',
-    textEn: 'Surrounding the throne were twenty-four other thrones, and seated on them were twenty-four elders. They were dressed in white and had crowns of gold on their heads.',
-    dims: [],
-    counts: [
-      { zh: '宝座周围的座位', en: 'Thrones around the throne', n: 24, ref: '启 4:4', refEn: 'Rev 4:4' },
-      { zh: '金冠冕', en: 'Crowns of gold', n: 24, ref: '启 4:4, 10', refEn: 'Rev 4:4, 10' },
-      { zh: '宝座前点着的火灯', en: 'Lamps of fire before the throne', n: 7, ref: '启 4:5', refEn: 'Rev 4:5' },
-      { zh: '四活物', en: 'Living creatures', n: 4, ref: '启 4:6', refEn: 'Rev 4:6' },
-      { zh: '每个活物的翅膀', en: 'Wings per creature', n: 6, ref: '启 4:8', refEn: 'Rev 4:8' },
-    ],
-    kind: 'rev4ThroneRoom',
-    assumedHeight: 8.5,
-    variants: {
-      key: 'throneView',
-      zh: '展示范围',
-      en: 'View',
-      options: [
-        {
-          id: 'full-council',
-          zh: '全景 · 二十四座位、四活物、七灯与玻璃海',
-          en: 'Full council · 24 thrones, 4 living creatures, 7 lamps, sea of glass',
-          note: '中央宝座只用碧玉与红宝石的光彩呈现（4:3），座上不放任何人形；二十四个白色座位上只放金冠冕，不塑长老的身形；四活物以六翼与满身眼睛的徽记柱表示。',
-          noteEn: 'The central throne is shown only by the radiance of jasper and carnelian (4:3), with no figure upon it; the 24 white seats hold only their golden crowns, with no sculpted elders; the living creatures are six-winged emblem pillars full of eyes.',
-        },
-        {
-          id: 'throne-and-lamps',
-          zh: '近景 · 宝座、绿宝石虹、七灯与玻璃海',
-          en: 'Close view · throne, emerald rainbow, 7 lamps, sea of glass',
-          note: '只留宝座、围着宝座的绿宝石色的虹（4:3）、宝座前的七盏火灯（4:5）和宝座前如同水晶的玻璃海（4:6）。',
-          noteEn: 'Only the throne, the emerald rainbow encircling it (4:3), the seven lamps of fire before it (4:5) and the crystal-clear sea of glass (4:6).',
-        },
-      ],
-    },
-    unstated: [
-      {
-        zh: '**整章没有一个尺寸。** 8.5 米只是虹顶的展示参照高度。约翰描述坐在宝座上的，只说「看那坐着的，好像碧玉和红宝石」（4:3），没有描述形貌；模型据此只用宝石的光，宝座上不放任何形象。',
-        en: '**The chapter gives no measurement at all.** 8.5 m is a display height for the top of the rainbow. John describes the one seated only as having "the appearance of jasper and ruby" (4:3), with no form described, so the model shows only the light of the stones and nothing on the throne.',
-      },
-      {
-        zh: '「有虹围着宝座，好像绿宝石」（4:3）：虹是竖立如拱，还是平放如环，经文没有说。这里两者都画：竖立的翠绿光环，加上宝座脚下的一道平环。',
-        en: 'Whether the emerald rainbow "encircling" the throne (4:3) stands upright or lies flat is not said; both are drawn, an upright emerald ring and a flat ring at the foot of the throne.',
-      },
-      {
-        zh: '四活物「头一个像狮子，第二个像牛犊，第三个脸面像人，第四个像飞鹰」（4:7），模型只用简化徽记表示，不塑形体。二十四个座位排成圆环、玻璃海的大小与位置，都是展示安排。',
-        en: 'The living creatures are like a lion, an ox, one with a face like a man, and a flying eagle (4:7); here they are reduced to emblems, not bodies. The circular ring of 24 seats and the size and placement of the sea of glass are display choices.',
-      },
-    ],
-    punchZh: '**二十四个座位、二十四顶金冠冕、七盏火灯、四活物各有六个翅膀** —— 全是数出来的，没有一个是量出来的。宝座上只有光。',
-    punchEn: '**24 thrones, 24 golden crowns, 7 lamps of fire, 4 living creatures with 6 wings each**: everything is counted and nothing is measured. On the throne there is only light.',
-    compare: [
-      { zh: '虹顶展示高度（参照）', en: 'Rainbow top display height (assumed)', m: 8.5 },
       { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
     ],
   },
@@ -2559,61 +2497,6 @@ export const STRUCTURES: Structure[] = [
     punchEn: 'Exact **15 Songs of Ascents**: a steady physical and spiritual climb up the limestone ridge toward the gates of Yahweh’s house — whether read on the **Ophel road** or across **15 semicircular steps**.',
     compare: [
       { zh: '十五级台阶总升高度（约）', en: 'Fifteen steps total rise (approx.)', m: 3.15 },
-      { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
-    ],
-  },
-  {
-    id: 'isaiah-throne-vision',
-    zh: '以赛亚书六章 · 高高宝座、衣裳与六翼撒拉弗',
-    en: "Isaiah 6 Temple Vision & Seraphim",
-    ref: 'Isaiah 6:1',
-    refZh: '以赛亚书 6:1',
-    textZh: '当乌西雅王崩的那年，我见主坐在高高的宝座上。他的衣裳垂下，遮满圣殿。',
-    textEn: 'In the year that king Uzziah died I saw also Yahweh sitting upon a throne, high and lifted up, and his train filled the temple.',
-    dims: [
-      { key: 'hekhal-w', zh: '圣殿内殿宽（参照王上 6:2）', en: 'Sanctuary inner breadth (ref. 1 Kgs 6:2)', cubits: 20, ref: '赛 6:1; 王上 6:2', refEn: 'Isa 6:1; 1 Kgs 6:2' },
-      { key: 'hekhal-h', zh: '圣殿高度参照（约 20–30 肘）', en: 'Sanctuary height frame', cubits: 20, ref: '赛 6:1, 4', refEn: 'Isa 6:1, 4' },
-    ],
-    kind: 'isaiahThrone',
-    counts: [
-      { zh: '每个撒拉弗身上的翅膀数（两遮脸、两遮脚、两飞翔）', en: 'Wings on each Seraph (2 face, 2 feet, 2 fly)', n: 6, ref: '赛 6:2', refEn: 'Isa 6:2' },
-      { zh: '从香坛取到以赛亚嘴边的红炭', en: 'Live coal lifted from altar with tongs', n: 1, ref: '赛 6:6–7', refEn: 'Isa 6:6–7' },
-    ],
-    variants: {
-      key: 'isaiahView',
-      zh: '展示范围',
-      en: 'View',
-      options: [
-        {
-          id: 'high-throne-train',
-          zh: '内殿剖面 · 高高宝座辉光、衣裳遮满殿地、浓烟门槛与六翼撒拉弗',
-          en: 'Cutaway sanctuary · aniconic glory above high throne, train filling floor & 6-winged Seraphim',
-          note: '按王上 6:2 二十肘宽圣殿比例切开东侧壁面：高耸台阶宝座上**绝不塑人形**，仅以纯白与精金圣光环表达荣光；深紫金边衣摆沿阶垂落遮满二十肘殿地；左右两位撒拉弗各按「两翼遮脸、两翼遮脚、两翼飞翔」（赛 6:2）建造，殿内香烟上升（6:4）。',
-          noteEn: 'Opens the 20-cubit sanctuary (1 Kgs 6:2): stepped high throne crowned strictly with aniconic radiance (no bodily form), purple-gold hem folds filling the golden floor, smoking incense altar and threshold posts (Isa 6:4), and two 6-winged Seraphim — upper pair crossed over face, lower pair covering feet, middle pair spread in flight (6:2).',
-        },
-        {
-          id: 'altar-live-coal',
-          zh: '圣所香坛与火剪 · 撒拉弗挟红炭飞来（赛 6:6）',
-          en: 'Smoking altar & bronze tongs · Seraph lifting live coal (Isa 6:6)',
-          note: '放大呈现正在冒烟的香坛与红炭火盘、伸出红炭的长铜火剪，以及一旁双翼遮脸、双翼遮脚、展翅凌空的六翼撒拉弗——随时响应滑块改变肘长标准。',
-          noteEn: 'Focuses on the smoking horned altar heaped with glowing coals, bronze tongs lifting one live coal, and a hovering six-winged Seraph; resizes dynamically with the cubit slider.',
-        },
-      ],
-    },
-    unstated: [
-      {
-        zh: '以赛亚书六章没有开出宝座、撒拉弗或台阶的肘数；模型借用所罗门的圣殿内殿二十肘宽的实地建筑背景（王上 6:2），把异象的宝座与「遮满圣殿」的衣裳摆进真实殿堂空间，故会随上方肘尺滑块缩放。',
-        en: 'Isaiah 6 states no cubit numbers for the throne or Seraphim; because the vision explicitly takes place inside the Jerusalem sanctuary threshold (Isa 6:1, 4), the 20-cubit temple hall of 1 Kgs 6:2 provides the cubit-reactive architectural frame.',
-      },
-      {
-        zh: '严守不以人形绘神的原则：高高宝座上只作圣洁光芒与光环；撒拉弗虽在异象中有手、面与脚的记述（6:2, 6），模型令其上两翼严实遮脸、下两翼严实遮脚，保持肃穆敬畏的徽记形态。',
-        en: 'Strictly aniconic regarding Yahweh: only pure radiance sits upon the elevated throne, while each Seraph keeps its upper pair of wings folded completely across its head/face and lower pair over its feet exactly as Isaiah 6:2 describes.',
-      },
-    ],
-    punchZh: '六章全章记下最精准的身体秩序：宝座只见至高荣光与 **垂下遮满圣殿的衣裳**；而在左右侍立的撒拉弗连六个翅膀都有严格分工——**两翼遮脸、两翼遮脚，只有两翼用来飞**。',
-    punchEn: 'Every detail follows the holiness of the room: an **aniconic throne** whose train fills the 20-cubit sanctuary floor, flanked by **Seraphim using 4 of their 6 wings for reverence** (covering face and feet) and only 2 to fly.',
-    compare: [
-      { zh: '圣殿内殿宽（20 普通肘）', en: 'Sanctuary inner width (20 cubits)', m: 8.9 },
       { zh: '一个成年人（身高）', en: 'Adult human (height)', m: 1.72 },
     ],
   },

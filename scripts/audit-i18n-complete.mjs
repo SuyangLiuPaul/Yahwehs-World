@@ -21,6 +21,8 @@ const titles = [
   'Господь является ночью', 'Вечеря Господня', 'Стойте в Господе', 'Пришествие Господа',
   'День Господень', 'Гнев Господа тяжело переносить', 'Господь приходит в свой храм',
   'как повелел ему Господь Бог', 'день сей свят Господу нашему', '«Господь»',
+  'Услышь меня, Господи, услышь меня ныне в огне', 'веяние тихого ветра, и там Господь',   // 1 Kings 18:36, 19:12, the Synodal edition itself
+  'повиноваться мужьям, как Господу', // Eph 5:22, 'as to the Lord'; the Synodal has «как Господу»
 ];
 const categories = ['homeLabel', 'missing', 'identical', 'literal', 'placeholders', 'simplified', 'divineName', 'creedal', 'review', 'lengthRisk'];
 const table = json('public/data/zh-hant.json');

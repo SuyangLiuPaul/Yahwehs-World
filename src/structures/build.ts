@@ -32,7 +32,6 @@ import {
 import {
   buildPaulShip,
   buildPentecostRoom,
-  buildRev4ThroneRoom,
   buildSevenLampstands,
 } from './apocalyptic-and-acts.ts';
 import {
@@ -54,7 +53,6 @@ import {
   buildBeatitudesHillside,
   buildBethlehemManger,
   buildGalileeBoat,
-  buildIsaiahThrone,
   buildRedSeaCrossing,
   buildSinaiBounds,
   buildZionAscent,
@@ -969,8 +967,6 @@ export function buildStructure(
     case 'paulShip':
       return buildPaulShip(C, v === 'melita-reef' ? 'melita-reef' : 'hull-cutaway');
 
-    case 'rev4ThroneRoom':
-      return buildRev4ThroneRoom(C, v === 'throne-and-lamps' ? 'throne-and-lamps' : 'full-council');
 
     case 'sevenLampstands':
       return buildSevenLampstands(C, v === 'compare-menorah' ? 'compare-menorah' : 'seven-churches');
@@ -1014,8 +1010,6 @@ export function buildStructure(
     case 'zionAscent':
       return buildZionAscent(C, v === 'fifteen-steps' ? 'fifteen-steps' : 'pilgrim-climb');
 
-    case 'isaiahThrone':
-      return buildIsaiahThrone(C, v === 'altar-live-coal' ? 'altar-live-coal' : 'high-throne-train');
 
     case 'ninevehRelief':
       return buildNinevehRelief(C, v === 'jonah-booth' ? 'jonah-booth' : 'walled-metropolis');

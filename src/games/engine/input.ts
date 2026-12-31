@@ -3,7 +3,7 @@ import type { CameraRig } from './camera.ts';
 /** Something in the picture taken hold of by a finger: a pile of timber, a stone, a pillar. The camera does not move while it is held. */
 export interface Grab { move(x: number, y: number): void; drop(x: number, y: number): void; cancel(): void }
 export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate: () => void, action: (key: string) => void, tap?: (x: number, y: number) => void,
-    grab?: (x: number, y: number) => Grab | undefined) {
+    grab?: (x: number, y: number) => Grab | undefined, perCubit = () => rig.zoom) {
     const points = new Map<number, {
         x: number;
         y: number;
@@ -56,7 +56,7 @@ export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate:
                 rig.yaw += Math.sign(dx) * Math.PI / 2;
         }
         else
-            rig.pan(-dx / rig.zoom, -dy / rig.zoom);   // the ground goes with the finger, both ways (up and down were the wrong way round until 2027-01-01)
+            rig.pan(-dx / perCubit(), -dy / perCubit());   // the ground goes with the finger, both ways and just as far: `perCubit` is CSS px to the cubit, for rig.zoom alone counts the engine's own big pixels
         invalidate();
     };
     const up = (e: PointerEvent) => {

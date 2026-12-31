@@ -148,7 +148,7 @@ export class GameScene {
         this.scene.add(this.ground, this.water, this.basinMesh, this.structMesh, this.propsMesh, this.countryMesh, this.figMesh, this.flameMesh);
         this.questSubjects = game.id === 'ark' ? ARK_SUBJECTS : game.id === 'tabernacle' ? TABERNACLE_SUBJECTS : TEMPLE_SUBJECTS;
         this.fx = new Fx(this.pipeline.overlayCanvas);
-        this.offInput = bindInput(canvas, this.rig, () => { this.userMoved = true; this.move = undefined; this.requestRender(); }, key => this.hooks.onKey?.(key), (x, y) => this.hooks.onTap?.(x, y), (x, y) => this.hooks.onGrab?.(x, y));
+        this.offInput = bindInput(canvas, this.rig, () => { this.userMoved = true; this.move = undefined; this.requestRender(); }, key => this.hooks.onKey?.(key), (x, y) => this.hooks.onTap?.(x, y), (x, y) => this.hooks.onGrab?.(x, y), () => this.perCubit());
         this.clock = ambient(tick => this.onTick(tick), () => hooks.reduced() || this.frozen);
         this.motion = matchMedia('(prefers-reduced-motion: reduce)'); this.motion.addEventListener('change', this.syncMotion);
         this.pipeline.resize(this.cssW, this.cssH);

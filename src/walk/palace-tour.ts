@@ -68,9 +68,9 @@ export const PALACE_TOUR: readonly Stop[] = [
       { x: 3, z: -98 },
       { x: 3, z: -70 },
     ],
-    zh: '利巴嫩林宫 — 成排的香柏木柱，其上四十五间旁屋',
-    en: 'House of the Forest of Lebanon — rows of cedar pillars, forty-five chambers above',
-    ru: 'Дом из ливанского леса — ряды кедровых столбов, над ними сорок пять покоев',
+    zh: '利巴嫩林宫 — 成排的香柏木柱，其上是香柏木的顶',
+    en: 'House of the Forest of Lebanon — rows of cedar pillars, roofed with cedar above',
+    ru: 'Дом из ливанского леса — ряды кедровых столбов, над ними кедровый настил',
     ref: '王上 7:2–3 · 1 Kgs 7:2–3',
   },
   {

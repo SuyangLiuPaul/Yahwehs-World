@@ -17,7 +17,7 @@ test('B4R2 item 7: s5.2 carries the oxen note first and the altar-ramp note seco
     assert.equal(q.interp[1].en, 'The approach to the bronze altar is not described in Kings or Chronicles; the game draws a ramp.');
     assert.equal(q.interp[1].zh, '列王纪和历代志都没有描述上铜坛的路；游戏画了一道斜坡。');
     assert.equal(q.interp[1].ru, 'Как всходили на медный жертвенник, ни Царств, ни Паралипоменон не описывают; игра рисует пологий подъём.');
-    assert.match(read('handoff/games/CONTENT.md'), /они у нас — наши\.<br>\*\*en\*\* The approach to the bronze altar/);
+    assert.match(read('handoff/games/CONTENT.md'), /здесь то и другое выбрано нами\.<br>\*\*en\*\* The approach to the bronze altar/);
     // the ramp the note speaks of is still drawn
     assert.match(read('src/games/games/temple/world.ts'), /interpretive ramp/);
 });

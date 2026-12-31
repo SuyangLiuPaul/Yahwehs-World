@@ -71,6 +71,7 @@ const GALLERY_PAGES = {
   'herod.html':      { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 437 KB, js 349 KB (388 KB before its tour loaded late)
   'ezekiel.html':    { budget: 460, js: 370, extra: [] },   // measured 2027-01-01: 451 KB, js 364 KB
   'jericho.html':    { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 434 KB, js 344 KB
+  'crossing.html': { budget: 440, js: 365, extra: [] },
   'sinai.html':    { budget: 430, js: 365, extra: [] },   // measured 2027-01-01: 418 KB, js 337 KB
 };
 const PROFILE = argv.includes('--profile') ? argv[argv.indexOf('--profile') + 1] : (process.env.VITE_SURFACE === 'gallery' ? 'gallery' : 'full');

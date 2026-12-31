@@ -59,7 +59,10 @@ export function tentForm(f: TentForm, along: number, rows: number): THREE.Buffer
   // a curtain across part of the front, a little behind its edge, and the dark inside
   const [c0, c1] = f.curtain, cu = [c0, (c0 + c1) / 2, c1].map((u, i) => { const e = roofAt(f, u, 1); return [put([e.x * 0.99, e.y, e.z - 0.02], 0.92), put([e.x * 0.99, 0, e.z - 0.02 - (i === 1 ? 0.07 : 0)], 0.70)] as const; });
   for (let i = 0; i < 2; i++) { const [a, b] = cu[i]!, [c, d] = cu[i + 1]!; idx.push(a, b, c, c, b, d); }
-  const dark = [[-0.49, 0.01, 0.24], [0.49, 0.01, 0.24], [0.47, f.front * 0.9, 0.02], [-0.47, f.front * 0.9, 0.02]].map((p, i) => put(p as [number, number, number], i < 2 ? 0.42 : 0.14)); idx.push(dark[0]!, dark[1]!, dark[3]!, dark[1]!, dark[2]!, dark[3]!);
+  // (the ground in front takes daylight, which dies going back and up; a cloth hung across parts the tent in two, as such tents are)
+  const all = [[0.01, 0.46, 1.7], [0.015, 0.16, 1.05], [f.front * 0.45, 0.10, 0.56], [f.front * 0.9, 0.02, 0.18]] as const, fine = rows > 4, deep = fine ? all : [all[0]!, all[3]!], wide = fine ? [-0.49, -0.12, -0.05, 0.10, 0.17, 0.49] : [-0.49, 0.06, 0.49], hung = fine ? [0.72, 1.0, 1.5, 0.95, 1.35, 0.72] : [0.8, 1.4, 0.8];
+  const dark = deep.map(([y, z, c], r) => wide.map((x, k) => put([x, y, z], c * (r ? hung[k]! : 1))));
+  for (let r = 0; r + 1 < deep.length; r++) for (let k = 0; k + 1 < wide.length; k++) { const a = dark[r]![k]!, b = dark[r]![k + 1]!, c = dark[r + 1]![k]!, d = dark[r + 1]![k + 1]!; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }

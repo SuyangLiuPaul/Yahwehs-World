@@ -8,6 +8,7 @@ Object.assign((globalThis as any).window, quiet);
 
 const { things, pick } = await import('../../src/walk/ui/ask.ts');
 const { TOUR } = await import('../../src/walk/tour.ts');
+const { shown } = await import('../../src/walk/shown.ts');
 const { buildWalks } = await import('./fixtures/walk-builders.ts');
 const C = .445;
 
@@ -47,4 +48,39 @@ test('each thing can be asked about from the place the tour shows it', async () 
     return !pick([thing], camera, 196, 426, 393, 852, colliders);
   }).map((thing) => thing.stop.en.slice(0, 40));
   assert.deepEqual(hidden, []);
+});
+
+test('in every walk a tap on the very thing a stop shows is answered at that stop, on a phone and on a wide screen', async () => {
+  const { settledCamera } = await import('../../src/walk/tour-framing.ts'), walks = await buildWalks(), bad: string[] = []; let asked = 0, saved = 0;
+  const tours = { tabernacle: TOUR, temple: (await import('../../src/walk/temple-tour.ts')).TEMPLE_TOUR, ark: (await import('../../src/walk/ark-tour.ts')).ARK_TOUR,
+    palace: (await import('../../src/walk/palace-tour.ts')).PALACE_TOUR, nehemiah: (await import('../../src/walk/nehemiah-tour.ts')).NEHEMIAH_TOUR } as const;
+  for (const [name, stops] of Object.entries(tours) as [keyof typeof tours, typeof TOUR][]) for (const [w, h] of [[375, 667], [844, 390], [1280, 800]] as const) stops.forEach((s, i) => {
+    const own = things([s], C)[0];
+    if (!own) return;                                             // an overview names no one object
+    const colliders = walks[name].colliders, camera = settledCamera(name, i, s, w / h, C, colliders); camera.updateMatrixWorld(true);
+    const p = own.at.clone().project(camera), x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h;
+    if (p.z > 1 || x < 0 || x > w || y < 0 || y > h) return;      // looked past, not at
+    asked++;
+    shown.at = () => null;
+    if (!pick(things(stops, C), camera, x, y, w, h, colliders)) saved++;
+    shown.at = () => ({ stop: s, cubit: C });
+    if (!pick(things(stops, C), camera, x, y, w, h, colliders)) bad.push(`${name} ${i + 1} at ${w}: ${s.en.slice(0, 40)}`);
+  });
+  shown.at = () => null;
+  assert.deepEqual(bad, []);
+  assert.ok(asked > 120 && saved > 10, `${asked} asked, ${saved} of them were answered with nothing before`);
+});
+
+test('the shown subject answers only a tap on it, and the tour tells which stop it stands at', async () => {
+  const { TourPlayer } = await import('../../src/walk/tour-player.ts');
+  const list = things(TOUR, C), camera = new THREE.PerspectiveCamera(60, 393 / 852), altar = list.find((x) => /bronze altar/i.test(x.stop.en))!;
+  camera.position.set(40 * C, 1.65, 0); camera.lookAt(altar.at); camera.updateMatrixWorld(true);
+  const wall = new THREE.Box3(new THREE.Vector3(34 * C, 0, -9), new THREE.Vector3(35 * C, 3, 9));
+  const player = new TourPlayer(C, TOUR), at = TOUR.indexOf(altar.stop);
+  assert.equal(pick([altar], camera, 196, 426, 393, 852, [wall]), null, 'walking alone, a wall still hides it');
+  player.goTo(at); player.pause();
+  assert.equal(pick([altar], camera, 196, 426, 393, 852, [wall])?.stop, altar.stop);
+  assert.equal(pick([altar], camera, 5, 5, 393, 852, [wall]), null, 'not a tap on the sky');
+  player.stop();
+  assert.equal(pick([altar], camera, 196, 426, 393, 852, [wall]), null, 'the tour is over');
 });

@@ -13,6 +13,8 @@ import { yieldToUI } from '../yield.ts';
 import { exposeFar, loadFarData, type FarBand, type FarData } from './far-data.ts';
 
 export interface FarLayerOptions {
+  /** the last word on the material of the ground before the first ridge */
+  tuneApron?: (m: THREE.MeshStandardMaterial) => void;
   height: (x: number, z: number) => number;
   /** albedo (linear) at a point; `slope` is the height gradient's length */
   color: (x: number, z: number, h: number, slope: number, out: THREE.Color) => THREE.Color;
@@ -234,6 +236,7 @@ export function addFarLayers(stage: Stage, o: FarLayerOptions): THREE.Group {
   // The near end moves with the reader's eye. Only the distant silhouettes use baked perspective.
   const apron = o.apron && bandMesh(o, o.apron.start, o.bands[0]![0] + o.apron.overlap, null);
   if (apron) {
+    o.tuneApron?.(apron.material as THREE.MeshStandardMaterial);
     apron.renderOrder = -490;   // over the cards, under everything else that is see-through
     apron.name = 'Ground to the first ridge (illustrative)';
     apron.userData = { dynamic: true, noCast: true, noLightmap: true, noWear: true };
@@ -259,7 +262,7 @@ export function addFarLayers(stage: Stage, o: FarLayerOptions): THREE.Group {
     const lightScene = new THREE.Scene();
     lightScene.environment = env;
     lightScene.environmentIntensity = 1;   // same outdoor fill as the live overlap
-    const dl = new THREE.DirectionalLight(look.sun.color, look.sun.on === false ? 0 : look.sun.intensity);
+    const dl = new THREE.DirectionalLight(look.sun.color, look.sun.on === false ? 0 : look.sun.intensity * (look.sun.far ?? 1));
     dl.position.copy(sun).multiplyScalar(100);
     lightScene.add(dl);
     const bands = [...o.bands].sort((a, b) => b[0] - a[0]);

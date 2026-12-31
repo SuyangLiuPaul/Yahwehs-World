@@ -13,7 +13,7 @@ const SEEN = `${FLARE}
   float seenFlare(vec3 eye, vec3 dir, vec3 heart){ float t = (heart.z - eye.z) / min(dir.z, -1e-3); return dir.z < 0.0 && t > 0.0 ? flare(eye + dir * t, heart) * smoothstep(0.02, 0.18, -dir.z) : 0.0; }`;
 
 /** density in red, how the light falls on it in green */
-function puffTexture(size: number): THREE.DataTexture {
+export function puffTexture(size: number): THREE.DataTexture {
   const d = new Uint8Array(size * size * 4), H = new Float32Array(size * size), hash = (x: number, y: number, s: number) => rnd((x & 255) + (y & 255) * 256, s);
   const noise = (x: number, y: number, s: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (hash(i, j, s) * (1 - u) + hash(i + 1, j, s) * u) * (1 - v) + (hash(i, j + 1, s) * (1 - u) + hash(i + 1, j + 1, s) * u) * v; };
   const fbm = (x: number, y: number) => { let a = 0.5, f = 1, t = 0; for (let i = 0; i < 5; i++) { const n = Math.abs(noise(x * f, y * f, i + 3) * 2 - 1); t += a * (1 - n); a *= 0.52; f *= 2.07; } return t; };

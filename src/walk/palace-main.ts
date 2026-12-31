@@ -68,7 +68,7 @@ const ZONES: Zone[] = [
   },
   {
     id: 'throne-dais',
-    zh: '所罗门的象牙精金大宝座与六级金狮台阶',
+    zh: '所罗门的象牙包金大宝座与六层立狮台阶',
     en: "Solomon's Ivory-and-Gold Throne & 6 Lion Steps",
     ru: 'Престол Соломона из слоновой кости и золота и шесть ступеней со львами',
     ref: '王上 10:18–20；代下 9:17–19 · 1 Kgs 10:18–20; 2 Chr 9:17–19',
@@ -76,7 +76,7 @@ const ZONES: Zone[] = [
   },
   {
     id: 'hall-judgment',
-    zh: '审判廊 · 宝座廊（满铺雕花香柏木）',
+    zh: '审判廊 · 宝座廊（满铺香柏木）',
     en: 'Hall of the Throne · Porch of Judgment',
     ru: 'Притвор с престолом · притвор для судилища',
     ref: '王上 7:7 · 1 Kgs 7:7',
@@ -231,7 +231,7 @@ function renderTally(): void {
     { n: c.largeShields, en: 'Gold large shields', zh: '锤金大盾牌', ref: '王上 10:16 · 1 Kgs 10:16', ru: 'Больших золотых щитов' },
     { n: c.smallShields, en: 'Gold bucklers', zh: '锤金小盾牌', ref: '王上 10:17 · 1 Kgs 10:17', ru: 'Малых золотых щитов' },
     { n: c.throneSteps, en: 'Ivory throne steps', zh: '象牙宝座台阶', ref: '王上 10:19 · 1 Kgs 10:19', ru: 'Ступеней престола из слоновой кости' },
-    { n: c.stepLions + c.armrestLions, en: 'Standing gold lions', zh: '精金立狮 (12+2)', ref: '王上 10:19–20 · 1 Kgs 10:19–20', ru: 'Золотых львов (12 + 2)' },
+    { n: c.stepLions + c.armrestLions, en: 'Standing lions', zh: '立着的狮子 (12+2)', ref: '王上 10:19–20 · 1 Kgs 10:19–20', ru: 'Стоящих львов (12 + 2)' },
   ];
   tallyEl.innerHTML = rows
     .map((r) => `<div><b>${r.n}</b><span>${t(r.en, hant(r.zh), r.ru)}</span><i>${refFor(r.ref)}</i></div>`)

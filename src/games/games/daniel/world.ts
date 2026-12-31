@@ -106,14 +106,16 @@ export function dura(bow: boolean): Box[] {
 }
 export const DURA_WAY = [[at(0, 60), at(0, 20), at(0, 4)], [at(-60, 9), at(60, 9)]];
 // ── the furnace ────────────────────────────────────────────────────────────
-export const KILN_VIEW: Subject = { u: [-10.8, 10.8], y: [-11, 11], max: 25 }, INSIDE: P2[] = [[-5, -1.2], [-2.1, -1.8], [.8, -1.2]], FOURTH_FROM: P2 = [-12.6, -3.4], FOURTH: P2 = [3.3, -2];
-export const OUT: P2[] = [[-2.1, -1.8], [-.2, 6], at(-2, 11.6)], OUT_WITH = [['q1', -2.6, 2.6], ['q2', 2.6, -2.6]] as const, WATCH: P2 = at(6.6, 11.4), CALLS: P2 = [11.2, 4.4], LORDS_AT: P2[] = [at(-7.4, 18.6), at(-1, 20), at(5.4, 19.4)];
+export const KILN_VIEW: Subject = { u: [-8.7, 8.7], y: [-9.6, 7.9], max: 30 }, INSIDE: P2[] = [[-4.9, -1.2], [-2, -1.8], [.9, -1.2]], FOURTH_FROM: P2 = [-12.6, -3.4], FOURTH: P2 = [3.6, -2];
+export const OUT: P2[] = [[-2.1, -1.8], [-.2, 6], at(-.6, 11)], OUT_WITH = [['q1', -2.9, .6], ['q2', 2.9, .6]] as const, WATCH: P2 = at(6.4, 11), CALLS: P2 = [11, 3.4], LORDS_AT: P2[] = [at(-7, 18), at(-1.6, 18.4), at(3.8, 18)];
+/** Where the three stand to be looked at, each with room for the official who comes to his side. */
+export const LOOKED_AT: P2[] = [at(-.6, 11), at(-6, 11), at(4.8, 11)], BESIDE: P2[] = [at(2, 14), at(-3.4, 14), at(7.4, 14)], KING_LOOKS: P2 = at(7.5, 8);
 let kiln_: Box[] | undefined;
 export function kiln(): Box[] {
     if (kiln_) return kiln_; const l = new Wild(), K = ['clay', 'clay@-1', 'cedar', 'clay@1'];
     const brick = (x0: number, x1: number, y0: number, y1: number, z: number, d: number) => { for (let y = y0; y < y1 - .01; y += 1) for (let x = x0 - (y % 2 ? 1 : 0); x < x1; x += 2) { const a = Math.max(x0, x), b = Math.min(x1, x + 2); if (b > a) l.add([a, y, z, b - a, Math.min(1, y1 - y), d, K[Math.abs(Math.floor(x * 3 + y * 5)) % 4]!]); } };
     // the front with its wide mouth, the chamber behind it, and no roof over the near part, so that one sees in
-    brick(-16, -6.4, 0, 12, 0, 2); brick(8, 15, 0, 12, 0, 2); brick(-6.4, 8, 8.4, 12, 0, 2); l.add([-6.6, 0, 1.4, .8, 8.6, .8, 'ashlar'], [7.8, 0, 1.4, .8, 8.6, .8, 'ashlar'], [-6.8, 8.2, 1.4, 15.6, .8, .8, 'ashlar@1']);
+    brick(-16, -6.4, 0, 12, 0, 2); brick(9.4, 15, 0, 12, 0, 2); brick(-6.4, 9.4, 8.4, 12, 0, 2); l.add([-6.6, 0, 1.4, .8, 8.6, .8, 'ashlar'], [9.2, 0, 1.4, .8, 8.6, .8, 'ashlar'], [-6.8, 8.2, 1.4, 17, .8, .8, 'ashlar@1']);
     l.add([-16, 0, -8, 31, 11, 2, 'pitch'], [-16, 0, -6, 2, 11, 6, 'pitch'], [13, 0, -6, 2, 12, 6, 'clay@-1'], [-14, .02, -6, 27, .12, 6, 'charcoal'], [-16, 12, -8, 31, .6, 10, 'clay@-1'], [-15, 12.6, -7, 29, .6, 8, 'clay']);
     for (const x of [-12, 0, 11]) l.add([x - 1.6, 13, -5, 3.2, 3, 3.2, 'clay'], [x - 1.8, 16, -5.2, 3.6, .5, 3.6, 'clay@-1']);
     l.clearOf(0);
@@ -125,7 +127,7 @@ export function kiln(): Box[] {
 /** The fire, in one of three shapes: high tongues along the back, low ones on the floor before their feet. The mouth is dark behind it. */
 export function blaze(v: number): Box[] {
     const b: Box[] = [], r = rng(31 + v * 7); for (let i = 0; i < 25; i++) { const x = -13.4 + i * 1.06, h = 3 + ((i * 7 + v * 3) % 5) * .8 + r() * .8, d = (r() - .5) * .3; b.push([x, .1, -5.4, 1, h * .55, .8, 'scarlet@3'], [x + .12 + d, .1, -4.8, .72, h * .5, .4, 'fire@2'], [x + .16 + d, h * .5, -5.2, .64, h * .32, .6, 'fire@3'], [x + .26 + d, .1, -4.5, .42, h * .3, .3, 'flame@3'], [x + .3 + d, h * .8, -5.1, .36, h * .24, .36, 'flame@3']); }
-    for (let i = 0; i < 17; i++) { const x = -5.8 + i * .8 + r() * .3, z = .1 + r() * .7, h = .7 + ((i * 5 + v * 2) % 4) * .28; b.push([x, .1, z, .5, h, .4, 'fire@2'], [x + .1, .1, z + .3, .3, h * .6, .2, 'flame@3'], [x + .14, h, z + .1, .22, h * .5, .2, 'flame@3']); } return b;
+    for (let i = 0; i < 18; i++) { const x = -5.8 + i * .84 + r() * .3, z = .1 + r() * .7, h = .7 + ((i * 5 + v * 2) % 4) * .28; b.push([x, .1, z, .5, h, .4, 'fire@2'], [x + .1, .1, z + .3, .3, h * .6, .2, 'flame@3'], [x + .14, h, z + .1, .22, h * .5, .2, 'flame@3']); } return b;
 }
 export const KILN_WAY = [[[0, 2], [0, 12], [12, 26], [50, 50]], [[-60, 12], [0, 11], [60, 9]]];
 // ── Daniel's house ─────────────────────────────────────────────────────────

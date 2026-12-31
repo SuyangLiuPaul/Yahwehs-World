@@ -26,13 +26,20 @@ export function ezekielMaterials(cubit: number) {
     cedarDark: timberMaterial('#6b4429', c),
     panel: wood('Interior panelling', '#62492c', 1.4),
     carved: wood('Interior carving', '#97774a', 0.9),
-    relief: Object.assign(wood('Interior relief', '#93784c', 2.6), { vertexColors: true }),
+    relief: carvedWood(libraryMaterial('acacia-wood', { tile: 2.6, albedo: '#93784c', roughness: [0.5, 0.78], normalScale: 0.22, name: 'Interior relief' })),
     floorWood: wood('Interior boards', '#5c4a30', 1.8),
     bronze: castBronze({ tile: 1.2, name: 'Hooks and pots', patina: 0.3 }),
     dark: new THREE.MeshStandardMaterial({ color: '#2a241d', roughness: 1, metalness: 0, name: 'Openings' }),
     ash: new THREE.MeshStandardMaterial({ color: '#4a423b', roughness: 1, metalness: 0, name: 'Ash' }),
     log: libraryMaterial('weathered-timber', { tile: 1, albedo: '#8c7355', roughness: [0.75, 0.92], name: 'Cut wood' }),
   };
+}
+/** Carved wood rubbed smooth: the grain is only a breath on it, or the light along a wall turns it into hair. The shade kept in the points is held to its own
+ *  range: at the very edge of a triangle the chip reads past its corners, and a few points came out black. */
+function carvedWood(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  m.vertexColors = true;
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n{ float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,clamp(.215/max(l,.02),.4,2.4),.6); }\n#endif').replace('#include <color_fragment>', 'vec3 bareWood=diffuseColor.rgb;\n#include <color_fragment>\ndiffuseColor.rgb=clamp(diffuseColor.rgb,bareWood*.16,bareWood);'); };
+  m.customProgramCacheKey = () => 'ezekiel-carved-wood'; return m;
 }
 export type EzekielMaterials = ReturnType<typeof ezekielMaterials>;
 

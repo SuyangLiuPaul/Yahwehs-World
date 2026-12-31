@@ -159,6 +159,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'Joshua 2–6 — the twelve stones, the shut gate, Rahab’s house & the march', refZh: '约书亚记 2–6 —— 十二块石头、关严的城门、喇合的房子与绕城' },
   { href: '/sinai.html', en: 'Mount Sinai', zh: '西乃山',
     refEn: 'Exodus 19–24; 32–34 — the camp, the bounds, the third morning, the altar & the tablets', refZh: '出埃及记 19–24；32–34 —— 山下的营、山的界限、第三天早晨、坛与石版' },
+  { href: '/crossing.html', en: 'The crossing of the sea', zh: '过海',
+    refEn: 'Exodus 14 — the camp by the sea, the pillar between the camps & the walls of water', refZh: '出埃及记 14 —— 海边的营、两营中间的云柱与左右的水墙' },
   { href: '/new-jerusalem.html', en: 'The New Jerusalem', zh: '新耶路撒冷',
     refEn: 'Revelation 21–22 — 144-cubit jasper wall, 12 pearl gates & River of Life', refZh: '启示录 21–22 —— 一百四十四肘碧玉墙、十二珍珠门与生命水河' },
 ];

@@ -80,6 +80,8 @@ export const WALK_PAGES = [
     read: ['Exodus%2019:1', 'Read Exodus 19', '读出埃及记 19 章', 'Читать: Исход 19'], scene: 'exodus-19-1' },
   { id: 'ezekiel', file: 'ezekiel.html', pg: ["Ezekiel's temple", '以西结圣殿', 'Храм Иезекииля'], load: ["Measuring Ezekiel's temple…", '正在丈量以西结圣殿…', '正在丈量以西結聖殿…', 'Измеряем храм Иезекииля…'],
     read: ['Ezekiel%2040:1', 'Read Ezekiel 40', '读以西结书 40 章', 'Читать: Иезекииль 40'], scene: 'ezekiel-40-1' },
+  { id: 'crossing', file: 'crossing.html', pg: ['The crossing of the sea', '过海', 'Переход через море'], load: ['Going down to the sea…', '正在走到海边…', '正在走到海邊…', 'Идём к морю…'],
+    read: ['Exodus%2014:21', 'Read Exodus 14', '读出埃及记 14 章', 'Читать: Исход 14'], scene: 'exodus-14-1' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
   + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`

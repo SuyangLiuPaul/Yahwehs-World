@@ -103,16 +103,16 @@ const ZONES: Zone[] = [
   {
     id: 'tower-furnaces',
     zh: '炉楼（西墙戍楼）',
-    en: 'Tower of the Furnaces',
+    en: 'Tower of the Ovens',
     ru: 'Печная башня',
     ref: '尼 3:11；12:38 · Neh 3:11; 12:38',
     test: (cx, cz) => cx >= -232 && cx <= -196 && cz >= 72 && cz < 122,
   },
   {
     id: 'valley-gate',
-    zh: '谷门（夜间巡城起点 · 两班称谢诗班分道处）',
-    en: 'Valley Gate · Parting Point of the Two Choirs',
-    ru: 'Ворота Долины · место, где разошлись два хора',
+    zh: '谷门（夜间巡城起点 · 很可能是两班称谢诗班分道处）',
+    en: 'Valley Gate · where the two choirs likely parted',
+    ru: 'Ворота Долины · вероятно, здесь разошлись два хора',
     ref: '尼 2:13；3:13；12:31 · Neh 2:13; 3:13; 12:31',
     test: (cx, cz) => cx >= -240 && cx <= -192 && cz >= -26 && cz <= 42,
   },
@@ -384,7 +384,7 @@ function renderTally(): void {
   const c = nehemiah.counts;
   const cu = cubitAbbr();
   const rows = [
-    { n: String(c.gates), en: 'Rebuilt city gates', zh: '重修城门', ru: 'Восстановленные городские ворота', ref: '尼 3:1–32 · Neh 3:1–32' },
+    { n: String(c.gates), en: 'City gates named', zh: '点名的城门', ru: 'Названные ворота города', ref: '尼 3:1–32 · Neh 3:1–32' },
     { n: String(c.towers), en: 'Named fortress towers', zh: '具名戍楼', ru: 'Названные по имени башни', ref: '尼 3:1、11、26 · Neh 3:1, 11, 26' },
     { n: `${c.broadWallCubits}${cu}`, en: 'Broad Wall thickness (Avigad’s archaeological estimate)', zh: '宽墙厚度（阿维加德考古估计）', ru: 'Толщина широкой стены (археологическая оценка Авигада)', ref: '尼 3:8 · Neh 3:8' },
     { n: `${c.templeCubits}×${c.templeCubits}${cu}`, en: 'Second Temple height × width', zh: '重建圣殿高与宽', ru: 'Высота и ширина второго храма', ref: '拉 6:3 · Ezra 6:3' },

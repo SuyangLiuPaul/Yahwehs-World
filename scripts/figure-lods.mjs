@@ -13,7 +13,9 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { lodKey } from '../src/walk/render/lod-table.ts';
-import { PROP_GEOMETRY } from '../src/walk/ark-animals.ts';
+import { packFromGltf, PROP_GEOMETRY } from '../src/walk/ark-animals.ts';
+import { faceted, roundFaceted } from '../src/walk/ark-animals-coat.ts';
+import * as THREE from 'three';
 
 const tools = process.env.ASSET_TOOLS;
 if (!tools) throw new Error('set ASSET_TOOLS to the asset library tools directory');
@@ -70,6 +72,34 @@ for (const shape of ['bales', 'sacks', 'jars', 'cage', 'crate']) {
   const g = PROP_GEOMETRY[shape](), n = g.attributes.position.count, X = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { X[i * 6 + j] = g.attributes.normal.getComponent(i, j); X[i * 6 + 3 + j] = g.attributes.color.getComponent(i, j); }
   add(`stores: ${shape}`, new Uint32Array(g.index.array), new Float32Array(g.attributes.position.array), X, 6, [0.3, 0.3, 0.3, 0.5, 0.5, 0.5], PROP);
+}
+// The beasts built of flat planes are rounded on the phone too (refineCoats) and drawn from fewer triangles than before from some metres off. The lists are taken from the
+// coat as it is worn, normals and colours blended over the seams, so an edge may close across a seam; the last list is for the shadows.
+{
+  const scene = new THREE.Group();
+  for (const mesh of (await io.read('public/models/ark-animals.glb')).getRoot().listNodes()) {
+    const prim = mesh.getMesh()?.listPrimitives()[0]; if (!prim) continue;
+    const g = new THREE.BufferGeometry(), e = [], m = new THREE.Mesh(g); m.name = mesh.getName() || mesh.getMesh().getName();
+    for (const [to, from] of [['position', 'POSITION'], ['normal', 'NORMAL'], ['color', 'COLOR_0']]) { const a = prim.getAttribute(from); if (!a) continue; const w = a.getElementSize(), out = new Float32Array(a.getCount() * w); for (let i = 0; i < a.getCount(); i++) out.set(a.getElement(i, e).slice(0, w), i * w); g.setAttribute(to, new THREE.BufferAttribute(out, w)); }
+    g.setIndex(Array.from(prim.getIndices().getArray())); m.applyMatrix4(new THREE.Matrix4().fromArray(mesh.getWorldMatrix())); scene.add(m);
+  }
+  const pack = new Map([...packFromGltf({ scene })].filter(([id]) => faceted.has(id)));
+  if (pack.size !== faceted.size) throw new Error(`only ${[...pack.keys()]} of the faceted kinds found`);
+  roundFaceted(pack);
+  for (const [id, g] of pack) {
+    const P = new Float32Array(g.attributes.position.array), n = P.length / 3, X = new Float32Array(n * 6), c = g.attributes.color;
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { X[i * 6 + j] = g.attributes.normal.getComponent(i, j); X[i * 6 + 3 + j] = c.getComponent(i, j); }
+    const index = new Uint32Array(g.index.array), key = lodKey(n, index), levels = []; let last = index.length / 3; const all = last;
+    for (const goal of [900, 400, 250]) {
+      const shadow = goal === 250, [list, error] = shadow ? MeshoptSimplifier.simplify(index, P, 3, goal * 3, 0.05, ['Permissive', 'Prune'])
+        : MeshoptSimplifier.simplifyWithAttributes(index, P, 3, X, 6, [0.03, 0.03, 0.03, 0.12, 0.12, 0.12], null, goal * 3, WORST, ['Permissive', 'Prune']);
+      if (list.length / 3 > last * 0.8) continue;
+      last = list.length / 3; const own = new Uint32Array(list), bytes = MeshoptEncoder.encodeIndexBuffer(new Uint8Array(own.buffer), own.length, 4);
+      blobs.push(bytes); levels.push([bytes.length, last, goal === 900 ? 0 : +error.toPrecision(3), ...(shadow ? [1] : [])]);   // the first strays by millimetres: it stands for the whole at any distance, so that a herd is two draws at most
+      if (goal === 900) console.log(`  ${id}: first list strays ${(error * 100).toFixed(2)} %`);
+    }
+    head.push([key, levels]); console.log(`rounded ${id}`.padEnd(26), `${all} →`, levels.map(([, t, e]) => `${t} (±${(e * 100).toFixed(1)} %)`).join(', '));
+  }
 }
 const json = Buffer.from(JSON.stringify(head)), out = Buffer.alloc(4 + json.length + blobs.reduce((a, b) => a + b.length, 0));
 out.writeUInt32LE(json.length, 0); json.copy(out, 4);

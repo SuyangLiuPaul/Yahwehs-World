@@ -132,9 +132,9 @@ test('the most holy place is empty; no figure is named; 43:4-5 is Scripture\'s o
   assert.match(page, /Readers of Scripture understand these chapters in different ways/); assert.match(page, /有不同的理解/); assert.match(page, /понимают эти главы по-разному/);
 });
 
-test('the man of 40:3 is a living man: no light, no halo, no name; and no card draws the throne of Ezekiel 1', () => {
+test('the man of 40:3 is a living man: no light, no halo, no name; and no card draws a throne of a vision (Isaiah 6, Ezekiel 1, Revelation 4)', () => {
   const src = (p: string) => read(`src/${p}`);
   const man = src('walk/ezekiel-man.ts').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(man, /emissive|PointLight|SpotLight|Sprite|castBronze|halo/i);
-  for (const p of ['structures/specs.ts', 'structures/specs-lite.ts', 'structures/build.ts', 'structures/visions-and-temples.ts']) assert.doesNotMatch(src(p), /ezekiel-?wheels/i, p);
+  for (const p of ['structures/specs.ts', 'structures/specs-lite.ts', 'structures/build.ts', 'structures/visions-and-temples.ts', 'structures/apocalyptic-and-acts.ts', 'structures/gospel-and-prophetic-scenes.ts']) assert.doesNotMatch(src(p), /ezekiel-?wheels|isaiah-?throne|rev4-?throne/i, p);
 });

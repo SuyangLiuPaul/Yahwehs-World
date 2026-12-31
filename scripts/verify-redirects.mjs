@@ -30,7 +30,7 @@ const follow = (path) => { const hops = []; for (let i = 0; i < 5; i++) { const 
 
 // The five walks ship since 2026-11-22, Herod's temple and Jericho since 2027-01-01 (served below); the New Jerusalem, the figures and the panorama stay hidden.
 // Walks still in the making (OPEN_WALKS) go Home like the hidden pages.
-const HIDDEN = [...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel'].filter((w) => !isOpenWalk(w)).flatMap((w) => [`/${w}.html`, `/${w}`]), '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html', '/video.html', '/previews/moses-tabernacle-v04/index.html', '/previews/solomon-temple-v02/index.html', '/previews/noahs-ark-v01/index.html', '/scene-assembly.html'];
+const HIDDEN = [...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'crossing', 'ezekiel'].filter((w) => !isOpenWalk(w)).flatMap((w) => [`/${w}.html`, `/${w}`]), '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html', '/video.html', '/previews/moses-tabernacle-v04/index.html', '/previews/solomon-temple-v02/index.html', '/previews/noahs-ark-v01/index.html', '/scene-assembly.html'];
 for (const p of HIDDEN) {
   const { hops, end } = follow(p);
   hops[0]?.status === 302 && end === '/' ? pass(`${p} -> 302 -> /`) : fail(`${p}: ${JSON.stringify(hops)} ends at ${end}`);
@@ -49,7 +49,7 @@ for (const p of ['/gallery', '/pictures']) {
   r?.status === 301 && r.to === '/privacy.html' ? pass('/privacy -> 301 /privacy.html') : fail(`/privacy: ${JSON.stringify(r)}`);
 }
 for (const p of ['/', '/scenes.html', '/bible.html', '/privacy.html', '/pictures/thumb/genesis-1-1.webp', '/p/genesis-1-1',
-  ...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel'].filter(isOpenWalk).map((w) => `/${w}.html`), '/models/ox.glb', '/materials/fine-linen-v1.webp']) {
+  ...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing'].filter(isOpenWalk).map((w) => `/${w}.html`), '/models/ox.glb', '/materials/fine-linen-v1.webp']) {
   matchRedirect(redirects, p) ? fail(`${p} must not be redirected`) : pass(`${p} is served, not redirected`);
 }
 // our own not-found page, with the status it deserves, as the LAST rule so it shadows nothing
@@ -90,7 +90,7 @@ for (const h of ['#journey=paul-1', '#place=jerusalem']) {
   u === `/${h}` && shown && (!h.startsWith('#journey') || link?.startsWith('/scenes.html#p=')) ? pass(`/${h} stays on the home page with the notice${link ? ` and a link to ${link}` : ''}`) : fail(`/${h} -> ${u}, notice ${shown}, link ${link}`);
 }
 { const u = await land('/'); u === '/' ? pass('/ stays the home page') : fail(`/ -> ${u}`); }
-for (const w of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel'].filter(isOpenWalk)) {
+for (const w of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing'].filter(isOpenWalk)) {
   const res = await fetch(`${base}/${w}.html`, { redirect: 'manual' });
   res.status === 200 && (await res.text()).includes(`data-walk="${w}"`) ? pass(`/${w}.html is served (200), the walk in the gallery's bar`) : fail(`/${w}.html: ${res.status}`);
 }

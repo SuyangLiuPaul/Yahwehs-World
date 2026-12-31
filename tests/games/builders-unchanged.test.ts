@@ -59,7 +59,23 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // 2027-01-01: moved for Ezekiel's temple (living man of 40:3, carved cherubim, trees, opened) on top of the live line with Sinai, Herod and Jericho; two stops of each of the eight open walks were compared with the live site and were the same. The games touched none of the walks.
 // Moved the same day to 449d8a5e, the merge of world/jan1-figures2 (steps, turns, shadows, feet on the ground, the eight, rounder ark animals); pictures looked at.
 // Moved the same day to 4e605cf5, the merge of world/jan1-ezekiel with figures round 2; pictures looked at.
-const PIN = '4e605cf5';
+// Moved the same day to a8959a24 (world/jan1-texts): words corrected against the Bible text (cards, stop captions, tower name), the nearest subject of a stop answers a tap, the gate trestle legs on their own ground; no other shape moved.
+// 2027-01-01, later: Ezekiel's carvings made clear along the wall, and the Isaiah 6 and Revelation 4 cards taken off; nothing of the games is in it.
+// Moved the same day to af07b740, the merge of world/jan1-figures3 (feet, congregation, rounder phone beasts) with Ezekiel's carvings; pictures looked at.
+// Moved the same day to 179a831d, the merge of world/jan1-texts (wording, taps on a stop's subject) with figures round 3.
+// Moved the same day to 566f6ec6, the merge of world/jan1-elijah-manna (two new games, the ground follows the finger).
+// Moved the same day to ad14287a, the crossing of the sea (world/jan1-sea, on 976ef508). Read before moving it: new files of that walk alone (src/walk/crossing-*,
+// ru-static/crossing.ts, render/night-sky.ts, its far land and still); its name and settings in render/looks.ts, render/illumination.ts, render/lightmap.ts
+// and tour-framing.ts; a hook each in render/sky.ts (a dome of the walk's own) and render/farcards.ts (the near hills' material), used by it alone; the inside of
+// Sinai's tents. Two stops of each of the eight open walks on a desktop, and of three on a phone, compared with the live site: the same. src/structures, scripts/bake-walk.mjs and public/walks/bake are unchanged.
+// Moved the same day to 858a278f: the live line (4528b4de) merged into the crossing, the crossing opened, and its walls, pillar and people touched up; pictures looked at.
+// And to 95c3d220, the merge of the live line at 0709dc79 (Ezekiel's carvings, two cards off).
+// And to fe978f26, the merge of the live line at d2e272b4 (texts, phone play, figures round 3).
+// Moved the same day to e6a0a234, the merge of world/jan1-sea.
+// Moved 2027-01-01 to 84530d2d (world/jan1-texts2): caption texts only in ark-main, ark-tour, palace-tour, ru-static/ark and structures/specs.
+// Moved 2027-01-01 to 34cf14c7: the same ark captions in Chinese and Russian, texts only.
+// Moved the same day to e4de6aec, the merge of world/jan1-texts2.
+const PIN = 'e4de6aec';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });

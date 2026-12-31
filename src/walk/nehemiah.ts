@@ -100,6 +100,27 @@ const dS = (a: number, b: number): number => {
   return d;
 };
 
+/** Where the drawn wall has its rows: each straight between the gates, in steps of at most two cubits. */
+const wallRuns = (plan: Pick<NehemiahPlan, 'gates'>, sg: (typeof RING_SEGS)[number]): [number, number][] => {
+  const cuts = plan.gates.filter((g) => g.seg === sg).map((g) => [g.s - GATE_HALF, g.s + GATE_HALF] as [number, number]).sort((a, b) => a[0] - b[0]);
+  const runs: [number, number][] = [];
+  let cur = sg.s0;
+  for (const [a, b] of cuts) { if (a > cur) runs.push([cur, a]); cur = b; }
+  if (cur < sg.s0 + sg.L) runs.push([cur, sg.s0 + sg.L]);
+  return runs;
+};
+const wallRows = (a: number, b: number) => Math.max(1, Math.ceil((b - a) / 2.0));
+/** The wall-walk as it is drawn, straight from row to row; over a gate, the plan's own height. People who stand or walk up there keep to it. */
+export function drawnWallTop(plan: Pick<NehemiahPlan, 'gates' | 'wallTop'>): (s: number) => number {
+  const runs = RING_SEGS.flatMap((sg) => wallRuns(plan, sg));
+  return (s0) => {
+    const s = wrapS(s0), run = runs.find(([a, b]) => s >= a && s <= b);
+    if (!run) return plan.wallTop(s);
+    const step = (run[1] - run[0]) / wallRows(...run), k = Math.min(Math.floor((s - run[0]) / step), wallRows(...run) - 1), a = run[0] + k * step;
+    return plan.wallTop(a) + (plan.wallTop(a + step) - plan.wallTop(a)) * (s - a) / step;
+  };
+}
+
 export function insideCity(x: number, z: number): boolean {
   let inside = false;
   for (let i = 0, j = RING_VERTS.length - 1; i < RING_VERTS.length; j = i++) {
@@ -174,7 +195,7 @@ export interface TowerDef {
 export const TOWER_DEFS: readonly TowerDef[] = [
   { id: 'meah', en: 'Tower of the Hundred (Meah)', zh: '哈米亚楼（百人楼）', ref: '尼 3:1；12:39 · Neh 3:1; 12:39', x: 82, z: 340, half: 7, proj: 10, rise: 13 },
   { id: 'hananel', en: 'Tower of Hananel', zh: '哈楠业楼', ref: '尼 3:1；12:39 · Neh 3:1; 12:39', x: 36, z: 340, half: 7, proj: 10, rise: 15 },
-  { id: 'furnaces', en: 'Tower of the Furnaces', zh: '炉楼', ref: '尼 3:11；12:38 · Neh 3:11; 12:38', x: -210, z: 92, half: 7, proj: 10, rise: 12 },
+  { id: 'furnaces', en: 'Tower of the Ovens', zh: '炉楼', ref: '尼 3:11；12:38 · Neh 3:11; 12:38', x: -210, z: 92, half: 7, proj: 10, rise: 12 },
   { id: 'ophel', en: 'Great Projecting Tower (Ophel)', zh: '突出来的大楼（俄斐勒）', ref: '尼 3:25–27 · Neh 3:25–27', x: 90, z: 90, half: 8.5, proj: 16, rise: 16 },
 ];
 
@@ -1089,7 +1110,7 @@ export function buildNehemiah(initialCubit = NEHEMIAH_DEFAULT_CUBIT, opts: Nehem
   const bayMerlons: THREE.Matrix4[] = [];
   const rnd = (n: number): number => { let h = (Math.floor(n) * 374761393) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
   // Building props, people, houses and trees (nehemiah-works.ts) — built first so the merlons know the bays.
-  const works = buildNehemiahWorks({ plan, cubit: cubitFn, phone: !!opts.phone, avoid: opts.avoid ?? [], drawn: terrain.drawnHeight });
+  const works = buildNehemiahWorks({ plan, cubit: cubitFn, phone: !!opts.phone, avoid: opts.avoid ?? [], drawn: terrain.drawnHeight, wallWalk: drawnWallTop(plan) });
   const bays = works.bays;
   const pushMerlon = (x: number, y0: number, z: number, w: number, h: number, d: number, rotY: number) => {
     merlonMatrices.push(
@@ -1112,17 +1133,7 @@ export function buildNehemiah(initialCubit = NEHEMIAH_DEFAULT_CUBIT, opts: Nehem
   const choirBanners: { x: number; y: number; z: number; rot: number; southChoir: boolean }[] = [];
 
   for (const sg of RING_SEGS) {
-    const cuts = plan.gates
-      .filter((g) => g.seg === sg)
-      .map((g) => [g.s - GATE_HALF, g.s + GATE_HALF] as [number, number])
-      .sort((a, b) => a[0] - b[0]);
-    const runs: [number, number][] = [];
-    let cur = sg.s0;
-    for (const [a, b] of cuts) {
-      if (a > cur) runs.push([cur, a]);
-      cur = b;
-    }
-    if (cur < sg.s0 + sg.L) runs.push([cur, sg.s0 + sg.L]);
+    const runs = wallRuns(plan, sg);
 
     const nOut = new THREE.Vector3(sg.nx, 0, sg.nz);
     const nIn = new THREE.Vector3(-sg.nx, 0, -sg.nz);
@@ -1131,7 +1142,7 @@ export function buildNehemiah(initialCubit = NEHEMIAH_DEFAULT_CUBIT, opts: Nehem
     const yawSeg = Math.atan2(sg.dx, sg.dz);
 
     for (const [ra, rb] of runs) {
-      const n = Math.max(1, Math.ceil((rb - ra) / 2.0));
+      const n = wallRows(ra, rb);
       const rows: { s: number; P: THREE.Vector3[] }[] = [];
       for (let k = 0; k <= n; k++) {
         const s = ra + ((rb - ra) * k) / n;

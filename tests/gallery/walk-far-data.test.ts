@@ -35,7 +35,7 @@ for (const [file, layout] of [['tabernacle', DISTANCE.phone], ['tabernacle.wide'
 });
 
 test('every walk ships both grids', () => {
-  for (const walk of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel']) for (const [end, layout] of [['', DISTANCE.phone], ['.wide', DISTANCE.desktop]] as const) {
+  for (const walk of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing']) for (const [end, layout] of [['', DISTANCE.phone], ['.wide', DISTANCE.desktop]] as const) {
     const h = parseFarData(new Uint8Array(gunzipSync(readFileSync(`public/walks/far/${walk}${end}.bin.gz`))).buffer as ArrayBuffer).header;
     assert.deepEqual([h.A, h.R], [layout.angular, layout.radial], walk + end);
   }

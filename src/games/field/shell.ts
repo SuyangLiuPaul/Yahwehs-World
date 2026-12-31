@@ -28,7 +28,7 @@ export function play(spec: GameSpec) {
     const key = fieldKey(spec.id);
     let save: FieldSave = fresh(), storage: Storage | undefined, writing: Promise<unknown> = Promise.resolve();
     let mode: 'title' | 'play' | 'between' | 'finish' = 'title', run: Run | undefined, serial = 0, scene: FieldScene;
-    let cards: Record<string, Record<Edition, string>> = {}, chosen = '', held: { id: string; to?: string } | undefined, said: { w: Words; kind: string } | undefined, sayTimer: ReturnType<typeof setTimeout> | undefined, idleTimer: ReturnType<typeof setTimeout> | undefined, coaching = false;
+    let cards: Record<string, Record<Edition, string>> = {}, chosen = '', held: { id: string; to?: string } | undefined, said: { w: Words; kind: string; t: number } | undefined, sayTimer: ReturnType<typeof setTimeout> | undefined, idleTimer: ReturnType<typeof setTimeout> | undefined, coaching = false;
     const system = matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = () => save.settings.motion === 'reduced' || save.settings.motion === 'auto' && system.matches;
     const edition = (): Edition => ({ 'zh-Hans': 'cuvs-yhwh', 'zh-Hant': 'cuvs-yhwh-tr', ru: 'rst-yhwh', en: 'bsb-yhwh' } as Record<string, Edition>)[fullLocale()] ?? 'bsb-yhwh';
@@ -92,7 +92,7 @@ export function play(spec: GameSpec) {
     const STILL = { move: () => false, drop() { /* the story is moving: the picture stays where it is */ }, cancel() { /* as above */ } };
     const once = (o: Own) => { coach.hide(); coaching = false; o.once(); drawPins(); idle(); };
     /** A finger is put on the line of the ring as often as inside it, and round a sling it is put well outside: neither may push the picture about instead. */
-    const catches = (o: Own) => reach(o) * (o.kind === 'swing' ? 2.4 : 1.4);
+    const catches = (o: Own) => o.about ? o.about * scene.perCubit() : reach(o) * (o.kind === 'swing' ? 2.4 : 1.4);
     function ownAt(x: number, y: number) { const o = mode === 'play' ? run?.own?.() : undefined; return o && dist(scene.project(o.at), x, y) <= catches(o) ? o : undefined; }
     function hold(o: Own, x: number, y: number) {
         const t0 = performance.now(), size = reach(o), mine = serial, about = (px: number, py: number) => { const c = scene.project(o.at); return Math.atan2(py - c.y, px - c.x); };
@@ -120,8 +120,10 @@ export function play(spec: GameSpec) {
         const o = run.own?.(); if (o?.goal && dist(scene.project(o.goal), x, y) <= Math.max(30, 2.4 * scene.perCubit())) { once(o); return; }
         const goal = marked(); if (goal && dist(scene.project(goal.g.at), x, y) <= reach(goal.g)) { coach.hide(); coaching = false; put(goal.piece, goal.g.id); }
     }
+    /** The next thing is taken in hand: what was said of the last one makes room for what there is to do now. */
+    const heard = () => { if (said && performance.now() - said.t > 700) { clearTimeout(sayTimer); said = undefined; line(); } };
     function grab(x: number, y: number, touch: boolean) {
-        const p = pieceAt(x, y), o = p ? undefined : ownAt(x, y); if (o) return hold(o, x, y); if (mode === 'play' && run && !run.pieces().length && !run.own?.()) return STILL; if (!p || p.tap) return undefined;
+        const p = pieceAt(x, y), o = p ? undefined : ownAt(x, y); if (o || p && !p.tap) heard(); if (o) return hold(o, x, y); if (mode === 'play' && run && !run.pieces().length && !run.own?.()) return STILL; if (!p || p.tap) return undefined;
         const raise = touch ? 34 : 0, from = scene.at(p.id);
         return {
             move(px: number, py: number) {
@@ -138,7 +140,7 @@ export function play(spec: GameSpec) {
     }
 
     // ── saying, showing ──────────────────────────────────────────────────
-    function say(w: Words, kind = '') { said = { w, kind }; clearTimeout(sayTimer); sayTimer = setTimeout(() => { said = undefined; line(); }, 4200); line(); }
+    function say(w: Words, kind = '') { said = { w, kind, t: performance.now() }; clearTimeout(sayTimer); sayTimer = setTimeout(() => { said = undefined; line(); }, 4200); line(); }
     function line() {
         const strip = ui.querySelector<HTMLElement>('.f-task'); if (!strip || !run) return;
         const text = words(said?.w ?? run.task()), n = strip.querySelector('.f-line')!, c = run.count();

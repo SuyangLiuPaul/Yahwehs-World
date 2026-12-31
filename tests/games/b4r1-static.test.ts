@@ -147,7 +147,7 @@ test('P2-3 / N-P2-8: the night footpath takes the ground multiply with no green 
 test('N-P2-5 / N-P2-7 / N-P2-14: Show me is labelled; the s5.2 note is the oxen note; Turn is labelled; landscape drops the note', () => {
     assert.match(css, /\.g-actions\.n4\{grid-template-columns:56px 1fr 1fr 56px\}/); assert.match(css, /\.g-actions\.n4 \.g-btn--gold span\{position:static/);
     assert.match(main, /pad\.append\(gbtn\('', 'rotr', label\('turn'\)/);
-    const t = read('src/games/data/temple.json'); assert.match(t, /The text gives no size or form for the oxen; theirs is ours\./); /* B4R2 item 7: the ramp note is back, as the second note of s5.2 (the altar and its ramp are placed in that quest) */
+    const t = read('src/games/data/temple.json'); assert.match(t, /The text gives no size or form for the oxen; the ones shown here are ours\./); /* B4R2 item 7: the ramp note is back, as the second note of s5.2 (the altar and its ramp are placed in that quest) */
     assert.match(css, /@media\(max-height:480px\) and \(orientation:landscape\)\{\.g-card \.g-note\{display:none\}/);
 });
 

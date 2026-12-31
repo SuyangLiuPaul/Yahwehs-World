@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Stop } from './tour.ts';
+import { shown } from './shown.ts';
 
 /** Yaw that points the camera from a stop toward what it is meant to see.
  *  Rotating the camera's own −Z by θ about Y gives (−sinθ, 0, −cosθ), so the
@@ -48,6 +49,10 @@ export class TourPlayer {
   constructor(cubit: number, stops: readonly Stop[]) {
     this.cubit = cubit;
     this.stops = stops;
+    shown.at = () => {
+      const stop = this.paused || (this.running && this.phase !== 'travel') ? this.stops[this.index] : undefined;
+      return stop ? { stop, cubit: this.cubit } : null;
+    };
   }
 
   frame?: (s: Stop) => { x: number; y: number; z: number; yaw: number; pitch: number } | null;

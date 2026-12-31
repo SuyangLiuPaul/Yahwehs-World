@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import { packFromGltf, PROP_GEOMETRY } from '../../src/walk/ark-animals.ts';
+import { faceted, roundFaceted } from '../../src/walk/ark-animals-coat.ts';
 
 registerHooks({ load: (url, context, next) => (/src\/walk\/render\/(lod|tiles|slim)\.ts$/.test(url)
   ? { format: 'module', source: stripTypeScriptTypes(readFileSync(new URL(url), 'utf8')).replaceAll('import.meta.env.DEV', 'false'), shortCircuit: true } : next(url, context)) });
@@ -43,9 +44,17 @@ test('the shipped lists fit the shipped models: every figure has them, full size
       }
     }
   }
-  const pack = packFromGltf({ scene: (await meshes('public/models/ark-animals.glb'))[0]!.parent!.parent ?? (await meshes('public/models/ark-animals.glb'))[0]!.parent! });
+  const read = async () => { const m = (await meshes('public/models/ark-animals.glb'))[0]!; return packFromGltf({ scene: m.parent!.parent ?? m.parent! }); }, pack = await read();
   assert.ok(pack.size > 80);
   for (const [id, g] of pack) { const { levels, shadow } = levelsOf(g); if (triangles(g) > 520) assert.ok(shadow && triangles(shadow) <= 300 + triangles(g) * 0.1, id); if (id !== 'stag') assert.equal(levels.length, 0, `${id} is seen whole at any distance`); }
+  // the beasts of flat planes are rounded first; the first list stands for the whole at any distance, so a herd of them is two draws at most
+  const round = await read(); roundFaceted(round);
+  for (const id of faceted) {
+    const g = round.get(id)!, was = triangles(pack.get(id)!), { levels, shadow } = levelsOf(g);
+    assert.ok(levels.length === 2 && shadow, `${id}: the rounded coat has its lists (run scripts/figure-lods.mjs)`);
+    assert.equal(levels[0]!.error, 0); assert.ok(triangles(levels[0]!.geometry) <= 900 && triangles(levels[1]!.geometry) < was * 0.8 && triangles(shadow) <= 250, id);
+    for (const l of levels) assert.ok(Math.max(...l.geometry.index!.array) < g.attributes.position!.count);
+  }
   for (const shape of ['bales', 'sacks', 'jars'] as const) assert.equal(levelsOf(PROP_GEOMETRY[shape]()).levels.length, 2, shape);
 });
 

@@ -16,7 +16,7 @@ export interface Stroke { ground: [number, number]; angle: number; turned: numbe
 export interface Own {
     id: string; kind: 'lead' | 'rub' | 'hold' | 'swing' | 'pull'; name: Words; at: P3; r: number;
     /** lead: the ringed place ahead */ goal?: P3;
-    /** the ring fills from 0 to 1 */ full?: number;
+    /** the ring fills from 0 to 1 */ full?: number; /** the finger may be put down anywhere so many cubits round it (flakes lying over the whole ground) */ about?: number;
     /** swing: the middle of the arc in which to let go, half its width, and whether the stone is in it now */ letGo?: number; wide?: number; ready?: boolean;
     begin?(): void; move?(s: Stroke): void; end?(s: Stroke): void; once(): void;
     /** the way the hand shows it, in the picture */ trace?(): P3[];
@@ -58,7 +58,7 @@ export interface StageDef {
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

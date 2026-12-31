@@ -1,0 +1,274 @@
+{
+  "_meta": {
+    "purpose": "Titles (and any Chinese line the name normaliser would rewrite) that differ from what the inherited sections give. Applied verbatim by scripts/build-all-events.mjs, after normalisation. Edit here and rerun.",
+    "count": 85
+  },
+  "events": {
+    "genesis-29-1": {
+      "zh": "雅各遇见拉结"
+    },
+    "genesis-32-22": {
+      "zh": "雅各在雅博渡口",
+      "en": "Jacob at the Jabbok"
+    },
+    "exodus-4-1": {
+      "zh": "摩西的三个神迹"
+    },
+    "exodus-7-1": {
+      "zh": "亚伦的杖变蛇",
+      "en": "Aaron's Staff Becomes a Serpent"
+    },
+    "exodus-33-1": {
+      "en": "Moses Asks to See God's Glory"
+    },
+    "leviticus-13-1": {
+      "zh": "大麻疯的辨别"
+    },
+    "numbers-11-1": {
+      "zh": "在他备拉发怨言"
+    },
+    "numbers-12-1": {
+      "zh": "米利暗和亚伦毁谤摩西"
+    },
+    "deuteronomy-33-1": {
+      "zh": "摩西祝福以色列众支派"
+    },
+    "joshua-3-1": {
+      "zh": "过约但河"
+    },
+    "joshua-15-1": {
+      "zh": "各支派分得地业",
+      "en": "The Land Divided Among the Tribes"
+    },
+    "1-kings-17-1": {
+      "zh": "以利亚与旱灾"
+    },
+    "2-kings-6-24": {
+      "zh": "撒玛利亚被围"
+    },
+    "2-kings-15-1": {
+      "zh": "乌西雅长大麻疯"
+    },
+    "2-kings-17-1": {
+      "zh": "撒玛利亚陷落"
+    },
+    "2-kings-18-13": {
+      "zh": "西拿基立威胁耶路撒冷"
+    },
+    "1-chronicles-1-1": {
+      "zh": "从亚当到以扫和以色列的家谱",
+      "en": "From Adam to Esau and Israel"
+    },
+    "1-chronicles-13-1": {
+      "zh": "初次迎接约柜"
+    },
+    "2-chronicles-36-1": {
+      "zh": "约哈斯至西底家"
+    },
+    "2-chronicles-36-22": {
+      "zh": "古列的诏书"
+    },
+    "ezra-1-1": {
+      "zh": "古列的诏书"
+    },
+    "esther-8-1": {
+      "zh": "王为犹大人所下的谕旨"
+    },
+    "esther-9-1": {
+      "zh": "犹大人得胜"
+    },
+    "psalms-2-1": {
+      "en": "The Reign of Yahweh's Anointed"
+    },
+    "psalms-47-1": {
+      "zh": "全地的大君王"
+    },
+    "psalms-73-1": {
+      "zh": "恶人为何享平安"
+    },
+    "psalms-98-1": {
+      "zh": "新歌颂赞雅伟"
+    },
+    "proverbs-1-1": {
+      "zh": "知识的开端：敬畏雅伟"
+    },
+    "proverbs-6-1": {
+      "zh": "雅伟所恨恶的事"
+    },
+    "ecclesiastes-9-1": {
+      "zh": "众人所遭遇的都是一样"
+    },
+    "isaiah-2-1": {
+      "zh": "雅伟殿的山"
+    },
+    "isaiah-13-1": {
+      "zh": "论巴比伦的预言"
+    },
+    "isaiah-14-12": {
+      "zh": "明亮之星的坠落",
+      "en": "The Fall of the Day Star"
+    },
+    "isaiah-40-1": {
+      "zh": "安慰我的百姓"
+    },
+    "isaiah-45-1": {
+      "zh": "古列被指名"
+    },
+    "isaiah-52-13": {
+      "en": "The Suffering Servant Song Begins"
+    },
+    "jeremiah-18-1": {
+      "zh": "窑匠的家"
+    },
+    "jeremiah-23-1": {
+      "zh": "牧人有祸了"
+    },
+    "jeremiah-38-1": {
+      "zh": "陷在淤泥中"
+    },
+    "jeremiah-50-1": {
+      "zh": "论巴比伦的预言"
+    },
+    "lamentations-3-1": {
+      "zh": "遭遇困苦的人"
+    },
+    "nahum-1-1": {
+      "zh": "雅伟向尼尼微发怒"
+    },
+    "zechariah-1-7": {
+      "zh": "夜间最初的几个异象",
+      "en": "The First Night Visions"
+    },
+    "zechariah-12-1": {
+      "zh": "仰望自己所扎的人"
+    },
+    "zechariah-14-1": {
+      "zh": "雅伟的日子"
+    },
+    "malachi-1-1": {
+      "zh": "神的爱与有残疾的祭物"
+    },
+    "malachi-3-8": {
+      "zh": "当纳的十分之一"
+    },
+    "matthew-7-24": {
+      "zh": "聪明人与无知的人"
+    },
+    "matthew-8-1": {
+      "zh": "洁净长大麻疯的"
+    },
+    "matthew-12-38": {
+      "zh": "约拿的神迹"
+    },
+    "matthew-16-1": {
+      "zh": "求神迹"
+    },
+    "matthew-18-10": {
+      "zh": "迷羊的比喻"
+    },
+    "matthew-27-27": {
+      "zh": "兵丁戏弄耶稣"
+    },
+    "mark-1-40": {
+      "zh": "洁净长大麻疯的"
+    },
+    "mark-7-24": {
+      "zh": "叙利腓尼基妇人的信心"
+    },
+    "mark-9-33": {
+      "zh": "谁为大",
+      "en": "Who Is the Greatest?"
+    },
+    "mark-15-16": {
+      "zh": "兵丁戏弄耶稣"
+    },
+    "luke-1-1": {
+      "zh": "写给提阿非罗的序言"
+    },
+    "luke-1-39": {
+      "zh": "马利亚访以利沙伯"
+    },
+    "luke-5-12": {
+      "zh": "医治大麻疯"
+    },
+    "luke-10-1": {
+      "en": "The Seventy-Two Sent Out"
+    },
+    "luke-11-1": {
+      "zh": "耶稣教导门徒祷告"
+    },
+    "luke-13-18": {
+      "zh": "神国的比喻"
+    },
+    "luke-16-1": {
+      "en": "The Shrewd Manager and the Rich Man"
+    },
+    "luke-17-11": {
+      "zh": "十个长大麻疯的"
+    },
+    "luke-23-1": {
+      "zh": "在彼拉多和希律面前受审"
+    },
+    "john-1-1": {
+      "zh": "起初",
+      "en": "The Beginning"
+    },
+    "john-12-20": {
+      "zh": "希腊人求见耶稣"
+    },
+    "john-13-21": {
+      "zh": "预告被卖"
+    },
+    "john-18-28": {
+      "zh": "在彼拉多面前受审"
+    },
+    "acts-9-10": {
+      "zh": "亚拿尼亚为扫罗按手",
+      "en": "Ananias Lays Hands on Saul"
+    },
+    "acts-19-8": {
+      "zh": "推喇奴的学房"
+    },
+    "acts-19-11": {
+      "zh": "神借保罗行的神迹"
+    },
+    "acts-23-23": {
+      "zh": "解送到凯撒利亚"
+    },
+    "acts-28-1": {
+      "zh": "在马耳他岛上"
+    },
+    "romans-15-23": {
+      "summaryZh": "保罗访问罗马的计划——他打算到罗马，然后到西班牙。"
+    },
+    "colossians-3-18": {
+      "zh": "家庭与本分"
+    },
+    "colossians-4-2": {
+      "zh": "祷告与见证"
+    },
+    "2-thessalonians-2-1": {
+      "zh": "主的日子尚未到"
+    },
+    "2-timothy-2-1": {
+      "zh": "作基督耶稣的精兵"
+    },
+    "hebrews-2-5": {
+      "zh": "因受死得尊贵荣耀为冠冕",
+      "en": "Crowned with Glory Through Death"
+    },
+    "hebrews-10-32": {
+      "zh": "追念往日所受的苦难"
+    },
+    "1-peter-4-1": {
+      "zh": "照神的旨意度日",
+      "en": "Living for God's Will"
+    },
+    "3-john-1-11": {
+      "zh": "众人称赞的低米丢"
+    },
+    "revelation-5-1": {
+      "zh": "羔羊配展开书卷"
+    }
+  }
+}

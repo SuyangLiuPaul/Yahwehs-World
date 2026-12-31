@@ -140,7 +140,7 @@ const tally = (): [number, string, string, string, string][] => [
   [ark.counts.heightCubits, 'cubits high', '肘高', '创 6:15 · Gen 6:15', 'локтей в высоту'],
   [ark.counts.decks, 'decks: lower, second, third', '层：上、中、下', '创 6:16 · Gen 6:16', 'жилья: нижнее, второе и третье'],
   [ark.counts.doors, 'door, in the side', '门，开在旁边', '创 6:16 · Gen 6:16', 'дверь, сбоку'],
-  [ark.counts.lightCubits, 'cubit of light opening', '肘高的透光处', '创 6:16 · Gen 6:16', 'локоть — окно для света'],
+  [ark.counts.lightCubits, 'cubit at the top: roof or light', '肘：上边的屋顶或透光处', '创 6:16 · Gen 6:16', 'локоть наверху: кровля или свет'],
   [ark.counts.rooms, 'rooms built along the decks', '舱内的隔间', '创 6:14 · Gen 6:14', 'отделений вдоль жилий'],
   [ark.counts.clean, 'of a clean kind — seven males, seven females', '洁净的一类：七公七母', '创 7:2 · Gen 7:2', 'из чистого скота — по семь самцов и самок'],
   [ark.counts.unclean, 'of a kind not clean — one male, one female', '不洁净的一类：一公一母', '创 7:2 · Gen 7:2', 'из нечистого — по одному самцу и самке'],

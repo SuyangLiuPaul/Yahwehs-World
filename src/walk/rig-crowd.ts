@@ -170,7 +170,7 @@ export class RigCrowd extends THREE.Group {
   readonly walking = { near: Infinity, far: 0 };
   private paths = new Map<FigureSpec,{lengths:number[];total:number}>();
   /** the ground under a walker's way, every `step` from one bend to the other, and what a standing one was moved up or down by */
-  private ways = new Map<FigureSpec,{at:number[];step:number}>();
+  private ways = new Map<FigureSpec,{at:number[][];step:number}>();
   private stands = new Map<FigureSpec,number>();
   private aside = new Map<FigureSpec,{x:number;z:number}>();
   /** the moment (0 to 5) each is shown at, once his neighbours are known */
@@ -270,8 +270,8 @@ export class RigCrowd extends THREE.Group {
     let way=this.ways.get(s); if(way!==undefined)return way.at.length?way:null;
     const ground=this.options.ground, u=this.options.unitsPerMetre; way={at:[],step:.2*u}; this.ways.set(s,way);
     if(!ground||Math.abs(ground(s.x,s.z)-s.y)>.05*u)return null;
-    const n=Math.ceil((D+2*R)/way.step)+1, floor=this.options.drawn??ground, raw=Array.from({length:n+4},(_,i)=>floor(s.x+fx*((i-2)*way!.step-R),s.z+fz*((i-2)*way!.step-R)));
-    for(let i=0;i<n;i++)way.at.push((raw[i]!+raw[i+1]!+raw[i+2]!+raw[i+3]!+raw[i+4]!)/5);
+    const n=Math.ceil((D+2*R)/way.step)+1, floor=this.options.drawn??ground, raw=[-R,R].map(q=>Array.from({length:n+4},(_,i)=>floor(s.x+fx*((i-2)*way!.step-R)-fz*q,s.z+fz*((i-2)*way!.step-R)+fx*q)));
+    for(let i=0;i<n;i++)way.at.push(raw.map(l=>(l[i]!+l[i+1]!+l[i+2]!+l[i+3]!+l[i+4]!)/5));
     return way;
   }
   /** Where a figure stands at time t (before separation): its place, heading and scale. */
@@ -291,7 +291,7 @@ export class RigCrowd extends THREE.Group {
       const along=Math.min(d,D)+R*Math.sin(a), side=R*Math.cos(a), go=back?D-along:along;
       position.set(s.x+fx*go-fz*side*turn, s.y+(s.to[1]-s.y)*Math.max(0,Math.min(1,go/D)), s.z+fz*go+fx*side*turn);
       yaw=Math.atan2(fx*turn,fz*turn)+a;
-      const way=this.wayOf(s,D,fx,fz,R); if(way) { const q=Math.max(0,Math.min(way.at.length-1.001,(go+R)/way.step)), i=Math.floor(q); position.y=way.at[i]!+(way.at[i+1]!-way.at[i]!)*(q-i); }
+      const way=this.wayOf(s,D,fx,fz,R); if(way) { const q=Math.max(0,Math.min(way.at.length-1.001,(go+R)/way.step)), i=Math.floor(q), across=(side*turn/R+1)/2, a0=way.at[i]!, a1=way.at[i+1]!; position.y=(a0[0]!+(a1[0]!-a0[0]!)*(q-i))*(1-across)+(a0[1]!+(a1[1]!-a0[1]!)*(q-i))*across; }
     }
     // not on a lattice: a standing figure is scattered by up to 0.32 m and turned by up to 0.3 rad, deterministically per figure
     // (people who listen or stand about: some lean into the talk, by up to 0.43 m and half a radian, others hang back; those at work keep to their place)

@@ -82,7 +82,7 @@ export const ANIMAL_KINDS: AnimalKind[] = [
   { id: 'reindeer', en: 'reindeer', zh: '驯鹿', ru: 'северный олень', count: 14, deck: 1, h: 1.45, clean: true },
   { id: 'bison', en: 'bison', zh: '野牛', ru: 'бизон', count: 14, deck: 0, len: 2.3, clean: true },
   { id: 'ankole', en: 'Ankole cattle', zh: '安科勒牛', ru: 'ватусси', count: 14, deck: 0, len: 2.2, clean: true },
-  { id: 'elk', en: 'elk (moose)', zh: '麋鹿', ru: 'лось', count: 14, deck: 0, h: 2.1, clean: true },
+  { id: 'elk', en: 'elk (moose)', zh: '驼鹿', ru: 'лось', count: 14, deck: 0, h: 2.1, clean: true },
   // clean birds: a flock of fourteen in a low pen
   { id: 'pigeon', en: 'pigeon', zh: '家鸽', ru: 'сизый голубь', count: 14, deck: 2, h: 0.3, clean: true, pen: 'low' },
   { id: 'turtledove', en: 'turtledove', zh: '斑鸠', ru: 'горлица', count: 14, deck: 2, h: 0.26, clean: true, pen: 'low' },

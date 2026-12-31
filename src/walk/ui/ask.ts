@@ -7,6 +7,7 @@ import type { Stop } from '../tour.ts';
 import { installWalkPassage } from './passage.ts';
 import { placeLine, refFor } from './tour-ui.ts';
 import { onRussianReady } from '../ru-static/load.ts';
+import { shown } from '../shown.ts';
 
 export interface Thing { stop: Stop; at: THREE.Vector3 }
 
@@ -24,7 +25,9 @@ export function things(stops: readonly Stop[], cubit: number): Thing[] {
 
 const REACH = 30;    // metres
 const SKIN = .35;    // metres: a solid this close in front of the point is taken for the thing itself (its own box is excused below)
-/** The thing under (x, y) on a view w × h: nearest on screen within `radius` px, in reach, with no wall between. */
+/** The thing under (x, y) on a view w × h: nearest on screen within `radius` px, in reach, with no wall between. While the tour stands at a
+ *  stop and nothing is in plain view there, a solid before the stop's own subject (a horn of the altar, the next lampstand, a row of pillars)
+ *  does not hide it: a tap within `radius` of that subject names it. */
 export function pick(list: readonly Thing[], camera: THREE.PerspectiveCamera, x: number, y: number, w: number, h: number,
   colliders: readonly THREE.Box3[], radius = 64): Thing | null {
   camera.updateMatrixWorld();
@@ -40,7 +43,11 @@ export function pick(list: readonly Thing[], camera: THREE.PerspectiveCamera, x:
     if (colliders.some((c) => !c.containsPoint(thing.at) && !c.containsPoint(eye) && ray.intersectBox(c, hit) && hit.distanceTo(eye) < far - SKIN)) continue;
     best = thing; nearest = off;
   }
-  return best;
+  if (best) return best;
+  const now = shown.at(), subject = now && things([now.stop], now.cubit)[0];
+  if (!subject) return null;
+  p.copy(subject.at).project(camera);
+  return p.z <= 1 && p.z >= -1 && Math.hypot((p.x + 1) / 2 * w - x, (1 - p.y) / 2 * h - y) < radius ? subject : null;
 }
 
 export function installAsk() {

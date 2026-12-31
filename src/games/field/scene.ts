@@ -108,6 +108,8 @@ export class FieldScene {
         const u = this.pipeline.shader.uniforms; u.floodOn!.value = sea ? sea.dull ? 1 : .18 : 0; u.rain!.value = sea?.rain ? 1 : 0;
         u.waterTones!.value = (sea?.tones ?? ['#3a86ad', '#56a3c4', '#84c4d9']).map(h => new T.Vector3(...hexRGB(h))); this.requestRender();
     }
+    /** Rain over the land as it is. It lasts until the stage is left. */
+    setRain(on: boolean) { this.pipeline.shader.uniforms.rain!.value = on ? 1 : 0; this.requestRender(); }
     /** How far the whole picture rides up and down on the swell, in cubits: the water stays where it is. */
     sway = 0;
     private ride() { if (!this.sway || this.moved || this.tweens.length || !this.subject) return; const o = Math.sin(this.tick / 8 * 1.7) * this.sway + Math.sin(this.tick / 8 * .9 + 1) * this.sway * .5; this.rig.frame([this.home.x + o, this.home.z + o], this.home.zoom, Math.PI / 4); }

@@ -226,12 +226,6 @@ export const STRUCTURES_LITE: readonly StructureLite[] = [
     "ref": "Revelation 1:12"
   },
   {
-    "id": "rev4-throne-room",
-    "zh": "启示录第四章天上的宝座",
-    "en": "The Throne Room of Revelation 4",
-    "ref": "Revelation 4:4"
-  },
-  {
     "id": "exodus-sinai-relief",
     "zh": "出埃及与西乃旷野地形沙盘",
     "en": "Exodus & Wilderness Relief Sandbox",
@@ -296,12 +290,6 @@ export const STRUCTURES_LITE: readonly StructureLite[] = [
     "zh": "上行之诗 · 登雅伟的山与十五级台阶",
     "en": "Songs of Ascents · Going Up to Zion",
     "ref": "Psalms 122:4"
-  },
-  {
-    "id": "isaiah-throne-vision",
-    "zh": "以赛亚书六章 · 高高宝座、衣裳与六翼撒拉弗",
-    "en": "Isaiah 6 Temple Vision & Seraphim",
-    "ref": "Isaiah 6:1"
   },
   {
     "id": "nineveh-three-days",

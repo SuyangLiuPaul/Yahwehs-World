@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Plays the whole ark game with real touch taps (Playwright WebKit, devices['iPhone 15']), one tap per control, no retries:
 // every control must respond to its FIRST tap. Checks saving and resuming (a reload in stage 3) and the finish screen.
-// Needs a dev or preview server:  GAMES_URL=http://localhost:5190 node scripts/play-ark.mjs [--desktop] [--shots=dir]
+// Needs a dev or preview server:  GAMES_URL=http://localhost:5190 node scripts/play-ark.mjs [--desktop] [--chrome: the phone in Chrome, where WebKit is not installed] [--shots=dir]
 import { mkdirSync, readFileSync } from 'node:fs';
 import { webkit, chromium, devices } from 'playwright';
 import { gate } from './lib/browser-gate.mjs';
@@ -15,7 +15,7 @@ const demo = process.argv.includes('--demo');
 const shots = (process.argv.find(a => a.startsWith('--shots=')) ?? '').split('=')[1];
 if (shots) mkdirSync(shots, { recursive: true });
 await gate('play-ark');
-const browser = desktop ? await chromium.launch({ channel: 'chrome' }) : await webkit.launch();
+const browser = desktop || process.argv.includes('--chrome') ? await chromium.launch({ channel: 'chrome' }) : await webkit.launch();
 const ctx = await browser.newContext({ ...(desktop ? { viewport: { width: 1440, height: 900 }, hasTouch: true } : { ...devices['iPhone 15'], viewport: tablet ? { width: 768, height: 1024 } : { width: process.argv.includes('--iphone390') ? 390 : 375, height: process.argv.includes('--short') ? 667 : process.argv.includes('--iphone390') ? 844 : 812 } }), reducedMotion: reduced ? 'reduce' : 'no-preference' });
 const page = await ctx.newPage(), errors = [], fails = [];
 page.on('pageerror', e => errors.push(e.message));
@@ -34,6 +34,12 @@ const aim = async (id, text) => {
   if (!want) return;
   const h = page.locator(`.g-handle[data-slot="${want}"]`);
   if (await h.count() && !(await h.first().getAttribute('class')).split(' ').includes('aim')) { await h.first().tap({ timeout: 4000 }); console.log('  aim', want); await page.waitForTimeout(250); }
+};
+/** The question that comes after a stage's card: answered by tapping until it is right, then Next. */
+const answer = async () => {
+  if (!await page.waitForSelector('dialog.ck[open] .ck-choice', { timeout: 1500 }).catch(() => null)) return false;
+  for (let i = 0; i < 3 && !await page.locator('.ck-next').isVisible(); i++) { await page.locator('.ck-choice:not([aria-disabled=true])').first().tap(); await page.waitForTimeout(150); }
+  await tap('.ck-next', 'question answered'); await page.waitForTimeout(400); return true;
 };
 const shot = async name => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 await page.goto(`${base}/game-${game}.html`);
@@ -121,14 +127,15 @@ for (;;) {
   } else if (s.phase === 'reveal') {
     if (await page.locator('.g-skip').count()) { await page.waitForTimeout(1500); { const live = await page.evaluate(() => window.__game.scene.mo?.kind ?? ''); await shot(live ? `moment-${s.completed ?? s.quest}` : `timelapse-${s.completed ?? s.quest}`); console.log('  moment state', live || '(time-lapse of the save)'); } if (natural) await page.waitForSelector('.g-moment, .g-finish', {timeout:30000}); else await page.locator('.g-skip').first().tap({ timeout: 2000 }); await page.waitForTimeout(500); }
     await page.waitForSelector('.g-moment, .g-final, .g-skip, .g-finish, .g-actions .g-btn--go', { timeout: 60000 });
+    if (await answer()) continue;   // the game goes on by itself after it
     if (await page.locator('.g-moment').count()) { await shot(`end-${s.completed ?? s.quest}`); await noCover('stage card'); await tap('.g-moment .g-btn--go', 'Next'); await page.waitForTimeout(400); }
-    else if (await page.locator('.g-final').count()) { await shot('final-card'); check(await page.locator('canvas.game-canvas:visible').count() === 0, 'final card has no scene behind it'); await tap('.g-actions .g-btn--go', 'Next (final card)'); await page.waitForTimeout(400); }
+    else if (await page.locator('.g-final').count()) { await shot('final-card'); check(await page.locator('canvas.game-canvas:visible').count() === 0, 'final card has no scene behind it'); await tap('[data-k=final-next]', 'Next (final card)'); await page.waitForTimeout(400); }
     else if (await page.locator('.g-actions .g-btn--go').count()) { await shot('time-lapse-still-' + step); await tap('.g-actions .g-btn--go', 'Next (time-lapse still)'); await page.waitForTimeout(400); }
     else if (await page.locator('.g-skip').count()) { await page.locator('.g-skip').first().tap({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(600); }
     else await page.waitForTimeout(500);
   } else await page.waitForTimeout(300);
 }
-await page.waitForSelector('.g-finish', { timeout: 20000 });
+await page.waitForSelector('.g-finish', { timeout: 20000 }); await answer();
 await shot('finish'); await noCover('finish');
 check(await page.locator('.g-finish').count() === 1, 'the finish card shows');
 check(resumed, 'save/resume was exercised');

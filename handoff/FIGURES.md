@@ -549,3 +549,10 @@ were tried beside them, were worse, and are gone. What was added, all of it in c
 - Solomon's court had no people for a while: the ten metres kept clear of each of the tour's eyes, those high in the air too, covered all of it. A test counts them now.
 - Coats: `faceted` in `ark-animals-coat.ts` names the kinds built of flat planes. Their planes and paints run together on both tiers; only the larger tier gets more triangles.
 - `ark-lean.ts`: on a phone, away from the ramps, the stores and beasts of the deck above are not drawn. Raising the eye over the eight had brought them in unseen.
+
+### The same day, third round
+
+- People on Nehemiah's wall stand on the wall as it is drawn (`drawnWallTop` in `nehemiah.ts`, straight from row to row), not on the plan's curve. On a cross slope a walker takes the height of
+  the side of the way he is on (`wayOf`). The congregation's rows nearest to the visitor are placed so that none stands behind another (`rows` in `nehemiah-works.ts`).
+- The faceted beasts are rounded on the phone too (`roundFaceted`), and drawn there from lists of 900 and 400 triangles that `scripts/figure-lods.mjs` makes of that very coat: change either and
+  run the script again, or they are drawn whole at up to 10,016 triangles each. `tests/gallery/walk-phone-lod.test.ts` fails until then.

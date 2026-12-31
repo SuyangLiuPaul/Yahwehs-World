@@ -5,9 +5,9 @@ import type { Stop, Tour } from './tour.ts';
 import { EZEKIEL_PHONE, EZEKIEL_SUBJECTS } from './ezekiel-views.ts';
 import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
 import { SINAI_PHONE, SINAI_SUBJECTS } from './sinai-views.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
-export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
+export const SUBJECTS: Record<Exclude<WalkName, 'crossing'>, readonly Envelope[]> & { crossing?: readonly Envelope[] } = {
   sinai: SINAI_SUBJECTS,
   tabernacle: [
     [0,2.5,0,100,5,50], [-20,5,0,30,10,10], [50,2.5,0,1,5,20], [28,1.5,0,5,3,5],
@@ -55,7 +55,7 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
   ezekiel: EZEKIEL_SUBJECTS,
 };
 export function subjectBox(walk: WalkName, index: number, _stop: Stop, aspect = 1): THREE.Box3 {
-  const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk][index];
+  const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk]?.[index];
   if (!e) throw Error(`No subject envelope: ${walk} ${index}`);
   const [x,y,z,w,h,d] = e;
   return new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,y,z), new THREE.Vector3(w,h,d));
@@ -92,12 +92,16 @@ const PHONE_CUT: Partial<Record<WalkName, readonly number[]>> = { nehemiah: [7, 
 function phoneStop(walk: WalkName, index: number, aspect: number): PhoneStop | undefined { return aspect<PHONE_ASPECT ? PHONE[walk]?.[index] : undefined; }
 /** A phone narrower than 380 x 714 widens the field of view until the same width is in the frame. */
 function phoneFov(fov: number, aspect: number) { return Math.min(78, THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(fov/2))*Math.max(1,380/714/aspect)))); }
+/** Out of doors: wide for the mountain, close for the tablets. */
+const WIDE: Partial<Record<WalkName, readonly number[]>> = { sinai: [62, 50, 62, 50, 58, 44, 56, 40] };
+/** A walk that brings its own cameras (crossing-views.ts), so that the other walks need not load them. */
+export function bringFraming(walk: 'crossing', subjects: readonly Envelope[], phone: Record<number, PhoneStop>, wide: readonly number[]) { SUBJECTS[walk] = subjects; PHONE[walk] = phone; WIDE[walk] = wide; }
 export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's 0.22 m parallax and breathing.
 export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);
   if (phone) return phoneFov(phone.fov, aspect);
   const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : walk === 'ezekiel' ? index===2 || index===7 || index===8 : false;
-  if (walk === 'sinai') return [62, 50, 62, 50, 58, 44, 56, 40][index] ?? 50;   // out of doors: wide for the mountain, close for the tablets
+  if (WIDE[walk]) return WIDE[walk]![index] ?? 50;
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
   if (aspect<1 && walk==='tabernacle' && index===10) return 80;
   // round 6 A2 R3: the table seen from the door side toward the veil end, a 56 degree vertical field (it was a table against one wall)
