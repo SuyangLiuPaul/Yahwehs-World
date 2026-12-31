@@ -1165,8 +1165,8 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   batchStatic(g);
 
   // People: priests at the altar and the sea, Levites on the porch steps, worshippers in the court — none inside the
-  // house, none within 8 m of a tour camera (temple-setting.ts).
-  const life = buildTempleLife(cubit, PHONE, TEMPLE_TOUR.map((s) => ({ x: s.x * cubit, z: s.z * cubit })), sea.position, altar.position);
+  // house, none within 5 m of the tour's eye (temple-setting.ts).
+  const life = buildTempleLife(cubit, PHONE, TEMPLE_TOUR.flatMap((s) => [...((s.y ?? 0) < 10 ? [s] : []), ...(s.via ?? [])]).map((s) => ({ x: s.x * cubit, z: s.z * cubit })), sea.position, altar.position);
 
   const anchors = {
     porch: new THREE.Vector3(porchCX, 0, 0),

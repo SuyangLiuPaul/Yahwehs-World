@@ -151,6 +151,17 @@ export class Cascades {
     };
   }
 
+  private readonly waited: number[] = [];
+  /** People of a crowd walk `near` to `far` metres from the eye: the bands they are in are drawn again as they go, the far ones less often (their squares are
+   *  wider than a step). Without it a band is redrawn only when the camera moves, and a walker leaves his shadow standing. `lean`: a phone, which draws them less often still. */
+  follow(dt: number, near: number, far: number, lean = false) {
+    this.lights.forEach((l, i) => {
+      const w = this.waited[i] = (this.waited[i] ?? 0) + dt, wait = [0.03, 0.10, 0.5][Math.min(i, 2)]! * (lean ? [2.5, 6, 6][Math.min(i, 2)]! : 1);
+      if (w < wait || l.shadow.needsUpdate || near > this.splits[i]! || far < (this.splits[i - 1] ?? 0)) return;
+      l.shadow.needsUpdate = true; this.waited[i] = 0; this.passes++;
+    });
+  }
+
   /** `maxPerFrame`: after an invalidate, redraw at most this many cascades in one frame, far first (tech roadmap §7.4:
    *  a state switch re-rendered every cascade in one frame). Review shots pass a large number. */
   update(camera: THREE.Camera, maxPerFrame = 99) {
@@ -272,6 +283,7 @@ export class FootContacts {
   private readonly eye = new THREE.Vector3();
   private readonly points = Array.from({ length: 4 }, () => new THREE.Vector3());
   private readonly middle = new THREE.Vector3();
+  private readonly dye = new THREE.Color();
   private count = 0;
   private readonly seen = new Set<THREE.Bone>();
   enabled = true;
@@ -409,9 +421,11 @@ export class FootContacts {
         const r = person ? CONTACT.soleWidth*scale : THREE.MathUtils.clamp(size*CONTACT.hoofWidth,.025,.16);
         const mid = this.middle.set(0,0,0);
         const feet = bones ?? shape!.feet;
+        // a crowd's walker is moved by the graphics chip (figure-motion.ts): his soles are where his step puts them
+        const step = root.userData.contactStep as ((dye: THREE.Color, side: number, scale: number) => [number, number]) | undefined; if (step && instances?.instanceColor) instances.getColorAt(i, this.dye);
         for (let j = 0; j < feet.length; j++) {
           const p = this.points[j]!, foot = feet[j]!;
-          if (foot instanceof THREE.Vector3) p.copy(foot).applyMatrix4(matrix);
+          if (foot instanceof THREE.Vector3) { p.copy(foot); if (step) { const [ahead, up] = step(this.dye, Math.sign(foot.x), norm); p.z += ahead; p.y += up; } p.applyMatrix4(matrix); }
           else p.setFromMatrixPosition(foot.matrixWorld);
           mid.add(p);
         }

@@ -41,6 +41,8 @@ export interface WorksInput {
   phone: boolean;
   /** Tour legs as polylines (cubits) that nothing may be placed on. */
   avoid: { x: number; z: number }[][];
+  /** the hills as their triangles are drawn (cubits) */
+  drawn?: (x: number, z: number) => number;
 }
 
 export interface Works {
@@ -483,28 +485,28 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       }
       // two on a lever at the foot, setting a block
       for (let k = 0; k < 2; k++) {
-        const p = along(-2 + k * 1.3, v1 + 2.2);
+        const p = along((st.name === 'hananel' ? 0 : -2) + k * 1.3, v1 + 2.2);
         if (keep(k + 1)) person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'lever', kind: gangKind, props: k ? ['sword'] : undefined });
       }
       B.pole.pole(V(along(-1.4, v1 + 1.2).x, ground(along(-1.4, v1 + 1.2).x, along(-1.4, v1 + 1.2).z) + 0.4, along(-1.4, v1 + 1.2).z), V(along(-0.6, v1 + 3.0).x, ground(along(-0.6, v1 + 3).x, along(-0.6, v1 + 3).z) + 1.6, along(-0.6, v1 + 3.0).z), 0.09);
-      // carriers on the path from the rubble to the work: basket on the shoulder, sword in the other hand
+      // carriers with rubble: basket on the shoulder, sword in the other hand. They pass outside the lime pit, the jars and the baskets, not through them
       for (let k = 0; k < 2; k++) {
-        const a = along(st.L / 2 + 6 + k * 2, v1 + 9 + k * 2), b = along(-st.L / 2 + 1, v1 + 1.6);
+        const a = along(st.L / 2 + 6 + k * 2, v1 + 11.2 + k * 2), b = along(-st.L / 2 + 1 + k * 1.5, v1 + 11 + k * 2);
         if (keep(k)) person(people.building, { x: a.x, y: ground(a.x, a.z), z: a.z, yaw, action: 'carry-basket', kind: st.tag === 'daughters' && k === 1 ? 'woman' : gangKind, props: ['basket', 'sword'], to: [b.x, ground(b.x, b.z), b.z] });
       }
-      // one who carries a stone in both hands
-      { const a = along(-st.L / 2 - 4, v1 + 3), b = along(st.L / 2 - 2, v1 + 1.8);
+      // one who carries a stone in both hands, from the stack (or, where a bank lies over it, from the baulks) to the men at the lever
+      { const bank = st.ramp || st.name === 'hananel', a = bank ? along(st.L / 2 + 0.6, v1 + 4) : along(-st.L / 2 - 4, v1 + 5.4), b = along(bank ? 1.8 : -0.8, bank ? v1 + 3.8 : v1 + 5);
         if (keep(2)) person(people.building, { x: a.x, y: ground(a.x, a.z), z: a.z, yaw, action: 'carry-stone', kind: gangKind, props: ['stone'], to: [b.x, ground(b.x, b.z), b.z] }); }
       if (st.tag === 'daughters') {
         // Shallum "repaired, he and his daughters" (3:12)
-        for (let k = 0; k < 3; k++) { const p = along(-3 + k * 2.2, v1 + 4.6); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw: yaw + (k - 1) * 0.6, action: k === 1 ? 'pass' : 'carry-basket', kind: 'woman', props: ['basket'] }); }
+        for (let k = 0; k < 3; k++) { const p = along(-5 + k * 2.2, v1 + 8.4); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw: yaw + (k - 1) * 0.6, action: k === 1 ? 'pass' : 'carry-basket', kind: 'woman', props: ['basket'] }); }
       }
       if (st.tag === 'gold') {
         // goldsmiths and perfumers (3:8) — distinguished only by finer mantles: lighter accent cloth via their seed.
-        for (let k = 0; k < 2; k++) { const p = along(-4 + k * 3, v1 + 5.5); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'pass', props: ['basket'] }); }
+        for (let k = 0; k < 2; k++) { const p = along(-4 + k * 3, v1 + 8.2); person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw, action: 'pass', props: ['basket'] }); }
       }
       // a guard with spear and shield, facing out (4:16, 21)
-      { const p = along(st.L / 2 + 1, face === 1 ? v1 + 12 : -(w.T / 2) * 0 + v1 + 10);
+      { const p = along(st.L / 2 + 1, v1 + 15.6);
         if (keep(0)) person(people.building, { x: p.x, y: ground(p.x, p.z), z: p.z, yaw: yaw + Math.PI, action: 'guard', props: ['spear', 'shield', 'sword'] }); }
       if (st.tag === 'armed') {
         // "behind the wall at the lowest parts … with their swords, their spears and their bows" (4:13)
@@ -531,7 +533,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   {
     const top = (z: number) => plan.wallTop(ringS(-210, z));
     for (const [k, x] of [-215.5, -210, -204.5].entries()) person(people.building, { x, y: top(150), z: 150 + k * 0.7, yaw: 0, action: k === 1 ? 'carry-stone' : 'walk', props: k === 1 ? ['stone'] : ['sword'], to: [x, top(128), 128 + k * 0.7] });
-    for (let k = 0; k < 2; k++) person(people.building, { x: -205 + k * 1.6, y: top(122), z: 122 - k * 2, yaw: Math.PI / 2, action: 'guard', props: ['spear', 'shield'] });
+    for (let k = 0; k < 2; k++) { const w = wallAt(ringS(-210, 122 - k * 3.4)); person(people.building, { x: w.x - w.nx * 1.2, y: w.top, z: w.z - w.nz * 1.2, fixed: true, yaw: Math.PI / 2, action: 'guard', props: ['spear', 'shield'] }); }
     for (let k = 0; k < 3; k++) person(people.building, { x: -216.2, y: top(146 - k * 5), z: 146 - k * 5, yaw: -Math.PI / 2, action: k === 1 ? 'set-stone' : 'hammer', props: k === 1 ? ['sword'] : ['mallet', 'sword'] });
     // squared blocks waiting on the walk for the parapet
     for (let k = 0; k < 4; k++) B.block.box(-213.5, top(136 + k * 1.6), 136 + k * 1.6, 1.4, 0.6, 1.0, 0, undefined, new THREE.Euler(0, (rand(k) - 0.5) * 0.2, 0));
@@ -562,7 +564,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       }
       for (let k = 0; k < 3; k++) {
         const px = cx + inX * (k - 1) * 3.6 - seg.dx * 5.5, pz = cz + inZ * (k - 1) * 3.6 - seg.dz * 5.5;
-        if (keep(k)) person(people.building, { x: px, y: gy, z: pz, yaw: Math.atan2(-(cx - px), -(cz - pz)), action: k === 1 ? 'saw' : 'hammer', kind: g.id === 'sheep' ? 'priest' : undefined, props: k === 1 ? undefined : ['mallet'] });
+        if (keep(k)) person(people.building, { x: px, y: ground(px, pz), z: pz, yaw: Math.atan2(-(cx - px), -(cz - pz)), action: k === 1 ? 'saw' : 'hammer', kind: g.id === 'sheep' ? 'priest' : undefined, props: k === 1 ? undefined : ['mallet'] });
       }
     } else {
       // a timber barricade across the outer mouth
@@ -763,7 +765,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
         const shifted = path.map(([x, y, z]) => [x, y, z] as [number, number, number]);
         // lateral offset applied as a constant shift perpendicular to the first leg (the wall-walk is straight here)
         const w0 = wallAt(start);
-        for (const p of shifted) { p[0] -= w0.nx * lateral; p[2] -= w0.nz * lateral; }
+        for (const p of shifted) { p[0] -= w0.nx * lateral; p[2] -= w0.nz * lateral; p[1] = plan.wallTop(ringS(p[0], p[2])); }
         person(people.dedication, {
           x: shifted[0]![0], y: shifted[0]![1], z: shifted[0]![2], yaw: 0, action,
           kind: role === 'leader' ? (i % 4 === 0 ? 'elder' : 'man') : role === 'priest' ? 'priest' : 'levite',
@@ -787,8 +789,9 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
     const facing = Math.PI / 2;   // facing west (−x), toward the assembly
     person(people.dedication, { x: ex, y: deck, z: ez, yaw: facing, action: 'read', kind: 'elder', props: ['scroll'] });
     // facing west, his right hand is north (+z)
-    for (let k = 0; k < 6; k++) person(people.dedication, { x: ex + 1.6 + (k % 2) * 1.5, y: deck, z: ez + 2.2 + Math.floor(k / 2) * 1.35, yaw: facing, action: 'stand', kind: k === 0 ? 'elder' : 'man' });
-    for (let k = 0; k < 7; k++) person(people.dedication, { x: ex + 1.6 + (k % 2) * 1.5, y: deck, z: ez - 2.2 - Math.floor(k / 2) * 1.35, yaw: facing, action: 'stand', kind: k === 1 ? 'elder' : 'man' });
+    // three deep and two abreast each side of him, the seventh behind: all of them on its boards (12 by 10 cubits), so they keep the places given here
+    for (let k = 0; k < 6; k++) person(people.dedication, { x: ex + 1.5 + Math.floor(k / 2) * 2 + (k % 2) * .3, y: deck, z: ez + 1.75 + (k % 2) * 1.95, fixed: true, yaw: facing, action: 'stand', kind: k === 0 ? 'elder' : 'man' });
+    for (let k = 0; k < 7; k++) person(people.dedication, { x: k === 6 ? ex + 6.9 : ex + 1.7 + Math.floor(k / 2) * 2 - (k % 2) * .3, y: deck, z: k === 6 ? ez - .9 : ez - 1.75 - (k % 2) * 1.95, fixed: true, yaw: facing, action: 'stand', kind: k === 1 ? 'elder' : 'man' });
     // the assembly: men, women and older children, standing, facing the platform; Levites among them (8:2–3, 7)
     const N = phone ? 180 : 400;
     let placed = 0;
@@ -884,7 +887,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
   const upm = UPM_CUBIT(cubit());
   // no robed figure within 10 m of any tour stop's camera (the end of each leg) or the free views N-A, N-B (art review 3.1)
   const keepClear = [...inp.avoid.map((leg) => leg[leg.length - 1]!).filter(Boolean), { x: -44, z: 348 }, { x: 34, z: -236 }];
-  const co = { unitsPerMetre: upm, phone, animateRadius: phone ? 60 : 110, keepClear, minClear: 10 };
+  const co = { unitsPerMetre: upm, phone, animateRadius: phone ? 60 : 110, keepClear, minClear: 10, ground, drawn: inp.drawn };
   const crowds = {
     building: new RigCrowd(people.building, co),
     dedication: new RigCrowd(people.dedication, co),

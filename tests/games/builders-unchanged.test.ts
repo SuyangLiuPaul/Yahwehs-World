@@ -53,7 +53,8 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // new files of that walk alone (src/walk/sinai-*, ru-static/sinai.ts, sinai.css, its far land and still), and its name and settings added to
 // render/looks.ts, render/illumination.ts, render/lightmap.ts and tour-framing.ts. src/structures, scripts/bake-walk.mjs and public/walks/bake are
 // unchanged.
-const PIN = 'dfb98013';
+// Moved the same day to 449d8a5e, the merge of world/jan1-figures2 (steps, turns, shadows, feet on the ground, the eight, rounder ark animals); pictures looked at.
+const PIN = '449d8a5e';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });

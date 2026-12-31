@@ -8,7 +8,9 @@ import { bindCavity } from './figures.ts';
 import { CONTACT } from './quality.ts';
 import { loadModel } from './render/life.ts';
 import { holdLevel, ownLevels, sameLevels } from './phone-lod.ts';
-import { clothTint, crowdFinish } from './rig-crowd.ts';
+import { crowdShadow, shadowOf } from './figure-motion.ts';
+import { alikeDye, alikeHead, unlike } from './neighbours.ts';
+import { clothTint, crowdFinish, poseNormals } from './rig-crowd.ts';
 
 export type Rig = 'man' | 'woman' | 'priest';
 export type Clip = 'walk' | 'idle' | 'look' | 'speak';
@@ -28,12 +30,6 @@ interface Flip { poses: Pose[]; material: THREE.Material; seconds: number; strid
 type Model = 'young' | 'elder' | 'woman' | 'priest';
 const modelOf = (m: Member): Model => m.kind === 'man' ? (m.scale < 0.9 || m.seed % 2 === 0 ? 'young' : 'elder') : m.kind;
 const HEIGHT: Record<Model, number> = { young: 1.72, elder: 1.72, woman: 1.63, priest: 1.72 };
-/** Points split along a texture seam share one normal, or every seam showed as a crease. */
-function seamless(g: THREE.BufferGeometry) {
-  const p = g.attributes.position!, n = g.attributes.normal!, sum = new Map<string, THREE.Vector3>(), key = (i: number) => `${Math.round(p.getX(i) * 4000)},${Math.round(p.getY(i) * 4000)},${Math.round(p.getZ(i) * 4000)}`, v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { const k = key(i), s = sum.get(k); v.fromBufferAttribute(n, i); if (s) s.add(v); else sum.set(k, v.clone()); }
-  for (let i = 0; i < p.count; i++) { v.copy(sum.get(key(i))!); if (v.lengthSq() < 1e-8) continue; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
-}
 /** one triangle list per model, its lighter levels behind it, shared by every pose */
 const lists = new Map<Model, THREE.BufferAttribute>();
 const flips = new Map<string, Promise<Flip>>();
@@ -58,8 +54,7 @@ async function flip(kind: Model, clipName: Clip, reach: Reach | undefined, arm: 
     for (const [b, s] of held) b.scale.copy(s);
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     for (const a of ['skinIndex', 'skinWeight', 'tangent']) g.deleteAttribute(a);
-    // the file's own normals are packed in bytes: computing into those rounds nearly every one to nothing, and the cloth had no light on it
-    g.morphAttributes = {}; g.deleteAttribute('normal'); g.computeVertexNormals(); seamless(g);
+    g.morphAttributes = {}; poseNormals(g, mesh.geometry);
     if (CONTACT.self > 0) g.setAttribute('walkCavity', bindCavity(mesh.geometry));
     g.setAttribute('figure', mesh.geometry.attributes.color!); g.deleteAttribute('color'); g.deleteAttribute('uv');
     const lods = mesh.geometry.userData.lodIndex as THREE.BufferAttribute[] | undefined;
@@ -74,13 +69,11 @@ async function flip(kind: Model, clipName: Clip, reach: Reach | undefined, arm: 
   const base = crowdFinish(), material = base.clone(), was = base.onBeforeCompile, key = base.customProgramCacheKey();
   material.onBeforeCompile = (sh, r) => {
     was.call(base, sh, r);
-    // `centroid`: a triangle smaller than a pixel is otherwise read outside itself, where its paint runs below nothing: black specks on far faces
-    sh.vertexShader = sh.vertexShader.replace('varying vec4 vFigure;', 'centroid varying vec4 vFigure;');
-    sh.fragmentShader = sh.fragmentShader.replace('varying vec4 vFigure;', 'centroid varying vec4 vFigure;');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 positionB; attribute vec3 normalB; attribute float moment;')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = mix( objectNormal, normalB, moment );')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += ( positionB - position ) * moment;');
   };
+  crowdShadow(material, base.userData.uniforms as Record<string, THREE.IUniform>, ':between', '\nattribute vec3 positionB; attribute float moment;', 'transformed += ( positionB - position ) * moment;');
   material.customProgramCacheKey = () => key + ':between'; material.name = `${kind} walking`;
   return { poses, material, seconds: clip.duration, stride: stride || 1.2 };
 }
@@ -137,7 +130,15 @@ export class Cast extends THREE.Group {
   constructor(private readonly phone: boolean) { super(); this.name = 'Walker-rig crowd (illustrative)'; this.userData.dynamic = this.userData.bakeIgnore = this.userData.noLightmap = true; }
   add2(m: Member) { this.members.push(m); }
   get ready() { return (this.loading ??= this.load()); }
+  /** Each his own cloth and head beside his neighbours (neighbours.ts); those who are never there together are not each other's neighbours. */
+  private clothe() {
+    const own = this.members.filter((m) => !m.tint).map((m) => { const { x, z } = m.place(0); return { m, x, z }; });
+    unlike(own, 3.2, ({ m }) => { const kind = m.kind === 'man' ? 'man' as const : m.kind; return Array.from({ length: 11 }, (_, k) => ({ m, model: modelOf(m), dye: dye({ seed: m.seed + k * 101, kind }) })); },
+      (a, b, d) => a.m.show !== b.m.show ? 0 : (1.4 - d / 3.2) * ((a.m.kind === 'priest' || b.m.kind === 'priest' ? 0 : 2 * alikeDye(a.dye, b.dye)) + (a.model === b.model ? alikeHead(a.dye, b.dye) : 0)))
+      .forEach((w) => { w.m.tint = w.dye; });
+  }
   private async load() {
+    this.clothe();
     const by = new Map<string, Member[]>(); for (const m of this.members) { const k = `${modelOf(m)}:${m.clip}:${m.reach ?? ''}:${m.reach ? m.arm ?? -1 : -1}`, l = by.get(k); if (l) l.push(m); else by.set(k, [m]); }
     for (const [key, list] of by) {
       const m0 = list[0]!, n = m0.clip === 'walk' ? (this.phone ? 8 : 12) : this.phone ? 4 : 7;
@@ -160,7 +161,7 @@ export class Cast extends THREE.Group {
     // the pose's own buffers, with this batch's share of the way to the next moment
     const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setIndex(geo.index); sameLevels(geo, g); g.setDrawRange(geo.drawRange.start, geo.drawRange.count); g.boundingSphere = geo.boundingSphere;
     const mo = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); mo.setUsage(THREE.DynamicDrawUsage); g.setAttribute('moment', mo);
-    const m = new THREE.InstancedMesh(g, mat, n); m.name = name; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.instanceColor!.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = false;
+    const m = new THREE.InstancedMesh(g, mat, n); m.name = name; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color()); m.instanceColor!.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = false; m.customDepthMaterial = shadowOf(mat);
     m.castShadow = m.receiveShadow = true; m.userData.dynamic = m.userData.bakeIgnore = m.userData.noLightmap = true; m.userData.contactPerson = true; m.userData.contactFeet = j.feet; this.add(m); return m;
   }
   /** Called when the models have their lighter levels (phone-lod.ts addLevels). */

@@ -8,6 +8,7 @@ import type { ArkAnimals, ArkSpaces, PenSlot } from './ark-animals.ts';
 import { animalMaterial } from './ark-material.ts';
 import { animalTally } from './ark-animals-data.ts';
 import { PHONE } from './quality.ts';
+import { ARK_STANDING, PATROLS } from './walkers-data.ts';
 
 // Noah's ark at the exact cubit specification of Genesis 6:14-16; 7:13; 8:6-13.
 // Every figure and measurement follows the four verses honestly:
@@ -1417,25 +1418,14 @@ export function buildArk(cubit: number): Ark {
     }
 
     // Noah, his wife, his three sons and their three wives amidships on Second Deck (Gen 7:13)
-    const EIGHT: [number, number, number][] = [
-      [-9.5, 4.2, Math.PI * 0.86], [-5.0, 2.4, Math.PI * 1.15],
-      [-1.2, 4.6, Math.PI * 0.72], [2.6, 2.8, Math.PI * 1.04],
-      [-8.6, -3.0, -0.22], [-4.4, -5.0, 0.34],
-      [-0.6, -2.8, -0.12], [3.4, -4.6, 0.46],
-    ];
-    // 5.5 cubits forward of where they first stood, so none is nearer than 6 m to the tour's camera at x = −18 (spec §3.3).
-    const FWD = 5.5;
-    EIGHT.forEach(([x, z], i) => {
-      // Four of the eight are dynamic patrols (render/walkers.ts); the other
-      // four face their companions across the centre aisle. Counts stay eight.
-      if (![0, 1, 4, 5].includes(i)) {
-        const yaw = Math.atan2(0, -z) + (i < 4 ? -Math.PI / 2 : Math.PI / 2);
-        const at = new THREE.Vector3(C(x + FWD), DECK_H + deckT, C(z));
-        family.push({ x: at.x, y: at.y, z: at.z, yaw, name: i === 2 ? 'mason' : i === 3 ? 'smith' : i === 6 ? 'woman' : 'maid' });
-        furniture.push(new THREE.Box3(at.clone().add(new THREE.Vector3(-.3, 0, -.3)), at.clone().add(new THREE.Vector3(.3, 1.7, .3))));
-      }
-      counts.people++;
-    });
+    // Four of the eight go about (render/walkers.ts, PATROLS.ark), four stand and talk. All eight can be counted from where the tour stops, on a phone too:
+    // two rows of two standing nearest the eye, on either side of the way, and behind them each walker on a round of his own side (tests/gallery/ark-eight.test.ts).
+    for (const [x, z, name] of ARK_STANDING) {
+      const at = new THREE.Vector3(C(x), DECK_H + deckT, C(z));
+      family.push({ x: at.x, y: at.y, z: at.z, yaw: Math.atan2(-5 - (x > 3 ? 0 : 1) - x, -z), name });   // turned to one another over the way, and half to whoever comes along it
+      furniture.push(new THREE.Box3(at.clone().add(new THREE.Vector3(-.3, 0, -.3)), at.clone().add(new THREE.Vector3(.3, 1.7, .3))));
+    }
+    counts.people += ARK_STANDING.length + PATROLS.ark!.length;
 
     return allGlb;
   })();

@@ -100,7 +100,8 @@ dressingJobs.push(addAnimals(stage, {
   clips: ['Idle', 'Eating'], spots: [{ x: CUBIT * 98, z: CUBIT * -72, yaw: 2.4 }],
 }));
 
-dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: floorY, colliders: () => colliders, touring: () => !!tour?.running }).ready);
+dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: (x, z) => Math.abs(x) < summit.halfX && Math.abs(z) < summit.halfZ ? 0 : floorY(x, z),   // on the paving, not in it
+  colliders: () => colliders, touring: () => !!tour?.running }).ready);
 
 const materialsReady = loadMaterials();
 let toRooms: (() => void) | null = null;

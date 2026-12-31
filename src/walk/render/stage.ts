@@ -775,6 +775,9 @@ export class Stage {
       && o.getWorldPosition(new THREE.Vector3()).distanceTo(p) < near + (o.userData.radius ?? 3));
     const before = this.cascades.passes;
     this.cascades.update(cam, this.shot || this.frozenAt !== null ? 99 : 1);
+    let from = Infinity, to = 0;
+    for (const o of this.dynamics) { const w = o.userData.walking as { near: number; far: number } | undefined; if (w && o.visible) { from = Math.min(from, w.near); to = Math.max(to, w.far); } }
+    if (to > 0) this.cascades.follow(dt, from, to, TIER === 'phone');
 
     this.renderer.info.reset();
     this.post.final.material.uniforms.frame!.value = this.shot ? 0 : (this.t * 60) % 64;

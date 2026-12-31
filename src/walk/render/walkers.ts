@@ -4,7 +4,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { fullLocale, onLocale } from '../../locale.ts';
 import { CAPTURE } from '../capture.ts';
 import { PATROLS, type Patrol, type WalkerKind } from '../walkers-data.ts';
-import { angleDelta, blocked, headYaw, newVisit, patrolHits, turnToward, visitStep } from '../walker-state.ts';
+import { angleDelta, blocked, cornerLead, headYaw, newVisit, patrolHits, stepRound, turnToward, visitStep, type Gait } from '../walker-state.ts';
 import type { Dressed } from './cast.ts';
 import { conformModel, loadModel } from './life.ts';
 import { optionalPart } from '../late.ts';
@@ -21,7 +21,7 @@ interface WalkerOptions {
 }
 interface Actor {
   spec: Patrol; root: THREE.Group; model: THREE.Group; mixer: THREE.AnimationMixer;
-  actions: Record<string, THREE.AnimationAction>; action: string; head: THREE.Bone;
+  actions: Record<string, THREE.AnimationAction>; /** what he does while he stands, and how far each of those is faded in */ action: string; mood: Record<string, number>; gait: Gait; head: THREE.Bone;
   headRest: THREE.Quaternion; headForward: THREE.Vector3; headTurn: number;
   visit: ReturnType<typeof newVisit>; next: number; pause: number; pauseAction: 'idle' | 'look'; untilPause: number;
   speed: number; clock: number; height: number;
@@ -53,14 +53,13 @@ function clipPace(model: THREE.Group, mixer: THREE.AnimationMixer, clip: THREE.A
   if (!(speed > .05 && speed < height * 2)) throw Error(`Implausible walker pace: ${speed}`);
   return speed;
 }
-function play(a: Actor, name: string) {
-  if (a.action === name) return;
-  const next = a.actions[name]!;
-  next.reset().play();
-  // Reverse around a non-zero phase; negative LoopRepeat time wraps on update.
-  if (name === 'walk' && WALK_REVERSE[a.spec.kind]) next.time = next.getClip().duration;
-  a.actions[a.action]?.crossFadeTo(next, .25, false);
-  a.action = name;
+const MOODS = ['idle', 'look', 'speak'] as const;
+/** The step weighs as much as he is really walking, so the feet cover the ground he covers; what he does standing has the rest. */
+function pose(a: Actor, mood: string, dt: number) {
+  if (a.action !== mood) { if (!a.mood[mood]) a.actions[mood]!.time = 0; a.action = mood; }
+  let sum = 0; for (const m of MOODS) sum += a.mood[m] = Math.max(0, Math.min(1, (a.mood[m] ?? 0) + (m === mood ? dt : -dt) * 4));
+  for (const m of MOODS) a.actions[m]!.setEffectiveWeight(a.mood[m]! / (sum || 1) * (1 - a.gait.stride));
+  a.actions.walk!.setEffectiveWeight(a.gait.stride); a.actions.walk!.paused = a.gait.stride < .01;
 }
 
 export function addWalkers(stage: Stage, options: WalkerOptions) {
@@ -131,15 +130,16 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       model.traverse(o => { if ((o as THREE.Bone).isBone && /(?:^|:)Head$|mixamorigHead$/.test(o.name)) head = o as THREE.Bone; });
       if (!head) throw Error(`${spec.kind}: missing Head`);
       const a: Actor = { spec, root: actorRoot, model, mixer, actions, head, headRest: head.quaternion.clone(),
-        headForward: new THREE.Vector3(), headTurn: 0, action: '', visit: newVisit(), next: 1, pause: 0, pauseAction: 'idle',
+        headForward: new THREE.Vector3(), headTurn: 0, action: 'idle', mood: { idle: 1 }, gait: { yaw: 0, spin: 0, stride: 0 }, visit: newVisit(), next: 1, pause: 0, pauseAction: 'idle',
         untilPause: 8 + i * 2.7, speed, clock: i * .67, height, dressed, level: 0 };
       const [x, z] = spec.loop[0]!, [nx, nz] = spec.loop[1]!;
       const c = options.cubit();
       actorRoot.position.set(x * c, spec.deck === undefined ? options.ground(x * c, z * c) : spec.deck * c, z * c);
-      actorRoot.rotation.y = Math.atan2(nx - x, nz - z);
+      actorRoot.rotation.y = a.gait.yaw = Math.atan2(nx - x, nz - z);
       actorRoot.updateMatrixWorld(true);
       a.headForward.set(0,0,1).applyQuaternion(actorRoot.quaternion).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()).invert());
-      play(a, 'idle'); mixer.setTime(i * .67);
+      for (const action of Object.values(actions)) action.play();
+      pose(a, 'idle', 1); mixer.setTime(i * .67);
       markDynamic(actorRoot); root.add(actorRoot); actors.push(a); abroad.push(actorRoot);
       actorRoot.userData.moving = !frozen;
       // Register each position so cached cascades refresh near the person,
@@ -189,44 +189,42 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       if (frozen) { stats.culledMixers++; continue; }
       const oldYaw = a.root.rotation.y;
       a.clock += dt;
-      let desired = 'idle';
+      let mood = 'idle', want = a.gait.yaw, go = false;
       if (state.stopped) {
-        a.root.rotation.y = turnToward(a.root.rotation.y, Math.atan2(player.x - a.root.position.x, player.z - a.root.position.z), dt);
-        desired = active === a ? 'speak' : 'idle';
+        want = Math.atan2(player.x - a.root.position.x, player.z - a.root.position.z);
+        if (active === a) mood = 'speak';
       } else if (!motion.matches) {
-        if (a.pause > 0) { a.pause -= dt; desired = a.pauseAction; }
+        if (a.pause > 0) { a.pause -= dt; mood = a.pauseAction; }
         else {
-          const target = a.spec.loop[a.next]!, tx = target[0] * c, tz = target[1] * c;
-          const dx = tx - a.root.position.x, dz = tz - a.root.position.z, distance = Math.hypot(dx,dz);
-          if (distance < .015) { a.next = (a.next + 1) % a.spec.loop.length; }
-          else {
-            const yaw = Math.atan2(dx,dz);
-            a.root.rotation.y = turnToward(a.root.rotation.y, yaw, dt);
-            // Pivot at the corner while standing; translating only with the feet aligned
-            // avoids both a sharp yaw snap and cutting a corner into a collider.
-            if (Math.abs(angleDelta(a.root.rotation.y,yaw)) < .04) {
-              const travel = Math.min(distance, a.speed * dt), x = a.root.position.x + dx / distance * travel, z = a.root.position.z + dz / distance * travel;
-              const y = ground(a,x,z);
-              if (!blocked(x,y,z,options.colliders())) {
-                a.root.position.set(x,y,z); desired = 'walk'; a.untilPause -= dt;
-                if (a.untilPause <= 0) {
-                  a.pause = 2 + (Math.sin(a.clock * 2.7) + 1) * 1.5;
-                  a.pauseAction = Math.sin(a.clock * 1.7) > .5 ? 'look' : 'idle';
-                  a.untilPause = 9 + (Math.sin(a.clock) + 1) * 4;
-                }
-              } else stats.collisionStops++;
-            }
+          const loop = a.spec.loop, to = loop[a.next]!, after = loop[(a.next + 1) % loop.length]!;
+          const dx = to[0] * c - a.root.position.x, dz = to[1] * c - a.root.position.z;
+          want = Math.atan2(dx, dz); go = true;
+          if (Math.hypot(dx, dz) < cornerLead(a.speed, angleDelta(want, Math.atan2(after[0] - to[0], after[1] - to[1])))) a.next = (a.next + 1) % loop.length;
+          a.untilPause -= dt;
+          if (a.untilPause <= 0) {
+            a.pause = 2 + (Math.sin(a.clock * 2.7) + 1) * 1.5;
+            a.pauseAction = Math.sin(a.clock * 1.7) > .5 ? 'look' : 'idle';
+            a.untilPause = 9 + (Math.sin(a.clock) + 1) * 4;
           }
         }
       }
-      play(a,desired);
+      if (motion.matches) a.gait.yaw = turnToward(a.gait.yaw, want, dt);
+      else {
+        const way = a.speed * stepRound(a.gait, want, go, dt) * dt;
+        if (way > 0) {
+          const x = a.root.position.x + Math.sin(a.gait.yaw) * way, z = a.root.position.z + Math.cos(a.gait.yaw) * way, y = ground(a,x,z);
+          if (!blocked(x,y,z,options.colliders())) a.root.position.set(x,y,z); else stats.collisionStops++;
+        }
+      }
+      a.root.rotation.y = a.gait.yaw;
+      pose(a,mood,dt);
       sphere.center.copy(a.root.position).y += a.height / 2; sphere.radius = a.height / 2;
       if (horizontal <= 30 && frustum.intersectsSphere(sphere)) {
         // Restore before evaluating clips so a procedural offset never accumulates.
         a.head.quaternion.copy(a.headRest);
         a.mixer.update(dt); if (a.dressed) {
           const n = actors.indexOf(a), step = a.actions.walk!; a.dressed.lid.value = cast.blink(a.clock, n);
-          if (!motion.matches) cast.flowOn(a.dressed.flow, a.clock, n, dt, angleDelta(a.root.rotation.y, oldYaw), step.isRunning() ? step.getEffectiveWeight() : 0, step.time / step.getClip().duration, state.stopped);
+          if (!motion.matches) cast.flowOn(a.dressed.flow, a.clock, n, dt, angleDelta(a.root.rotation.y, oldYaw), a.gait.stride, step.time / step.getClip().duration, state.stopped);
         }
         a.headRest.copy(a.head.quaternion);
         if (state.stopped) {

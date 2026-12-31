@@ -28,7 +28,7 @@ for (const phone of [false, true]) test(`Nehemiah scaffold soles and timber budg
   const origin = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
   const ray = new THREE.Raycaster();
   const matrix = new THREE.Matrix4(), point = new THREE.Vector3();
-  const workers = crowd.specs.filter(s => s.fixed);
+  const workers = crowd.specs.filter(s => s.fixed && s.action !== 'guard');   // the two guards are on the Broad Wall
   assert.equal(workers.length, phone ? 21 : 32, 'after the tour camera exclusions');
   const remaining = new Set(workers);
   for (const body of crowd.children as THREE.InstancedMesh[]) {

@@ -197,6 +197,7 @@ function storeJar(x: number, z: number, h: number, r: number, hex: number, n: nu
   return out;
 }
 const PLANK_W = 1.3, PLANK_D = 0.7, PLANK_Z = 0.3;       // the shelf plank: centred 0.3 m in from the rail's middle, 0.04 thick
+const CRATE_H = 0.3;
 const LEG_H = 0.787;                                    // the rail's top above the stall floor (1.65 + 0.12 cubits)
 export const PROP_GEOMETRY: Record<Prop['shape'], () => THREE.BufferGeometry> = {
   // the plank rests on the rail bar (its near edge) and on two legs at the far corners, down to the floor; it sits at y = rail top
@@ -207,7 +208,7 @@ export const PROP_GEOMETRY: Record<Prop['shape'], () => THREE.BufferGeometry> = 
   ])!,
   // an open slatted crate on the plank (interior 1.0 × 0.5, 0.3 high)
   crate: () => {
-    const W = 1.1, D = 0.62, H = 0.3, z = 0.04 + D / 2 - 0.01, parts: THREE.BufferGeometry[] = [];
+    const W = 1.1, D = 0.62, H = CRATE_H, z = 0.04 + D / 2 - 0.01, parts: THREE.BufferGeometry[] = [];
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as [number, number][]) parts.push(part(0.05, H, 0.05, sx * (W / 2 - 0.025), H / 2, z + sz * (D / 2 - 0.025), WOOD_DARK));
     for (const y of [0.07, 0.15, 0.23]) {
       for (const sz of [-1, 1]) parts.push(part(W, 0.05, 0.025, 0, y, z + sz * (D / 2 - 0.0125), WOOD));
@@ -373,7 +374,7 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
     const put = (list: Item[]) => { if (legacyId) list.forEach((it, i) => legacy.push({ id: legacyId, x: it.x, y: it.y, z: it.z, yaw: it.yaw, n: legacy.length + i })); else items.push(...list); };
     const out: Item[] = [];
     // The stall's own board runs 0.55 m behind the front of a low pen: a pair too long to stand clear of it lies along the nave, nose to nose.
-    // So do two snakes in a cage on the rail.
+    // So do two snakes in a cage: it stands on a crate, for the stall's rail hid what lies flat from the way between the stalls.
     const low = shape === 'low', wide = d.w > d.l, long = wide ? d.w : d.l, deep = wide ? d.l : d.w;
     if (n === 2 && !legacyId && (low ? long > 0.39 && 2.06 * long + 0.1 <= ROOM_W + 0.02 && deep * 1.03 + long * 0.05 <= 0.48 : wide && shape === 'cage')) {
       const x = low ? pen.cx : pen.cx + 0.8 * C, y = low ? pen.y : pen.railTop + 0.04, yaw = pen.side > 0 ? 0 : Math.PI;
@@ -384,8 +385,8 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
         props.push({ shape: (['bales', 'sacks', 'jars'] as const)[pen.k % 3]!, x: pen.cx, y, z: pen.frontZ + pen.side * 1.1, yaw, sx: 1, sz: 1 });
         penUse.set(key(pen), 'stores');
       }
-      else props.push({ shape: 'stand', x, y: pen.railTop, z: z0, yaw, sx: 1, sz: 1 }, { shape, x, y, z: z0, yaw, sx: 1, sz: 1 });
-      for (const sx of [-1, 1]) out.push({ id: kind.id, x: x + sx * (low ? long * 0.515 + 0.01 : 0.225), y: low ? y : y + 0.03, z: z0 + pen.side * (low ? 0.245 : 0.34),
+      else props.push({ shape: 'stand', x, y: pen.railTop, z: z0, yaw, sx: 1, sz: 1 }, { shape: 'crate', x, y, z: z0, yaw, sx: 1, sz: 1 }, { shape, x, y: y + CRATE_H, z: z0, yaw, sx: 1, sz: 1 });
+      for (const sx of [-1, 1]) out.push({ id: kind.id, x: x + sx * (low ? long * 0.515 + 0.01 : 0.225), y: low ? y : y + 0.03 + CRATE_H, z: z0 + pen.side * (low ? 0.245 : 0.34),
         yaw: wide ? faceNave(pen.side) + sx * pen.side * 0.05 : -sx * (Math.PI / 2 + pen.side * 0.05),
         scale: sx > 0 ? 1.02 : 0.98, tint: (base + (sx > 0 ? 1 : 0)) % TINT.length, motion: 0, phase: phase() });
     } else if (shape === 'low') {
@@ -545,7 +546,10 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
   const { items, legacy, props, penUse } = layoutAnimals(sizes, spaces, opts);
 
   // after the layout: both tiers stand every beast in the same place
-  if (!opts.phone) refineCoats(pack, new Set(PACK_KINDS.filter((k) => k.count > 2).map((k) => k.id)));
+  if (!opts.phone) {
+    refineCoats(pack, new Set(PACK_KINDS.filter((k) => k.count > 2).map((k) => k.id)));
+    const reindeer = pack.get('reindeer'); if (reindeer) refineCoats(new Map([['reindeer', reindeer]]), new Set());   // the largest planes of all: once more
+  }
 
   const group = new THREE.Group();
   group.name = 'ark-animals';

@@ -36,7 +36,7 @@ export function buildPalaceLife(inp: PalaceLifeInput): { group: THREE.Group; cro
   const jit = (k: number) => (rand(k * 7.3 + 0.5) - 0.5) * 0.7 / inp.cubit();
   const add = (f: Omit<FigureSpec, 'seed'>) => {
     const s = seed++;
-    const g = { ...f, x: f.x + jit(s), z: f.z + jit(s + 100), yaw: f.yaw + (rand(s * 3.1) - 0.5) * 0.7, seed: s };
+    const off = f.fixed ? 0 : 1, g = { ...f, x: f.x + off * jit(s), z: f.z + off * jit(s + 100), yaw: f.yaw + (rand(s * 3.1) - 0.5) * 0.7, seed: s };
     if (clear(g.x, g.z) && (!g.to || clear(g.to[0], g.to[2]))) specs.push(g);
     else console.warn('palace figure dropped (within 10 m of a camera):', f.action, f.x, f.z);
   };
@@ -66,9 +66,9 @@ export function buildPalaceLife(inp: PalaceLifeInput): { group: THREE.Group; cro
   for (let k = 0; k < 6; k++) if (keep(k)) add({ x: -45 + (k % 3) * 1.5, y: 1.2, z: -50 - Math.floor(k / 3) * 1.6, yaw: Math.PI / 2, action: k === 1 ? 'read' : 'listen', props: k === 1 ? ['scroll'] : [] });
   // the north terrace: a few at its ends looking up to the temple; three on the stair below
   for (let k = 0; k < 5; k++) add({ x: (k < 3 ? -32 : 30) + (k % 3) * 2.6, y: 3.6, z: 113 + (k % 2) * 1.5, yaw: Math.PI, action: k === 2 ? 'pray' : 'stand', kind: k % 2 ? 'woman' : 'man' });
-  for (let k = 0; k < 3; k++) add({ x: -20 + k * 1.6, y: 0.3 * (1 + Math.floor((92 + k - 90) / 1.2)), z: 92 + k * 0.8, yaw: Math.PI, action: 'walk', kind: k === 1 ? 'woman' : 'man', props: k === 2 ? ['jar'] : [] });
+  for (let k = 0; k < 3; k++) add({ x: -20 + k * 2, y: 0.3 * (2 + k), z: 91.8 + k * 1.2, fixed: true, yaw: Math.PI, action: 'walk', kind: k === 1 ? 'woman' : 'man', props: k === 2 ? ['jar'] : [] });
   // outside the south gate, the approach: people coming up on the east side (the review's P-A stands at the west jamb)
-  for (let k = 0; k < 6; k++) if (keep(k)) add({ x: 30 + k * 4, y: -1.2, z: -162 + (k % 3) * 3, yaw: 0, action: 'walk', kind: k % 3 === 1 ? 'woman' : 'man', props: k === 4 ? ['basket'] : [], to: [12 + k * 2.5, -1.2, -131] });
+  for (let k = 0; k < 6; k++) if (keep(k)) add({ x: 22 + k * 3.6, y: -1.2, z: -152 + (k % 3) * 2, yaw: 0, action: 'walk', kind: k % 3 === 1 ? 'woman' : 'man', props: k === 4 ? ['basket'] : [], to: [12 + k * 2.5, -1.2, -131] });
   // the north court: servants crossing toward the inner court; a group by the inner court's west wall
   for (let k = 0; k < 4; k++) if (keep(k)) add({ x: 22 + k * 3, y: C, z: 58 + k * 2, yaw: Math.PI / 2, action: k % 2 ? 'water-jar' : 'walk', kind: k === 1 ? 'woman' : 'man', props: k % 2 ? ['jar'] : [], to: [-8 + k * 2, C, 62 + k] });
   for (let k = 0; k < 5; k++) add({ x: -62 + (k % 3) * 1.5, y: C, z: 28 + Math.floor(k / 3) * 1.6, yaw: Math.PI * 0.4, action: k === 0 ? 'stand' : 'listen', kind: k === 2 ? 'woman' : k === 0 ? 'elder' : 'man' });
@@ -83,7 +83,7 @@ export function buildPalaceLife(inp: PalaceLifeInput): { group: THREE.Group; cro
   // no robed figure within 10 m of any tour camera or the free views P-A, P-B (art review 3.1)
   const keepClear = [...inp.cameras, { x: -16, z: -125 }, { x: 0, z: 29.5 }];
   const crowd = new RigCrowd(specs, { unitsPerMetre: 1 / inp.cubit(), phone: inp.phone, animateRadius: inp.phone ? 50 : 90, keepClear, minClear: 10 });
-  group.add(crowd);
+  group.add(crowd); group.userData.walking = crowd.walking;
 
   // olive terraces east and west, a few pomegranates in the court's corners; thorn on the slopes
   const trees: TreeSpot[] = [];

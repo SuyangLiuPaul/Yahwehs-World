@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PATROLS, WALKER_VERSES } from '../../src/walk/walkers-data.ts';
-import { angleDelta, headYaw, newVisit, patrolHits, turnToward, visitStep } from '../../src/walk/walker-state.ts';
+import { angleDelta, blocked, cornerLead, headYaw, newVisit, patrolHits, stepRound, turnToward, visitStep } from '../../src/walk/walker-state.ts';
 import { copyLines, EDITIONS } from '../../scripts/build-walker-lines.mjs';
 
 test('walker lines are byte-identical copies of all 15 references in all four shipped editions', () => {
@@ -40,6 +40,19 @@ test('body turns ease across ±pi, and the head remains within ±60 degrees', ()
   for (let i=-100;i<=100;i++) assert.ok(Math.abs(headYaw(0,i))<=Math.PI/3);
 });
 
+test('nobody swings round on standing feet: the body turns only while he steps, and he ends facing what he turned to', () => {
+  for (const from of [-3,-1.5,-.4,.4,1.5,3]) {
+    const g={yaw:from,spin:0,stride:0}; let x=0,z=0,seconds=0;
+    for (let i=0;i<600;i++) {
+      const was=g.yaw, stride=stepRound(g,0,false,1/60), turned=Math.abs(g.yaw-was)*60;
+      if (stride<.02) assert.ok(turned<.1,`turned ${turned} rad/s with both feet still`);
+      assert.ok(turned<1.6); x+=Math.sin(g.yaw)*.62*stride/60; z+=Math.cos(g.yaw)*.62*stride/60; if (stride>0) seconds=i/60;
+    }
+    assert.ok(Math.abs(angleDelta(g.yaw,0))<.2 && g.stride===0,`from ${from}: ends at ${g.yaw}, still stepping ${g.stride}`);
+    assert.ok(seconds<4.5 && Math.hypot(x,z)<.6,`from ${from}: ${seconds} s and ${Math.hypot(x,z)} m`);
+  }
+});
+
 test('3–6 patrols in every walk clear its actual collider boxes, including closing segments', async () => {
   const { buildWalks } = await import('./fixtures/walk-builders.ts');
   const walks = await buildWalks();
@@ -54,6 +67,17 @@ test('3–6 patrols in every walk clear its actual collider boxes, including clo
         const ground = (x:number,z:number) => p.deck===undefined ? ('floorY' in walk ? walk.floorY(x,z) : 0) : p.deck*cubit;
         const hits=patrolHits(p.loop,cubit,ground,walk.colliders);
         results[id+'/'+p.id+'/'+cubit]=hits;
+        // and as they are walked: corners taken as bends, two rounds of it
+        { const g={yaw:Math.atan2(p.loop[1]![0]-p.loop[0]![0],p.loop[1]![1]-p.loop[0]![1]),spin:0,stride:0}; let x=p.loop[0]![0]*cubit,z=p.loop[0]![1]*cubit,next=1,corners=0,off=0;
+          for (let i=0;i<60*400&&corners<2*p.loop.length;i++) {
+            const to=p.loop[next]!,after=p.loop[(next+1)%p.loop.length]!,dx=to[0]*cubit-x,dz=to[1]*cubit-z,want=Math.atan2(dx,dz);
+            if (Math.hypot(dx,dz)<cornerLead(.62,angleDelta(want,Math.atan2(after[0]-to[0],after[1]-to[1])))) { next=(next+1)%p.loop.length; corners++; }
+            const way=.62*stepRound(g,want,true,1/60)/60; x+=Math.sin(g.yaw)*way; z+=Math.cos(g.yaw)*way;
+            assert.ok(!blocked(x,ground(x,z),z,walk.colliders),`${id}/${p.id} walks into something at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+            const xs=p.loop.map(q=>q[0]*cubit),zs=p.loop.map(q=>q[1]*cubit); off=Math.max(off,Math.min(...xs)-x,x-Math.max(...xs),Math.min(...zs)-z,z-Math.max(...zs));
+          }
+          assert.equal(corners,2*p.loop.length,`${id}/${p.id} never comes round`); assert.ok(off<.12,`${id}/${p.id} swings ${off.toFixed(2)} m wide of his round`);
+        }
         if (id==='ark') {
           p.loop.forEach((a,i)=>{
             const b=p.loop[(i+1)%p.loop.length]!;
@@ -154,9 +178,14 @@ test('real mixers: proximity, reduced motion, capture freeze, dynamic flags, and
   assert.equal(a.action,'speak');
   const announcement=elements.find(e=>e.className==='walker-announcement');
   const announced=announcement.textContent;assert.ok(announced.includes('Exodus 30:19'));
+  // he comes round to the visitor in a few short steps, and then stands
+  const met=a.root.position.clone();
+  for(let i=0;i<280;i++)tick();
+  assert.ok(a.root.position.distanceTo(met)<.6,'comes round where he is');
   const anchor=a.root.position.clone();
   for(let i=0;i<40;i++)tick();
   assert.equal(a.root.position.distanceTo(anchor),0,'stopped throughout visit');
+  assert.ok(Math.abs(angleDelta(a.root.rotation.y,Math.atan2(stage.camera.position.x-anchor.x,stage.camera.position.z-anchor.z)))<.25,'facing the visitor');
   assert.equal(announcement.textContent,announced,'announcement is stable during visit');
   assert.ok(Math.abs(a.headTurn)<=Math.PI/3);
   stage.camera.position.set(100,1.6,100);stage.camera.lookAt(110,1.6,110);tick();

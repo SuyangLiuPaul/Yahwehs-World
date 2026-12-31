@@ -25,6 +25,8 @@ test('aboard, a deck shows its own stalls to 55 m and hides the others', () => {
   const second = at(-22, 10.5 + EYE, -2);
   assert.ok(seen(second, at(60, 11.5, 14)) && seen(second, at(-100, 11.5, -14)));
   assert.ok(!seen(second, at(-22, 1.5, 14)) && !seen(second, at(-22, 21.5, 14)) && seen(second, at(148, 11.5, 2)), 'people at any distance');
+  const raised = at(-16, 16, 0);   // the eye over the eight
+  assert.ok(sight.stalls(raised, at(20, 11.5, 14), 0.5) && !sight.stalls(raised, at(20, 21, 14), 0.5) && sight.stalls(at(-125, 16, 0), at(-135, 21, 14), 0.5), 'the stores overhead only by the ramp');
   assert.ok(sight.stalls(second, at(60, 11.5, 14), 0.5) && !sight.stalls(second, at(148, 11.5, 14), 0.5));
 });
 test('aboard, the plain shows through the door from the lowest deck and the light opening from the highest', () => {

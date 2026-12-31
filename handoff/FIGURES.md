@@ -535,3 +535,17 @@ were tried beside them, were worse, and are gone. What was added, all of it in c
 - `src/walk/ark-material.ts` holds the finish the ark's own jars and sacks share with the beasts, so that the first load does not carry the coats.
 - `cast.ts` is loaded with the people's models, not with the page: import only its types from a file of the first view.
 - Low pens in the ark stand in front of the stall's board. A pair that would reach through it lies along the nave (`house` in `ark-animals.ts`), and the stall behind holds stores. `tests/gallery/ark-animals.test.ts` checks every vertex.
+
+### The same day, second round: feet, neighbours, coats
+
+- A person turns by stepping round (`stepRound` in `src/walk/walker-state.ts`): the body turns only while the walk clip has weight. Standing people never swing on their feet.
+- Crowds (`src/walk/rig-crowd.ts`, `src/walk/figure-motion.ts`): the foot on the ground stays where it was set down, because the step is as long as the ground that passes in it (`footOf`, the
+  same sum in the shader). A walker goes out and back in a small bend. Shadows move with him: `crowdShadow` is the same movement for the depth picture, and `Cascades.follow` draws the shadow
+  bands again where a crowd walks, less often on a phone. The dark spot under a foot follows it too (`contactStep`).
+- Give a crowd `ground` (and `drawn`, where the drawn triangles are not quite the plan's height), or its people hang over a slope. A person whose `y` is the ground's is settled on it.
+- `src/walk/neighbours.ts`: `unlike` gives each a cloth, a moment and a head that those beside him do not have; `outFromBehind` moves standing people aside until each can be seen from the
+  tour's eye. Companies of more than 16 before an eye are left as they stand.
+- The eight in the ark: `ARK_STANDING` and `PATROLS.ark` in `walkers-data.ts`. `tests/gallery/ark-eight.test.ts` counts them from the stop on two phones and a desktop.
+- Solomon's court had no people for a while: the ten metres kept clear of each of the tour's eyes, those high in the air too, covered all of it. A test counts them now.
+- Coats: `faceted` in `ark-animals-coat.ts` names the kinds built of flat planes. Their planes and paints run together on both tiers; only the larger tier gets more triangles.
+- `ark-lean.ts`: on a phone, away from the ramps, the stores and beasts of the deck above are not drawn. Raising the eye over the eight had brought them in unseen.

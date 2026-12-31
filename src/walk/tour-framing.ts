@@ -23,7 +23,7 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
   ark: [
     [0,15,0,300,30,50], [-30,15,-25,240,30,2], [0,5,-25,7,10,1],
     [22,3,0,24,5,14], [-60,3,0,40,5,14], [-94,2.5,13,16,4,10], [-34,3,-13,14,5,10],
-    [90,13,-8,24,5,14], [85,13,0,35,5,14], [4,13,4,16,5,12],
+    [90,13,-8,24,5,14], [85,13,0,35,5,14], [13,13,0,28,5,12],
     [-90,13,-8,24,5,14], [-85,23,0,35,5,14], [-34,24,-8,14,6,1],
     [40,27.3,-9.2,6,5,5], [0,15,0,300,30,50],
   ],
@@ -115,7 +115,7 @@ const PORTRAIT: Partial<Record<WalkName,Record<number,{x:number;z:number;y?:numb
   temple: {5:{x:47,z:-13,y:5.5}, 10:{x:-11.1,z:9.1,y:4.5,maxFov:96}},
   // ark 0 looked east from the stern, straight into the dawn sun: a phone opened on a white-out. Now from the other end with the sun behind it, the door's side in view.
   ark: { 0:{x:345,z:-140,y:46}, 14:{x:390,z:30,y:72}, 5:{x:-140,z:0,y:4.2}, 6:{x:-74,z:0,y:4.2},
-    7:{x:140,z:-6,y:14.2}, 9:{x:-30,z:-2,y:14.2}, 10:{x:-140,z:-6,y:14.2} },
+    7:{x:140,z:-6,y:14.2}, 10:{x:-140,z:-6,y:14.2} },
 };
 export function framedStop(walk: WalkName,index:number,stop:Stop,aspect:number):Stop {
   const phone = phoneStop(walk,index,aspect);

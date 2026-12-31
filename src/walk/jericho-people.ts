@@ -74,7 +74,8 @@ export function addJerichoPeople(stage: Stage, o: JerichoPeopleOptions) {
   for (const [a, s] of [[1.42, 1], [1.42, -1], [-1.42, 1], [-1.42, -1]] as const) { const q = marchPoint(restM + a, s * shoulder); column.add2({ kind: 'priest', clip: 'idle', seed: 3100 + a, scale: 1, reach: 'pole', arm: s > 0 ? 1 : -1, show: after, place: () => ({ x: q.x, z: q.z, y: ground(q.x, q.z), yaw: Math.atan2(q.tx, q.tz) }) }); }
   for (let i = 0; i < 7; i++) { const q = marchPoint(restM + 5 + i * 1.25, 1.2 + 0.8 * rnd(i, 13)), c = ringAt(RAHAB_S, 0); stand(column, 'priest', q.x, q.z, [c.x, c.z], 3200 + i, after); }
   const door = ringAt(RAHAB_S - 13, 6), out = ringAt(RAHAB_S - 6, 19), family: [('man' | 'woman'), number, number, number, number][] = [
-    ['woman', 0, 0, 1, 1.0], ['man', 1.3, 0.8, 1, 1.0], ['woman', 1.9, -0.5, 1, 0.97], ['man', -1.2, 1.7, 1, 1.0], ['man', 0.4, 2.2, 1, 0.98], ['woman', -0.9, 3.2, 1, 1.0], ['man', 0.9, 3.7, 1, 0.66], ['woman', 2.4, 1.6, 1, 0.70], ['woman', -2.0, 2.8, 1, 0.62]];
+    ['woman', -0.2, 0, 1, 1.0], ['man', 1.7, 0.8, 1, 1.0], ['woman', 2.25, -0.5, 1, 0.97], ['man', -1.4, 1.7, 1, 1.0], ['man', 0.5, 2.2, 1, 0.98], ['woman', -0.8, 3.2, 1, 1.0], ['man', 1.3, 3.7, 1, 0.66], ['woman', 3.2, 1.6, 1, 0.70], ['woman', -2.8, 2.8, 1, 0.62]];
+  // side by side as they are seen from where the tour stops, each to be told from the next
   // they walk out from the foot of her house, slowly, the two young men with them; the way is short and they stop at its end
   const dx = out.x - door.x, dz = out.z - door.z, dl = Math.hypot(dx, dz), fx = dx / dl, fz = dz / dl; let came = 0;
   const path = (side: number, back: number, seed: number) => (): Place => {
@@ -86,7 +87,7 @@ export function addJerichoPeople(stage: Stage, o: JerichoPeopleOptions) {
     folk.add2({ kind, clip: 'walk', seed, scale, place: p, show: moving, ...more }); folk.add2({ kind, clip: seed % 2 ? 'look' : 'idle', seed, scale, place: p, show: () => after() && !moving(), ...more });
   };
   family.forEach(([kind, side, back, , k], i) => walkOut(kind, side, back + 1.4, 5000 + i, k));
-  walkOut('man', -1.4, -0.4, 5101, 1.02, { hold: ['spear'] }); walkOut('man', 2.9, 0.2, 5103, 1.0, { hold: ['spear'] });
+  walkOut('man', -2.0, -0.4, 5101, 1.02, { hold: ['spear'] }); walkOut('man', 3.7, 0.2, 5103, 1.0, { hold: ['spear'] });
 
   // ── Gilgal: people about the stones and the tents, in knots of two to five ─────────────────────────────────────────────
   const S: [number, number] = [STONES.x, STONES.z], always = undefined;

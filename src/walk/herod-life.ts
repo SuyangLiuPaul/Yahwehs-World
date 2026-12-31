@@ -24,8 +24,8 @@ export function herodPeople(ground: (x: number, z: number) => number, phone: boo
   };
   /** A family or a few friends going one way, close together. */
   const party = (x: number, z: number, tx: number, tz: number, kinds: Who[], carry = -1) => {
-    const L = Math.hypot(tx - x, tz - z) || 1, dx = (tx - x) / L, dz = (tz - z) / L;
-    kinds.forEach((kind, k) => { const s = (k % 2 ? 1 : -1) * (0.9 + rand(seed) * 0.5), b = Math.floor(k / 2) * 2.1 + rand(seed + 3); add({ x: x - dx * b - dz * s, z: z - dz * b + dx * s, yaw: Math.atan2(-dx, -dz), action: k === carry ? 'carry-basket' : 'walk', props: k === carry ? ['basket'] : [], kind, to: [tx - dx * b - dz * s, 0, tz - dz * b + dx * s] }); });
+    const L = Math.hypot(tx - x, tz - z) || 1, dx = (tx - x) / L, dz = (tz - z) / L, phase = rand(seed + 5);   // one phase: they set out, turn round and come back together
+    kinds.forEach((kind, k) => { const s = (k % 2 ? 1 : -1) * (0.9 + rand(seed) * 0.5), b = Math.floor(k / 2) * 2.1 + rand(seed + 3); add({ x: x - dx * b - dz * s, z: z - dz * b + dx * s, yaw: Math.atan2(-dx, -dz), phase, action: k === carry ? 'carry-basket' : 'walk', props: k === carry ? ['basket'] : [], kind, to: [tx - dx * b - dz * s, 0, tz - dz * b + dx * s] }); });
   };
   const full = !phone;
 
@@ -49,7 +49,7 @@ export function herodPeople(ground: (x: number, z: number) => number, phone: boo
   party(-48, -250, -20, -120, ['man', 'woman', 'child', 'youth']); party(50, -248, 120, -150, ['man', 'man', 'elder'], 0); party(150, -210, 60, -190, ['woman', 'woman', 'youth'], 1);
   knot(-10, -196, 6, ['elder', 'man', 'youth', 'man', 'woman', 'man']); knot(96, -170, 5, ['man', 'elder', 'man', 'woman']); knot(-100, -180, 5, ['man', 'man', 'elder', 'youth']);
   knot(168, -228, 4, ['man', 'woman', 'man']); knot(-20, -128, 4, ['man', 'elder', 'man']);
-  if (full) { knot(-150, -230, 5, ['man', 'elder', 'man', 'youth']); knot(40, -220, 4, ['woman', 'man', 'child', 'woman']); party(-140, -150, -170, -40, ['man', 'elder']); knot(-60, 132, 5, ['man', 'elder', 'man']); party(120, 140, 20, 128, ['man', 'woman', 'youth']); knot(170, 136, 4, ['man', 'man', 'elder']); knot(-186 + 60, 122, 4, ['man', 'youth', 'elder']); party(-210 + 6, -120, -204, 0, ['man', 'man']); }
+  if (full) { knot(-150, -230, 5, ['man', 'elder', 'man', 'youth']); knot(40, -220, 4, ['woman', 'man', 'child', 'woman']); party(-140, -150, -176, -78, ['man', 'elder']); knot(-60, 132, 5, ['man', 'elder', 'man']); party(120, 140, 20, 128, ['man', 'woman', 'youth']); knot(170, 136, 4, ['man', 'man', 'elder']); knot(-186 + 60, 122, 4, ['man', 'youth', 'elder']); party(-210 + 6, -120, -204, 0, ['man', 'man']); }
 
   // Solomon's portico: people walking and people gathered round teachers under the roof
   knot(279, -74, 7, ['elder', 'man', 'youth', 'man', 'man', 'elder', 'man'], 2.7); knot(274, -46, 5, ['elder', 'man', 'man', 'youth']); knot(291, -84, 4, ['elder', 'man', 'youth', 'man']); knot(277, 74, 5, ['elder', 'man', 'man']);
@@ -94,17 +94,18 @@ function farFigure(): THREE.BufferGeometry {
 }
 
 export interface Life { group: THREE.Group; ready: Promise<void>; update(t: number, camera: THREE.Camera): void; specs: readonly FigureSpec[]; crowd: RigCrowd }
-export function buildLife(specs: FigureSpec[], o: { unitsPerMetre: number; phone: boolean; keepClear: { x: number; z: number }[] }): Life {
+export function buildLife(specs: FigureSpec[], o: { unitsPerMetre: number; phone: boolean; keepClear: { x: number; z: number }[]; /** the floor under a point, as the people's own places are given */ ground?: (x: number, z: number) => number }): Life {
   const group = new THREE.Group(); group.name = 'People (illustrative)';
   const reach = o.phone ? 42 : 80;
-  const crowd = new RigCrowd(specs, { unitsPerMetre: o.unitsPerMetre, phone: o.phone, animateRadius: reach, keepClear: o.keepClear, minClear: 5 });
-  group.add(crowd);
+  const crowd = new RigCrowd(specs, { unitsPerMetre: o.unitsPerMetre, phone: o.phone, animateRadius: reach, keepClear: o.keepClear, minClear: 5, ground: o.ground });
+  group.add(crowd); group.userData.walking = crowd.walking;
   const cells = new Map<string, FigureSpec[]>(), size = 25 * o.unitsPerMetre;
   for (const s of crowd.specs) { const k = `${Math.floor(s.x / size)}:${Math.floor(s.z / size)}`; cells.set(k, [...(cells.get(k) ?? []), s]); }
-  const geo = farFigure(), mat = new THREE.MeshStandardMaterial({ color: '#cbbda2', roughness: 0.95, name: 'Far robes' }), far: THREE.InstancedMesh[] = [];
+  const geo = farFigure(), mat = new THREE.MeshStandardMaterial({ color: '#cbbda2', roughness: 0.95, name: 'Far robes' }), far: THREE.InstancedMesh[] = [], going: [THREE.InstancedMesh, number, FigureSpec][] = [];
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), tall = (s: FigureSpec) => (s.kind === 'child' ? 0.68 : 1);
   for (const list of cells.values()) {
     const m = new THREE.InstancedMesh(geo, mat, list.length), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), k = o.unitsPerMetre;
-    list.forEach((s, i) => { m.setMatrixAt(i, new THREE.Matrix4().compose(v.set(s.x, s.y, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), new THREE.Vector3(k, k * (s.kind === 'child' ? 0.68 : 1), k))); m.setColorAt(i, clothTint(s)); });
+    list.forEach((s, i) => { m.setMatrixAt(i, new THREE.Matrix4().compose(v.set(s.x, s.y, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), new THREE.Vector3(k, k * (s.kind === 'child' ? 0.68 : 1), k))); m.setColorAt(i, clothTint(s)); if (s.to) going.push([m, i, s]); });
     m.name = 'Far people'; m.castShadow = true; m.receiveShadow = true; m.userData.dynamic = m.userData.bakeIgnore = true; m.computeBoundingSphere(); group.add(m); far.push(m);
   }
   const eye = new THREE.Vector3();
@@ -114,6 +115,8 @@ export function buildLife(specs: FigureSpec[], o: { unitsPerMetre: number; phone
       crowd.update(t, camera);
       eye.setFromMatrixPosition(camera.matrixWorld); group.worldToLocal(eye);
       for (const m of far) m.visible = eye.distanceTo(m.boundingSphere!.center) - m.boundingSphere!.radius >= reach * o.unitsPerMetre;
+      // who is on his way is on his way there too, so nobody jumps when he comes near
+      for (const [m, i, s] of going) if (m.visible) { const at = crowd.stateAt(s, t), k = o.unitsPerMetre; m.setMatrixAt(i, M.compose(at.position, Q.setFromAxisAngle(UP, at.yaw), S.set(k, k * tall(s), k))); m.instanceMatrix.needsUpdate = true; }
     },
   };
 }

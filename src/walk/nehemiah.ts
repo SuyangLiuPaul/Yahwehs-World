@@ -1089,7 +1089,7 @@ export function buildNehemiah(initialCubit = NEHEMIAH_DEFAULT_CUBIT, opts: Nehem
   const bayMerlons: THREE.Matrix4[] = [];
   const rnd = (n: number): number => { let h = (Math.floor(n) * 374761393) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
   // Building props, people, houses and trees (nehemiah-works.ts) — built first so the merlons know the bays.
-  const works = buildNehemiahWorks({ plan, cubit: cubitFn, phone: !!opts.phone, avoid: opts.avoid ?? [] });
+  const works = buildNehemiahWorks({ plan, cubit: cubitFn, phone: !!opts.phone, avoid: opts.avoid ?? [], drawn: terrain.drawnHeight });
   const bays = works.bays;
   const pushMerlon = (x: number, y0: number, z: number, w: number, h: number, d: number, rotY: number) => {
     merlonMatrices.push(

@@ -6,7 +6,9 @@ import type { AnimalKind } from './ark-animals-data.ts';
 // order and vertex count intact (lods.bin keys its levels on all three
 // index values of every triangle).
 const rounded = new Set(['elephant','rhino','hippo','bear','gorilla','panda','wolf','pig','sheep','llama','goat','tiger','koala','emu']);
-const markings: Record<string,number> = { giraffe:1, tiger:2, cheetah:3, jaguar:4, snowleopard:4, bobcat:3, hyena:5 };
+const markings: Record<string,number> = { giraffe:1, tiger:2, cheetah:3, jaguar:4, snowleopard:6, bobcat:3, hyena:5 };
+/** Kinds the pack built of a few flat planes, each in one paint: their planes are joined, and their colours run into one another as in a coat. */
+const faceted = new Set(['gazelle','reindeer','ibex','roedeer','muledeer']);
 const quick = new Set(['jerboa','squirrel','mouse','rabbit','hare','partridge','hen','rooster','quail','duck','goose','pigeon','turtledove']);
 
 /** Where the eye sits on kinds the pack gave none: across, up, forward of the middle, radius, in thousandths of the body's length; 1 = a light iris. */
@@ -37,7 +39,7 @@ const to = (c: number[], r: number, g: number, b: number, k: number) => { c[0] =
 const COAT: Record<string, [number, number, number, number]> = {
   kangaroo: [.42, .70, .60, .50], pig: [.30, .50, .41, .34], ankole: [.25, 4.4, 3.3, 1.7], dingo: [.75, .66, .58, .50], bison: [.60, 1.2, 1.1, 1], cougar: [.70, .55, .50, .40], jerboa: [.62, .72, .67, .58],
   mouse: [.40, .62, .58, .54], hedgehog: [.50, .72, .68, .62], hen: [.62, .95, .95, .95], pigeon: [.40, .85, .88, .92], hare: [.60, .58, .54, .46], duck: [.65, .9, .9, .9], rooster: [.75, 1, 1, 1], lion: [.72, .92, .90, .88], horse: [.75, 1, 1, 1], beaver: [.45, .52, .43, .34], tiger: [.85, 1, 1, 1], fox: [.80, 1, 1, 1],
-  jaguar: [.95, .62, .52, .38], bobcat: [.90, .42, .34, .25], crane: [.22, 1, 1, 1], heron: [.18, .8, .8, .8], ibex: [.62, .62, .62, .62], anaconda: [.8, .8, .8, .8],
+  jaguar: [.95, .62, .52, .38], bobcat: [.90, .42, .34, .25], crane: [.22, 1, 1, 1], heron: [.18, .8, .8, .8], ibex: [.62, .67, .60, .52], anaconda: [.8, .8, .8, .8],
 };
 function recolour(id: string, c: number[], h: number, f: number, up: number) {
   const grey = .3*c[0]!+.59*c[1]!+.11*c[2]!;
@@ -65,11 +67,11 @@ function recolour(id: string, c: number[], h: number, f: number, up: number) {
 
 /** The larger tier rounds the silhouettes the pack left in facets: one split of every triangle, new corners raised to the curve the normals describe.
  *  Works on corners joined by place, so a painted seam cannot open. Kinds that are already fine enough are left, and
- *  of the herds of fourteen all but the coarsest and the goats. */
+ *  of the herds of fourteen all but the coarsest, the goats and the faceted kinds. */
 export function refineCoats(pack: Map<string, THREE.BufferGeometry>, herds: Set<string>) {
   for (const [id,g] of pack) {
     const ix = g.index!.array, p = g.getAttribute('position'), n = g.getAttribute('normal');
-    if (ix.length/3 >= (herds.has(id) && id!=='goat' ? 700 : 1500) || id==='porcupine') continue;
+    if (ix.length/3 >= (herds.has(id) && id!=='goat' && !faceted.has(id) ? 700 : id==='reindeer' ? 2600 : 1500) || id==='porcupine') continue;
     const names = Object.keys(g.attributes), old = names.map(k => g.getAttribute(k)), base = p.count;
     const box = g.boundingBox!.getSize(new THREE.Vector3()), unit = 30000/Math.max(box.x,box.y,box.z);
     const join = new Map<number, number>(), at = new Uint32Array(base), N = new Float32Array(base*3), soft = new Float32Array(base).fill(1);
@@ -80,7 +82,7 @@ export function refineCoats(pack: Map<string, THREE.BufferGeometry>, herds: Set<
     }
     const a = new THREE.Vector3(), b = new THREE.Vector3(), na = new THREE.Vector3(), nb = new THREE.Vector3(), d = new THREE.Vector3();
     for (let i=0; i<base; i++) if (at[i]===i) { na.fromArray(N,i*3).normalize().toArray(N,i*3); }
-    for (let i=0; i<base; i++) { const j = at[i]!; soft[j] = Math.min(soft[j]!, smooth(na.fromArray(N,j*3).dot(nb.fromBufferAttribute(n,i)),.35,.85)); }
+    for (let i=0; i<base; i++) { const j = at[i]!; soft[j] = Math.min(soft[j]!, smooth(na.fromArray(N,j*3).dot(nb.fromBufferAttribute(n,i)),faceted.has(id)?-.1:.35,faceted.has(id)?.45:.85)); }
     const edges = new Map<number, number>(), pairs: number[] = [], out: number[] = [];
     const middle = (i: number, j: number) => { const key = i<j ? i*base+j : j*base+i; let m = edges.get(key); if (m===undefined) { m = base+pairs.length/2; pairs.push(i,j); edges.set(key,m); } return m; };
     for (let t=0; t<ix.length; t+=3) {
@@ -129,6 +131,8 @@ export function finishCoat(g: THREE.BufferGeometry, kind: AnimalKind) {
   }
   const N = new THREE.Int8BufferAttribute(count*3,3,true), C = new THREE.Uint8BufferAttribute(count*3,3,true);
   const habit = new THREE.Uint8BufferAttribute(count*4,4,true);
+  const paint = faceted.has(id) ? new Float32Array(count*4) : null;
+  if (paint) for (let i=0; i<count; i++) { const a = 4*shared[i]!; for (let k=0; k<3; k++) paint[a+k]! += c.getComponent(i,k); paint[a+3]!++; }
   const dye = [0,0,0];
   const v = new THREE.Vector3(), orig = new THREE.Vector3();
   for (let i=0; i<count; i++) {
@@ -152,10 +156,10 @@ export function finishCoat(g: THREE.BufferGeometry, kind: AnimalKind) {
     orig.fromBufferAttribute(n,i);
     v.fromArray(normal,j*3).normalize();
     // Keep the crease where a horn, ear, beak or sole turns back on itself.
-    v.lerp(orig,1-.94*smooth(orig.dot(v),.08,.52)).normalize();
+    v.lerp(orig,1-.94*(paint ? smooth(orig.dot(v),-.25,.2) : smooth(orig.dot(v),.08,.52))).normalize();
     N.setXYZ(i,v.x,v.y,v.z);
     const lift = id === 'elephant' ? 1.48 : 1;
-    for (let k=0; k<3; k++) dye[k] = lift*c.getComponent(i,k);
+    for (let k=0; k<3; k++) dye[k] = lift*(paint ? mix(c.getComponent(i,k),paint[a+k]!/paint[a+3]!,id==='gazelle' ? .4 : .85) : c.getComponent(i,k));
     recolour(id,dye,h,front,orig.y);
     C.setXYZ(i,Math.min(1,dye[0]!),Math.min(1,dye[1]!),Math.min(1,dye[2]!));
     // Height, neck mask, physical size and marking. Small birds look about
@@ -207,7 +211,7 @@ export const eyes = `
 // Coordinates in metres on the resting hide. A staggered field of six-sided
 // patches, tapered dark bands, solid spots and open rosettes respectively.
 export const pattern = `
-  if (vPattern > .5 && vPattern < 5.5) {
+  if (vPattern > .5 && vPattern < 6.5) {
     vec2 hide = vec2(vBe.z+vBe.x*.42,vBe.y+abs(vBe.x)*.48);
     hide += (coat-.5)*.024;
     float flank = smoothstep(.10,.33,vBe.y);
@@ -223,12 +227,13 @@ export const pattern = `
       float tip = .61+.27*sin(14.*hide.x+hide.y*6.);
       diffuseColor.rgb *= 1.-.94*smoothstep(tip-.14,tip+.13,stripe)*flank;
     } else {
-      vec2 q = hide*(vPattern<3.5 ? 13. : vPattern<4.5 ? 8.5 : 15.);
+      vec2 q = hide*(vPattern<3.5 ? 13. : vPattern<4.5 ? 8.5 : vPattern<5.5 ? 15. : 11.5);
       q += .23*sin(q.yx*2.3);
       float r = length(fract(q)-.5);
       float spot = 1.-smoothstep(.17,.30,r);
       if (vPattern>3.5 && vPattern<4.5) spot = smoothstep(.09,.19,r)*(1.-smoothstep(.27,.39,r));
-      diffuseColor.rgb *= 1.-(vPattern>4.5 ? .42 : .86)*spot*flank;   // 5: the hyena's spots are small and faded
+      if (vPattern>5.5) spot = (.35+.65*smoothstep(.04,.24,r))*(1.-smoothstep(.20,.44,r));   // smoky rosettes that fade into the fur
+      diffuseColor.rgb *= 1.-(vPattern>5.5 ? .60 : vPattern>4.5 ? .42 : .86)*spot*flank;   // 5: the hyena's spots are small and faded; 6: the snow leopard
     }
   }`;
 

@@ -33,6 +33,8 @@ export interface FigureSpec {
   fixed?: boolean;
   /** Walk back and forth to this point (same units). */
   to?: [number, number, number];
+  /** where on that way he is at first, 0 to 1 (else by his seed): one number for people who walk together */
+  phase?: number;
   /** Walk along this polyline (same units), looping; `pathAt` is where along it (units) this figure starts. */
   path?: [number, number, number][];
   pathAt?: number;
@@ -56,6 +58,10 @@ export interface CrowdOpts {
   separation?: number;
   /** rig crowds: people of one pose this near together (metres, default 25) are one draw, and 6, 3 or 2 moments of each motion are shown */
   cell?: number; poses?: 6 | 3 | 2;
+  /** height of the ground (scene units): who was placed on it keeps his feet on it, wherever he walks or is moved to */
+  ground?: (x: number, z: number) => number;
+  /** the same ground as its triangles are drawn, where that is not quite the height it was worked out at */
+  drawn?: (x: number, z: number) => number;
 }
 
 // Undyed wool and linen: cream, oat, brown, grey-brown; faded indigo and madder as accents (≤ 1 in 6).
@@ -240,20 +246,21 @@ export class RobedCrowd extends THREE.Group {
     const bronze = new THREE.MeshStandardMaterial({ color: '#b07a45', roughness: 0.4, metalness: 1 });
     const wicker = new THREE.MeshStandardMaterial({ color: '#a88e5e', roughness: 0.95 });
     const stoneM = new THREE.MeshStandardMaterial({ color: '#cdbf9f', roughness: 0.9 });
-    const clay = new THREE.MeshStandardMaterial({ color: '#a9714f', roughness: 0.85 });
+    const turned = (line: [number, number][], round: number) => new THREE.LatheGeometry(line.map(([x, y]) => new THREE.Vector2(x, y)), round);
+    const clay = new THREE.MeshStandardMaterial({ color: '#94694a', roughness: 0.85 });
     const parchment = new THREE.MeshStandardMaterial({ color: '#d8ccb0', roughness: 0.85 });
     const propDefs: Record<Prop, [THREE.BufferGeometry, THREE.Material]> = {
       sword: [new THREE.BoxGeometry(0.035, 0.62, 0.012).translate(0, -0.31, 0), bronze],
       spear: [new THREE.CylinderGeometry(0.014, 0.016, 2.2, 5).translate(0, 0.45, 0), wood],
       shield: [new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14).rotateX(Math.PI / 2), wood],
-      basket: [new THREE.CylinderGeometry(0.2, 0.15, 0.24, 10).translate(0, 0.12, 0), wicker],
+      basket: [turned([[0, 0], [0.14, 0], [0.175, 0.1], [0.2, 0.23], [0.19, 0.245], [0.165, 0.12], [0, 0.1]], 14), wicker],
       stone: [new THREE.BoxGeometry(0.42, 0.26, 0.3), stoneM],
       trumpet: [new THREE.CylinderGeometry(0.045, 0.008, 0.62, 7).rotateX(-Math.PI / 2).translate(0, 0, -0.31), new THREE.MeshStandardMaterial({ color: '#c9c3b6', roughness: 0.35, metalness: 1 })],
       lyre: [new THREE.BoxGeometry(0.3, 0.42, 0.04).translate(0, 0.1, 0), wood],
       cymbals: [new THREE.CylinderGeometry(0.11, 0.11, 0.02, 12).rotateZ(Math.PI / 2), bronze],
       scroll: [new THREE.BoxGeometry(0.5, 0.02, 0.3), parchment],
       bow: [new THREE.TorusGeometry(0.55, 0.012, 4, 12, Math.PI * 0.8).rotateZ(Math.PI * 0.6), wood],
-      jar: [new THREE.CylinderGeometry(0.1, 0.13, 0.36, 9).translate(0, 0.18, 0), clay],
+      jar: [turned([[0, 0], [0.06, 0], [0.115, 0.09], [0.13, 0.17], [0.105, 0.26], [0.055, 0.3], [0.05, 0.33], [0.07, 0.36], [0.03, 0.34]], 12), clay],
       mallet: [mergeGeometries([new THREE.BoxGeometry(0.12, 0.12, 0.2).translate(0, -0.34, 0), new THREE.BoxGeometry(0.03, 0.34, 0.03).translate(0, -0.17, 0)])!, wood],
     };
     const propCount: Record<string, number> = {};

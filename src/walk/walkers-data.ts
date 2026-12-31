@@ -14,6 +14,8 @@ export const WALKER_VERSES = {
   crossed: [6, 4, 22], mighty: [6, 4, 24], courage: [6, 1, 9],
   rebuild: [16, 2, 18], work: [16, 4, 6], joy: [16, 8, 10],
 } as const;
+/** The other four of the eight in the ark (Gen 7:13), who stand and talk: x and z in cubits on the second deck. */
+export const ARK_STANDING: readonly (readonly [number, number, CastName])[] = [[0,-3.4,'woman'],[1.2,3.3,'smith'],[4.5,-2,'maid'],[5.8,2.1,'mason']];
 export const PATROLS: Record<string, readonly Patrol[]> = {
   tabernacle: [
     { id: 'basin', kind: 'priest', cast: 'priest', verse: 'basin', loop: [[9,-6.5],[13,-6.5],[13,-8.5],[9,-8.5]] },
@@ -27,10 +29,10 @@ export const PATROLS: Record<string, readonly Patrol[]> = {
     { id: 'courts', kind: 'woman', cast: 'woman', verse: 'courts', loop: [[84,18],[92,18],[92,24],[84,24]] },
   ],
   ark: [
-    { id: 'family-man', kind: 'man', cast: 'father', verse: 'obey', deck: 10.5, loop: [[-4,5],[3,5],[3,7],[-4,7]] },
-    { id: 'family-woman', kind: 'woman', cast: 'mother', verse: 'enter', deck: 10.5, loop: [[-3,-5],[4,-5],[4,-7],[-3,-7]] },
-    { id: 'family-son', kind: 'man', cast: 'young', verse: 'obey', deck: 10.5, loop: [[10,5],[17,5],[17,7],[10,7]] },
-    { id: 'family-wife', kind: 'woman', cast: 'maid', verse: 'enter', deck: 10.5, loop: [[11,-5],[18,-5],[18,-7],[11,-7]] },
+    { id: 'family-man', kind: 'man', cast: 'father', verse: 'obey', deck: 10.5, loop: [[11,5.4],[18,5.4],[18,3.8],[11,3.8]] },
+    { id: 'family-woman', kind: 'woman', cast: 'mother', verse: 'enter', deck: 10.5, loop: [[18,-5.4],[11,-5.4],[11,-3.8],[18,-3.8]] },
+    { id: 'family-son', kind: 'man', cast: 'young', verse: 'obey', deck: 10.5, loop: [[29,2.2],[22,2.2],[22,4.2],[29,4.2]] },
+    { id: 'family-wife', kind: 'woman', cast: 'maid', verse: 'enter', deck: 10.5, loop: [[21,-4.2],[28,-4.2],[28,-2.2],[21,-2.2]] },
   ],
   palace: [
     { id: 'report', kind: 'woman', cast: 'maid', verse: 'report', loop: [[29,-112],[38,-112],[38,-106],[29,-106]] },

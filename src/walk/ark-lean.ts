@@ -27,8 +27,10 @@ export function arkSight(C: number) {
     if (aboard(eye) !== aboard(at)) return through(eye, at, r);
     return !aboard(eye) || (at.y - r < eye.y + 2.2 && at.y + r > eye.y - 3.5);
   };
+  /** Away from the ramps, whose wells lie past 117 cubits fore and aft, the stalls of the deck above that are away from them too are behind its planks. */
+  const deck = (p: THREE.Vector3) => Math.min(2, Math.floor(p.y / (10 * C))), planked = (eye: THREE.Vector3, at: THREE.Vector3) => Math.abs(eye.x) < 100 * C && Math.abs(at.x) < 112 * C && deck(at) > deck(eye);
   /** the kinds in their stalls and their stores: as far as on a desktop */
-  const stalls: Seen = (eye, at, r) => seen(eye, at, r) && (!aboard(eye) || !aboard(at) || Math.hypot(at.x - eye.x, at.z - eye.z) - r < DRAW_M);
+  const stalls: Seen = (eye, at, r) => seen(eye, at, r) && !(aboard(eye) && aboard(at) && planked(eye, at)) && (!aboard(eye) || !aboard(at) || Math.hypot(at.x - eye.x, at.z - eye.z) - r < DRAW_M);
   return { aboard, openings, seen, stalls };
 }
 

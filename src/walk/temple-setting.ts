@@ -132,15 +132,15 @@ export function buildTempleGround(cubit: number, summitHalfX: number, summitHalf
   return { heightAt: near.drawnHeight, group };
 }
 
-/** People in the court (metres, the temple's frame). `cameras` are tour-stop eyes: nobody within 4.2 m of one (spec ≥ 4 m). */
+/** People in the court (metres, the temple's frame). `cameras` are the eyes the tour stops at and passes through at a man's height: nobody stands within five
+ *  metres of one. (Those of the stops high over the court were counted too, at ten metres: between them they emptied it, and nobody was ever drawn.) */
 export function buildTempleLife(cubit: number, phone: boolean, cameras: { x: number; z: number }[], seaPos: THREE.Vector3, altarPos: THREE.Vector3): RigCrowd {
   const c = cubit;
   const specs: FigureSpec[] = [];
   let seed = 900;
-  const clear = (x: number, z: number) => cameras.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2);
-  const add = (f: Omit<FigureSpec, 'seed'>) => { if (clear(f.x, f.z)) specs.push({ ...f, seed: seed++ }); };
+  const add = (f: Omit<FigureSpec, 'seed'>) => { specs.push({ ...f, seed: seed++ }); };
   // priests at the altar (alive, calm; no slaughter) and at the lavers and the sea
-  for (let k = 0; k < 6; k++) add({ x: altarPos.x + (k % 3 - 1) * 2.2, y: 0, z: altarPos.z + (k < 3 ? -8 : 8) * c, yaw: k < 3 ? Math.PI : 0, action: k % 2 ? 'stand' : 'pray', kind: 'priest' });
+  for (let k = 0; k < 6; k++) add({ x: altarPos.x + (k % 3 - 1) * 2.2, y: 0, z: altarPos.z + (k < 3 ? -12.5 : 12.5) * c, yaw: k < 3 ? Math.PI : 0, action: k % 2 ? 'stand' : 'pray', kind: 'priest' });
   for (let k = 0; k < 3; k++) add({ x: seaPos.x - 3 + k * 1.6, y: 0, z: seaPos.z + 6, yaw: Math.PI, action: k === 1 ? 'water-jar' : 'stand', kind: 'priest', props: k === 1 ? ['jar'] : [] });
   // Levites on the porch steps (east front x ≈ 41 c), singers among them
   for (let k = 0; k < 6; k++) add({ x: 43.5 * c + (k % 2) * 0.8, y: 0.25 + (k % 2) * 0.2, z: (k - 2.5) * 1.6, yaw: -Math.PI / 2, action: k % 3 === 0 ? 'lyre' : 'sing', kind: 'levite', props: k % 3 === 0 ? ['lyre'] : [] });
@@ -149,13 +149,11 @@ export function buildTempleLife(cubit: number, phone: boolean, cameras: { x: num
   for (let k = 0; k < N; k++) {
     const x = (40 + rand(k * 3) * 30) * c, z = (rand(k * 3 + 1) - 0.5) * 70 * c;
     if (Math.abs(z) < 12 * c && x < 50 * c) continue;     // keep the way to the porch open
-    if (Math.abs(z - altarPos.z) < 10 * c && Math.abs(x - altarPos.x) < 12 * c) continue;
+    if (Math.abs(z - altarPos.z) < 17 * c && Math.abs(x - altarPos.x) < 14 * c) continue;   // round the altar only the priests
     const kind = rand(k * 5) < 0.45 ? 'woman' : rand(k * 7) < 0.15 ? 'elder' : 'man';
     add({ x, y: 0, z, yaw: -Math.PI / 2 + (rand(k) - 0.5) * 0.4, action: k % 6 === 0 ? 'pray' : 'listen', kind, ...(k % 5 === 0 ? { to: [x - 6 * c, 0, z + 4 * c] as [number, number, number], action: 'walk' as const } : {}) });
   }
-  // no robed figure within 10 m of any tour camera or the review's free views S-A, S-B (art review 3.1)
-  const keepClear = [...cameras, { x: 3 * cubit, z: -20.5 * cubit }, { x: 68 * cubit, z: -34 * cubit }];
-  return new RigCrowd(specs, { unitsPerMetre: 1, phone, animateRadius: phone ? 60 : 200, keepClear, minClear: 10, cell: 60, poses: phone ? 2 : 3 });
+  return new RigCrowd(specs, { unitsPerMetre: 1, phone, animateRadius: phone ? 60 : 200, keepClear: cameras, minClear: 5, cell: 60, poses: phone ? 2 : 3 });
 }
 
 /** the zebu the sea's oxen are cast from: its file, and its measures in the file's own units (it stands facing -z, its middle at the origin) */

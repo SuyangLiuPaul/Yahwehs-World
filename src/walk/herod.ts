@@ -52,7 +52,7 @@ export function buildHerod(opts: { phone?: boolean; cameras?: { x: number; z: nu
   const colliders = w.solids.map(metres), platforms = w.floors.map(metres);
   /** what a foot finds at a point of the plan: the highest floor laid there, else the pavement or the hill (cubits) */
   const ground = (x: number, z: number) => Math.max(w.top(x, z) ?? -Infinity, footing(x, z) - (w.top(x, z) === null ? 0 : 1e4));
-  const life = buildLife(herodPeople(ground, phone).map(figureToWorld), { unitsPerMetre: 1 / c, phone, keepClear: opts.cameras ?? [] });
+  const life = buildLife(herodPeople(ground, phone).map(figureToWorld), { unitsPerMetre: 1 / c, phone, keepClear: opts.cameras ?? [], ground: (x, z) => ground(x, -z) });
   life.group.scale.setScalar(c);
 
   return {

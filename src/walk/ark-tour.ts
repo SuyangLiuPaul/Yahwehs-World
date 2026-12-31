@@ -88,7 +88,8 @@ export const ARK_TOUR: Stop[] = [
     ref: '创 6:16 · Gen 6:16',
   },
   {
-    x: -22, z: -2, y: 10.5 + EYE, at: { x: 4, z: 4 }, atY: 13, travel: 4.8, dwell: 3.8,
+    // from a step above their heads, so those behind are seen over those before
+    x: -16, z: 0, y: 16, at: { x: 12, z: 0 }, atY: 13, travel: 4.8, dwell: 3.8,
     via: [{ x: 35, z: 0 }],
     zh: '八个人与储粮 — 挪亚夫妇与三子三媳',
     en: 'Eight people and stored provisions — Noah, his wife, three sons and their wives',

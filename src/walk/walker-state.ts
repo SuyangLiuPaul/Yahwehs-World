@@ -15,6 +15,23 @@ export function visitStep(v: Visit, distance: number, dt: number, allowed: boole
 }
 export const angleDelta = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 export const turnToward = (from: number, to: number, dt: number) => from + angleDelta(from, to) * (1 - Math.exp(-5 * dt));
+/** How fast a person comes round (radians a second), how fast he gets there, and how fast he starts and stops walking (shares of a full stride a second). */
+export const TURN = 1.25, SPIN_UP = 6, STRIDE_UP = 2.4;
+/** What his legs are doing: `stride` 0 stands, 1 walks at full length, `spin` radians a second. */
+export interface Gait { yaw: number; spin: number; stride: number }
+/** One frame of a person who turns with his feet. He never swings round on the spot: the body turns only while he is stepping, and while he
+ *  steps he moves along the way he faces, so a corner is walked as a bend and a turn on the spot is a small round of short steps. `go`: he has somewhere to
+ *  walk to; else he only comes round to `want` and stands. Returns the share of his full pace he covers. */
+export function stepRound(g: Gait, want: number, go: boolean, dt: number) {
+  const off = angleDelta(g.yaw, want), far = Math.abs(off), ease = (from: number, to: number, by: number) => from + Math.max(-by, Math.min(by, to - from));
+  const turning = far > (g.stride > .05 ? .05 : .16) || Math.abs(g.spin) > .2;
+  g.stride = ease(g.stride, go ? 1 - .5 * Math.min(1, Math.max(0, (far - .5) / 1.1)) : turning ? .5 : 0, STRIDE_UP * dt);
+  g.spin = ease(g.spin, Math.max(-TURN, Math.min(TURN, off * 3)), SPIN_UP * dt);
+  g.yaw += g.spin * Math.min(1, g.stride / .35) * dt;
+  return g.stride;
+}
+/** How far before a corner a walker of this pace begins to bend, so that he comes out on the next side of his round and not past it. */
+export function cornerLead(speed: number, turn: number) { return speed / TURN * Math.tan(Math.min(2.4, Math.abs(turn)) / 2) + speed * .22; }
 export const headYaw = (body: number, target: number) => Math.max(-Math.PI / 3, Math.min(Math.PI / 3, angleDelta(body, target)));
 
 export interface ColliderBox { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } }
