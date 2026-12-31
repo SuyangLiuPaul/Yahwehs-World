@@ -3,10 +3,10 @@ import { refText } from '../../gallery/data.ts';
 import type { Card, Edition, ResolvedTake } from '../core/contracts.ts';
 import { el, ico, link } from './dom.ts';
 import { label } from './strings.ts';
+import { takeKey } from '../core/guide.ts';
+export { takeKey };
 const BOOKS: Record<number, string> = { 1: 'Genesis', 2: 'Exodus', 11: '1 Kings', 14: '2 Chronicles' };
 const langOf = (e: Edition) => e === 'cuvs-yhwh' ? 'zh-Hans' : e === 'cuvs-yhwh-tr' ? 'zh-Hant' : e === 'rst-yhwh' ? 'ru' : 'en';
-/** Stable identity of a take on a card (the same in every render). */
-export const takeKey = (cardIndex: number, t: ResolvedTake) => `${cardIndex}:${t.id ?? t.start}`;
 /** "Genesis 6:15", never an edition code. */
 export const refLabel = (card: Card) => refText({ b: card.ref.b, s: card.ref.b * 1000000 + card.ref.c * 1000 + card.ref.v[0], e: card.ref.b * 1000000 + card.ref.c * 1000 + card.ref.v[1] }) || `${card.ref.b} ${card.ref.c}:${card.ref.v.join('–')}`;
 /** The reference row: the verse's address on the left, a Read link on the right (a 44 px hit area). */
@@ -51,11 +51,13 @@ export function verse(card: Card, edition: Edition, cardIndex: number, taken: Re
             b.dataset.take = takeKey(cardIndex, take);
             const edge = (mark: string) => { const e = el('span', 'g-edge'); e.setAttribute('aria-hidden', 'true'); e.textContent = mark; return e; };
             if (open) b.append(edge(open));
-            b.append(slice(card.text.slice(take.start, take.end)));
+            const chip = el('span', 'g-chip'); chip.append(slice(card.text.slice(take.start, take.end)));
+            b.append(chip);
             if (tail) b.append(edge(tail));
             b.setAttribute('aria-label', `${label('take')}: ${take.text}`);
             b.setAttribute('aria-pressed', String(taken.has(takeKey(cardIndex, take))));
-            b.addEventListener('click', () => onTake(take, b.getClientRects()[0]));
+            b.dataset.card = String(cardIndex);
+            b.addEventListener('click', () => { if (!b.dataset.dragged) onTake(take, chip.getBoundingClientRect()); });
             root.append(b);
             from = take.end + tail.length; continue;
         }

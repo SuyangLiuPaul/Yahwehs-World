@@ -14,21 +14,25 @@ const plate = (id: string, chapter: number, verse: number): ScenePlate => ({
   src: `/pictures/thumb/${id}.webp`, w: 800, h: 450,
 });
 
-// Genesis 1's three scenes, as public/data/gallery/index.json has them.
-const GEN1 = [plate('genesis-1-1', 1, 1), plate('genesis-1-14', 1, 14), plate('genesis-1-26', 1, 26)];
+// Genesis 1's four scenes, as public/data/gallery/index.json has them. genesis-1-20 was split
+// out of genesis-1-14 on 2026-12-27, because that one section held both the fourth day and the
+// fifth and sixth (data/events/event-splits.json).
+const GEN1 = [plate('genesis-1-1', 1, 1), plate('genesis-1-14', 1, 14),
+              plate('genesis-1-20', 1, 20), plate('genesis-1-26', 1, 26)];
 const versesTo = (n: number) => Array.from({ length: n }, (_v, i) => i + 1);
 
 test('verse layout: each plate anchors on its own first verse', () => {
   const a = placePlates({ plates: GEN1, chapter: 1, verses: versesTo(31), mode: 'verse' });
-  assert.deepEqual([...a.keys()].sort((x, y) => x - y), [1, 14, 26]);
+  assert.deepEqual([...a.keys()].sort((x, y) => x - y), [1, 14, 20, 26]);
   assert.equal(a.get(14)![0]!.id, 'genesis-1-14');
-  assert.deepEqual(plateVerses(a), [1, 14, 26]);
+  assert.equal(a.get(20)![0]!.id, 'genesis-1-20');
+  assert.deepEqual(plateVerses(a), [1, 14, 20, 26]);
 });
 
 test('parallel layout anchors like verse layout: the plate is drawn once, above the columns', () => {
   const a = placePlates({ plates: GEN1, chapter: 1, verses: versesTo(31), mode: 'parallel' });
-  assert.deepEqual([...a.keys()].sort((x, y) => x - y), [1, 14, 26]);
-  assert.equal([...a.values()].reduce((n, l) => n + l.length, 0), 3);
+  assert.deepEqual([...a.keys()].sort((x, y) => x - y), [1, 14, 20, 26]);
+  assert.equal([...a.values()].reduce((n, l) => n + l.length, 0), 4);
 });
 
 test('only scenes that START in the displayed chapter are drawn', () => {
@@ -97,8 +101,8 @@ function model(over: Partial<BodyModel> & { book: number; ids: string[]; chapter
 
 test('the renderer draws a figure per plate, with a caption, a link to the scene and a reserved box', () => {
   const r = renderBody(model({ book: 1, chapter: 1, ids: ['bsb-yhwh'], plates: GEN1 }));
-  assert.equal(r.plates, 3);
-  assert.equal((r.html.match(/<figure class="yr-plate"/g) ?? []).length, 3);
+  assert.equal(r.plates, 4);
+  assert.equal((r.html.match(/<figure class="yr-plate"/g) ?? []).length, 4);
   assert.match(r.html, /href="\/scenes\.html#p=genesis-1-1"/);
   assert.match(r.html, /alt="title genesis-1-1"/);
   assert.match(r.html, /<figcaption class="yr-plate-cap">title genesis-1-1<\/figcaption>/);
@@ -119,7 +123,7 @@ test('the plate comes after its heading and before its first verse, as the old r
 
 test('paragraph layout never puts a figure inside a <p>', () => {
   const r = renderBody(model({ book: 1, chapter: 1, ids: ['bsb-yhwh'], mode: 'paragraph', plates: GEN1 }));
-  assert.equal(r.plates, 3);
+  assert.equal(r.plates, 4);
   // Walk the markup with a tag stack and check no figure ever starts while a verse paragraph is open.
   // The heading's background note is a <p class="yr-ctx"> too, so the stack has to know which <p> is which.
   const token = /<p class="(yr-p|yr-ctx)"|<\/p>|<figure class="yr-plate"/g;
@@ -130,7 +134,7 @@ test('paragraph layout never puts a figure inside a <p>', () => {
     else if (m[0] === '</p>') stack.pop();
     else { seen++; assert.ok(!stack.includes('yr-p'), `figure ${seen} started inside an open paragraph`); }
   }
-  assert.equal(seen, 3);
+  assert.equal(seen, 4);
   assert.deepEqual(stack, [], 'a paragraph was left unclosed');
 });
 

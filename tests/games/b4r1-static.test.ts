@@ -7,7 +7,9 @@ const css = read('src/games/game.css'), main = read('src/games/main.ts'), icons 
 test('N-P1-4: the four placement steppers have four icons and four names', () => {
     const line = main.split('\n').find(l => l.includes("label('moveLeft')"))!;
     const next = main.split('\n').find(l => l.includes("label('moveUp')"))!;
-    const names = [...(line + next).matchAll(/ibtn\('([a-z]+)', label\('([A-Za-z]+)'\)/g)].map(m => [m[1], m[2]]);
+    /* The four steppers are built by a small helper now (Step B gave each one a name of its own, so a check and a screen reader can find it),
+       so the shape read here is arrow('icon', label('name'), …) — the four icons, the four labels and the icon classes are asserted as before. */
+    const names = [...(line + next).matchAll(/arrow\('([a-z]+)', label\('([A-Za-z]+)'\)/g)].map(m => [m[1], m[2]]);
     assert.equal(names.length, 4);
     assert.equal(new Set(names.map(n => n[0])).size, 4, 'four icon classes');
     assert.equal(new Set(names.map(n => n[1])).size, 4, 'four labels');

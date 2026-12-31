@@ -24,7 +24,7 @@ export const { wordmark: NAME_WORDMARK, short: NAME_SHORT, store: NAME_STORE } =
 export const THEME_COLOR = '#0e2b4b';      // the bar: dark in every reading theme (only the reader's text surface turns light or paper)
 export const BACKGROUND_COLOR = '#0a1e36'; // the page ground, the colour the opening screen paints
 export const BUILD_PLACEHOLDER = '__YDH_BUILD__';
-export const PAGES = ['/index.html', '/scenes.html', '/bible.html'];
+export const PAGES = ['/index.html', '/scenes.html', '/bible.html', '/camp.html'];
 export const SHELL_MAX = 4 * 1024 * 1024;  // keep in step with src/pwa/core.ts
 
 /** One entry per reading: the store title as `name`, the icon label as `short_name`, and localised shortcuts. */
@@ -118,7 +118,7 @@ export function staticPage(root, name) {
 /** [[path, integrity], ...]: what the worker verifies at install. Sorted, so the same dist gives the same list. */
 export function collectPrecache(dist) {
   const paths = [...PAGES, '/offline.html', '/404.html', '/privacy.html', '/brand-logo.webp', '/favicon.png', '/icon-sm.svg', '/apple-touch-icon.png',
-    '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json'];
+    '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/gallery/lessons.json', '/data/reader/catalogue.json'];
   // The code and styles the shell pages reach, and nothing else: followed from each page's tags through every static and
   // dynamic import. It used to be every file in /assets, which was the same thing while the gallery was three pages; the
   // five 3D walks (2026-11-22) brought three.js and about 1 MB of walk code that a reader of the scenes never runs. A walk

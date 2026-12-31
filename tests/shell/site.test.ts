@@ -23,8 +23,8 @@ test('the shell build bundles thumbnails and fetches full pictures and the API f
   const env = { VITE_TARGET: 'shell' };
   assert.equal(targetOf(env), 'shell');
   assert.equal(thumbPictureHost(env), '');
-  assert.equal(fullPictureHost(env), SITE_HOST);
-  assert.equal(fullPictureHost({ ...env, VITE_SCENES_HOST: 'https://cdn.example' }), SITE_HOST, 'a stray web override never redirects the shell');
+  assert.equal(fullPictureHost(env), '');
+  assert.equal(fullPictureHost({ ...env, VITE_SCENES_HOST: 'https://cdn.example' }), '', 'a stray web override never redirects the shell');
   assert.equal(apiBase(env), SITE_HOST);
 });
 

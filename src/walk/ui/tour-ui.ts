@@ -5,14 +5,16 @@
 //  · at the walk's start, the walk's name with its hour ("Early morning — the morning offering");
 //  · one contextual prompt at a time, letter-spaced small caps, bottom centre; keyboard hints only with a keyboard;
 //  · idle fade: 2.5 s without input and all chrome but the caption line fades out; any touch, key or pointer move
-//    brings it back in 0.2 s;
+//    brings it back in 0.2 s, and the tap that does so presses nothing;
 //  · a SOUND toggle in the HUD's one quiet row (off by default; ui/sound.ts).
 //
 // Timing runs on the stage's clock, so a review capture at `shot=1` and t = 1.5 s / 8 s is repeatable.
 import { onLocale, t, fullLocale, hant } from '../../locale.ts';
+import { installTourEnd, type TourEndOptions } from './tour-end.ts';
 import { refIn } from '../ru.ts';
 import type { Stage } from '../render/stage.ts';
 import { WalkSound, type SoundOptions } from './sound.ts';
+import { installWalkPassage, rememberRef } from './passage.ts';
 
 interface Text { en: string; zh: string; ru?: string }
 interface StopLike extends Text { ref: string; title?: Text }
@@ -26,6 +28,7 @@ export interface TourUiOptions {
 }
 
 const IN = 0.6, HOLD = 3.5, OUT = 0.6, IDLE = 2.5;
+const WAKE = 400; // ms after the waking finger lifts: longer than the 300-350 ms a phone may hold a tap's click back
 
 /** The place line of a caption: the part before its first " — " / " · " / ": ", and short (spec 2.12; the review found
  *  five-line cards over the subject): past ~36 Latin / 16 CJK characters it stops at the first comma or bracket. */
@@ -49,7 +52,9 @@ export function placeLine(s: string): string {
 export function refFor(ref: string): string {
   const loc = fullLocale();
   const r = refIn(ref, loc);
-  return loc === 'zh-Hans' || loc === 'zh-Hant' ? hant(r) : r;
+  const shown = loc === 'zh-Hans' || loc === 'zh-Hant' ? hant(r) : r;
+  rememberRef(shown, refIn(ref, 'en'));
+  return shown;
 }
 
 export function installTourUi(opts: TourUiOptions) {
@@ -57,6 +62,8 @@ export function installTourUi(opts: TourUiOptions) {
   const hud = opts.hud ?? document.getElementById('hud');
   const root = document.documentElement;
   root.classList.add('walk-ui');
+  const verseButton = document.getElementById('verse');
+  if (verseButton) installWalkPassage(verseButton);
 
   const card = document.createElement('div');
   card.id = 'walk-card';
@@ -121,6 +128,20 @@ export function installTourUi(opts: TourUiOptions) {
     onLocale(label);
   }
 
+  // ── a phone keeps one row of buttons; "More" opens the plan, the stop list and the page's tools (style.css) ──
+  const next = document.getElementById('tour-next');
+  if (hud && next) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.id = 'walk-more';
+    more.setAttribute('aria-expanded', 'false');
+    const word = () => { more.textContent = t('More', '更多', 'Ещё'); };
+    more.addEventListener('click', () => more.setAttribute('aria-expanded', String(hud.classList.toggle('more'))));
+    next.after(more);
+    word();
+    onLocale(word);
+  }
+
   // ── idle ──
   const wake = (e?: Event) => {
     if (e && (e.type === 'keydown')) keyboard = true;
@@ -128,11 +149,42 @@ export function installTourUi(opts: TourUiOptions) {
     idle = 0;
   };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, wake, { passive: true, capture: true });
+  // A tap on the faded controls only brings them back (style.css): they take no taps from its first touch until its click,
+  // which a browser aims anew after the finger lifts, has come and gone. Keys and a screen reader's activation still reach them.
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  addEventListener('pointerdown', () => {
+    if (!root.classList.contains('walk-idle')) return;
+    clearTimeout(settle);
+    root.classList.add('walk-waking');
+  }, { passive: true, capture: true });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => {
+    if (!root.classList.contains('walk-waking')) return;
+    clearTimeout(settle);
+    settle = setTimeout(() => root.classList.remove('walk-waking'), WAKE);
+  }, { passive: true, capture: true });
 
   stage.onShot((tt) => { since = tt; idle = tt; });
 
+  // On a wide screen the closed stop menu shows its number only: the name is already in the line under it, and cut at
+  // that width no stray dot is left behind it.
+  const menu = document.getElementById('tour-stop') as HTMLSelectElement | null, ink = document.createElement('canvas').getContext?.('2d');
+  let menuShown = '';
+  void document.fonts?.ready.then(() => { menuShown = ''; });   // measure again in the real face
+  const fitMenu = () => {
+    const text = menu?.selectedOptions?.[0]?.textContent ?? '', wide = typeof matchMedia === 'function' && matchMedia('(min-width: 768px)').matches;
+    const key = `${wide}|${text}|${menu?.offsetParent ? 1 : 0}`;
+    if (!menu || !ink || key === menuShown) return;
+    menuShown = key;
+    if (!wide || !text) { menu.style.width = ''; return; }
+    const css = getComputedStyle(menu), px = (v: string) => parseFloat(v) || 0;
+    ink.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+    menu.style.width = `${Math.ceil(ink.measureText(text.split(' · ')[0]!).width + px(css.paddingLeft) + px(css.paddingRight) + px(css.borderLeftWidth) + px(css.borderRightWidth)) + 2}px`;
+    menu.style.textOverflow = 'clip';
+  };
   stage.onFrame((dt) => {
+    fitMenu();
     since += dt;
+    if (cardText && root.classList.contains('walk-travel')) since = 0;   // the title card rises when the camera arrives, not when it sets off
     idle += dt;
     const walking = !hud || !hud.hidden;
     // card
@@ -157,10 +209,14 @@ export function installTourUi(opts: TourUiOptions) {
 
   onLocale(() => { render(); setPrompt(promptKind); });
 
+  let closeEnd: (() => void) | undefined;
   return {
     sound,
+    bindEnd(options: TourEndOptions) { closeEnd = installTourEnd(options); },
+    dismissEnd() { closeEnd?.(); },
     /** a tour stop begins */
     stop(s: StopLike, index = 1) {
+      closeEnd?.();
       if (index === 0 && startedAt !== null && since < 0.5) { setPrompt('look'); return; }
       const title = s.title;
       showCard(() => (title ? t(title.en, title.zh, title.ru) : placeLine(t(s.en, s.zh, s.ru ?? s.en))), () => refFor(s.ref));
@@ -168,13 +224,14 @@ export function installTourUi(opts: TourUiOptions) {
     },
     /** the walk begins: its name and hour */
     start() {
+      closeEnd?.();
       startedAt = 0;
       const look = stage.look;
       showCard(() => t(opts.title.en, opts.title.zh, opts.title.ru), () => t(look.hour.en, look.hour.zh, look.hour.ru));
       setPrompt(null);
     },
     /** free walking begins */
-    free() { since = 0; cardText = null; setPrompt('walk'); },
+    free() { closeEnd?.(); since = 0; cardText = null; setPrompt('walk'); },
     prompt: setPrompt,
   };
 }

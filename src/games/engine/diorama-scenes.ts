@@ -35,7 +35,7 @@ const fit = (bs: Box[], size: number): Box[] => {
     const s = size / Math.max(x1 - x0, z1 - z0, y1, 1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     return bs.map(q => [(q[0] - cx) * s, q[1] * s, (q[2] - cz) * s, q[3] * s, q[4] * s, q[5] * s, q[6]] as Box);
 };
-const person = (robe: string, x: number, z: number, q = 0, o = {}): Box[] => put(personBoxes(robe, { ...o }, 3), x, 0, z, q);
+const person = (robe: string, x: number, z: number, q = 0, o = {}): Box[] => put(personBoxes(robe, { ...o, q }, 40), x, 0, z, q);
 const beast = (kind: string, x: number, z: number, q = 0, pose = 0): Box[] => put(animalBoxes(kind, pose), x, 0, z, q);
 
 /** A log along x with pale end grain. */

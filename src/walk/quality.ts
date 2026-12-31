@@ -48,3 +48,17 @@ export const QUALITY = {
   /** sky cube used for the lighting copy, px per face */
   envSize: PHONE ? 64 : 128,
 };
+
+// Walk contact tuning in metres, except for the near sun filter (shadow texels).
+// Keep all five walks on the same settings during a capture sweep.
+export const CONTACT = {
+  screen: !PHONE,
+  radius: 0.26, thickness: 0.085, exponent: 2, samples: 6, far: 24,
+  baked: 0.32, unbaked: 0.52, filterStep: 0.065,
+  // One draw after grading. Opacity here is in display space.
+  // At the settled portrait ark-09 camera the far family stands 18.2 m away.
+  feet: true, capacity: 768, reach: 22, animalReach: PHONE ? 15 : 18, height: 0.14,
+  sole: 0.30, body: 0.095, stretch: 0.24, soleWidth: 0.105, hoofWidth: 0.10,
+  self: 0.23,
+  nearRadius: PHONE ? 1.5 : 1.8,
+};

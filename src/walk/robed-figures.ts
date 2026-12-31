@@ -29,6 +29,8 @@ export interface FigureSpec {
   action: Action;
   kind?: Kind;
   props?: Prop[];
+  /** Keep the authored stance on a narrow support through crowd scatter and separation. */
+  fixed?: boolean;
   /** Walk back and forth to this point (same units). */
   to?: [number, number, number];
   /** Walk along this polyline (same units), looping; `pathAt` is where along it (units) this figure starts. */
@@ -52,6 +54,8 @@ export interface CrowdOpts {
   minClear?: number;
   /** metres: figures closer than this are pushed apart (rig crowds; default 0.85) */
   separation?: number;
+  /** rig crowds: people of one pose this near together (metres, default 25) are one draw, and 6, 3 or 2 moments of each motion are shown */
+  cell?: number; poses?: 6 | 3 | 2;
 }
 
 // Undyed wool and linen: cream, oat, brown, grey-brown; faded indigo and madder as accents (≤ 1 in 6).

@@ -346,6 +346,7 @@ function inspectStop(index: number): void {
   tourBarEl.hidden = false;
   tourToggleEl.hidden = false;
   tour.pause();
+  veilFadeEl.style.opacity = '0'; // the frame loop writes the veil only while the tour runs: a jump mid-cut left the screen black
   const pose = tour.goTo(idx);
   walker.setPose(pose);
   tourToggleEl.textContent = '▶';

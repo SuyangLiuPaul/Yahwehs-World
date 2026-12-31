@@ -10,8 +10,8 @@ LANGUAGES = ("zh-Hans", "en")
 
 def load_manifest(manifest):
     rows = [json.loads(line) for line in manifest.read_text(encoding="utf-8").splitlines() if line]
-    if len(rows) != 1443 or len({row["id"] for row in rows}) != 1443:
-        raise SystemExit("Expected exactly 1,443 unique source rows; refusing to continue.")
+    if not rows or len({row["id"] for row in rows}) != len(rows):
+        raise SystemExit(f"Expected one row per unique id; got {len(rows)} rows. Refusing to continue.")
     if any(not row.get("source_sha256") for row in rows):
         raise SystemExit("A source row has no SHA-256; refusing to create language layers.")
     return rows

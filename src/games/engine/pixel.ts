@@ -41,7 +41,7 @@ uniform float floodOn;uniform float brook;uniform float wet;uniform float rain;
 uniform mat4 viewProj;uniform vec3 segA[16];uniform vec3 segB[16];uniform vec4 segC[16];uniform float segN;uniform vec3 pegC;
 uniform vec3 sky[5];uniform vec3 plain[4];uniform vec3 hillFar;uniform vec3 hillNear;uniform vec3 lineC;uniform float horizon;uniform vec3 bow;uniform vec3 bowI;uniform vec3 still;uniform float swellOn;uniform vec3 flames[8];
 in vec2 uv;out vec4 outColor;
-const vec3 SHADOW=vec3(.54,.52,.72),SIL=vec3(.68,.66,.76),LRD=vec3(.74,.72,.82),INK=vec3(.34,.32,.40),NIGHT=vec3(.46,.52,.78);
+const vec3 SHADOW=vec3(.54,.52,.72),SIL=vec3(.68,.66,.76),LRD=vec3(.74,.72,.82),INK=vec3(.34,.32,.40),NIGHT=vec3(.46,.52,.78),NIGHTFIG=vec3(.70,.74,.92);
 float h2(vec2 c){uvec2 v=uvec2(ivec2(c)+ivec2(32768));uint h=v.x*1597334677u^v.y*3812015801u;h^=h>>15;h*=2246822519u;h^=h>>13;h*=3266489917u;h^=h>>16;return float(h&0xffffffu)/16777216.;}
 float vn(vec2 p,float s){vec2 q=p/s,i=floor(q),f=q-i,u=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),u.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x),u.y);}
 float fbm1(float x){return vn(vec2(x,3.3),1.)*.65+vn(vec2(x*2.3,9.1),1.)*.35;}
@@ -160,7 +160,20 @@ if(c!=5.&&zoom>=2.){float my=oid(classes,p);for(int k=0;k<4;k++){vec2 o=k==0?vec
  if(segC[k].a>.5&&cb.z*.5+.5<=d+.00008){vec2 pe=floor(sb);if(fc==pe)rgb=pegC;else if(fc==pe+vec2(1.,0.))rgb*=vec3(.62,.55,.62);}}}
 if(night>.5&&c!=5.){float lit=0.;bool pool=true;if(wp.x>noPool.x&&wp.x<noPool.z&&wp.z>noPool.y&&wp.z<noPool.w)pool=false;
  if(pool)for(int k=0;k<8;k++){if(flames[k].z<.5)continue;float dd=length(wp.xz-flames[k].xy)/11.;if(dd<1.&&1.-dd>bayerAt(fragI)*.8){lit=dd<.45?2.:max(lit,1.);}}
- if(fl)lit=0.;vec3 tint=lit>1.5?vec3(1.,.86,.62):lit>.5?vec3(.78,.68,.62):((c==1.&&matType>.5)?vec3(.38,.48,.82):NIGHT);rgb*=tint;}
+ if(fl)lit=0.;vec3 tint=lit>1.5?vec3(1.,.86,.62):lit>.5?vec3(.78,.68,.62):((c==1.&&matType>.5)?vec3(.38,.48,.82):(c==3.?NIGHTFIG:NIGHT));rgb*=tint;}
+/* 2026-12-27, Paul: zoom out 外面就是一片地了. The country laid out beyond the site (engine/surroundings.ts) used to stop dead where
+   the ground met the sky. The camera looks from +x and +z, so (x+z) is how near a thing is: beyond seventy cubits back of the middle
+   a face fades into the far hill tone of the backdrop, two thirds of the way at the furthest, and the land goes into haze instead of
+   ending at a line. Nothing within the site is touched, and the fade is dithered like every other blend here, not smooth. */
+float into=-(wp.x+wp.z)*.7071;
+if(c!=5.&&into>70.){
+ /* The country stands on the painted plain, which ends at the horizon row: anything of it drawn above that row would hang in the sky
+    (2026-12-27, seen on the title screens), so there it gives way to the backdrop, dithered over fourteen texels so the summits break
+    the line rather than being sliced off it, and so a tree or a rock standing in the far haze band dissolves into it instead of
+    hanging over the painted plain (2026-12-28: the ground mesh ends at the island, the painted plain carries on past it). */
+ float hzR=horizon*size.y,above=hzR+14.-float(px.y);
+ if(above>0.&&above/14.>bayerAt(fragI)*.9){outColor=vec4(rainOn(backdrop(px),px),1.);return;}
+ float hz2=clamp((into-70.)/150.,0.,1.)*.66;vec3 far2=hillFar*(night>.5?NIGHT:vec3(1.));rgb=mix(rgb,far2,floor(hz2*8.+bayerAt(fragI))/8.);}
 if(c==1.||c==4.)rgb=bowOn(rgb,px);
 rgb=rainOn(rgb,px);
 if(hasOverlay>.5){vec4 ov=texture(overlay,p);if(ov.a>.5)rgb=ov.rgb;}

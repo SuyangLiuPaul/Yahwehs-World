@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { crowds, setback } from './room-to-see.ts';
 
 // First-person walking. Pointer lock for the look, WASD for the move, and
 // swept-box collision against the structure's colliders so the walls are walls.
@@ -41,7 +42,10 @@ const SPEED = 4.7;          // m/s
 const SPRINT = 9.4;
 const EYE = 1.65;           // eye height of a person of average build
 const HEAD = 1.78;          // top of the head, for headroom and for blocking
+const TAP_SLOP = 10;        // px a finger may wander and still be a tap
 const RADIUS = 0.32;        // the walker's own girth, for collision
+const STANDOFF = 0.8;       // how near the eye is walked up to a wall that fills the view
+const SIGHT_SPREAD = 0.45;  // radians either side of the gaze that must be walled too
 const STEP = 0.62;          // the tallest thing you can walk up without jumping
 const GRAVITY = 19;         // m/s²; steeper than earth so a jump lands promptly
 const JUMP = 5.4;           // m/s at the toes → an apex of about 0.77 m
@@ -86,6 +90,8 @@ export class Walker {
   private feet = 0;
   private vy = 0;
   private grounded = true;
+  /** Set down by a tour, whose path may cross a solid (the altar, a table). Until the body is clear of it, no wall holds it. */
+  private letGo = false;
   /** Treads and ramps: they support the walker and never block them. */
   private platforms: THREE.Box3[] = [];
   /** Where the ground is where nothing else holds you up: a number for a tent
@@ -96,7 +102,7 @@ export class Walker {
   }
 
   constructor(
-    camera: THREE.PerspectiveCamera,
+    private readonly camera: THREE.PerspectiveCamera,
     dom: HTMLElement,
     private colliders: THREE.Box3[],
     options: { platforms?: THREE.Box3[]; floorY?: number | ((x: number, z: number) => number) } = {},
@@ -136,9 +142,11 @@ export class Walker {
       this.onLockChange?.(this.locked || this.dragLook);
     });
     let drag: { x: number; y: number } | null = null;
+    let clicked: { x: number; y: number } | null = null;
     dom.addEventListener('pointerdown', (e) => {
       if (!this.dragLook || e.pointerType === 'touch' || e.button !== 0) return;
       drag = { x: e.clientX, y: e.clientY };
+      clicked = { x: e.clientX, y: e.clientY };
       dom.setPointerCapture?.(e.pointerId);
     });
     dom.addEventListener('pointermove', (e) => {
@@ -150,7 +158,11 @@ export class Walker {
       this.pitch.rotation.x = THREE.MathUtils.clamp(this.pitch.rotation.x - dy * 0.0042, -Math.PI / 2.1, Math.PI / 2.1);
     });
     const endDrag = () => { drag = null; };
-    dom.addEventListener('pointerup', endDrag);
+    dom.addEventListener('pointerup', (e) => {
+      if (clicked && Math.hypot(e.clientX - clicked.x, e.clientY - clicked.y) <= TAP_SLOP) this.onTap?.();
+      clicked = null;
+      endDrag();
+    });
     dom.addEventListener('pointercancel', endDrag);
     document.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
@@ -187,6 +199,7 @@ export class Walker {
   private bindTouch(dom: HTMLElement) {
     const move = new Map<number, { x0: number; y0: number }>();
     const look = new Map<number, { x: number; y: number }>();
+    const press = new Map<number, { x: number; y: number; at: number; moved: boolean }>();
 
     dom.addEventListener('touchstart', (e) => {
       for (const t of Array.from(e.changedTouches)) {
@@ -197,12 +210,16 @@ export class Walker {
       }
       this.touching = true;
       this.setMode('touch');
-      this.onManualInput?.();
+      for (const t of Array.from(e.changedTouches)) press.set(t.identifier, { x: t.clientX, y: t.clientY, at: e.timeStamp, moved: false });
       e.preventDefault();
     }, { passive: false });
 
     dom.addEventListener('touchmove', (e) => {
       for (const t of Array.from(e.changedTouches)) {
+        const p = press.get(t.identifier);
+        // a finger that travels is walking or looking about; one that stays put is a tap, told at the lift
+        if (p && !p.moved && Math.hypot(t.clientX - p.x, t.clientY - p.y) > TAP_SLOP) p.moved = true;
+        if (p?.moved) this.onManualInput?.();
         const m = move.get(t.identifier);
         if (m) {
           // Distance from where the thumb landed is the stick deflection.
@@ -227,6 +244,9 @@ export class Walker {
 
     const end = (e: TouchEvent) => {
       for (const t of Array.from(e.changedTouches)) {
+        const p = press.get(t.identifier);
+        press.delete(t.identifier);
+        if (p && !p.moved && e.type === 'touchend' && e.timeStamp - p.at < 500) this.onTap?.();
         if (move.delete(t.identifier)) { this.stick.set(0, 0); this.onStick?.({ active: false, x: 0, y: 0, dx: 0, dy: 0 }); }
         look.delete(t.identifier);
       }
@@ -314,6 +334,7 @@ export class Walker {
     this.velocity.set(0, 0, 0);
     this.vy = 0;
     this.grounded = true;
+    this.letGo = false;
   }
 
   /** Where the walker stands and looks, for a tour to resume from. */
@@ -335,14 +356,19 @@ export class Walker {
     // A tour that ends above the roof must not drop the walker out of the sky
     // when it hands control back: they resume standing on whatever is under
     // them.
-    this.feet = Math.min(eye - EYE, this.standingHeightAt(p.x, p.z));
+    // …or on the floor just over their feet: a camera a hand lower than a person's eyes let them fall through the ark's decks, to the ground under the hull.
+    this.feet = Math.max(Math.min(eye - EYE, this.standingHeightAt(p.x, p.z)), this.supportAt(p.x, p.z, eye - EYE + STEP));
     this.vy = 0;
     this.grounded = false;
+    this.letGo = true;
+    this.camera.position.z = 0;
   }
 
   /** Fires whenever the visitor moves, looks or taps — a tour hands control
    *  back the moment anyone reaches for it. */
   onManualInput?: () => void;
+  /** A finger (or the drag-look mouse) set down and lifted without moving. */
+  onTap?: () => void;
 
   /** True while the walker's body at (x, z), standing with their feet at
    *  `feet`, overlaps a wall. Anything wholly below the feet is the floor and
@@ -356,6 +382,23 @@ export class Walker {
       return true;
     }
     return false;
+  }
+
+  /** True when a step to (nx, nz) is a step INTO a wall that already fills the view: someone walking where they look stops a pace
+   *  short of it and can still tell what it is, instead of standing with their nose on one flat texture. All three sight lines must
+   *  meet something at eye height, so a doorway, a gap or a slanting approach is walked as before; backing off and side-stepping are
+   *  never held. */
+  private faceToWall(x: number, z: number, nx: number, nz: number): boolean {
+    const yaw = this.yaw.rotation.y, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    if ((nx - x) * fx + (nz - z) * fz <= 1e-6) return false;
+    const eye = this.feet + EYE;
+    return [-SIGHT_SPREAD, 0, SIGHT_SPREAD].every((a) => {
+      const sx = -Math.sin(yaw + a), sz = -Math.cos(yaw + a);
+      return [0.5, STANDOFF].some((d) => {
+        const px = nx + sx * d, pz = nz + sz * d;
+        return this.colliders.some((c) => eye > c.min.y && eye < c.max.y && px > c.min.x && px < c.max.x && pz > c.min.z && pz < c.max.z);
+      });
+    });
   }
 
   /** The highest surface under the walker's footprint at or below `limit` —
@@ -398,6 +441,11 @@ export class Walker {
     // Ground too steep to climb is a wall. Measured as a gradient against the
     // distance actually moved, so it does not depend on the frame rate.
     const p = this.yaw.position;
+    if (this.letGo) {
+      if (this.blocked(p.x, p.z, this.feet)) return true;
+      this.letGo = false;
+    }
+    if (crowds(p.x, p.z, x, z, this.feet)) return false;
     const rise = this.groundAt(x, z) - this.groundAt(p.x, p.z);
     if (rise > 0) {
       const run = Math.hypot(x - p.x, z - p.z);
@@ -444,9 +492,9 @@ export class Walker {
     // Axis-separated so sliding along a wall works instead of stopping dead.
     const p = this.yaw.position;
     const nx = p.x + this.velocity.x * dt;
-    if (this.tryMove(nx, p.z)) p.x = nx; else this.velocity.x = 0;
+    if (!this.faceToWall(p.x, p.z, nx, p.z) && this.tryMove(nx, p.z)) p.x = nx; else this.velocity.x = 0;
     const nz = p.z + this.velocity.z * dt;
-    if (this.tryMove(p.x, nz)) p.z = nz; else this.velocity.z = 0;
+    if (!this.faceToWall(p.x, p.z, p.x, nz) && this.tryMove(p.x, nz)) p.z = nz; else this.velocity.z = 0;
 
     // Fall, land, or stay glued to a descending stair: without the last one,
     // walking down the altar ramp is a run of small hops.
@@ -469,6 +517,9 @@ export class Walker {
     // as a stair. In the air it is exact — a jump you cannot feel is not one.
     const eye = this.feet + EYE;
     p.y = this.grounded ? eye + (p.y - eye) * Math.exp(-dt * 20) : eye;
+    // looking up or down brings the ray off the wall in front, so the eye needs less
+    const back = setback(p.x, p.y, p.z, this.yaw.rotation.y, this.colliders) * Math.cos(this.pitch.rotation.x);
+    this.camera.position.z = back + (this.camera.position.z - back) * Math.exp(-dt * 7);
   }
 
   get position() { return this.yaw.position; }

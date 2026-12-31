@@ -21,7 +21,21 @@ function follow(raw: string, platform: Platform) {
   location.assign(target.href);
 }
 
+/** The pages are locked against zoom (scripts/lib/vite-shell-target.mjs); the full-screen picture is the one thing a reader
+ *  pinches, so the lock is off exactly while that viewer is open. Putting it back also returns the page to its own size. */
+function viewerZoom() {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (!meta) return;
+  const locked = meta.content;
+  const open = locked.replace('maximum-scale=1, user-scalable=no', 'maximum-scale=5');
+  new MutationObserver(() => {
+    const want = document.querySelector('dialog.gx-fs') ? open : locked;
+    if (meta.content !== want) meta.content = want;
+  }).observe(document.body, { childList: true });
+}
+
 async function boot() {
+  viewerZoom();
   document.querySelectorAll<HTMLLinkElement>('link[data-late-font]').forEach((l) => { l.media = 'all'; });
   const platform = await getPlatform();
   const root = document.documentElement;

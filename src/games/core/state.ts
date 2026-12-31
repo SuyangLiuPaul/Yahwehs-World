@@ -78,7 +78,7 @@ export function reduce(g: GameDef, s: State, event: Intent): {
     }
     if (event.type === 'read')
         state = { ...s, progress: { ...s.progress, cardsRead: [...new Set([...s.progress.cardsRead, q.id])] } };
-    if (event.type === 'hint' && s.misses >= 2 && !s.hinted) {
+    if (event.type === 'hint' && !s.hinted) {
         state = { ...s, hinted: true, progress: { ...s.progress, hints: s.progress.hints + 1 } };
         effects.push({ type: 'save' });
     }
@@ -95,7 +95,8 @@ export function reduce(g: GameDef, s: State, event: Intent): {
     }
     return { state, effects };
 }
-/** Replay is a validated prefix: future/out-of-order or invalid entries are discarded together. */
+/** Replay is a validated prefix: future/out-of-order or invalid entries are discarded together. A shortened copy is a new run, so the longer
+ *  stored one (save.ts merge) cannot come back over it. */
 export function replay(g: GameDef, p: Progress): State {
     let s = { ...initial(g), phase: 'playing' as State['phase'] };
     for (const entry of p.replay) {
@@ -104,5 +105,5 @@ export function replay(g: GameDef, p: Progress): State {
             break;
         s = reduce(g, { ...s, phase: 'playing', choice: entry.choice }, { type: 'check' }).state;
     }
-    return { ...s, phase: s.at === quests(g).length ? 'finished' : 'title', progress: { ...p, replay: s.progress.replay }, choice: {}, undo: [] };
+    return { ...s, phase: s.at === quests(g).length ? 'finished' : 'title', progress: { ...p, replay: s.progress.replay, ...(s.at < p.replay.length ? { run: (p.run ?? 0) + 1 } : {}) }, choice: {}, undo: [] };
 }

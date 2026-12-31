@@ -426,3 +426,7 @@ html[data-display="standalone"] #hm-install { display: none; }
 /* Links inside a sheet (licences, credits): the page's own ink with a quiet underline, not the browser's blue and purple. */
 .gx-lic a, .gx-credit a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); overflow-wrap: anywhere; }
 .gx-lic a:hover, .gx-credit a:hover { text-decoration-color: currentColor; }
+
+/* iPhone Safari takes two quick taps on a button as a double-tap zoom and drops the second one (seen 31 Dec 2026: three quick taps on "Next
+   stop" moved two stops). Element selectors on purpose: every rule that sets its own touch-action still wins. */
+button, a, summary, label, select, [role="button"] { touch-action: manipulation; }

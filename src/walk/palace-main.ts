@@ -1,5 +1,7 @@
 import { addWalkWoodland } from './walk-woodland.ts';
 import { installTourFraming } from './tour-framing.ts';
+import { installAsk } from './ui/ask.ts';
+import { installTakeover } from './takeover.ts';
 import { addWalkers } from './render/walkers.ts';
 import './style.css';
 import { installCapture } from './capture.ts';
@@ -10,6 +12,8 @@ import { bindInputUi } from './hud-input';
 import { buildPalace } from './palace';
 import { PALACE_TOUR } from './palace-tour';
 import { PHONE } from './quality';
+import { freeCopies, freePictures, lighten } from './phone-lod.ts';
+import { palaceOnPhone } from './phone-walks.ts';
 import { createStage } from './render/stage';
 import { installTourUi, refFor } from './ui/tour-ui';
 import { addMotes, addSmoke } from './render/atmosphere';
@@ -21,11 +25,12 @@ import { libraryReady } from './library/materials';
 import { Tour } from './tour';
 import { installWalkMeasures } from '../structures/walk-measures';
 import { CUBITS } from '../structures/specs-lite';
-import './ru-static/common';
-import './ru-static/palace';
+import { ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale';
 import { installSiteMenu, loadingStep, loadingSteps, onJourneyPick, pageReady } from '../site-shell';
 import { yieldToUI } from './yield.ts';
+
+ruStatic(() => import('./ru-static/palace.ts'));
 
 const DEFAULT_CUBIT = 0.445; // Common cubit (1 Kings 7:1-12; 10:14-21)
 
@@ -194,6 +199,7 @@ spawnOutsideSouth();
 
 const tour = new Tour(palace.CUBIT, PALACE_TOUR);
 installTourFraming(tour, camera, 'palace', PALACE_TOUR, () => palace.CUBIT, () => palace.colliders);
+installAsk({ stops: PALACE_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => palace.CUBIT, colliders: () => palace.colliders });
 tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const ui = installTourUi({
   stage,
@@ -295,6 +301,7 @@ function startTour(): void {
 }
 
 function endTour(): void {
+  ui.dismissEnd();
   tour.stop();
   stage.setZone(null);
   tourToggleEl.hidden = true;
@@ -323,6 +330,7 @@ function inspectStop(index: number): void {
   tourBarEl.hidden = false;
   tourToggleEl.hidden = false;
   tour.pause();
+  veilFadeEl.style.opacity = '0'; // the frame loop writes the veil only while the tour runs: a jump mid-cut left the screen black
   const pose = tour.goTo(idx);
   walker.setPose(pose);
   showToggle('play');
@@ -335,11 +343,9 @@ tour.onStop = (stop, i) => {
   ui.stop(stop, i);
   stage.setZone(stop.zone ?? null);
 };
-tour.onEnd = () => endTour();
+ui.bindEnd({ id: 'palace', tour, count: PALACE_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
 
-walker.onManualInput = () => {
-  if (tour.running || tour.paused) endTour();
-};
+installTakeover({ walker, tour, stops: PALACE_TOUR, canStand: () => walker.position.y <= palace.DAIS_Y + 3 * palace.CUBIT, endTour });
 
 walker.onLockChange = (locked) => {
   setGate(!locked);
@@ -367,7 +373,6 @@ tourToggleEl.addEventListener('click', () => {
   } else startTour(); // after the tour has ended, the same button starts it again
 });
 document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
-document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
 stopSelectEl.addEventListener('change', () => inspectStop(Number(stopSelectEl.value)));
 // Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
 installCapture({ tour, stops: PALACE_TOUR, camera, walker, inspectStop });
@@ -496,6 +501,8 @@ const readyPromise = (async () => {
     for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
       if (mat instanceof THREE.MeshStandardMaterial && mat.name.startsWith('Interior')) stage.probeMaterials.add(mat);
   });
+  // A phone draws the same scene from fewer triangles (phone-lod.ts).
+  if (PHONE) { await lighten(scene, camera, stage.statics, palaceOnPhone()); freeCopies(scene); }
   const c = palace.CUBIT;
   const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => new THREE.Box3(new THREE.Vector3(x0 * c, y0 * c, z0 * c), new THREE.Vector3(x1 * c, y1 * c, z1 * c));
   await stage.addProbes([
@@ -505,6 +512,7 @@ const readyPromise = (async () => {
   ]);
   stage.markShadowsDirty();
   await stage.precompile();
+  if (PHONE) freePictures(scene, renderer);
   readyDone = true;
 })();
 stage.waitFor(readyPromise);

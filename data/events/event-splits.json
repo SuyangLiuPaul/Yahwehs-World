@@ -1,0 +1,20 @@
+{
+  "_why": [
+    "A section boundary this project adds to the inherited SeekSparks sections, because one of them held two different days of creation and so could only ever have one picture and one title for both.",
+    "Genesis 1:14-25 ran the fourth day (sun, moon and stars) together with the fifth and sixth (sea creatures, birds, land animals). The title and the summary named only the fourth day, while the picture showed only the fifth; whichever a reader looked at, the other half of the passage was missing. Split at 1:20, where the text itself turns from the lights to the living creatures, each half now has its own title, its own summary and its own picture.",
+    "scripts/build-all-events.mjs reads this file and pushes each split into that book's list of section starts before it works out the boundaries, so the end verse, the dates, the places and the parallels of both halves are computed by the same code as every other event. The id follows the same rule as every other id: book slug, chapter, verse."
+  ],
+  "splits": [
+    {
+      "book": "Genesis",
+      "divides": "genesis-1-14",
+      "at": { "c": 1, "v": 20 },
+      "id": "genesis-1-20",
+      "zh": "第五、六日：水族、飞鸟与走兽",
+      "en": "The Fifth and Sixth Days: Creatures of Sea, Sky and Land",
+      "context": "第五日神造水中滋生的活物和天空中的飞鸟，赐福给它们生养众多；第六日神造地上的活物，各从其类：牲畜、昆虫、野兽。",
+      "summaryEn": "On the fifth day God fills the waters with living creatures and the sky with birds, and blesses them; on the sixth he makes the animals of the land, each according to its kind.",
+      "imgMode": "m"
+    }
+  ]
+}

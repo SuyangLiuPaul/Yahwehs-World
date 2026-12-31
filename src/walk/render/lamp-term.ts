@@ -10,6 +10,7 @@
 // So no lamp light reaches the veil's far side, the ark, the mercy seat or the cherubim, and no glow, beam, halo or pool is made
 // above or around any of them. tests/gallery/walk-lamp-term.test.ts holds the boxes and the GLSL to this, mutation-checked.
 import * as THREE from 'three';
+import { METAL } from './interior-env.ts';
 
 export const LAMP_MAX = 10;
 /** footprints that darken the floor at the foot of the furniture (round 6 A2 R2): the temple has ten lampstands, ten tables and an altar */
@@ -113,4 +114,30 @@ export function envShade(nDotLNearest: number, weight: number): number {
 export function lampCompress(falloffs: readonly number[], i: number): number {
   const sum = falloffs.reduce((a, b) => a + b, 0), top = Math.max(...falloffs);
   return Math.pow(falloffs[i]! / top, LAMP_NEAREST) / (1 + Math.max(sum - 1, 0) * LAMP_KNEE);
+}
+
+// Specialise only the lamp-room metal programs. Reuse the installed lamp loop,
+// including its keep-out, veil, contact and camera guards. A stand represents a
+// finite cluster of flames. Broaden GGX by its angular radius and compress the
+// reflected peak smoothly, at constant hue. No extra source, pass or per-wick loop.
+let lampSource: string | undefined, metalSource: string;
+export function metalLampChunk() {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  if (chunk === lampSource) return metalSource;
+  const start = 'float lampRough = material.roughness;';
+  const end = 'material.roughness = lampRough;';
+  const a = chunk.indexOf(start), b = chunk.indexOf(end, a);
+  if (a < 0 || b < 0) throw Error('Walk lamp loop changed');
+  metalSource = chunk.slice(0, a) + /* glsl */`
+    float lampRough = material.roughness;
+    vec3 priorSpec = reflectedLight.directSpecular;
+    float cone = ${METAL.lampRadius} * inversesqrt(lampD2);
+    material.roughness = min(1.0, sqrt(lampRough * lampRough + cone));
+    directLight.color *= ${METAL.lampShare};
+    RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+    vec3 glint = max(reflectedLight.directSpecular - priorSpec, vec3(0.0));
+    reflectedLight.directSpecular = priorSpec + glint / (1.0 + max3(glint) / ${METAL.lampPeak});
+    ` + chunk.slice(b);
+  lampSource = chunk;
+  return metalSource;
 }

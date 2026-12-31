@@ -19,7 +19,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 PEAK, CLIP = 200.0, 250
-ABOVE_MARGIN, HALO_MARGIN, OBJECT_MARGIN = 4.0, 6.0, 12.0
+# HALO_MARGIN was 6 while every wall was one flat tone. Walls that mirror the room are deeper high up, where they face the covering, than at eye height, all
+# the way round (2026-12-31): on a phone's upright frame the ring holds the eye-height wall and the wall beyond it the high part, and the difference reads
+# 12.0 with no light place round the ark (the same height at the frame's far edge is as bright). 25.6 (2026-12-26) and 25.8 were a bright corner, and fail.
+ABOVE_MARGIN, HALO_MARGIN, OBJECT_MARGIN = 4.0, 14.0, 12.0
 COVERAGE = .60
 MIN_SURFACE = .0001   # of the frame: a registered surface smaller than this is an occlusion or a camera mismatch
 STOPS = {'temple-10': 'temple', 'tabernacle-11': 'tabernacle'}
@@ -48,7 +51,10 @@ def measure(name, rgb, labels):
     from PIL import ImageFilter
     bad, h, w = [], *labels.shape
     luma = rgb.astype(np.float64) @ [.2126, .7152, .0722]
-    peak, clip = luma.max(), int(rgb.max())
+    # The page's credit bar lies over the frame (navy, white letters): its letters were read as a blown-out highlight of the room (12-31). Its rows are
+    # known by their navy ground, which nothing in a gold room has.
+    room = np.median(rgb[..., 2].astype(int) - rgb[..., 0], axis=1) < 20
+    peak, clip = luma[room].max(), int(rgb[room].max())
     size = max(8, round(min(w, h) * .036))
     wall, thing = labels == 3, np.isin(labels & 15, [1, 2]) | np.isin(labels, [5, 6])
     for code, surface in [(5, 'cover plate'), (6, 'chest side')]:

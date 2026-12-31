@@ -1,0 +1,237 @@
+{
+  "hebrews-8-1": {
+    "verdict": "fail",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not in this frame; no figure in the Jesus costume anywhere, so nothing to judge."
+      },
+      "mensHair": {
+        "answer": "fail",
+        "note": "The bearded man in the green tunic by the laver fails. Checked at raw pixel level (box x988-1022/y524-556, nearest-neighbour 30x, no interpolation): his hair flares out well past the jaw and on the back/right side its dark mass runs straight down into the green garment with NO neck gap at all - hair bottom and garment top are the same pixel row (orig y~547). That is hair reaching and covering the nape to the collar, not the 'short, natural scissor-cut hair above the collar' the rule requires. The test is not arbitrary: I ran the identical raw-pixel check on three hebrews-7-20 kneelers and on two hebrews-8-1 angels, and every one of those shows a clear band of neck skin between the hair and the garment, so they pass and this one does not. The other three men here pass - the altar priest (back view, x755-795/y210-250) has visible neck above the white collar, the young priest and the white-turbaned priest are clearly above the collar. The same cut is in the old frame, which I am not treating as a reason to pass it."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The headless seated white-and-gold robe that sat in the heavenly glow in the old frame is gone. Crop at x850-1080/y120-320 enlarged 4-7x shows only a stepped gold wall, a gold terrace block and light rays - no shoulders, knees, robe folds or face survive. No giant face, no white-bearded elder, no enthroned figure."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No triad, no symmetrical three figures, no human form in the sky. The four angels are two unequal pairs."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Tabernacle court with linen hangings, bronze laver, wooden altar, Levite dress; heavenly tier is gold block masonry. No Roman/medieval armour, no heraldic banner, no brass trumpet, no Greek temple, no Roman arch, no cactus."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Fact card gives count \"crowd\" (the project's catch-all - 1438 of 1472 cards use it). I counted 8 humans; the same 8 are in the old frame, none lost or added apart from the removed robe figure."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Everyone in full-length robes or tunics. No nudity, no bare thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Checked the corner badge at 8x (gold tent on a white burst - clean), the gold heavenly facade at 4.5x (plain panel lines), the altar and the chests. No letters, numerals or text-like strokes."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The four angels have distinct faces, hair colour and hair length; the four men are distinct in age, dress and pose."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "hebrews-8-1 has no entry in content-qc-registry.json."
+      }
+    },
+    "humanFigures": 8,
+    "observations": "FAILS on mensHair - see that note. Counting convention: humanFigures counts every figure drawn in human form, angels included, and I judged the angels under mensHair as well for the same reason. 8 human figures = 4 winged angels + 4 men (priest at the golden altar in the heavenly tier; young priest, white-turbaned priest at the burning altar, bearded man in a green tunic at the laver, all in the earthly court). Everything in the earthly court is unchanged from the old frame - same people, same objects, nothing deformed; the only real edit is in the heavenly tier. The removal is clean (no ghost of the robe, no residual silhouette), but it leaves the heavenly tier with no subject at all: a plain gold wall and a gold terrace block behind the altar, with the four censer-bearing angels and the incensing priest now turned toward empty architecture. The composition reads as unfinished rather than as deliberately aniconic - compare the old frame where the glow had a seated form at its centre. Nothing in the veto table covers that, so it does not block the square, but the owner may want a positive sign (cloud, fire, a shaft of light with a defined source) in that space rather than blank masonry. The four angels' hair passes: checked the two fullest-haired ones at raw pixels (x1222-1268/y120-178 and x648-694/y122-180) and both show a band of neck skin between the hair and the robe, the second being the closer of the two. Minor: the rear angel on the right (x~1147-1197) has a peach-toned vertical panel under their sash that reads at first glance like exposed skin; at 9x it resolves as the shadowed under-layer of the robe, not flesh."
+  },
+  "hebrews-7-20": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "The standing figure wears the project's Christ costume (white robe + red sash + dark beard, the same costume as the Christ in revelation-1-1), so I judged him under this key as well as mensHair. At 11-20x his hair ends at jaw level (hair bottom y~285, chin y~289, shoulder y~291), above the collar, not shaved, buzzed, faded or long."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "21 kneelers checked at 2.6-4.5x plus the standing figure at 11x. All are the blocky house style: a hair block ending at the nape with a short side lock, above the garment collar. None shaved, buzzed, faded or shoulder-length."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The figure that stood high in the central niche with its own glow is gone. Crop x640-900/y180-340 at 6x shows plain gold wall panels behind the incense altar - no residual silhouette, no face, no glow outline. The standing figure now on the platform is an ordinary man: no nimbus, no rays, no body light, not on a throne."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "One standing figure, no triad, no symmetrical three, nothing human-shaped in the sky."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Gold block temple, winged lamassu-style cherub statues, branched oil lampstands, flaming braziers, ANE robes. No Roman or medieval armour, no heraldic banners, no brass trumpets, no Greek temple, no Roman arch."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card gives \"crowd\". I counted 21 kneelers + 1 standing = 22, and the old frame has the identical 21 kneelers in the identical positions (verified by cropping both frames into matching halves). Nobody was lost, duplicated or deformed by the redraw."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "All figures in full-length robes. No nudity, no bare thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Two ornamented bands checked, the second at raw pixel level after an initial look left me unsure. Top band (x630-760/y0-120): a regular repeating X/diamond lattice, plainly ornament. Right gold pilaster (x862-898/y148-266, nearest-neighbour 22x): a vertical strip of motifs that do NOT repeat - a teardrop outline, a curl, an S-curl, a round knot, a two-lobed leaf, more curls. Irregular motifs are what pseudo-writing looks like, so I examined it closely. Calling it pass because the strokes are soft, rounded and foliate with no straight stems, no consistent x-height, no baseline and no spacing rhythm, and no shape corresponds to a Latin, Greek or Hebrew letter: it reads as a vine/arabesque scroll running up the pilaster, standard temple ornament. Recorded in detail so the owner can overrule me by looking at that one strip. Nothing written on the altar, steps or background buildings."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The standing figure is not a copy of any kneeler (different costume, front-facing, larger). Kneelers differ in robe colour, headwear and position."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "hebrews-7-20 has no entry in content-qc-registry.json."
+      }
+    },
+    "humanFigures": 22,
+    "observations": "PASSES all ten keys. Counting convention: every figure drawn in human form. 22 human figures = 21 kneeling worshippers + 1 standing figure. I raw-pixel checked three kneeler heads (x288-322/y428-462, x905-939/y470-504, x560-594/y520-554) for the collar-length hair problem that failed hebrews-8-1; all three show a clear band of neck skin between the hair block and the garment, so they pass. The removal of the niche figure is clean and the niche carries no trace. Two things the owner should see, neither of which any veto key covers. (1) The replacement is not an ordinary priest down on the floor: he stands ON the raised platform beside the incense altar, above the whole kneeling crowd, with his arms spread in the same open blessing gesture the removed figure used. He occupies the same compositional slot and the same pose, minus the glow and minus the niche - so the frame still reads as a crowd prostrating toward one elevated man. He has no light of his own and no throne, so godDepiction passes, but if the intent was to break the worship-toward-an-exalted-figure reading, it is only half broken. (2) He also wears what is elsewhere in this project the Christ costume (white robe, red sash, dark hair and beard - identical to the Christ of revelation-1-1), so a viewer will read him as Christ the high priest, not as a generic Levite. That may be exactly right for Hebrews 7:20-28, but it is a different picture from 'an ordinary priest with no light of his own'. His right hand (viewer's right, x~895-910) is a slightly mushy cluster of fingers at 20x - within the chunky house style, not malformed enough to call a broken figure."
+  },
+  "romans-5-12": {
+    "verdict": "fail",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted in this frame; only one man is present and he is Adam."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "Adam at 5x: blocky brown hair, ends well above the tunic collar, bare neck visible. Not shaved, buzzed, faded or long."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The white-haired, white-bearded elder who confronted Adam in the old frame is gone - exactly the 'white-bearded elder' the rule names. Crop of the space he occupied (x680-980/y250-640) at 4x shows only garden terraces, shrubs and a flower: no ghost, no residual glow, no leftover limb or shadow."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "A single figure. No triad, nothing in the sky."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Walled garden terraces, short tunic, leather sandals, stone sheep, a distant Mediterranean villa on the ridge. No armour, banners, trumpets, Greek temple, Roman arch or cactus."
+      },
+      "headCount": {
+        "answer": "fail",
+        "note": "The card is not satisfied by this picture. mustShow.who names the scene 亚当与基督 (Adam and Christ) and requires 人数与构图符合经文 - the number and composition to match the passage - and the count is \"crowd\". The picture contains exactly one human. One solitary figure is not a crowd on any reading, and the scene's own named pair is half absent: Rom 5:12-21 turns on the one-man/one-man contrast (因一人的悖逆...因一人的顺从) and only the first man is drawn. I had first passed this by arguing 'crowd' is a templated catch-all (1438 of 1472 cards use it); that argument is true but it only explains why the word is vague, it does not make one lone figure match the card, and I was using it to let the square through."
+      },
+      "modesty": {
+        "answer": "fail",
+        "note": "Adam's thighs are exposed. Measured on the raw pixels (legs crop x455-580/y470-620): tunic hem at y~499 on the near leg and y~511 on the far leg, knee at y~526, ankle/sandal top at y~578. Shin runs 526->578 = 52px, so the thigh is about the same, putting the hip near y~474; bare thigh is therefore roughly 499->526, i.e. over half the thigh showing above the knee. The rule says 'No nudity, exposed thighs or spraying gore' and this is a short tunic ending well above the knee with bare leg from mid-thigh down. No nudity and no gore. The same garment is in the old frame; I am not treating that as a reason to pass it. If the owner considers this hem the house standard for men, that is a square_accepts decision for them to make, not for me to make by calling it a pass."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Corner badge at 9x is a plain white tree glyph, no letters. No writing on the stonework, the villa or anywhere else."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "Only one person in the frame."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "romans-5-12 has no entry in content-qc-registry.json."
+      }
+    },
+    "humanFigures": 1,
+    "observations": "FAILS on two keys, modesty and headCount - see those notes; both are judgements the owner can override through square_accepts, but they are not mine to wave through. 1 human figure: Adam alone, head bowed, hands clasped, under the tree; 2-3 blocky stone sheep at the left. The deletion itself is the cleanest of the five - no ghosting, no deformed geometry, no missing scenery; the garden terraces behind where the elder stood are properly rebuilt. The real cost is content, not craft: the fact card titles this scene 亚当与基督 (Adam and Christ) and the key action is the one-man/one-man contrast of Rom 5:12-21 (因一人的悖逆...因一人的顺从). With the second figure deleted and nothing put in his place, the square now illustrates only the first half of the verse - one man, sin, death - and stops being 'Adam and Christ'. It also makes 'crowd' in mustShow a stretch: this is the only one of the five squares with a single human in it. Removing the white-bearded elder was correct (he was a straight godDepiction violation), but the fix is a deletion, not a redraw; the owner may want a second, plainly human Christ figure (as in the project's other Christ squares) instead of an empty garden."
+  },
+  "galatians-5-16": {
+    "verdict": "fail",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted; the preacher in the red mantle is Paul (preaching to a seated audience) and no figure wears the project's Christ costume."
+      },
+      "mensHair": {
+        "answer": "unclear",
+        "note": "Everyone else passes: the preacher at 7.5x, the three at the pergola at 6-16x, the seated listeners (re-checked one at raw pixels, box x440-500/y450-510 - hair bottom y~484, shoulder y~491, clear neck gap) and the five men in the vignettes. The kneeling figure in white at x290-370/y325-425 is the problem and I cannot settle it. At raw pixels its hair covers both ears and the nape and runs down to the garment line (hair bottom y~362.5, white shoulder y~363.75, with a lock on the viewer's right overlapping onto the garment at y~365) - the same geometry I just failed in hebrews-8-1. So if this figure is a man, this key fails. I cannot determine the sex: the face is beardless with soft features and tinted lips, which reads female, and the figure is grouped with the woman and the child; but every figure in this frame I can positively identify as a woman wears a head cloth and this one is unveiled, which cuts the other way. Unresolved, so 'unclear' rather than a guess in either direction."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The large glowing rayed dove that hung in the leafy arch is gone. Crop x280-560/y60-260 at 6x shows only vine foliage, stone piers and sky through the opening - no bird silhouette, no wing shapes, no rays, no residual light bloom. No other dove of light, no human form in the sky."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No triad and nothing human-shaped above the scene; with the dove gone there is now nothing at all in the arch."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Hellenistic coastal town, pergola, vine arch, amphorae, lateen sailboats, tunics and head cloths. No armour, heraldic banners, brass trumpets, Greek temple, Roman arched bridge or cactus. (The hillside villas at 4x look faintly Italianate but carry none of the named items.)"
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card gives \"crowd\". I counted 26 humans and compared against the old frame region by region: every person present in the old frame is still present, in the same place, undeformed. The only deletions are the dove and the dove badge."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "All figures in tunics or robes; the child wears a short skirt over a top. No nudity, no bare thighs on adults, no gore - the vignettes depict anger, greed, envy and drunkenness without blood."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Corner badge at 12x is a grape cluster with a leaf, a brown stem and a curled vine tendril on a blank plaque - no letters, numerals or pseudo-writing, and it is not dove-shaped. Checked the amphorae, the stone blocks and the hillside town at 4x: no writing anywhere."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The five men inside the dark 'works of the flesh' clouds are distinct from each other and from everyone in the live scene; the standing man in tan whose thoughts they are appears only once."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "galatians-5-16 has no entry in content-qc-registry.json."
+      }
+    },
+    "humanFigures": 26,
+    "observations": "FAILS on mensHair, as unresolved rather than as a definite violation - the kneeling figure in white is either a woman (fine) or a man with hair down to the collar (not fine) and I could not tell which; a single look by someone who knows the project's figure set would settle it in seconds. Counting convention: every figure drawn in human form. 26 human figures: 3 at the left pergola (man in green at the table, grey-bearded seated elder, youth in blue), the kneeling praying figure in white, a woman in a head cloth with a child, Paul preaching in the red mantle, 13 seated listeners, the standing man in tan on the right, and 5 inside the four dark vignettes (raging man, man hoarding gold, two envious men, a man reclining among wine jars). Both edits are clean: the arch keeps no trace of the dove and the new grapes badge is text-free and clearly not a bird. Two notes for the owner, neither a veto. (1) The picture is now lopsided: the flesh side still carries four fully drawn vignettes while the Spirit side - the whole left half built around the arch - has no sign in it at all, just an empty leafy opening where the focal element used to be. The grapes badge is the only remaining Spirit cue and it is 60px in a corner. Something non-doveish and non-luminous in the arch (fruit, a laden vine, light falling through leaves with a natural source) would restore the balance the passage is about. (2) The kneeling figure in white at x~295-365 has dark hair falling past the shoulders. I judged it female on the evidence (no beard, grouped with the woman and child, slight build, praying posture) and so passed mensHair; it is unchanged from the old frame. If the project intends that figure to be a man, that hair fails the rule and the square should come back."
+  },
+  "revelation-1-1": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Christ at 7x (crop x730-900/y120-450): blocky brown hair, covers the top of the ear, ends at jaw level with the neck and robe collar clear below it. Not shaved, buzzed, faded or long. (Hair colour is brown, not white - irrelevant to this key either way.)"
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "John at 7x (crop x410-580/y370-670): white hair in a blocky mass ending at the nape with bare neck visible above the brown robe. Above the collar, not shaved or buzzed. Only two men in the frame."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "No Father figure, no white-bearded elder, no giant face, no enthroned form. Christ is depicted as an ordinary man - which this project permits, since it has a jesusHair rule - and he is no longer treated as a light source: the sunburst nimbus and the body glow of the old frame are both gone (verified by crop; the only warm light now is the ambient sunset that falls equally on the rocks, the sea and John)."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "Two figures, no triad, no symmetrical three, nothing human-shaped in the sky."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Patmos-style rock terraces, sea, olive and cypress, tunic/mantle and sandals, gold pillar lamps. No armour, heraldic banners, brass trumpets, Greek temple, Roman arch or cactus."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card gives \"crowd\". The frame holds exactly 2 humans, the same 2 as the old frame; nobody was lost, added or deformed."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Both men fully robed to the ankle. No nudity, no bare thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Corner badge at 14x is a seven-branched menorah against sky - pure object, no letters or numerals. The lamp bases needed a second look: at 5x and under LANCZOS enlargement the plinth of the upper-left stand of the right group (x898-962/y322-352) genuinely appears to read 'VI', which would be a numbered-lamp artifact. Re-cropped at raw pixels with nearest-neighbour 28x and no smoothing: every mark on that plinth is an axis-aligned rectangle - a corner pilaster bar, a recessed square panel, two short vertical bars and a dot. There is not one diagonal stroke anywhere on it, so no V and no numeral; the 'VI' is created by the interpolation, not present in the image. Same pattern on the other bases I checked at 24-28x. Not fake text."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "One Christ, one John. No second copy of either anywhere in the frame, including the background islands."
+      },
+      "registryFix": {
+        "answer": "pass",
+        "note": "Registry demands exactly seven golden lampstands around the risen Christ. I counted them myself, base by base, in two enlarged crops rather than from the whole frame. Left group (crop x560-730/y180-490 at 6x): 3 stands - flames at approx (680,220), (610,275), (650,355), each with its own column and stepped base. Right group (crop x820-1060/y180-580 at 5x): 4 stands - flames at approx (925,215), (1008,270), (965,345), (865,420), each with its own column and base. 3 + 4 = exactly 7. The gap between the groups (x730-820) is Christ's body; nothing is hidden there, nothing is cut by the frame edge, and there is no eighth stand elsewhere. The corner badge menorah also has exactly 7 branches and 7 flames (3 left arms + centre + 3 right arms, counted at 14x)."
+      }
+    },
+    "humanFigures": 2,
+    "observations": "PASSES all ten keys, including registryFix. Counting convention: every figure drawn in human form. 2 human figures: the risen Christ standing among the lampstands and John, white-haired, back to the viewer, right hand raised. Both edits landed. The sunburst halo and the body glow are gone with no residual bloom, rim light or ray stubs - Christ is now lit by the same low sun as the rock and the sea, and the lamps are the brightest thing in the frame, which reads correctly for Rev 1:12-13. The badge swap from a descending dove to a menorah is clean and the menorah carries 7 flames, matching the registry demand rather than contradicting it. Lampstand count is exactly 7 (3 + 4), verified at 5-6x; I could not find an ambiguous or part-hidden eighth. Nothing else changed: John, his sandals (two feet, checked at 18x against the old frame - no third foot, the extra brown shape is the rear sandal), the olive tree, the cypresses, the islands and the sun are all intact. The one aesthetic consequence worth naming is that with the glow gone, Christ no longer carries the frame - the eye now goes to the lamps and the sunset first and to him second - but nothing in the passage states radiance, so that is the correct trade."
+  }
+}

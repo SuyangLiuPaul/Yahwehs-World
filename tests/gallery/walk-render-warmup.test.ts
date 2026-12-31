@@ -33,7 +33,9 @@ const stubs: Record<string, string> = {
   './shadows.ts': 'export class Cascades {}',
   './post.ts': 'export function buildPost() {}',
   '../quality.ts': "export const TIER = 'phone'; export const QUALITY = { maxPointLights: 2 };",
-  './lightmap.ts': 'export function applyLightmap() {} export function exportBakeScene() {} export function setLightmapRenderer() {}',
+  // preloadBake and loadFarData: the stage asks for the bake's atlases and the hills' file as it is built (add1eb2, ea47b67)
+  './lightmap.ts': 'export function applyLightmap() {} export function exportBakeScene() {} export function setLightmapRenderer() {} export function preloadBake() {}',
+  './far-data.ts': 'export function loadFarData() { return Promise.resolve(null); }',
   './probes.ts': 'export function captureProbes() {}',
 };
 const urls = Object.fromEntries(Object.entries(stubs).map(([name, source]) => [name, moduleUrl(source)]));
@@ -127,7 +129,7 @@ test('warm-up restores hidden objects between async variants and renders shadows
     },
   };
   Object.assign(stage, {
-    bakeExport: false, warming: false, warmPrograms: null, warmVariants: new Set(['storm']), variant: null,
+    bakeExport: false, warming: false, warmJobs: [], warmPrograms: null, warmVariants: new Set(['storm']), variant: null,
     look: { name: 'original' }, scene: { traverse: (fn: (o: object) => void) => objects.forEach(fn) }, camera: {},
     renderer, post: { composer }, variantFns: [],
     cascades: { lights: [light], invalidate() {}, update() {} },
@@ -137,6 +139,9 @@ test('warm-up restores hidden objects between async variants and renders shadows
   const originalLook = stage.look;
   WALK_ENV.dust = 7;
   const job = stage.precompile();
+  // Since 249e9ef the warm-up first awaits the jobs a walk asked it to wait for (the hills' file), so the
+  // assets reach their end one microtask later rather than inside the call.
+  await Promise.resolve();
   assert.equal(bar.value, 0.35, 'all asset jobs complete before shaders start');
   assert.deepEqual(compiles, [null]);
   assert.deepEqual(objects, original);
@@ -203,7 +208,7 @@ test('failed compilation and drawing still restore the scene and renderer', asyn
     render() { throw new Error('draw failed'); },
   };
   Object.assign(stage, {
-    bakeExport: false, warming: false, warmPrograms: null, warmVariants: new Set(), variant: null,
+    bakeExport: false, warming: false, warmJobs: [], warmPrograms: null, warmVariants: new Set(), variant: null,
     scene: { traverse: (fn: (o: object) => void) => fn(hidden) }, camera: {}, renderer,
     cascades: { lights: [light], invalidate() {} },
   });
@@ -280,7 +285,7 @@ test('without KHR_parallel_shader_compile (WebKit) the warm-up compiles object b
     render() { order.push('draw'); },
   };
   Object.assign(stage, {
-    bakeExport: false, warming: false, warmPrograms: null, warmVariants: new Set(), variant: null,
+    bakeExport: false, warming: false, warmJobs: [], warmPrograms: null, warmVariants: new Set(), variant: null,
     scene: { traverse: (fn: (o: object) => void) => meshes.forEach(fn) }, camera: {}, renderer,
     post: { composer: { passes: [], render() { order.push('post'); } } },
     cascades: { lights: [], invalidate() {}, update() {} },
@@ -298,4 +303,39 @@ test('without KHR_parallel_shader_compile (WebKit) the warm-up compiles object b
   assert.ok(ticks > 0);
   assert.equal(stage.warming, false);
   assert.ok(order.includes('compile scene') && order.indexOf('draw') > order.lastIndexOf('compile 4'));
+});
+
+test('without KHR_parallel_shader_compile the piecewise draws of another variant leave this variant\'s sky dome drawn', async (t) => {
+  const previous = globalThis.document;
+  t.after(() => { globalThis.document = previous; });
+  globalThis.document = { getElementById: () => null, dispatchEvent: () => true } as unknown as Document;
+  const node = (name: string, visible = true) => ({ name, visible, frustumCulled: true, material: { name }, traverse(fn: (o: object) => void) { fn(this); } });
+  type Node = ReturnType<typeof node>;
+  const day = node('day dome'), storm = node('storm dome'), hull = node('hull'), prop = node('storm prop', false);
+  const props = Array.from({ length: 12 }, (_, i) => node(`mesh ${i}`)); // more than the first piece of 8
+  const scene = { children: [day, hull, prop, ...props] as Node[], traverse(fn: (o: object) => void) { [...this.children].forEach(fn); } };
+  const stage = Object.create(Stage.prototype);
+  const drawn = new Map<string | null, Set<string>>([[null, new Set()], ['storm', new Set()]]);
+  const renderer = {
+    info: { programs: [] }, shadowMap: { autoUpdate: false }, extensions: { has: () => false },
+    getRenderTarget: () => null, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, setRenderTarget() {}, initTexture() {},
+    compile: () => new Set(), properties: { get: () => ({}) },
+    render() { for (const o of scene.children) if (o.visible) drawn.get(stage.variant)!.add(o.name); },
+  };
+  Object.assign(stage, {
+    bakeExport: false, warming: false, warmJobs: [], warmPrograms: null, warmVariants: new Set(['storm']), variant: null, look: {}, variantFns: [],
+    scene, camera: {}, renderer,
+    // the real applyLook takes the old dome out of the scene and puts the variant's own in
+    applyLook() { scene.children = scene.children.filter((o) => o !== day && o !== storm); scene.children.push(this.variant === 'storm' ? storm : day); },
+    setVariant(v: string | null) { this.variant = v; this.applyLook(); },
+    post: { composer: { passes: [], render() {} } }, cascades: { lights: [], invalidate() {}, update() {} },
+  });
+  await stage.precompile();
+  assert.equal(stage.variant, null);
+  assert.ok(scene.children.includes(day) && !scene.children.includes(storm));
+  assert.equal(day.visible, true, 'the opening variant keeps its sky');
+  assert.equal(storm.visible, true, 'and the other variant has its own when it is switched to');
+  assert.equal(prop.visible, false, 'what was hidden stays hidden');
+  assert.ok(props.every((o) => o.visible));
+  for (const seen of drawn.values()) assert.ok(props.every((o) => seen.has(o.name)), 'every object is still drawn in both variants');
 });

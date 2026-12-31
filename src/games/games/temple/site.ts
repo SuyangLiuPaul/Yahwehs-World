@@ -1,6 +1,7 @@
 import type { Box } from '../../core/contracts.ts';
 import type { Fig } from '../ark/world.ts';
 import { Dress, herdSpots, rng } from '../../engine/props.ts';
+import { solidRects } from '../../engine/motion.ts';
 import { chance } from './masonry.ts';
 /** The place around the house: Mount Moriah's terraces under the court, Jerusalem on its hill to the west, the Kidron brook and the
  *  Mount of Olives to the north, with the quarry, the Lebanon timber and the working crowds. Pure scenery: nothing here is a quest object.
@@ -52,6 +53,11 @@ export function templeSite(d: Dress, figs: Fig[], stage: number, at: string, mom
     }
     S.push(...grove.boxes);
     herdSpots(9, 50, -69, 12, 61, 3.6).forEach((s, i) => figs.push({ kind: i % 4 === 3 ? 'goat' : 'sheep', x: s.x, z: s.z, y: northY(s.z), q: s.q, role: 'graze', seed: s.seed }));
+    /* 2026-12-27 (Paul: 人穿过木头了): a crowd is laid out among whatever already stands on this ground — stone blocks, sledges, stacks of
+       cedar — so a spot inside one of them is refused while it is being chosen, rather than nudged out afterwards. */
+    const freeOf = (x: number, z: number) => { if (free.n !== S.length) { free.n = S.length; free.rs = solidRects(S, 0); }   // the ground as it stands when this crowd is laid out
+        return free.rs.every(r => x < r.x0 - 1.4 || x > r.x1 + 1.4 || z < r.z0 - 1.4 || z > r.z1 + 1.4); };
+    const free: { n: number; rs: ReturnType<typeof solidRects> } = { n: -1, rs: [] };
     // ---- the fields to the south, the pilgrims' camp and the pens of sacrificial herds to the east
     const field = rng(23), crop = ['hay', 'leafL', 'bushL', 'hay@-1', 'leaf'];
     for (let x = -26; x < 100; x += 14.5) for (let z = 55; z < 76; z += 10) if (field() > .2) {
@@ -60,7 +66,7 @@ export function templeSite(d: Dress, figs: Fig[], stage: number, at: string, mom
     }
     // (the king's house is not here: 1 Kgs 7:1 and 9:10 build it after the temple and no text gives its place; B4 P1-9)
     d.tent(92, -2); d.tent(92, 10); d.tent(100, 4); d.hearth(98, 18); d.fence(86, 30, 106, 30); d.fence(106, 30, 106, 54); d.fence(86, 54, 106, 54); d.fence(86, 30, 86, 54, [.3, .5]);
-    herdSpots(11, 96, 42, 7, 29, 3.4).forEach((sp, i) => figs.push({ kind: i % 3 ? 'sheep' : 'ox', x: Math.max(88, Math.min(104, sp.x)), z: Math.max(32, Math.min(52, sp.z)), q: sp.q, role: 'graze', seed: sp.seed }));
+    herdSpots(11, 96, 42, 7, 29, 3.4, freeOf).forEach((sp, i) => figs.push({ kind: i % 3 ? 'sheep' : 'ox', x: Math.max(88, Math.min(104, sp.x)), z: Math.max(32, Math.min(52, sp.z)), q: sp.q, role: 'graze', seed: sp.seed }));
     for (let i = 0; i < 3; i++) figs.push({ kind: 'ass', x: 84 + i * 3, z: 24 + i, role: 'graze', seed: 400 + i, q: 1 });
     // ---- people who live here, in loose groups: never a row
     const robes = ['robeBlue', 'robeOchre', 'robeGrey', 'robeRed', 'robeGreen'];
@@ -77,7 +83,9 @@ export function templeSite(d: Dress, figs: Fig[], stage: number, at: string, mom
         for (let i = 0; i < 10; i++) add(S, -46 + (i % 5) * 6 - (i >> 3), (i > 4 ? 1.5 : 0), 36 + (i > 4 ? 2 : 0) + (i % 3), 5 + (i % 2), 1.5, 3, i % 2 ? 'ashlar' : 'ashlar@-1');
         for (let i = 0; i < 5; i++) { add(S, -58 + i * 7, 0, 58, 6, 1.5, 4, 'stoneL'); add(S, -57.5 + i * 7, 1.5, 58.5, 5, 1.5, 3, 'ashlar'); } // rough blocks and finished ones side by side
         for (let i = 0; i < 4; i++) { add(S, -48 + i * 10, 0, 64, 8, .4, 3.4, 'beam'); add(S, -47 + i * 10, .4, 64.6, 2, 1.2, 2.2, 'ashlar@1'); }   // sledges
-        crowd(10, -54, 52, 11, 31, 'work', { work: true }); crowd(6, -34, 40, 9, 37, 'stand');
+        /* The masons stand EAST of the cut, not in it: the first ledge runs to x -52, and a crowd centred at -54 put half of them inside
+           the hillside with their shins in the rock. They dress the stone at the face, so this is also where they belong (2026-12-28). */
+        crowd(10, -42, 52, 9, 31, 'work', { work: true }); crowd(6, -34, 40, 9, 37, 'stand');
         for (let i = 0; i < 6; i++) figs.push({ kind: 'person', x: -46 + i * 4, z: 50 - i * 2.5, role: 'carry', path: [-18 + i * 3, 30 - i * 3], seed: 330 + i, robe: robes[i % 5]!, opts: { carry: true, cloth: 'linen' } });
         // ---- timber from Lebanon (1 Kgs 5:6-10): cedar and cypress logs stacked, an ox-team dragging one, floats at the east road
         for (let r = 0; r < 4; r++) for (let c = 0; c < 5 - r; c++) { add(S, -16 + c * 1.6 + r * .8, r * 1.4, 36, 1.4, 1.4, 15, c % 2 ? 'log' : 'cedar'); add(S, -16 + c * 1.6 + r * .8, r * 1.4, 35.9, 1.4, 1.4, .12, 'logEnd'); }

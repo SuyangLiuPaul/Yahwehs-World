@@ -1,6 +1,8 @@
+import { altarHearth } from './altar-hearth.ts';
 import { incensePhase } from './capture.ts';
 import { basinWater, breadFinish, dressLoaf, vessels, lampTools, oilFlame, incenseThreads } from './sanctuary-furnishings.ts';
-import { sanctuaryGold, applyArkGold, evenPlane } from './render/illumination.ts';
+import { METAL, metalNote } from './render/interior-env.ts';
+import { sanctuaryGold, applyArkGold, evenPlane, FINISH } from './render/illumination.ts';
 import * as THREE from 'three';
 import { buildMenorah } from '../structures/menorah.ts';
 import { buildArkChest } from '../structures/ark-chest.ts';
@@ -11,6 +13,7 @@ import {
 } from './textures.ts';
 import { incenseAltarDetail, bevelBox, hanging, batchStatic, altarHorn } from './craft.ts';
 import { figureFootprint, standCherubim, seatCherubim, coverGold } from './cherubim.ts';
+import type { RigCrowd } from './rig-crowd.ts';
 import { buildTempleGround, buildTempleLife, swapSeaOxen } from './temple-setting.ts';
 import { masonryMaterial } from './jerusalem-masonry.ts';
 import { timberMaterial } from './jerusalem-surfaces.ts';
@@ -135,7 +138,7 @@ export interface Temple {
     jachin: THREE.Vector3;
     boaz: THREE.Vector3;
     altar: THREE.Vector3;
-    /** top of the coal bed, for the stage's fire and smoke */
+    /** top course of wood, for the stage's fire and smoke */
     altarFire: THREE.Vector3;
     hekhalDoor: { x: number; w: number; h: number };
     /** each lampstand's lamps (centre), metres */
@@ -151,7 +154,7 @@ export interface Temple {
     windows: { y0: number; h: number; w: number; n: number; rearX: number; pitch: number; z: number };
   };
   /** the people in the court (moving; the page hands them to the stage as dynamic) */
-  life: THREE.Object3D;
+  life: RigCrowd;
 }
 
 const TEX = {
@@ -226,7 +229,7 @@ const M = {
     normalScale: new THREE.Vector2(0.62, 0.62),
   }),
   // A single conductor F0 for every gold surface; normal detail changes the finish only.
-  carvedGold: () => sanctuaryGold('Interior carved gold', TEX.carved.normalMap, .5, THREE.DoubleSide, 'carved'),
+  carvedGold: () => sanctuaryGold('Interior carved gold', TEX.carved.normalMap, .8, THREE.DoubleSide, 'carved', TEX.carved.shadeMap ?? null),
   furnGold: () => sanctuaryGold('Interior furnishing gold', TEX.gold.normalMap, .28, THREE.FrontSide, 'furniture'),
   floorGold: () => sanctuaryGold('Interior gold floor', TEX.planks.normalMap, .35, THREE.FrontSide, 'floor'),
   gold: () => sanctuaryGold('Interior beaten gold', TEX.gold.normalMap, .28, THREE.FrontSide, 'leaf'),
@@ -301,6 +304,7 @@ function foldingDoor(
 }
 
 export function buildTemple(cubit: number, opts: { time?: () => number } = {}): Temple {
+  metalNote('temple');
   const g = new THREE.Group();
   const colliders: THREE.Box3[] = [];
   const platforms: THREE.Box3[] = [];
@@ -364,7 +368,9 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   const breadMat = M.bread();
   const doorWood = M.doorOlive();
   // The great door's gold is seen from the court: a room-named gold took the hekhal probe from outside and mirrored black.
-  const doorGilt = M.carvedGold(); doorGilt.name = 'Door carved gold'; doorGilt.envMapIntensity = 0.9;
+  // 0.9 of what this gold is lit by, kept as a share: sanctuaryGold sets the carved finish's level up by what the relief's
+  // shade takes away (textures.ts CARVE_CUT), and writing a flat 0.9 here would have taken the leaves' gold down with it.
+  const doorGilt = M.carvedGold(); doorGilt.name = 'Door carved gold'; doorGilt.envMapIntensity *= 0.9 / FINISH.carved.env;
 
   // ── the site: MOUNT Moriah, 2 Chr 3:1 ─────────────────────────────────
   // The house stood on a mountain, at a threshing floor, and the canon speaks
@@ -605,8 +611,10 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   const figureFeet = cherubSpots.map(at => new THREE.Vector4(at.x, at.z, 0, 0));
   arkGold.defines!.WALK_FEATHERS = '';
   // Round 6 B5 K6: the oracle figures are one carved body: no world-aligned sheet grid across the robe (and no per-sheet tone). Their own clone, as the
-  // cover's figures have in coverGold; the chest's own materials (applyArkGold) keep their sheets.
+  // cover's figures have in coverGold.
   const figureGold = arkGold.clone();
+  // Even at the 1.10 object ceiling the figure stays under the wall.
+  figureGold.envMapIntensity = ghostGold.envMapIntensity = METAL.figure;
   figureGold.defines = { ...arkGold.defines, WALK_ONE_PIECE: '' };
   const cherubimReady = standCherubim(g, cherubSpots, cubit, figureGold, ghostGold).then(loaded => {
     if (loaded) {
@@ -973,26 +981,14 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
     const z1 = THREE.MathUtils.lerp(rampZ0, rampZ1, (i + 1) / RAMP_TREADS);
     const top = (altarH * (i + 1)) / RAMP_TREADS;
     addTread(altar.position.x - C(3), top - C(0.5), z0, altar.position.x + C(3), top, z1);
+    // the wedge under the tread is bronze too: without it the walker went into the ramp from either side, and out through the other
+    colliders.push(new THREE.Box3(new THREE.Vector3(altar.position.x - C(3), 0, z0), new THREE.Vector3(altar.position.x + C(3), top, z1)));
   }
 
-  // Glowing altar coal hearth & gentle rising heat shimmer added outside
-  // altarBody collider calculation so ramp/top footing stay unaltered.
-  const altarEmberMat = new THREE.MeshStandardMaterial({
-    color: 0x2a2018, roughness: 0.92, map: emberTex, emissiveMap: emberTex,
-    emissive: new THREE.Color(0xff7828), emissiveIntensity: 1.08,
-  });
-  const altarEmberBed = new THREE.Mesh(
-    new THREE.PlaneGeometry(altarL - C(1.5), altarL - C(1.5)).rotateX(-Math.PI / 2),
-    altarEmberMat,
-  );
-  altarEmberBed.position.set(altar.position.x, altarH - C(0.43), 0);
-  altarEmberBed.userData.dynamic = true;
-  altarEmberBed.userData.noCast = true;
-  g.add(altarEmberBed);
-  // The fire's light and its smoke column are the stage's (addFire / addSmoke in temple-main.ts at anchors.altarFire).
-  animators.push((t) => {
-    altarEmberMat.emissiveIntensity = 1.08 * (0.9 + Math.sin(t * 2.8) * 0.06 + Math.sin(t * 6.3 + 0.9) * 0.04);
-  });
+  // Outside the collider, so the ramp and footing stay as built.
+  const bed = altarHearth(altarL - C(.8), altarL - C(.8), 1, 107);
+  bed.position.set(altar.position.x, altarH - C(.45), 0);
+  g.add(bed);
 
   // ── side chambers, 1 Kgs 6:5–10; the door and the winding stair, 6:8 ──
   // Three storeys round the north, south and west — not the front — five,
@@ -1171,7 +1167,6 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   // People: priests at the altar and the sea, Levites on the porch steps, worshippers in the court — none inside the
   // house, none within 8 m of a tour camera (temple-setting.ts).
   const life = buildTempleLife(cubit, PHONE, TEMPLE_TOUR.map((s) => ({ x: s.x * cubit, z: s.z * cubit })), sea.position, altar.position);
-  animators.push((t) => life.update(t));
 
   const anchors = {
     porch: new THREE.Vector3(porchCX, 0, 0),
@@ -1181,7 +1176,7 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
     jachin: new THREE.Vector3(pillarX, 0, jachinZ),
     boaz: new THREE.Vector3(pillarX, 0, boazZ),
     altar: altar.position.clone(),
-    altarFire: new THREE.Vector3(altar.position.x, altarH - C(0.05), 0),
+    altarFire: bed.position.clone().setY(bed.position.y + bed.userData.fireY),
     hekhalDoor: { x: frontX, w: doorW, h: doorH },
     lampstands: lampstandTops,
     flameOffsets: flamePositions.slice(0,7).map(p=>new THREE.Vector3(p.x,p.y,p.z).sub(lampstandTops[0]!)),

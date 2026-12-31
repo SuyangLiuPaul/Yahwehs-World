@@ -7,6 +7,8 @@
 //
 // Until the textures arrive the material renders as its flat tinted colour, which is the procedural placeholder.
 import * as THREE from 'three';
+import { PHONE } from '../quality.ts';
+import { METAL } from '../render/interior-env.ts';
 
 export type LibraryId = 'acacia-wood' | 'bronze' | 'cedar-wood' | 'desert-ground' | 'drafted-margin-masonry' | 'goat-hair-cloth'
   | 'gold-hammered' | 'leather-hide' | 'limestone-ashlar' | 'linen-cloth' | 'mudbrick-straw' | 'olive-wood' | 'plaster-lime'
@@ -151,59 +153,78 @@ function periodicNoise(size: number, cells: number, seed: number) {
   const g = new Float32Array(cells * cells);
   let s = seed >>> 0;
   for (let i = 0; i < g.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; g[i] = s / 4294967296; }
-  const sm = (t: number) => t * t * (3 - 2 * t);
-  return (x: number, y: number) => {                       // x, y in [0, 1)
-    const fx = x * cells, fy = y * cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = sm(fx - ix), ty = sm(fy - iy);
-    const a = g[(iy % cells) * cells + (ix % cells)]!, b = g[(iy % cells) * cells + ((ix + 1) % cells)]!;
-    const c = g[((iy + 1) % cells) * cells + (ix % cells)]!, d = g[((iy + 1) % cells) * cells + ((ix + 1) % cells)]!;
-    void size;
-    return (a + (b - a) * tx) + ((c + (d - c) * tx) - (a + (b - a) * tx)) * ty;
+  // Interpolate across the few grid rows once. Each subsequent scanline
+  // only blends two rows, and has no per-texel function calls or divisions.
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const rows = new Float32Array(cells * size), line = new Float32Array(size);
+  for (let j = 0; j < cells; j++) for (let i = 0; i < size; i++) {
+    const x = i * cells / size, k = Math.floor(x);
+    const a = g[j * cells + k]!, b = g[j * cells + (k + 1) % cells]!;
+    rows[j * size + i] = a + (b - a) * smooth(x - k);
+  }
+  return (j: number) => {
+    const y = j * cells / size, k = Math.floor(y), t = smooth(y - k);
+    const top = k * size, bottom = ((k + 1) % cells) * size;
+    for (let i = 0; i < size; i++) {
+      const a = rows[top + i]!;
+      line[i] = a + (rows[bottom + i]! - a) * t;
+    }
+    return line;
   };
-}
-function fbm(size: number, seed: number, base = 4, octaves = 4) {
-  const layers = Array.from({ length: octaves }, (_, o) => periodicNoise(size, base << o, seed + o * 977));
-  return (x: number, y: number) => { let v = 0, a = 1, t = 0; for (let o = 0; o < octaves; o++) { v += layers[o]!(x, y) * a; t += a; a *= 0.5; } return v / t; };
 }
 export interface BronzeOptions { name?: string; tile?: number; side?: THREE.Side; patina?: number }
 const bronzeMaps = new Map<string, { color: THREE.CanvasTexture; rough: THREE.CanvasTexture; normal: THREE.CanvasTexture }>();
 function bronzeMapSet(patina: number, molten: boolean) {
   const key = patina.toFixed(2) + (molten ? '-molten' : '');
   const hit = bronzeMaps.get(key); if (hit) return hit;
-  const N = 256, big = fbm(N, 11), mid = fbm(N, 29, 8, 3), fine = fbm(N, 53, 32, 2), streak = fbm(N, 71, 3, 2);
+  // Six samples per finest noise cell, four on phones. Scale the
+  // central difference with resolution to keep the same physical slope.
+  const N = PHONE ? 128 : 192, slope = 6 * N / 256;
+  const broad = periodicNoise(N, 4, 11), patch = periodicNoise(N, 8, 988), spot = periodicNoise(N, 16, 1965);
+  const cast = periodicNoise(N, 8, 29), pit = periodicNoise(N, 16, 1006);
+  const fine = periodicNoise(N, 32, 53), streak = periodicNoise(N, 3, 71);
   const col = new Uint8ClampedArray(N * N * 4), rgh = new Uint8ClampedArray(N * N * 4), hgt = new Float32Array(N * N);
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = i / N, y = j / N;
-    const b = big(x, y), m = mid(x, y), f = fine(x, y);
-    // streaks run down the surface: noise stretched along y (drips from the rim)
-    const st = streak(x * 3 % 1, (y * 0.35) % 1);
-    const p = Math.max(0, Math.min(1, (b * 0.55 + st * 0.55 - 0.5) * 2.4 * patina));   // patina cover
-    const dark = Math.max(0, Math.min(1, (0.46 - m) * 2));                               // tarnish in the low places
-    // base cast bronze, sRGB: a dark warm brown, rubbed lighter where it is handled
-    const rub = Math.max(0, Math.min(1, 0.45 + (m - 0.5) * 1.1 + (f - 0.5) * 0.5));
-    let r = lerp(96, 142, rub), g = lerp(62, 92, rub), bl = lerp(34, 48, rub);
-    r = lerp(r, 52, dark * 0.5); g = lerp(g, 34, dark * 0.5); bl = lerp(bl, 20, dark * 0.5);
-    // verdigris: a muted green, the more where patina is thick
-    r = lerp(r, 84, p * 0.4); g = lerp(g, 100, p * 0.4); bl = lerp(bl, 76, p * 0.4);
-    const k = (j * N + i) * 4;
-    if (molten) {
-      // Darken the hollows of the casting, within twelve percent of the rubbed face.
-      const depth = Math.min(1,dark+.35*p);
-      const value = 1-.12*depth;
-      r=(124-12*depth)*value; g=(83+3*depth)*value; bl=(48+4*depth)*value;
+  function paintRow(j: number) {
+    const broadRow = broad(j), patchRow = patch(j), spotRow = spot(j);
+    const castRow = cast(j), pitRow = pit(j), fineRow = fine(j), streakRow = streak(j);
+    for (let i = 0; i < N; i++) {
+      const b = (4 * broadRow[i]! + 2 * patchRow[i]! + spotRow[i]!) / 7;
+      const m = (2 * castRow[i]! + pitRow[i]!) / 3, f = fineRow[i]!;
+      const st = streakRow[i * 3 % N]!;   // vertical drips from the rim
+      const p = Math.max(0, Math.min(1, (b * 0.55 + st * 0.55 - 0.5) * 2.4 * patina));   // patina cover
+      const dark = Math.max(0, Math.min(1, (0.46 - m) * 2));                               // tarnish in the low places
+      // base cast bronze, sRGB: a dark warm brown, rubbed lighter where it is handled
+      const rub = Math.max(0, Math.min(1, 0.45 + (m - 0.5) * 1.1 + (f - 0.5) * 0.5));
+      let r = lerp(112, 145, rub), g = lerp(75, 102, rub), bl = lerp(42, 57, rub);
+      r = lerp(r, 52, dark * 0.5); g = lerp(g, 34, dark * 0.5); bl = lerp(bl, 20, dark * 0.5);
+      // verdigris: a muted green, the more where patina is thick
+      r = lerp(r, 84, p * 0.4); g = lerp(g, 100, p * 0.4); bl = lerp(bl, 76, p * 0.4);
+      const k = (j * N + i) * 4;
+      if (molten) {
+        // Darken the hollows of the casting, within twelve percent of the rubbed face.
+        const depth = Math.min(1,dark+.35*p);
+        const value = 1-.12*depth;
+        r=(124-12*depth)*value; g=(83+3*depth)*value; bl=(48+4*depth)*value;
+      }
+      col[k] = r; col[k + 1] = g; col[k + 2] = bl; col[k + 3] = 255;
+      const rough = Math.max(0, Math.min(1, 0.42 + p * 0.40 + dark * 0.33 + (f - 0.5) * 0.12 - rub * 0.32));
+      rgh[k] = 0; rgh[k + 1] = rough * 255; rgh[k + 2] = 255; rgh[k + 3] = 255;
+      hgt[j * N + i] = (f - 0.5) * 0.12 + (m - 0.5) * 0.26 + (b - .5) * .3;
     }
-    col[k] = r; col[k + 1] = g; col[k + 2] = bl; col[k + 3] = 255;
-    const rough = Math.max(0, Math.min(1, 0.25 + p * 0.55 + dark * 0.2 + (f - 0.5) * 0.25 - rub * 0.2));
-    rgh[k] = 0; rgh[k + 1] = rough * 255; rgh[k + 2] = 255; rgh[k + 3] = 255;
-    hgt[j * N + i] = (f - 0.5) * 0.5 + (m - 0.5) * 0.35 + p * 0.1;
   }
   const nrm = new Uint8ClampedArray(N * N * 4);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const h = (x: number, y: number) => hgt[((y + N) % N) * N + ((x + N) % N)]!;
-    const dx = (h(i + 1, j) - h(i - 1, j)) * 6, dy = (h(i, j + 1) - h(i, j - 1)) * 6, l = Math.hypot(dx, dy, 1);
-    const k = (j * N + i) * 4;
-    nrm[k] = (-dx / l * 0.5 + 0.5) * 255; nrm[k + 1] = (dy / l * 0.5 + 0.5) * 255; nrm[k + 2] = (1 / l * 0.5 + 0.5) * 255; nrm[k + 3] = 255;
+  function normalRow(j: number) {
+    for (let i = 0; i < N; i++) {
+      const dx = (hgt[j * N + (i + 1) % N]! - hgt[j * N + (i + N - 1) % N]!) * slope;
+      const dy = (hgt[((j + 1) % N) * N + i]! - hgt[((j + N - 1) % N) * N + i]!) * slope;
+      const l = Math.sqrt(dx * dx + dy * dy + 1);
+      const k = (j * N + i) * 4;
+      nrm[k] = (-dx / l * 0.5 + 0.5) * 255; nrm[k + 1] = (dy / l * 0.5 + 0.5) * 255; nrm[k + 2] = (1 / l * 0.5 + 0.5) * 255; nrm[k + 3] = 255;
+    }
   }
+  for (let j = 0; j < N; j++) paintRow(j);
+  for (let j = 0; j < N; j++) normalRow(j);
   const mk = (data: Uint8ClampedArray, srgb: boolean) => {
     const t = canvasTexture(N, (ctx) => { const img = ctx.createImageData(N, N); img.data.set(data); ctx.putImageData(img, 0, 0); }, srgb);
     return t;
@@ -222,8 +243,43 @@ export function castBronze(o: BronzeOptions = {}): THREE.MeshStandardMaterial {
     name: o.name ?? 'Cast bronze', color: 0xffffff, metalness: 1, roughness: 0.5, side: o.side ?? THREE.FrontSide,
     map: maps.color, roughnessMap: maps.rough, normalMap: maps.normal, envMapIntensity: 0.9,
   });
-  mat.normalScale.setScalar(molten ? .23 : .18);
+  mat.normalScale.setScalar(METAL.castingNormal);
   mat.defines = { ...(mat.defines ?? {}), USE_WORLDMAP: '', WALK_ROUGH_MIN: molten ? '0.48' : '0.45', WALK_ROUGH_MAX: molten ? '0.58' : '0.60', WORLDMAP_SCALE: (1 / (o.tile ?? 1.2)).toFixed(5) };
-  if (molten) mat.defines.WALK_CAST_BOWL = '';
+  // The atlas clone preserves triplanar coordinates for cast surfaces
+  // carrying this tag. Otherwise the altar reads the box UVs after baking.
+  mat.defines.WALK_CAST_BOWL = '';
+  mat.onBeforeCompile = workedBronze;
   return mat;
+}
+
+// Signed change of the unperturbed normal along the surface. Convex lips
+// are rubbed smooth, inside bends hold oxide. Use the same field on a cast
+// ox and a rolled edge, without requiring UVs or another atlas.
+const workedBronze: THREE.Material['onBeforeCompile'] = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    vec3 bx = dFdx(-vViewPosition), by = dFdy(-vViewPosition);
+    float bend = (dot(bx, dFdx(nonPerturbedNormal)) + dot(by, dFdy(nonPerturbedNormal)))
+               / max(1e-8, dot(bx, bx) + dot(by, by));
+    float oxide = smoothstep(.8, 8.0, -bend);
+    float rub = smoothstep(2.0, 17.0, bend);
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0) - ${METAL.oxide} * vec3(1.5,1.0,1.125), oxide * walkEnv.detailWear);
+    float workedRough = clamp(roughnessFactor + .10 * oxide - .12 * rub, .22, .68);
+    #ifndef WALK_CAST_BOWL
+      // Ex 38:8. The imported basin already has separate polished lips and
+      // recessed bands. Leave these distinctions and its water intact.
+      float grain = walkNoise3(vWalkWorld * 19.0);
+      float relief = ${METAL.washNormal} * .02 * (grain - .5);
+      normal = walkBump(-vViewPosition, normal, vec2(dFdx(relief), dFdy(relief)) * walkEnv.detailNormals, faceDirection);
+      workedRough += .085 * grain;
+    #endif
+    roughnessFactor = mix(roughnessFactor, workedRough, walkEnv.detailWear);
+  `);
+};
+
+/** The GLB arrives before useBake. Match just the three alloy slots of
+ * Laver_Exodus30_18, never its removable water or other temple fittings. */
+export function finishLaver(mat: THREE.MeshStandardMaterial) {
+  if (mat.name === 'Bronze • warm worked alloy' || mat.name === 'Polished rolled bronze edges' || mat.name === 'Recessed bronze') {
+    mat.onBeforeCompile = workedBronze;
+  }
 }

@@ -20,6 +20,8 @@ export interface Stop {
   at: { x: number; z: number };
   /** Eye height of the thing being looked at, in cubits, for the pitch. */
   atY?: number;
+  /** Where a tap finds the thing, when the point looked at is inside or behind a solid (cubits). */
+  ask?: { x: number; y: number; z: number };
   /** How high the eye itself stands, in cubits above the floor. Default is a
    *  person's 1.65 m. A building 30 cubits tall cannot be seen from inside a
    *  person's height: the owner watched the whole temple tour and said there
@@ -85,7 +87,7 @@ export const TOUR: Stop[] = [
   // rams' skins dyed red, and a fourth the text names and does not describe.
   // Recomposed: eye ≈ 12 cubits, 20 cubits off the tent's south-east corner, so the stack of layers at the front edge
   // is the subject.
-  { x: 9, z: -21, y: 12, at: { x: -9, z: 0 }, atY: 8.5, travel: 4.5, dwell: 4,
+  { x: 9, z: -21, y: 12, at: { x: -9, z: 0 }, atY: 8.5, ask: { x: -9, y: 10.3, z: -3 }, travel: 4.5, dwell: 4,
     zh: '四层罩棚 — 细麻、山羊毛、染红公羊皮，和第四层',
     en: 'The four coverings — linen, goats\' hair, rams\' skins, and a fourth',
     ru: 'Четыре покрывала — льняное, из козьей шерсти, из бараньих кож и четвёртое',
@@ -192,6 +194,10 @@ export class Tour {
 
   frame?: (s: Stop) => { x: number; y: number; z: number; yaw: number; pitch: number } | null;
 
+  /** How this screen gets to a stop: a phone cuts to one where its own camera lies behind a wall (tour-framing.ts). */
+  leg?: (s: Stop) => Pick<Stop, 'cut' | 'travel'>;
+  private legOf(s: Stop) { return this.leg?.(s) ?? s; }
+
   onStop?: (s: Stop, index: number, total: number) => void;
   onEnd?: () => void;
 
@@ -209,8 +215,8 @@ export class Tour {
 
   stop() { this.running = false; this.paused=false; }
   pause(){this.running=false;this.paused=true;}
-  resume(){if(this.paused){this.running=true;this.paused=false;}}
-  get fade(){const s=this.stops[this.index];return s?.cut&&this.phase==='travel'?Math.sin(Math.PI*Math.min(1,this.t/s.travel)):0;}
+  resume(){if(this.paused){this.running=true;this.paused=false;this.heldStop=this.heldPose=undefined;}}
+  get fade(){const stop=this.stops[this.index],s=stop&&this.legOf(stop);return s?.cut&&this.phase==='travel'?Math.sin(Math.PI*Math.min(1,this.t/s.travel)):0;}
   /** The barrier being crossed this frame, for a page that wants the crossing
    *  to look like the thing it crosses. */
   get crossing(){const s=this.stops[this.index];return s?.cut&&this.phase==='travel'?s.through??null:null;}
@@ -224,7 +230,7 @@ export class Tour {
     if (start<0) throw Error('capture: no path between stops');
     const from=this.poseOf(this.stops[start]!), next=this.stops[start+1]!;
     const to=this.poseOf(next);
-    const xz=next.cut ? {x:(from.x+to.x)/2,z:(from.z+to.z)/2} : this.along(next,.5,from);
+    const xz=this.legOf(next).cut ? {x:(from.x+to.x)/2,z:(from.z+to.z)/2} : this.along(next,.5,from);
     return {...xz,y:(from.y+to.y)/2,yaw:from.yaw+.5*wrap(to.yaw-from.yaw),pitch:(from.pitch+to.pitch)/2};
   }
   goTo(index:number){
@@ -244,16 +250,18 @@ export class Tour {
 
   /** Returns where the camera should be this frame, or null when not running. */
   update(dt: number): { x: number; z: number; y: number; yaw: number; pitch: number } | null {
+    // the words of a stop wait for the camera: while it travels the page says nothing about where it is going (style.css)
+    globalThis.document?.documentElement?.classList?.toggle('walk-travel', this.running && this.phase === 'travel');
     if (!this.running) return this.paused && this.stops[this.index] ? this.heldPose ?? this.poseOf(this.heldStop ?? this.stops[this.index]!) : null;
     const s = this.stops[this.index];
     if (!s) { this.running = false; this.onEnd?.(); return null; }
 
-    const target = this.poseOf(s);
+    const target = this.poseOf(s), leg = this.legOf(s);
     this.t += dt;
 
     if (this.phase === 'travel') {
-      const k = easeInOut(Math.min(1, this.t / s.travel));
-      if (s.cut) {
+      const k = easeInOut(Math.min(1, this.t / leg.travel));
+      if (leg.cut) {
         // A cut used to be a jump cut: the camera stood still, the screen went
         // dark, and the camera was somewhere else. Crossing the veil felt like
         // nothing because nothing happened. Now the camera keeps moving along
@@ -266,7 +274,7 @@ export class Tour {
           yaw: this.from.yaw + wrap(target.yaw - this.from.yaw) * k,
           pitch: THREE.MathUtils.lerp(this.from.pitch, target.pitch, k),
         };
-        if (this.t >= s.travel) { this.phase = 'dwell'; this.t = 0; }
+        if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; }
         return out;
       }
       const yawDelta = wrap(target.yaw - this.from.yaw);
@@ -277,20 +285,20 @@ export class Tour {
         yaw: this.from.yaw + yawDelta * k,
         pitch: THREE.MathUtils.lerp(this.from.pitch, target.pitch, k),
       };
-      if (this.t >= s.travel) { this.phase = 'dwell'; this.t = 0; }
+      if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; }
       return out;
     }
 
     if (this.t >= s.dwell) {
       this.from = { x: target.x, z: target.z, y: target.y, yaw: target.yaw, pitch: target.pitch };
-      if (!s.cut && this.drift) {
+      if (!leg.cut && this.drift) {
         const off = this.drift * 0.5;
         this.from.x += Math.cos(target.yaw) * off; this.from.z -= Math.sin(target.yaw) * off;
       }
       this.index++;
       const next = this.stops[this.index];
       if (!next) { this.running = false; this.onEnd?.(); return target; }
-      this.phase = next.travel > 0 ? 'travel' : 'dwell';
+      this.phase = this.legOf(next).travel > 0 ? 'travel' : 'dwell';
       this.t = 0;
       this.onStop?.(next, this.index, this.stops.length);
       return { ...this.from };
@@ -301,7 +309,7 @@ export class Tour {
   /** The dwell pose: the authored framing plus a slow lateral drift (and, on desktop/tablet, a breath). */
   private dwellPose(s: Stop, target: { x: number; z: number; y: number; yaw: number; pitch: number }, dt: number) {
     this.clock += dt;
-    if (s.cut) return target;
+    if (this.legOf(s).cut) return target;
     const k = this.drift ? easeInOut(Math.min(1, this.t / Math.max(s.dwell, 0.01))) - 0.5 : 0;
     const out = { ...target };
     out.x += Math.cos(target.yaw) * this.drift * k;

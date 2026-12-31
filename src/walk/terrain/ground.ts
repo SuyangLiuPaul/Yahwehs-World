@@ -39,7 +39,7 @@ function axis(core: number, extent: number, cs: number, os: number, c: number): 
   return out;
 }
 
-export function buildGround(o: GroundOptions): { mesh: THREE.Mesh; material: THREE.MeshStandardMaterial; ready: Promise<void> } {
+export function buildGround(o: GroundOptions): { mesh: THREE.Mesh; material: THREE.MeshStandardMaterial; ready: Promise<void>; drawnHeight: GroundOptions['height'] } {
   const [cx, cz] = o.centre ?? [0, 0];
   const xs = axis(o.core, o.extent, o.coreStep ?? 1.25, o.outerStep ?? 4, cx);
   const zs = axis(o.core, o.extent, o.coreStep ?? 1.25, o.outerStep ?? 4, cz);
@@ -157,5 +157,182 @@ export function buildGround(o: GroundOptions): { mesh: THREE.Mesh; material: THR
   mesh.userData.noCast = true;
   mesh.userData.dynamic = true;   // not batched, not lightmapped (too large for the atlas; it takes the sun live)
   mesh.userData.noWear = true;
-  return { mesh, material: mat, ready };
+  // Seat small objects on the actual triangles. A continuous height function
+  // alone can leave a chip floating above the 1.25 m yard grid.
+  const coreStart = Math.ceil((o.extent-o.core)/(o.outerStep ?? 4));
+  const drawnHeight = (x: number, z: number) => {
+    const step = o.coreStep ?? 1.25;
+    if (Math.abs(x-cx) >= o.core || Math.abs(z-cz) >= o.core) return o.height(x,z);
+    const fx = (x-cx+o.core)/step, fz = (z-cz+o.core)/step;
+    const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx-ix, tz = fz-iz;
+    const k = ((coreStart + iz) * nx + coreStart + ix) * 3 + 1;
+    const b = pos[k+3]!, c = pos[k+nx*3]!;
+    return tx + tz <= 1 ? pos[k]!*(1-tx-tz) + b*tx + c*tz
+      : pos[k+(nx+1)*3]!*(tx+tz-1) + b*(1-tz) + c*(1-tx);
+  };
+  return { mesh, material: mat, ready, drawnHeight };
+}
+
+// Reader-view tuning for all four sites. Distances on the surface are metres,
+// even when the drawing is in cubits. No vertex displacement on a baked plane.
+export const FOOTING = {
+  depth: .031, rutDepth: .018, wetDarkening: .51, edgeDarkening: .35,
+  wear: .32, fines: .69, reliefEnd: 25, printDepth: .009,
+  // Linear resolution in each direction. One mipmapped RGBA map per walk.
+  scale: { desktop: 1, tablet: .75, phone: .5 },
+  chips: { desktop: 900, tablet: 600, phone: 300 },
+  gravel: { desktop: 840, tablet: 560, phone: 280 },
+  rubble: { desktop: 420, phone: 140 },
+  sway: .044,
+} as const;
+
+type Soil = 'camp' | 'yard' | 'city' | 'ascent';
+type Point = [number, number];
+type Mark = 'wear' | 'edge' | 'wet' | 'fines';
+const channel = { wear: 0, edge: 1, wet: 2, fines: 3 };
+
+/** A sparse drawing in ground coordinates. Stamp only the occupied texels.
+ * Overlapping strokes take the stronger value so intersections don't glow. */
+export class Tracks {
+  private data: Uint8Array;
+  private width: number;
+  private height: number;
+  private box: THREE.Vector4;
+  private ppm: number;
+
+  constructor(bounds: [number, number, number, number], pixelsPerUnit: number) {
+    const [x, z, w, h] = bounds;
+    this.ppm = pixelsPerUnit;
+    this.width = Math.round(w * pixelsPerUnit);
+    this.height = Math.round(h * pixelsPerUnit);
+    this.box = new THREE.Vector4(x, z, 1 / w, 1 / h);
+    this.data = new Uint8Array(4 * this.width * this.height);
+  }
+
+  at(x: number, z: number, mark: Mark = 'wear') {
+    const i = Math.floor((x - this.box.x) * this.ppm), j = Math.floor((z - this.box.y) * this.ppm);
+    if (i < 0 || j < 0 || i >= this.width || j >= this.height) return 0;
+    return this.data[4 * (j * this.width + i) + channel[mark]]! / 255;
+  }
+
+  dab(mark: Mark, x: number, z: number, radius: number, strength = 1, rz = radius) {
+    const cx = (x - this.box.x) * this.ppm - .5, cz = (z - this.box.y) * this.ppm - .5;
+    const a = Math.max(1, radius * this.ppm), b = Math.max(1, rz * this.ppm);
+    const right = Math.min(this.width - 2, Math.floor(cx + a)), end = Math.min(this.height - 2, Math.floor(cz + b));
+    for (let j = Math.max(1, Math.ceil(cz - b)); j <= end; j++) {
+      const v = ((j - cz) / b) ** 2;
+      for (let i = Math.max(1, Math.ceil(cx - a)); i <= right; i++) {
+        const t = 1 - v - ((i - cx) / a) ** 2;
+        if (t <= 0) continue;
+        const k = 4 * (j * this.width + i) + channel[mark];
+        this.data[k] = Math.max(this.data[k]!, 255 * strength * t * t * (3 - 2 * t));
+      }
+    }
+  }
+
+  stroke(mark: Mark, radius: number, strength: number, points: Point[]) {
+    const curve = new THREE.SplineCurve(points.map(([x, z]) => new THREE.Vector2(x, z)));
+    const p = new THREE.Vector2();
+    for (let i = 1; i < points.length; i++) {
+      const length = curve.points[i]!.distanceTo(curve.points[i - 1]!);
+      const count = Math.max(2, Math.ceil(length / Math.max(.55 * radius, .7 / this.ppm)));
+      for (let k = 0; k <= count; k++) {
+        curve.getPoint((i - 1 + k / count) / (points.length - 1), p);
+        this.dab(mark, p.x, p.y, radius, strength);
+      }
+    }
+  }
+
+  bind(mat: THREE.Material, site: Soil) {
+    // The entry points run applyStatic after building the walk, and again on
+    // language changes. Use that same translation path in the Evidence dialog.
+    const dialog = typeof document !== 'undefined' && document.getElementById?.('assumptions');
+    if (dialog && !dialog.querySelector('[data-ground-note]')) {
+      const note = document.createElement('p');
+      note.dataset.groundNote = '';
+      note.dataset.en = 'The paths, plants and signs of use on the ground are illustrative. Scripture does not give their precise arrangement or appearance.';
+      note.dataset.zh = '地面的小径、草木和使用痕迹均为示意。经文没有详述它们的分布和样貌。';
+      note.dataset.ru = 'Тропы, растения и следы на земле показаны условно. Писание не описывает их точное расположение и вид.';
+      dialog.append(note);
+    }
+    const tex = new THREE.DataTexture(this.data, this.width, this.height);
+    tex.name = 'Footing · ' + site;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    mat.addEventListener('dispose', () => tex.dispose());
+    const before = mat.onBeforeCompile, key = mat.customProgramCacheKey(), box = this.box;
+    const hills = site === 'city' || site === 'ascent';
+    const world = hills ? 'vJWorld' : 'vFogWorld';
+    const dust = site === 'camp' ? 'vec3(.19,.165,.145)' : site === 'yard' ? 'vec3(.34,.208,.104)' : 'vec3(.65,.58,.455)';
+    const f = FOOTING;
+    mat.customProgramCacheKey = () => key + '|footing-' + site;
+    mat.onBeforeCompile = function (shader, renderer) {
+      before.call(this, shader, renderer);
+      shader.uniforms.uTracks = { value: tex };
+      shader.uniforms.uTrackBox = { value: box };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+          uniform sampler2D uTracks;
+          uniform vec4 uTrackBox;`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          vec3 dirtView = ${world} - cameraPosition;
+          float dirtNear = 1.0 - smoothstep(12.0, ${f.reliefEnd.toFixed(1)}, length(dirtView));
+          float dirtUnit = ${hills ? 'uJCubit' : '1.0'};
+          vec2 dirtP = ${world}.xz / dirtUnit;
+          vec2 dirtUV = (dirtP - uTrackBox.xy) * uTrackBox.zw;
+          vec2 dirtDx = dFdx(dirtUV), dirtDy = dFdy(dirtUV);
+          vec4 soil = texture2D(uTracks, dirtUV);
+          // Offset the visible bottom of the rut away from the eye. Limit the
+          // grazing offset so the banks don't swim when the eye is almost level.
+          if (dirtNear > .0 && soil.r + soil.g > .0) {
+            vec2 ray = dirtView.xz / max(abs(dirtView.y), .28 * length(dirtView) + .001);
+            float depth = ${f.depth} * soil.r + ${f.rutDepth} * soil.g;
+            soil = textureGrad(uTracks, dirtUV + ray * depth * dirtNear * uTrackBox.zw / dirtUnit, dirtDx, dirtDy);
+          }
+          ${site === 'camp' ? 'if (gp.x > -15.575 && gp.x < -2.225 && abs(gp.y) < 2.225) soil = vec4(0.0);' : ''}
+          // A high mip at a grazing angle can otherwise smear the last
+          // occupied texel along the whole plain outside the drawing.
+          if (any(lessThan(dirtUV, vec2(0.0))) || any(greaterThan(dirtUV, vec2(1.0)))) soil = vec4(0.0);
+          float grain = ${hills ? 'jn(dirtP * 1.71)' : 'walkNoise3(vec3(dirtP * 3.8, 7.5))'};
+          soil = clamp(soil + (grain - .5) * 1.85 * soil * (1.0 - soil), 0.0, 1.0);
+          float imprint = 0.0;
+          ${hills ? '' : soleMarks(site)}
+          float cut = ${f.depth} * soil.r + ${f.rutDepth} * soil.g + ${f.printDepth} * imprint;
+          diffuseColor.rgb *= 1.0 + vec3(1.0,.92,.79) * ${f.wear} * soil.r;
+          diffuseColor.rgb *= (1.0 - ${f.edgeDarkening} * soil.g) * (1.0 - ${f.wetDarkening} * soil.b) * (1.0 - .29 * imprint);
+          diffuseColor.rgb = mix(diffuseColor.rgb, ${dust} * (.68 + .55 * grain), soil.a * ${f.fines});
+          roughnessFactor = max(.37, roughnessFactor - .13 * soil.r - .34 * soil.b);
+          // Gradient of the visible depth in view space. Keep the original grain
+          // outside the track, with less loose grit on the compacted centre.
+          vec3 dxSoil = dFdx(-vViewPosition), dySoil = dFdy(-vViewPosition);
+          vec3 sxSoil = cross(dySoil, nonPerturbedNormal), sySoil = cross(nonPerturbedNormal, dxSoil);
+          float detSoil = dot(dxSoil, sxSoil);
+          vec3 slopeSoil = (dFdx(cut) * sxSoil + dFdy(cut) * sySoil) * sign(detSoil) / max(abs(detSoil), 1.e-8);
+          if (cut > 0.0) normal = normalize(mix(normal, nonPerturbedNormal, .56 * soil.r) + dirtNear * clamp(slopeSoil, -.42, .42));`);
+    };
+  }
+}
+
+// Individual marks are smaller than one atlas texel. Lay alternating heels
+// and forefeet along the worn approach, with split hoof marks further out.
+// A stable stride seed varies pressure and lateral placement, including gaps.
+function soleMarks(site: 'camp' | 'yard') {
+  return `
+    vec2 strideP = ${site === 'camp' ? 'dirtP' : 'abs(dirtP.x) < 3.0 ? vec2(-dirtP.y, dirtP.x) : vec2(dirtP.x, dirtP.y + 16.85)'};
+    float resolvedPrint = 1.0 - smoothstep(.014,.063,length(fwidth(strideP)));
+    if (resolvedPrint > .0 && soil.r > .05) {
+      float stride = floor(strideP.x / .66);
+      float pressure = fract(sin(stride * 42.7) * 735.1);
+      float side = mod(stride, 2.0) * 2.0 - 1.0;
+      float u = mod(strideP.x,.66) - .28 + .08 * (pressure - .5);
+      float v = strideP.y - .42 - .105 * side - .16 * sin(stride * .44) - .10 * pressure;
+      vec2 fore = vec2(u * 12.0, (v + .13 * u * side) * 18.0);
+      vec2 heel = vec2((u-.126) * 19.0, v * 26.0);
+      float sole = 1.0 - smoothstep(.38,1.20,min(dot(fore,fore),dot(heel,heel)));
+      vec2 hoof = vec2(u * 19.0, (abs(strideP.y + .65 + side*.12 + .15*pressure)-.026)*39.0);
+      float animal = ${site === 'yard' ? '(abs(dirtP.x) < 3.0 ? 1.0 : 0.0) *' : ''} smoothstep(${site === 'camp' ? '23.0,25.0' : '18.0,20.0'},strideP.x) * (1.0 - smoothstep(.28,1.22,dot(hoof,hoof)));
+      imprint = max(sole, animal) * resolvedPrint * soil.r * smoothstep(.12,.86,pressure);
+    }`;
 }

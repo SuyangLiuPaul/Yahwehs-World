@@ -60,9 +60,25 @@ export function packFromGltf(gltf: { scene: THREE.Object3D }): AnimalPack {
   gltf.scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    pack.set(m.name || m.parent?.name || '', floatGeometry(m.geometry, m.matrixWorld));
+    const name = m.name || m.parent?.name || '';
+    pack.set(name, coat(name, floatGeometry(m.geometry, m.matrixWorld)));
   });
   return pack;
+}
+
+/** The open models' palettes are toy-bright: under the ark's lamps the kangaroos were orange, the pigs salmon and the long-horned cattle blood red. Each kind's
+ *  colour is drawn toward its own grey by `keep` and then tinted, so markings stay and the coat is one an animal has. */
+const COAT: Record<string, [number, number, number, number]> = {
+  kangaroo: [.42, .86, .80, .74], pig: [.30, .50, .41, .34], ankole: [.25, 4.4, 3.3, 1.7], dingo: [.60, .88, .84, .80], bison: [.60, 1.2, 1.1, 1], cougar: [.60, .90, .87, .82], jerboa: [.62, .88, .85, .80],
+  mouse: [.40, .62, .58, .54], hedgehog: [.50, .72, .68, .62], hen: [.62, .95, .95, .95], pigeon: [.40, .85, .88, .92], hare: [.60, .88, .86, .82], duck: [.65, .9, .9, .9], rooster: [.75, 1, 1, 1], lion: [.72, .92, .90, .88], horse: [.75, 1, 1, 1], beaver: [.70, 1, 1, 1], tiger: [.85, 1, 1, 1], fox: [.80, 1, 1, 1],
+};
+function coat(name: string, geo: THREE.BufferGeometry) {
+  const c = geo.getAttribute('color') as THREE.BufferAttribute | undefined, [keep, ...tint] = COAT[name] ?? [.85, 1, 1, 1];
+  if (c) for (let i = 0; i < c.count; i++) {
+    const grey = .30 * c.getX(i) + .59 * c.getY(i) + .11 * c.getZ(i);
+    for (let d = 0; d < 3; d++) c.setComponent(i, d, Math.min(1, (grey + (c.getComponent(i, d) - grey) * keep) * tint[d]!));
+  }
+  return geo;
 }
 
 /** The pack is quantized (integer, normalized attributes): decode to floats first, then take the node's transform into the vertices. */
@@ -273,7 +289,7 @@ export const PROP_GEOMETRY: Record<Prop['shape'], () => THREE.BufferGeometry> = 
   sacks: () => mergeGeometries([[-0.42, 0, 0.74, 0.235, 0xa8966f, 0.10], [0.04, 0.03, 0.66, 0.225, 0x978561, -0.06], [0.50, 0, 0.72, 0.235, 0xb09d75, -0.12], [-0.22, 0.48, 0.60, 0.225, 0x9f8c66, 0.08], [0.30, 0.5, 0.69, 0.23, 0xa59269, -0.04]]
     .flatMap(([x, z, h, r, hex, lean], n) => sack(x!, z!, h!, r!, hex!, n * 1.9 + 0.4, lean!)))!,
   // clay storage jars
-  jars: () => mergeGeometries([[-0.55, 0, 0.92, 0.27, 0x9a6a47], [0, 0.08, 1.05, 0.30, 0x8b5b3d], [0.56, 0, 0.88, 0.26, 0xa3754f], [-0.27, 0.56, 0.70, 0.22, 0x94623f], [0.30, 0.6, 0.78, 0.235, 0x9e6e4a]]
+  jars: () => mergeGeometries([[-0.55, 0, 0.92, 0.27, 0x8b6e54], [0, 0.08, 1.05, 0.30, 0x7b5f49], [0.56, 0, 0.88, 0.26, 0x937a5e], [-0.27, 0.56, 0.70, 0.22, 0x84684f], [0.30, 0.6, 0.78, 0.235, 0x8d7053]]
     .flatMap(([x, z, h, r, hex], n) => storeJar(x!, z!, h!, r!, hex!, n * 1.3 + 0.5)))!,
   // a long water trough on legs, a dark water surface in it
   trough: () => mergeGeometries([
@@ -533,6 +549,25 @@ export function layoutAnimals(sizes: Map<string, Dim>, spaces: ArkSpaces, opts: 
   return { items, legacy, props, penUse };
 }
 
+/** Boxes for the beasts and fittings a walker can come up against: those in the yard, on the gangway, and the ones that stand out into the aisle from a stall's
+ *  front (low pens, crates and cages on the rails). What is behind the front rail is closed off by the stall itself (ark.ts). The middle of the gangway, a metre
+ *  wide, stays free, and no box is lower than 1.1 m: a hare's pen is walked round, not stepped onto. */
+export function aisleBoxes(group: THREE.Group, spaces: ArkSpaces): THREE.Box3[] {
+  const out: THREE.Box3[] = [], m = new THREE.Matrix4(), g = spaces.gangway, front = Math.abs(spaces.pens[0]!.frontZ);
+  for (const mesh of group.children as THREE.InstancedMesh[]) {
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m);
+      const b = mesh.geometry.boundingBox!.clone().applyMatrix4(m), outside = b.min.z < g.headZ;
+      if (!outside && Math.max(b.min.z, -b.max.z) > front - 0.1) continue;
+      if (outside && b.max.z > g.footZ) { if (b.min.x > 0) b.min.x = Math.max(b.min.x, 0.5); else b.max.x = Math.min(b.max.x, -0.5); }
+      b.max.y = Math.max(b.max.y, b.min.y + 1.1);
+      out.push(b);
+    }
+  }
+  return out;
+}
+
 export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { phone?: boolean; drawM?: number } = {}): ArkAnimals {
   const kinds = new Map(PACK_KINDS.map((k) => [k.id, k]));
   const sizes = new Map<string, Dim>();
@@ -583,8 +618,9 @@ export function buildArkAnimals(pack: AnimalPack, spaces: ArkSpaces, opts: { pho
       const by = new Map<string, Prop[]>();
       for (const p of whole) { const key = `${Math.round(p.y)}:${Math.floor(p.x / 24)}`; const a = by.get(key); if (a) a.push(p); else { by.set(key, [p]); pieces.push(by.get(key)!); } }
     }
+    const form = PROP_GEOMETRY[shape]();
     for (const list of pieces) {
-    const mesh = new THREE.InstancedMesh(PROP_GEOMETRY[shape](), fittingMaterial, list.length);
+    const mesh = new THREE.InstancedMesh(form, fittingMaterial, list.length);
     mesh.name = `animals-fitting:${shape}`;
     flag(mesh);
     mesh.userData.animalFitting = shape; if (opts.phone) mesh.castShadow = false;

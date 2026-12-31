@@ -1,7 +1,7 @@
 {
   "meta": {
     "generated": "2026-09-14T22:56:49.431Z",
-    "count": 1443,
+    "count": 1444,
     "books": 66,
     "provenance": "段落边界、标题与导语取自 SeekSparks assets/section_titles.json（app 自撰，非某一出版译本的分段）；平行经文取自 gospel_synopsis.json（Robertson 1922，公有领域）与 ot_synopsis.json；年代取自 SeekSparks 年表，未直接收录者按正典顺序夹逼；地点由脚本从 OpenBible.info 逐节索引算出（CC BY 4.0），不是人工指定。全部 status=candidate，等待审阅。",
     "divineName": "中文引用以雅伟版和合本（SeekSparks cuvs-yhwh.json）为准，神名作「雅伟」。",
@@ -10,7 +10,8 @@
       "by": "owner",
       "basis": "scripts/audit-events.mjs 全部归零：引用可解析、年代无越代、全书 31,102 节无遗漏、发往浏览器的两个 JSON 无「耶和华」、地名在所引经节中确实出现。",
       "notReviewed": "事件的切分粒度、有争议年代是否登载、有分歧的地点考据是否背书——这三类未逐条审阅。"
-    }
+    },
+    "splits": "data/events/event-splits.json 为本项目自加的分段边界，见该文件内的说明。"
   },
   "events": [
     {
@@ -51,11 +52,11 @@
       "en": "The Fourth Day: Sun, Moon, and Stars",
       "book": 1,
       "start": 1001014,
-      "end": 1001025,
-      "ref": "Genesis 1:14–1:25",
-      "refZh": "创世记 1:14–1:25",
+      "end": 1001019,
+      "ref": "Genesis 1:14–1:19",
+      "refZh": "创世记 1:14–1:19",
       "refs": [
-        "Genesis 1:14–1:25"
+        "Genesis 1:14–1:19"
       ],
       "parallels": [],
       "summaryZh": "第四日：日月星辰的设立，标记节令、日子、年岁。",
@@ -75,6 +76,38 @@
       "status": "candidate",
       "notes": "",
       "summaryEn": "On the fourth day, the sun, moon, and stars are appointed to mark seasons, days, and years.",
+      "imgMode": "m"
+    },
+    {
+      "id": "genesis-1-20",
+      "zh": "第五、六日：水族、飞鸟与走兽",
+      "en": "The Fifth and Sixth Days: Creatures of Sea, Sky and Land",
+      "book": 1,
+      "start": 1001020,
+      "end": 1001025,
+      "ref": "Genesis 1:20–1:25",
+      "refZh": "创世记 1:20–1:25",
+      "refs": [
+        "Genesis 1:20–1:25"
+      ],
+      "parallels": [],
+      "summaryZh": "第五日神造水中滋生的活物和天空中的飞鸟，赐福给它们生养众多；第六日神造地上的活物，各从其类：牲畜、昆虫、野兽。",
+      "yearEarly": -4114,
+      "yearLate": -4114,
+      "dateBasis": "与年表重叠：创造。年代取自 SeekSparks 年表（以所罗门登基为锚点，按经文自述年数上溯），本项目不另行推算。创世记 1—11 章的年份由家谱年数累加得出，其前提（家谱无断代、寿数按字面）本身有争议；此处保留年表的数字，但标为有争议。",
+      "dateConfidence": "disputed",
+      "dateSource": {
+        "kind": "spine",
+        "of": [
+          "creation"
+        ]
+      },
+      "placeIds": [],
+      "placeNames": [],
+      "placeNamesZh": [],
+      "status": "candidate",
+      "notes": "",
+      "summaryEn": "On the fifth day God fills the waters with living creatures and the sky with birds, and blesses them; on the sixth he makes the animals of the land, each according to its kind.",
       "imgMode": "m"
     },
     {
@@ -1405,7 +1438,7 @@
         "Genesis 18:1–18:15"
       ],
       "parallels": [],
-      "summaryZh": "三位访客造访亚伯拉罕——一位被多数学者视为神自己的显现。",
+      "summaryZh": "雅伟在幔利橡树那里向亚伯拉罕显现。他举目观看，见有三个人在对面站着。",
       "yearEarly": -2080,
       "yearLate": -2067,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「以实玛利出生」（-2080）、另一侧是「所多玛蛾摩拉被毁」（-2067），故落在 -2080—-2067 之间。区间宽度即为不确定度，不是精度。",
@@ -1420,7 +1453,7 @@
       "placeNamesZh": [],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "The Three Visitors",
+      "summaryEn": "Yahweh appeared to Abraham by the oaks of Mamre. He looked up and saw three men standing nearby.",
       "imgMode": "m"
     },
     {
@@ -2441,8 +2474,8 @@
     },
     {
       "id": "genesis-32-22",
-      "zh": "雅各与神摔跤",
-      "en": "Jacob Wrestles with God",
+      "zh": "雅各在雅博渡口",
+      "en": "Jacob at the Jabbok",
       "book": 1,
       "start": 1032022,
       "end": 1032032,
@@ -2452,7 +2485,7 @@
         "Genesis 32:22–32:32"
       ],
       "parallels": [],
-      "summaryZh": "雅各在雅博渡口与神角力，得新名「以色列」，亦得跛行——伤痕成为他一生的祝福记号。",
+      "summaryZh": "只剩下雅各一人。有一个人来和他摔跤，直到黎明。他得了新名「以色列」，大腿窝也扭了。",
       "yearEarly": -1922,
       "yearLate": -1898,
       "dateBasis": "年表未直接收录此段。按正典顺序夹逼：一侧是「雅各娶利亚拉结」（-1922）、另一侧是「约瑟被卖到埃及」（-1898），故落在 -1922—-1898 之间。区间宽度即为不确定度，不是精度。",
@@ -2476,7 +2509,7 @@
       ],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "Jacob wrestles with God at the Jabbok, receives the name Israel, and leaves with a limp—a lasting mark of blessing.",
+      "summaryEn": "Jacob was left alone, and a man wrestled with him until daybreak. He was given the name Israel, and his hip was put out of joint.",
       "imgMode": "m"
     },
     {
@@ -52490,7 +52523,7 @@
       "placeNamesZh": [],
       "status": "candidate",
       "notes": "",
-      "summaryEn": "John opens with \u201cIn the beginning,\u201d echoing Genesis 1:1: the Word was with God, all things came through it, and in it was life, the light of men.",
+      "summaryEn": "John opens with “In the beginning,” echoing Genesis 1:1: the Word was with God, all things came through it, and in it was life, the light of men.",
       "imgMode": "m"
     },
     {

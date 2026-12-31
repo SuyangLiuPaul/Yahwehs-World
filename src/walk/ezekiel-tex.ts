@@ -121,7 +121,6 @@ export interface EzekielTexSet {
   foliageMat: THREE.MeshStandardMaterial;
   barkMat: THREE.MeshStandardMaterial;
   smokeTex: THREE.CanvasTexture;
-  beamTex: THREE.CanvasTexture;
 }
 
 function paintAshlarCanvas(): HTMLCanvasElement {
@@ -746,6 +745,5 @@ export function buildEzekielTextures(): EzekielTexSet {
     foliageMat,
     barkMat,
     smokeTex: paintSpriteRadial('smoke'),
-    beamTex: paintSpriteRadial('beam'),
   };
 }

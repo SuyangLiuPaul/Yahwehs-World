@@ -42,6 +42,25 @@ export function loadCherubMesh(pose: Pose): Promise<ModelledBody> {
   return pending;
 }
 
+/** The hands of the statue came out of the reduction with long thin triangles whose shading broke into flat facets, seen by a visitor who walks up to one.
+ *  The shape stays; the normals of the hands alone (cubits: they hang between 3.9 and 5.7 up, more than .8 from the middle) are eased over their neighbours. */
+export function easeHands(pos: Float32Array, nrm: Float32Array, idx: readonly number[]) {
+  const n = pos.length / 3, hand = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const y = pos[i * 3 + 1]!, z = Math.abs(pos[i * 3 + 2]!); if (y > 3.9 && y < 5.7 && z > .8 && z < 1.95 && pos[i * 3]! > -.35) hand[i] = 1; }
+  const near = new Map<number, Set<number>>(), join = (a: number, b: number) => { if (hand[a]) (near.get(a) ?? near.set(a, new Set()).get(a)!).add(b); };
+  for (let t = 0; t < idx.length; t += 3) for (let k = 0; k < 3; k++) { join(idx[t + k]!, idx[t + (k + 1) % 3]!); join(idx[t + (k + 1) % 3]!, idx[t + k]!); }
+  const sum = new THREE.Vector3(), own = new THREE.Vector3(), other = new THREE.Vector3();
+  for (let pass = 0; pass < 4; pass++) {
+    const next = new Map<number, [number, number, number]>();
+    for (const [i, others] of near) {
+      sum.copy(own.fromArray(nrm, i * 3));
+      for (const o of others) if (other.fromArray(nrm, o * 3).dot(own) > .2) sum.add(other);   // not across the edge between two fingers
+      next.set(i, sum.normalize().toArray());
+    }
+    for (const [i, v] of next) nrm.set(v, i * 3);
+  }
+}
+
 /** The oracle's carved cherub (public/models/cherubim/cherub-oracle.glb, scripts/cherub-oracle-pack.mjs): one finished statue in cubits, head level, its
  *  two wings part of it, ten cubits high and ten from tip to tip. Returned facing +x in cubits, body first, wings after `bodyCount`. */
 export interface CarvedCherub { carved: true; geometry: THREE.BufferGeometry; bodyCount: number }
@@ -74,6 +93,7 @@ export function loadOracleCherub(): Promise<CarvedCherub> {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geometry.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     geometry.setAttribute('featherRecess', new THREE.BufferAttribute(rec, 1)); geometry.setAttribute('foldValley', new THREE.BufferAttribute(fold, 1));
+    easeHands(pos, nrm, idx);
     geometry.setIndex(idx); geometry.computeBoundingBox();
     const b = geometry.boundingBox!;
     // 1 Kgs 6:23-27: ten cubits high; five cubits from the middle to each wing tip

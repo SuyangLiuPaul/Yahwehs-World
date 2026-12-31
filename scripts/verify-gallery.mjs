@@ -15,6 +15,9 @@ import { usesAtlasHost } from './lib/gallery-host.mjs';
 // --strict-pictures (the release gate, handoff/fable-gallery-release §5.2): every event must be `pass` or owner-excluded
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+/** A shipped model is gzip (see scripts/gzip-models.mjs); everything else is itself. */
+const plain = (b) => (b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b);
 import { join, resolve, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hitCaption as bannedHit, ZH, EN, RU, NAMES } from './lib/church-vocabulary.mjs';
@@ -59,11 +62,12 @@ check(HEAVY.every((d) => !existsSync(join(DIR, d))), 'no figures/scenes/cutouts/
   check(JSON.stringify(list('models')) === JSON.stringify(MODELS), `models/ holds only what the walks load (${MODELS.join(', ')})`, `models/ holds: ${list('models')}`);
   check(JSON.stringify(list('models/walks-b')) === JSON.stringify(['lion.glb', 'ox.glb']), 'models/walks-b holds the lion and the ox', `models/walks-b holds: ${list('models/walks-b')}`);
   check(['ark', 'ark-storm', 'nehemiah', 'nehemiah-dedication', 'palace', 'tabernacle', 'temple'].every((w) => existsSync(join(DIR, 'walks/bake', w))) && existsSync(join(DIR, 'walks/tex')), "the walks' light and textures are there", 'walks/tex or a walk\'s bake is missing');
-  check(list('materials').length === 5 && list('materials').every((f) => /-v1\.webp$/.test(f)), 'materials/ holds the five surface textures', `materials/: ${list('materials')}`);
+  check(list('materials').filter((f) => /-v1\.webp$/.test(f)).length === 5 && JSON.stringify(list('materials').filter((f) => !/-v1\.webp$/.test(f))) === '["screen-embroidery-v1-phone.webp"]', "materials/ holds the five surface textures, and the phone's smaller screen embroidery", `materials/: ${list('materials')}`);
   check(JSON.stringify(list('film')) === JSON.stringify(['tabernacle-court-v1.jpg', 'tabernacle-court-v1.mp4']), "film/ holds only the tabernacle's clip and its poster", `film/: ${list('film')}`);
   check(WALKS.every((w) => existsSync(join(DIR, `walks/${w}.webp`))), "each walk's still for Home is there (walks/<id>.webp)");
   const lite = ['models/ox.glb', 'models/camel.glb', 'models/dove.glb', 'models/raven.glb', 'models/man.glb', 'models/woman.glb', 'film/tabernacle-court-v1.mp4']
-    .filter((f) => !existsSync(join(DIR, f)) || !readFileSync(join(DIR, f)).equals(readFileSync(join(ROOT, 'public/lite', f))));
+    // models go out gzipped (scripts/gzip-models.mjs), so compare what the browser will see, not the bytes on disk
+    .filter((f) => !existsSync(join(DIR, f)) || !plain(readFileSync(join(DIR, f))).equals(readFileSync(join(ROOT, 'public/lite', f))));
   check(!lite.length && !existsSync(join(DIR, 'lite')), "the ark's figures and the tabernacle's film are the smaller copies (public/lite), at the originals' paths", `not the lite copy: ${lite}`);
   const walkBytes = files.filter((f) => /^\/(models|materials|film|walks)\//.test(rel(f)) || /^\/assets\/walk-/.test(rel(f))).reduce((a, f) => a + statSync(f).size, 0);
   console.log(`     the walks add ${(walkBytes / 1048576).toFixed(1)} MB of models, textures, film, stills and walk code`);
@@ -179,8 +183,8 @@ const stubBad = ids.filter((id) => {
 });
 check(!stubBad.length, `/p/<id> exists for all ${ids.length} scenes and points at the picture page`, `${stubBad.length} /p/<id> pages missing or wrong (e.g. ${stubBad[0]})`);
 const sm = readFileSync(join(DIR, 'sitemap.xml'), 'utf8');
-// Nine pages now: home, scenes, bible, the privacy page (P1-10) and the five walks. 404.html is deliberately NOT in the sitemap.
-const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/privacy.html', ...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...OPEN_GAMES.map((g) => `/game-${g}.html`)];
+// Ten pages now: home, scenes, bible, the camp of Israel, the privacy page (P1-10) and the five walks. 404.html is deliberately NOT in the sitemap.
+const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...OPEN_GAMES.map((g) => `/game-${g}.html`)];
 check((sm.match(/<loc>/g) ?? []).length === ids.length + SITE_PAGES.length, `sitemap lists the ${SITE_PAGES.length} pages and ${ids.length} pictures`, `sitemap has ${(sm.match(/<loc>/g) ?? []).length} urls`);
 check(SITE_PAGES.every((u) => sm.includes(`<loc>https://world.yahwehword.com${u}</loc>`)), 'sitemap names each page', `missing: ${SITE_PAGES.filter((u) => !sm.includes(`<loc>https://world.yahwehword.com${u}</loc>`))}`);
 check(!sm.includes('404.html'), 'the 404 page is not in the sitemap');

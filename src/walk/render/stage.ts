@@ -24,9 +24,11 @@ import { buildSky, type SkyResult } from './sky.ts';
 import { Cascades } from './shadows.ts';
 import { buildPost, type Post } from './post.ts';
 import { QUALITY, TIER, type Tier } from '../quality.ts';
-import { applyLightmap, exportBakeScene, setLightmapRenderer } from './lightmap.ts';
+import { applyLightmap, exportBakeScene, preloadBake, setLightmapRenderer } from './lightmap.ts';
+import { loadFarData } from './far-data.ts';
 import { exportSkyHdr } from './sky.ts';
-import { dropRetired } from '../craft.ts';
+import { dropRetired, marking } from '../craft.ts';
+import { slimStatics } from './slim.ts';
 import { captureProbes, type Probe, type ProbeSpec } from './probes.ts';
 
 export interface Zone {
@@ -125,6 +127,11 @@ export class Stage {
     this.walk = opts.walk;
     this.variant = opts.variant ?? null;
     this.look = resolveLook(opts.walk, this.variant, opts.look);
+    // The bake's atlases start downloading now, beside the models, not after them: they are needed before anyone can walk,
+    // and waiting for the last model before asking for them left the link idle for seconds (the ark, 2026-12-27).
+    if (!this.bakeExport) void preloadBake(this.walk, this.variant);
+    // and so are the hills' own numbers (far-data.ts), which waited until the walk asked for them at four seconds
+    if (!this.bakeExport) void loadFarData(this.walk, this.tier !== 'phone');
     guardContext(opts.canvas, !this.shot && !this.bakeExport && !import.meta.env.DEV);
     let r: THREE.WebGLRenderer;
     try { r = new THREE.WebGLRenderer({ canvas: opts.canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: this.shot }); } catch (error) { showLost(); throw error; }
@@ -143,12 +150,13 @@ export class Stage {
     WALK_ENV.baseY = opts.baseY ?? 0;
 
     this.cascades = new Cascades(QUALITY.cascades, QUALITY.shadowSize, sunVector(this.look));
+    if (TIER === 'phone') { this.cascades.lean(r); marking.on = !this.bakeExport; }
     this.scene.add(this.cascades.group);
     this.fog = new THREE.FogExp2(0xcccccc, this.look.fog.density);
     this.scene.fog = this.fog;
     this.applyLook();
 
-    this.post = buildPost(r, this.scene, this.camera, { gtao: QUALITY.gtao && !this.bakeExport, bloomScale: QUALITY.bloomScale });
+    this.post = buildPost(r, this.scene, this.camera, { gtao: QUALITY.gtao && !this.bakeExport, bloomScale: QUALITY.bloomScale, bakeExport: this.bakeExport });
     this.post.final.setLook(this.look, false);
 
     addEventListener('resize', () => this.fit());
@@ -262,6 +270,9 @@ export class Stage {
   }
 
   /** a promise the stage's `ready` also waits for */
+  /** what the warm-up must find in place (the far cards, whose numbers are fetched) */
+  beforeWarm(p: Promise<unknown>) { this.warmJobs.push(p); this.readyJobs.push(p); }
+  private warmJobs: Promise<unknown>[] = [];
   waitFor(p: Promise<unknown>) { this.readyJobs.push(p); this.setupDone?.(); this.setupDone = null; }
 
 
@@ -286,16 +297,19 @@ export class Stage {
     if (this.bakeExport) return false;
     const ok = await applyLightmap(this.walk, this.statics, variant, this.interiorTest());
     dropRetired(this.statics);
+    if (TIER === 'phone') {
+      const slim = await slimStatics(this.statics, (o) => this.cascades.castOnly(o), (m, shape) => this.cascades.castWith(m, shape)), eye = new THREE.Vector3();
+      if (slim.runs.length || slim.smalls.length) this.onFrame(() => slim.update(this.camera.getWorldPosition(eye)));
+    }
     this.lightmapped = ok;
-    // With the bake's AO on every static surface, screen-space AO adds only its halos (a dark slab under the tabernacle's
-    // door screen where near ground meets the deep doorway): off. Moving things are seated by contact blobs instead.
-    if (ok && this.post.gtao) this.post.gtao.enabled = false;
+    this.post.setContact(ok, WALK_ENV.evenRoom > 0);
     document.body.dataset.lightmap ??= ok ? 'ready' : 'none';
     return ok;
   }
   lightmapped = false;
   private warmPrograms: Set<unknown> | null = null;
   private warming = false;
+  private figuresReady = false;
 
   /** Temporarily show the entire scene, including descendants of hidden variant groups. */
   private withWarmScene(fn: () => void) {
@@ -305,7 +319,9 @@ export class Stage {
       object.visible = true;
       object.frustumCulled = false;
     });
+    this.cascades.asShown = true;
     try { fn(); } finally {
+      this.cascades.asShown = false;
       for (const { object, visible, frustumCulled } of saved) { object.visible = visible; object.frustumCulled = frustumCulled; }
     }
   }
@@ -374,6 +390,7 @@ export class Stage {
    */
   async precompile() {
     if (this.bakeExport) return;
+    await Promise.all(this.warmJobs);
     walkProgress('assets', 1, 1); // Every caller has awaited materials, models and dressing before warm-up.
     this.warming = true;
     const target = new THREE.WebGLRenderTarget(4, 4);
@@ -387,11 +404,13 @@ export class Stage {
         const previousTarget = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
         try { renderer.setRenderTarget(target); fn(); } finally { renderer.setRenderTarget(previousTarget, face, mip); }
       };
+      this.post?.feet?.reset();
       const textures = new Set<THREE.Texture>();
       const meshes: THREE.Object3D[] = [];
       this.scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (!mesh.material) return;
+        this.post?.collectFigure?.(mesh);
         let lit = false;
         object.traverse((o) => { if ((o as THREE.Light).isLight) lit = true; });
         // A subtree carrying its own light would count that light twice in a per-object compile (another program).
@@ -419,6 +438,12 @@ export class Stage {
         await slice();
       }
 
+      // Use the same short pieces even on WebKit. Only the first variant
+      // has any work, and parallel drivers can link while it runs.
+      const prepareFigures = async () => {
+        while (this.post?.prepareFigures?.(8) === false) await yieldToUI();
+      };
+
       // 2. Programs, per variant.
       for (const variant of variants) {
         try {
@@ -426,9 +451,10 @@ export class Stage {
             // compileAsync starts compiling synchronously, then waits for KHR_parallel_shader_compile off the thread.
             let compile!: Promise<unknown>;
             this.withWarmVariant(variant, () => this.withWarmScene(() => onTarget(() => { compile = renderer.compileAsync(this.scene, this.camera); })));
-            await compile;
+            await Promise.all([compile, prepareFigures()]);
             walkProgress('shaders', ++done, steps);
           } else {
+            await prepareFigures();
             // Object by object, forcing each new program's link check now (getUniforms, which three otherwise does at the
             // first draw) so the stall of a synchronous link falls inside one short piece, not one long draw.
             await this.compileInPieces(this.camera, target, (fn) => this.withWarmVariant(variant, () => this.withWarmScene(fn)), meshes, () => {
@@ -451,16 +477,19 @@ export class Stage {
       try {
         for (const variant of variants) {
           // WebKit: the shadow-depth programs, too, link at their first draw. Draw a few objects at a time first (the
-          // rest hidden inside the piece, restored by withWarmScene), sized to stay near 12 ms, yielding in between.
+          // rest hidden inside the piece and shown again in it), sized to stay near 12 ms, yielding in between.
           if (!parallel) {
             let piece = 8;
             for (let i = 0; i < meshes.length;) {
               const keep = new Set(meshes.slice(i, i + piece));
               const start = performance.now();
               drawStep(() => this.withWarmVariant(variant, () => this.withWarmScene(() => {
-                for (const m of meshes) if (!keep.has(m)) m.visible = false;
-                for (const light of this.cascades.lights) light.shadow.needsUpdate = true;
-                renderer.render(this.scene, this.camera);
+                const hidden = meshes.filter((m) => !keep.has(m) && m.visible);
+                for (const m of hidden) m.visible = false;
+                try {
+                  for (const light of this.cascades.lights) light.shadow.needsUpdate = true;
+                  renderer.render(this.scene, this.camera);
+                } finally { for (const m of hidden) m.visible = true; } // this variant's sky dome is out of the scene while another warms
               })));
               i += keep.size;
               const took = performance.now() - start;
@@ -486,6 +515,7 @@ export class Stage {
             this.cascades.invalidate();
             this.cascades.update(this.camera, 99);
             composer.render(0);
+            this.post.feet?.draw(renderer, this.camera);
           } finally {
             composer.renderToScreen = screen; composer.readBuffer = read; composer.writeBuffer = write;
             composer.passes.forEach((pass, i) => { pass.renderToScreen = passScreens[i]!; });
@@ -496,6 +526,7 @@ export class Stage {
         this.cascades.invalidate();
         for (const light of this.cascades.lights) light.shadow.needsUpdate = true;
       }
+      this.figuresReady = true;
       if (ok) walkProgress('shaders', steps, steps);
       this.reportGlUnits();
       if (import.meta.env.DEV) {
@@ -671,7 +702,16 @@ export class Stage {
   // ── per frame ──
   onFrame(fn: FrameFn) { this.frameFns.push(fn); }
   onResize(fn: (w: number, h: number) => void) { this.resizeFns.push(fn); fn(this.width, this.height); }
-  markShadowsDirty() { this.cascades.invalidate(); }
+  markShadowsDirty() {
+    this.cascades.invalidate();
+    // Changing the ark cubit replaces its populated root after warm-up.
+    // Recollect only at that explicit invalidation, never per frame.
+    if (this.figuresReady && this.walk === 'ark') {
+      this.post.feet?.reset();
+      this.scene.traverse(o => this.post.collectFigure(o as THREE.Mesh));
+      this.post.prepareFigures();
+    }
+  }
 
   /** frame delta: real time capped at 0.1 s, or a fixed 1/60 while a review shot holds time */
   clock(): number {
@@ -699,6 +739,7 @@ export class Stage {
     const zone = this.pickZone(p);
     WALK_ENV.evenRoom = zone.name === 'oracle' || zone.name === 'most-holy' ? EVEN_SANCTUARY_IRRADIANCE : 0;
     this.post.bloom.strength = sanctuaryBloom(zone.name);
+    if (this.post.gtao || this.post.feet) this.post.setContact(this.lightmapped, WALK_ENV.evenRoom > 0);
     WALK_ENV.sunOff = zone.sunless ? 1 : 0;
     if (zone !== this.zone) {
       this.zone = zone;
@@ -741,6 +782,11 @@ export class Stage {
     this.renderer.info.reset();
     this.post.final.material.uniforms.frame!.value = this.shot ? 0 : (this.t * 60) % 64;
     this.post.composer.render(dt);
+    // Read this frame's bones and resolved scene depth after the final
+    // draw, while the shot or opening camera is still in place.
+    const feet = this.post.feet;
+    if (feet?.update(cam, WALK_ENV.sunDir, !zone.sunless && this.look.sun.on !== false))
+      feet.draw(this.renderer, cam);
     leaveOpening?.();
     if (import.meta.env.DEV && this.warmPrograms) {
       for (const program of this.renderer.info.programs ?? []) if (!this.warmPrograms.has(program)) {

@@ -52,6 +52,7 @@ export const galleryInput = (root) => ({
   main: join(root, 'home.html'),
   scenes: join(root, 'gallery-scenes.html'),
   bible: join(root, 'gallery-bible.html'),
+  camp: join(root, 'camp.html'),   // the camp of Israel (src/camp): a flat board, no 3D
   ...Object.fromEntries(GAME_PAGES.map(g=>[`game-${g.id}`,join(root,g.file)])),
   // 'walk-' names their bundles assets/walk-<id>-<hash>.js, which is how the web precache leaves them out (scripts/lib/pwa-build.mjs)
   ...Object.fromEntries(WALK_PAGES.map((w) => [`walk-${w.id}`, join(root, w.file)])),
@@ -73,7 +74,8 @@ export const WALK_PAGES = [
     read: ['Nehemiah%203:1', 'Read Nehemiah 3', '读尼希米记 3 章', 'Читать: Неемия 3'], scene: 'nehemiah-3-1' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
-  + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`;
+  + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`
+  + (w.id === 'tabernacle' ? `\n        <a class="gate-back" href="/camp.html" data-en="Play: the camp of Israel" data-zh="玩一玩：以色列的营" data-ru="Игра: стан Израиля">Play: the camp of Israel</a>` : '');
 export const WALK_FILES = WALK_PAGES.map((w) => w.file);
 
 /** Inside `public/`, relative paths NOT copied into the gallery dist (a name matches itself and everything below it). */
@@ -136,6 +138,7 @@ const PAGES = {
   ...Object.fromEntries(GAME_PAGES.map(g=>[g.file,{key:'game',game:g,pg:g.title,load:g.load}])),
   'home.html': { key: 'home', pg: ['Home', '首页', 'Домой'], load: ['Opening the scenes…', '正在展开画卷…', '正在展開畫卷…', 'Открываем сцены…'] },
   'gallery-scenes.html': { key: 'scenes', pg: ['Scenes', '画卷', 'Сцены'], load: ['Opening the 1,443 scenes…', '正在展开 1,443 幅画卷…', '正在展開 1,443 幅畫卷…', 'Открываем 1 443 сцены…'] },
+  'camp.html': { key: 'camp', pg: ['Camp', '以色列的营', 'Стан'], load: ['Opening the camp…', '正在展开以色列的营…', '正在展開以色列的營…', 'Открываем стан…'] },
   'gallery-bible.html': { key: 'bible', pg: ['Bible', '圣经', 'Библия'], load: ['Opening the Bible…', '正在展开圣经…', '正在展開聖經…', 'Открываем Библию…'] },
   // A walk is a place you go INTO from Home (its shelf) or from a picture, so it is none of the three tabs: no tab is
   // current inside a walk (owner's ruling D14, 2026-11-25; Home lit inside a walk read as "you are on Home").
@@ -300,15 +303,17 @@ function writeExtras(root, dist) {
     '',
   ].join('\n'));
 
-  const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
+  const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
   const urls = [...SITE_PAGES];
   idx.ev.forEach((row, i) => {
-    const [id, b, s, e, zh, en, , served] = row;
+    const [id, b, s, e, zh, en, , served, , pv] = row;
     checkedId(id);
     urls.push(`/p/${id}`);
     const ref = refEn(books, b, s, e);
     const desc = sums.en[i] || sums.zh[i] || ref;
-    const image = served ? `${ORIGIN}/pictures/full/${id}.webp` : `${ORIGIN}/logo.png`;
+    // with the picture's version, as the pages spell it (src/picture-version.ts), so a share card that was
+    // fetched once is fetched again when the square is drawn again
+    const image = served ? `${ORIGIN}/pictures/full/${id}.webp${pv ? `?v=${pv}` : ''}` : `${ORIGIN}/logo.png`;
     const title = `${en} · ${zh} | ${WORDMARK}`;
     const to = `/scenes.html#p=${id}`;
     const dir = join(dist, 'p', id);

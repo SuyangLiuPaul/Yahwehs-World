@@ -4,13 +4,16 @@
 import type { Scene } from './data.ts';
 import { fullLocale, t } from '../locale.ts';
 import { fullPictureHost, thumbPictureHost } from '../config/site.ts';
+import { versioned } from '../picture-version.ts';
 
-// Web: this site's own /pictures/. Native shell (VITE_TARGET=shell): the thumbnails are in the app, every full picture comes from
-// SITE_HOST (src/config/site.ts), unless the offline pack has stored it (localFull below).
+// Web: this site's own /pictures/. Native shell (VITE_TARGET=shell): thumbnails and full pictures are both inside the app and
+// come from its own origin (src/config/site.ts).
 const THUMB_HOST = thumbPictureHost(import.meta.env);
 const FULL_HOST = fullPictureHost(import.meta.env);
-export const thumbUrl = (id: string) => `${THUMB_HOST}/pictures/thumb/${id}.webp`;
-export const fullUrl = (id: string) => `${FULL_HOST}/pictures/full/${id}.webp`;
+// Both carry the picture's version (src/picture-version.ts): a square drawn again has a new address, so no
+// browser and no worker can answer it with the copy it already holds.
+export const thumbUrl = (id: string) => versioned(`${THUMB_HOST}/pictures/thumb/${id}.webp`, id);
+export const fullUrl = (id: string) => versioned(`${FULL_HOST}/pictures/full/${id}.webp`, id);
 
 /** Set by the native shell (src/shell/boot.ts) once the offline pack manager knows which full pictures are stored on the device. */
 export const localFull: { url: ((id: string) => string | null) | null } = { url: null };

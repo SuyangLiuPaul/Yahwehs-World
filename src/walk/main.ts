@@ -1,9 +1,10 @@
 import { lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
 import { arkTermOf } from './render/ark-term.ts';
 import { installTourFraming } from './tour-framing.ts';
-import './ru-static/common.ts';
+import { installAsk } from './ui/ask.ts';
+import { installTakeover } from './takeover.ts';
+import { ruStatic } from './ru-static/load.ts';
 import { installCapture } from './capture.ts';
-import './ru-static/tabernacle.ts';
 import * as THREE from 'three';
 import './style.css';
 import { buildTabernacle } from './tabernacle.ts';
@@ -18,6 +19,8 @@ import { addAnimals, addBirds, conformModel, loadModel } from './render/life.ts'
 import { sinaiRunnel } from './terrain/sinai.ts';
 import { loadNamed, place } from './figures.ts';
 import { pressCloth } from './craft.ts';
+import { freeCopies, freePictures, lighten } from './phone-lod.ts';
+import { tabernacleOnPhone } from './phone-walks.ts';
 import { bindInputUi } from './hud-input.ts';
 import { Tour, TOUR } from './tour.ts';
 import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
@@ -27,7 +30,9 @@ import { installWalkMeasures } from '../structures/walk-measures.ts';
 import { materialsReady as loadMaterials } from './materials.ts';
 import { libraryReady } from './library/materials.ts';
 import { yieldToUI } from './yield.ts';
-import { addStopPeople } from './stop-people.ts';
+import { addStopPeople, figureBoxes } from './stop-people.ts';
+
+ruStatic(() => import('./ru-static/tabernacle.ts'));
 
 const CUBIT = 0.445;   // the common cubit; the card feed carries the argument
 
@@ -104,7 +109,7 @@ dressingJobs.push((async () => {
       conformModel(inst, '#7d8466', 0.45);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       spots.forEach((p, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28); m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.6 + r() * 0.7)); inst.setMatrixAt(i, m); });
-      inst.castShadow = true;
+      inst.castShadow = true; inst.name = 'Shrubs along the runnels';
       scene.add(inst);
     });
     stage.markShadowsDirty();
@@ -112,7 +117,7 @@ dressingJobs.push((async () => {
 })());
 // The altar's fire, low and real (27:1–8 gives a fire on it; Lev 6:13 keeps it burning), and its smoke going straight
 // up in the still morning air, shearing a little with height; embers; scuffed ground already under it.
-addFire(stage, { position: anchors.altarFire, size: 0.75, intensity: 9, distance: 10, name: 'Altar fire' });
+addFire(stage, { position: anchors.altarFire, onLogs: true, size: 0.75, intensity: 9, distance: 10, name: 'Altar fire' });
 addSmoke(stage, { sources: [anchors.altarFire.clone().add(new THREE.Vector3(0, 0.6, 0))], height: 3, puffs: 14, width: 1.3, opacity: 0.14, shear: [-0.65, 0.2], speed: 0.55 });
 // The seven lamps' light is in the bake (the bake has no other local light): the holy place's bounce, its gold and the
 // room probe are lamplit, and a little reaches past the veil.
@@ -143,22 +148,25 @@ addBirds(stage, { kind: 'raven', count: 1, centre: new THREE.Vector3(0, 0, 0), r
 addBirds(stage, { kind: 'dove', count: 4, centre: new THREE.Vector3(CUBIT * 10, 0, 0), radius: 45, height: 16 });
 // The formerly static priests and family now patrol; their animals remain at the gate.
 // Outside the gate (stop 2): a man and a woman with a priest, waiting where the court's entrance is, so the stop is not two animals
+const figures: THREE.Box3[] = []; // who stands before the gate: solid for the walker (below, once everyone has arrived)
 dressingJobs.push(addStopPeople(stage, (x, z) => sinai.heightAt(x, z), [
-  { cam: [74 * CUBIT, 0], at: [50 * CUBIT, 0], people: [[6.4, -2.6, 'man'], [7.2, 1.2, 'woman'], [8.4, 3.4, 'priest']] },
-]));
+  { cam: [74 * CUBIT, 0], at: [50 * CUBIT, 0], people: [[6.4, -2.6, 'man'], [7.2, .8, 'woman'], [8.4, 3.4, 'priest']] },
+]).then((people) => figures.push(...figureBoxes(people))));
 dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: (x,z) => sinai.heightAt(x,z), colliders: () => colliders, touring: () => tour.running }).ready);
 dressingJobs.push((async () => {
   const [lamb, goat] = await Promise.all([loadNamed('lamb'), loadNamed('goat')]);
   const animals = new THREE.Group(); animals.name = 'Animals at the gate';
   animals.add(place(lamb, CUBIT * 57.2, 0, CUBIT * .6, -Math.PI / 2));
-  animals.add(place(goat, CUBIT * 59.8, 0, CUBIT * -2.6, -Math.PI / 2, 1));
+  animals.add(place(goat, CUBIT * 59.8, 0, CUBIT * -5.2, -Math.PI / 2, 1));
   animals.traverse(o => { o.userData.dynamic = true; });
   scene.add(animals); stage.addDynamic(animals); stage.markShadowsDirty();
+  figures.push(...figureBoxes(animals));
 })());
 
 // A single static local reflection probe stops indoor gold reflecting the
 // open desert sky as if the tent had no walls. Never refreshed while walking.
 const materialsReady=loadMaterials();
+let toRooms: (() => void) | null = null;
 const sceneReady=Promise.all([materialsReady,ready,libraryReady(),sinai.ready,...dressingJobs]).then(async ([ok])=>{
   document.body.dataset.materials=ok?'ready':'fallback';
   stage.markShadowsDirty();
@@ -167,6 +175,8 @@ const sceneReady=Promise.all([materialsReady,ready,libraryReady(),sinai.ready,..
   // The door pillars' gilding: the library's roughness map scales the roughness down to a near mirror, and with the
   // morning sun straight behind a visitor at the court each pillar showed a crisp neon line. A flat, rough sheen instead.
   scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.name === 'Door-pillar gold') { m.roughnessMap = null; m.roughness = 0.62; m.needsUpdate = true; } });
+  // A phone draws the same scene from fewer triangles (phone-lod.ts).
+  if (stage.tier === 'phone') { toRooms = await lighten(scene, camera, stage.statics, tabernacleOnPhone(CUBIT)); freeCopies(scene); }
   // the tent's two rooms each get their own probe (render/probes.ts), box-projected to the room: gold reflects the
   // lamplit room it stands in
   {
@@ -174,10 +184,12 @@ const sceneReady=Promise.all([materialsReady,ready,libraryReady(),sinai.ready,..
     group.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m instanceof THREE.MeshStandardMaterial && m.name.startsWith('Interior ')) stage.probeMaterials.add(m); });
     await stage.addProbes([
       { name: 'holy place', zone: 'holy', position: new THREE.Vector3(CUBIT * -15, CUBIT * 5, 0), box: box(-25, -5), neutral: 1, gold: { floor: .30, ceiling: .42, west: .45, east: .55, joint: CUBIT * 1.5 } }   /* boards, an earth floor, the cherubim cloth above, the veil and the door screen at the ends */,
-      { name: 'most holy place', zone: 'most-holy', position: new THREE.Vector3(CUBIT * -30, CUBIT * 5.5, 0), box: box(-35, -26), neutral: 1, gold: { floor: .30, ceiling: .42, west: 1, east: .50, joint: CUBIT * 1.5 } },
+      { name: 'most holy place', zone: 'most-holy', position: new THREE.Vector3(CUBIT * -30, CUBIT * 5.5, 0), box: box(-35, -26), neutral: 1, gold: { floor: .30, ceiling: .42, west: 1, east: .66, joint: CUBIT * 1.5 } },
     ]);
   }
+  if (toRooms) stage.onFrame(toRooms);
   await stage.precompile();
+  if (stage.tier === 'phone') freePictures(scene, renderer);
   document.body.dataset.reflections='ready';
   return ok;
 });
@@ -188,7 +200,7 @@ stage.waitFor(sceneReady);
 loadingSteps(3);
 loadingStep();
 let handover: 'waiting' | 'ready' | 'done' = 'waiting';
-void sceneReady.then(() => { loadingStep(); handover = 'ready'; });
+void sceneReady.then(() => { loadingStep(); handover = 'ready'; walker.setColliders([...colliders, ...figures]); });
 // The architecture and sun are static. Build the shadow atlas once, then
 // refresh when the authored GLB arrives, not on every first-person frame.
 void ready.then(ok=>{stage.markShadowsDirty();document.body.dataset.laver=ok?'ready':'fallback';});
@@ -293,6 +305,7 @@ const COURT_L = CUBIT * 100, COURT_W = CUBIT * 50;
 // ── the guided walk ───────────────────────────────────────────────────────
 const tour = new Tour(CUBIT);
 installTourFraming(tour, camera, 'tabernacle', TOUR, () => CUBIT, () => colliders);
+installAsk({ stops: TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => CUBIT, colliders: () => colliders });
 tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
@@ -331,14 +344,10 @@ tour.onStop = (stop, i, total) => {
   ui.stop(stop, i);
   stage.setZone(stop.zone ?? null);
 };
-tour.onEnd = () => {
-  tourToggle.textContent='↺';
-  tourToggle.setAttribute('aria-label',t('Replay the tour','重新导览','Повторить экскурсию'));
-};
+ui.bindEnd({ id: 'tabernacle', tour, count: TOUR.length, inspectStop, endTour, startTour });
 
-// Any reach for the controls ends the tour. A guided walk that fights the
-// visitor for the camera is worse than no guided walk.
-walker.onManualInput = () => { if (tour.running||tour.paused) endTour(); };
+// A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
+installTakeover({ walker, tour, stops: TOUR, holding: () => !!tourCaption, canStand: () => walker.position.y <= 3 && !ZONES[0]!.test(walker.position.x, walker.position.z), endTour });
 
 function startTour() {
   setGate(false);
@@ -356,11 +365,13 @@ function startTour() {
   tour.start(walker.pose);
 }
 function endTour() {
+  ui.dismissEnd();
   tour.stop();
   stage.setZone(null);
   // The walk now has stops above head height. Handing a visitor back a camera
   // eighteen metres up and letting gravity have it is not a handover.
-  if (walker.position.y > 3) spawn();
+  // Nor is anyone left to walk about where the tour only looks: the most holy place is no one's to enter (Lev 16:2).
+  if (walker.position.y > 3 || ZONES[0]!.test(walker.position.x, walker.position.z)) spawn();
   tourCaption = null;
   tourToggle.hidden = true;
   tourBar.hidden = true;
@@ -381,7 +392,6 @@ stopSelect.addEventListener('change',()=>inspectStop(Number(stopSelect.value)));
 // Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
 installCapture({ tour, stops: TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
 document.getElementById('tour-prev')!.addEventListener('click',()=>inspectStop(tour.currentIndex-1));
-document.getElementById('tour-next')!.addEventListener('click',()=>inspectStop(tour.currentIndex+1));
 function exitWalk(){endTour();walker.exit();setGate(true);hud.hidden=true;}
 document.getElementById('walk-exit')!.addEventListener('click',exitWalk);
 // Esc closes whichever dialog is over the walk before it means "leave the

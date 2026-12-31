@@ -4,21 +4,21 @@ import './fixtures/walk-builders.ts';
 import { registerHooks } from 'node:module';
 import * as THREE from 'three';
 import { walkerModel } from './fixtures/walker-models.ts';
-const sources=Object.fromEntries(await Promise.all(['man','woman','priest'].map(async k=>[k,await walkerModel(k)])));
+const sources=Object.fromEntries(await Promise.all(['young','elder','woman','priest'].map(async k=>[k,await walkerModel('crowd-'+k)])));
 (globalThis as any).__crowdSources=sources;
 const url=new URL('../../src/walk/rig-crowd.ts',import.meta.url).href;
 registerHooks({resolve(specifier,context,nextResolve){
-  if(context.parentURL===url&&specifier==='./render/life.ts')return {url:'data:text/javascript,'+encodeURIComponent("export const loadModel=async url=>globalThis.__crowdSources[url.split('/').pop().split('.')[0]];"),shortCircuit:true};
+  if(context.parentURL===url&&specifier==='./render/life.ts')return {url:'data:text/javascript,'+encodeURIComponent("export const loadModel=async url=>globalThis.__crowdSources[url.split('/').pop().split('.')[0].replace('crowd-','')];"),shortCircuit:true};
   return nextResolve(specifier,context);
 }});
 const {snapshotRig,RigCrowd}=await import('../../src/walk/rig-crowd.ts');
-test('real walker snapshots retain detailed textured UV geometry, human scale and the source rig',()=>{
+test('crowd snapshots keep the painted colours of the tailored people, human scale and the source rig',()=>{
   for(const [kind,source] of Object.entries(sources)) {
     const before=source.scene.toJSON();
     for(const clip of ['idle','walk','look','speak'])for(const phase of [0,1/3,2/3]) {
       const parts=snapshotRig(source,clip,phase,kind==='woman'?1.63:1.72);
       const bounds=new THREE.Box3();let vertices=0;
-      for(const p of parts) {vertices+=p.geometry.attributes.position.count;assert.ok(p.geometry.attributes.uv);assert.ok(!p.geometry.attributes.skinIndex);bounds.union(p.geometry.boundingBox!);}
+      for(const p of parts) {vertices+=p.geometry.attributes.position.count;assert.ok(p.geometry.attributes.figure);assert.ok(!p.geometry.attributes.skinIndex);bounds.union(p.geometry.boundingBox!);}
       assert.ok(vertices>1000,kind+' is the detailed rig, not a primitive');
       assert.ok(bounds.max.y-bounds.min.y>1.4&&bounds.max.y-bounds.min.y<1.9,kind+' height');
       assert.ok(bounds.min.y>-.15&&bounds.min.y<.15,kind+' feet remain grounded');
@@ -64,4 +64,28 @@ test('Jerusalem trees reuse the ark leaf-card geometry and follow the cubit root
   assert.equal(woodland.group.parent,parent);let leafParts=0,leafVertices=0;
   woodland.group.traverse((o:any)=>{assert.equal(o.userData.dynamic,true);assert.equal(o.userData.bakeIgnore,true);if(o.isMesh&&o.geometry.attributes.aSway){leafParts++;assert.ok(o.geometry.attributes.uv);leafVertices+=o.geometry.attributes.position.count;}});
   assert.equal(leafParts,3,'three leaf-card forms replace the faceted crowns');assert.ok(leafVertices>1000,'the three forms retain the detailed leaf-card geometry');
+});
+test('on a phone each figure is drawn at the level its own distance asks for, only in front of the eye, and every one of them still casts',async()=>{
+  const {clothTint}=await import('../../src/walk/rig-crowd.ts');
+  const at=[2,8,18,40,60,-10,-30], specs=at.map((d,i)=>({x:0,y:0,z:-d,yaw:0,seed:6*(i+1),action:'guard',kind:'man'}));
+  const crowd=new RigCrowd(specs as any,{unitsPerMetre:1,separation:0} as any);await crowd.ready;
+  const camera=new THREE.PerspectiveCamera(78,380/714,.04,500);camera.position.set(0,1.6,0);camera.updateMatrixWorld(true);
+  crowd.thin();crowd.updateMatrixWorld(true);crowd.update(0,camera);
+  const seen=new Map<number,number>(),cast:number[]=[],m4=new THREE.Matrix4(),c=new THREE.Color();
+  crowd.traverse((o:any)=>{
+    if(!o.isInstancedMesh||!o.visible)return;
+    for(const shadow of [false,true]) {
+      if(shadow&&!o.castShadow)continue;
+      shadow?o.onBeforeShadow(null,o,camera,camera,o.geometry):o.onBeforeRender(null,null,camera,o.geometry);
+      const tris=o.geometry.drawRange.count/3;if(!tris)continue;
+      for(let i=0;i<o.count;i++) {
+        o.getMatrixAt(i,m4);const d=Math.round(-m4.elements[14]!);
+        if(shadow){cast.push(d);assert.ok(tris<=5000);}
+        else{assert.ok(!seen.has(d),'drawn once');seen.set(d,tris);o.getColorAt(i,c);const want=clothTint(specs[at.indexOf(d)] as any);assert.ok(Math.abs(c.r-want.r)+Math.abs(c.g-want.g)+Math.abs(c.b-want.b)<1e-4,'its own cloth');}
+      }
+    }
+  });
+  assert.deepEqual([...seen.keys()].sort((a,b)=>a-b),[2,8,18,40,60]);
+  const drawn=[2,8,18,40,60].map(d=>seen.get(d)!);[14100,8100,4100,2000,1000].forEach((most,i)=>assert.ok(drawn[i]!<=most&&drawn[i]!>most*.8,`${drawn}`));
+  assert.deepEqual(cast.sort((a,b)=>a-b),[...at].sort((a,b)=>a-b));
 });

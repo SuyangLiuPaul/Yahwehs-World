@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title data-en="The camp of Israel" data-zh="以色列的营" data-ru="Стан Израиля">The camp of Israel</title>
+  <meta name="description" content="Numbers 2 and 3: put the twelve tribes and the Levites around the tabernacle, then set the camp on the march.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="theme-color" content="#0a1e36">
+<!-- gallery-head -->
+<!-- gallery-fonts -->
+  <link rel="stylesheet" href="/src/camp/camp.css">
+</head>
+<body class="gx-camp">
+<!-- gallery-shell -->
+  <header>
+    <h1 data-en="The camp of Israel" data-zh="以色列的营" data-ru="Стан Израиля">The camp of Israel</h1>
+    <span id="cp-count"></span>
+  </header>
+  <main>
+    <p id="cp-task"></p>
+    <div id="cp-board">
+      <div data-spot="north" role="button" tabindex="0"><h2></h2><ul></ul><p class="cp-house"></p></div>
+      <div data-spot="west" role="button" tabindex="0"><h2></h2><ul></ul><p class="cp-house"></p></div>
+      <div data-spot="tent" role="button" tabindex="0">
+        <!-- The court and the tent from above; the door is to the east, on the right. -->
+        <svg viewBox="0 0 100 50" aria-hidden="true"><rect x="1" y="1" width="98" height="48"/><rect class="in" x="15" y="17" width="30" height="16"/><line x1="25" y1="17" x2="25" y2="33"/><rect x="69" y="21" width="8" height="8"/><line class="door" x1="99" y1="15" x2="99" y2="35"/></svg>
+        <b></b>
+      </div>
+      <div data-spot="east" role="button" tabindex="0"><h2></h2><ul></ul><p class="cp-house"></p></div>
+      <div data-spot="south" role="button" tabindex="0"><h2></h2><ul></ul><p class="cp-house"></p></div>
+    </div>
+    <p id="cp-say" role="status" aria-live="polite"></p>
+    <div id="cp-tray"></div>
+    <button type="button" id="cp-again" hidden></button>
+    <p id="cp-ref"></p>
+  </main>
+  <script type="module" src="/src/camp/main.ts"></script>
+</body>
+</html>

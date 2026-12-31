@@ -10,9 +10,10 @@
 // another frame passes its own origin (where its (0, 0) lies in this frame, in cubits) and its cubit.
 import * as THREE from 'three';
 import { buildGround } from './ground.ts';
-import { addFarLayers } from '../render/farcards.ts';
+import { DISTANCE } from '../render/looks.ts';
+import { addFarLayers, farLayout } from '../render/farcards.ts';
 import type { Stage } from '../render/stage.ts';
-import { localNatural, naturalCubits, type JerusalemFrame } from '../jerusalem-terrain.ts';
+import { groundColour, vnoise, TEMPLE_FRAME, localNatural, naturalCubits, type JerusalemFrame } from '../jerusalem-terrain.ts';
 
 const ss = THREE.MathUtils.smoothstep;
 
@@ -20,22 +21,52 @@ const ss = THREE.MathUtils.smoothstep;
  *  the one height function the temple, the palace and Nehemiah stand on; this name is kept for the kit's callers. */
 export const jerusalemCubits = naturalCubits;
 
-/** Far layers for a Jerusalem walk (spec §2.5): the shared hills, in the walk's own frame and metres, baked into haze-separated
- *  silhouette cards from 520 m out to the Mount of Olives and the wilderness ridges. Replaces the old outer ring of geometry. */
+/** Illustrative relief in metres relative to the temple, in one frame for all three walks.
+ * The extent of the walk stops well short of the Dead Sea. No water strip.
+ * Warped, oblique folds rather than radial waves: convex spurs on the north/south
+ * divide, lower shoulders to the west, a stepped descent east beyond Olivet. */
+export function judeanRelief(x: number, z: number) {
+  const r = Math.hypot(x, z);
+  const bend = 380 * (vnoise(x / 610 + 23, z / 530) - .5);
+  const u = x + .27 * z + bend, v = z - .16 * x;
+  const spine = 1 - Math.abs(2 * vnoise(u / 460, v / 770 + 5) - 1);
+  const spur = vnoise((u - .72 * v) / 245, v / 195 + 8);
+  const rock = vnoise(u / 74, v / 93);
+  const cleft = vnoise((x + .5 * z) / 36, (z - .4 * x) / 47);
+  const broad = vnoise(u / 1060 - 7, v / 960);
+  const folds = 58 * spine + 52 * spur + 21 * rock + 25 * (cleft - .5) - 1.95 + 95 * (broad - .5);
+  const divide = 21 * Math.exp(-(((u + 620) / 780) ** 2));
+  const descent = 140 * ss(-x, 1900, 5800) + 235 * ss(x, 1150, 4300);
+  // "As the mountains surround Jerusalem" (Ps 125:2): Olivet and Scopus stand some 75 m over the temple's hill, the ridges north, west and
+  // south 60 to 90 m. From the air the land used to lie flat to a pale line that read as the sea (playtest 12-31).
+  const east = 58 * ss(x, 230, 700) * (1 - ss(x, 820, 1700));
+  const round = 52 * ss(r, 900, 2300) * (1 - ss(x, 700, 2600));
+  return DISTANCE.hills.judea * (folds * (.48 + 1.43 * ss(r, 1080, 3040)) + divide + east + round - descent);
+}
+
+/** Blend out of the actual local hill, including each court's own vertical datum. */
 export function addJerusalemFar(stage: Stage, frame: JerusalemFrame, cubit: number, eye = 1.6) {
   const c = cubit;
   return addFarLayers(stage, {
-    height: (x, z) => localNatural(frame, x / c, z / c) * c + 30 * ss(Math.hypot(x, z), 1500, 4000) * (0.5 + 0.5 * Math.sin(x * 0.0011 + z * 0.0007)),
-    bands: [[520, 1100], [1100, 2200], [2200, 4400], [4400, 9000]],
-    eye,
-    color: farColour,
+    ...farLayout(stage, 415), eye,
+    height: (x, z) => {
+      const east = x + (frame.ox - TEMPLE_FRAME.ox) * c, north = z + (frame.oz - TEMPLE_FRAME.oz) * c;
+      const t = ss(Math.hypot(x, z), 495, 910);
+      const h = judeanRelief(east, north) + (TEMPLE_FRAME.level - frame.level) * c;
+      return t === 1 ? h : THREE.MathUtils.lerp(localNatural(frame, x / c, z / c) * c, h, t);
+    },
+    color: (x, z, h, slope, out) => {
+      const east = x / c + frame.ox, north = z / c + frame.oz;
+      groundColour(east, north, h / c, slope, out);
+      // The drier eastern faces carry less cover. Gullies stay dark enough to read through air.
+      const dry = ss(east * c, 430, 1700);
+      const cover = (1 - dry) * (1 - ss(slope, .12, .42)) * ss(vnoise(east * .005, north * .005), .41, .78);
+      return out.lerp(SCRUB, .48 * cover).lerp(CHALK, .33 * dry);
+    },
   });
 }
 
-const C_GRASS = new THREE.Color('#b9a46a'), C_OUTCROP = new THREE.Color('#cdbfa3'), C_SOIL = new THREE.Color('#8a5a3c');
-function farColour(x: number, z: number, _h: number, slope: number, out: THREE.Color) {
-  return out.copy(C_GRASS).lerp(C_OUTCROP, ss(slope, 0.15, 0.4)).lerp(C_SOIL, 0.25 * (0.5 + 0.5 * Math.sin(x * 0.01 + z * 0.013)));
-}
+const SCRUB = new THREE.Color('#625c39'), CHALK = new THREE.Color('#c5a57b');
 
 /** With the spec's ledges and terraces, metres; `cubit` converts. Slope-gated, so the summits and platforms stay smooth. */
 export function jerusalemMetres(x: number, z: number, cubit: number): number {
@@ -87,11 +118,6 @@ export function buildJerusalem(stage: Stage, o: JerusalemOptions) {
   stage.scene.add(ground.mesh);
   stage.addStatic(ground.mesh, { wear: false });
   stage.waitFor(ground.ready);
-  const far = addFarLayers(stage, {
-    height: (x, z) => jerusalemCubits((x / c) + ox, (z / c) + oz) * c + 30 * ss(Math.hypot(x, z), 1500, 4000) * (0.5 + 0.5 * Math.sin(x * 0.0011 + z * 0.0007)),
-    bands: [[520, 1100], [1100, 2200], [2200, 4400], [4400, 9000]],
-    eye: height(0, 0) + 1.6,
-    color: farColour,
-  });
+  const far = addJerusalemFar(stage, { ox, oz, level: 0 }, c, height(0, 0) + 1.6);
   return { ground: ground.mesh, far, height, natural };
 }

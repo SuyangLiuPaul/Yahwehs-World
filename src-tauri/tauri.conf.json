@@ -30,7 +30,7 @@
         "default-src": "'self'",
         "script-src": "'self' 'wasm-unsafe-eval'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' data: blob: https://world.yahwehword.com",
+        "img-src": "'self' data: blob:",
         "font-src": "'self'",
         "connect-src": "'self' blob: ipc: http://ipc.localhost https://world.yahwehword.com/api/feedback https://api.github.com/repos/SuyangLiuPaul/Yahwehs-World/releases/latest",
         "worker-src": "'self' blob:",

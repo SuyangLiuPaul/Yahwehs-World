@@ -1,5 +1,7 @@
 import { addWalkWoodland } from './walk-woodland.ts';
 import { installTourFraming } from './tour-framing.ts';
+import { installAsk } from './ui/ask.ts';
+import { installTakeover } from './takeover.ts';
 import { addWalkers } from './render/walkers.ts';
 import './style.css';
 import { installCapture } from './capture.ts';
@@ -10,6 +12,8 @@ import { bindInputUi } from './hud-input';
 import { buildNehemiah, insideCity, NEHEMIAH_DEFAULT_CUBIT } from './nehemiah';
 import { NEHEMIAH_TOUR } from './nehemiah-tour';
 import { PHONE } from './quality';
+import { freeCopies, freePictures, lighten } from './phone-lod.ts';
+import { nehemiahOnPhone } from './phone-walks.ts';
 import { STATE_OF_STOP, type WalkState } from './nehemiah-states';
 import { createStage } from './render/stage';
 import { installTourUi, refFor } from './ui/tour-ui';
@@ -23,11 +27,12 @@ import { nehemiahPlan, ringS } from './nehemiah';
 import { materialsReady } from './materials';
 import { Tour } from './tour';
 import { installWalkMeasures } from '../structures/walk-measures';
-import './ru-static/common';
-import './ru-static/nehemiah';
+import { ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale';
 import { installSiteMenu, loadingStep, loadingSteps, onJourneyPick, pageReady } from '../site-shell';
 import { yieldToUI } from './yield.ts';
+
+ruStatic(() => import('./ru-static/nehemiah.ts'));
 
 const DEFAULT_CUBIT = NEHEMIAH_DEFAULT_CUBIT; // 0.445 m standard cubit (rescalable across 0.445 / 0.518 / 0.525 m)
 
@@ -225,6 +230,7 @@ let walkState: WalkState = exportVariant === null ? 'building' : 'dedication';
 const stateBtn = document.getElementById('state-toggle');
 const stateFns: ((st: WalkState) => void)[] = [];
 function setWalkState(st: WalkState, immediate = true): void {
+  if (st !== walkState) void warmOther();
   const apply = () => {
     walkState = st;
     nehemiah.setState(st);
@@ -346,6 +352,7 @@ spawnOutsideValleyGate();
 
 const tour = new Tour(nehemiah.CUBIT, NEHEMIAH_TOUR);
 installTourFraming(tour, camera, 'nehemiah', NEHEMIAH_TOUR, () => nehemiah.CUBIT, () => nehemiah.colliders);
+installAsk({ stops: NEHEMIAH_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => nehemiah.CUBIT, colliders: () => nehemiah.colliders });
 tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const ui = installTourUi({
   stage,
@@ -456,6 +463,7 @@ function startTour(): void {
 }
 
 function endTour(): void {
+  ui.dismissEnd();
   tour.stop();
   stage.setZone(null);
   tourToggleEl.hidden = true;
@@ -483,6 +491,7 @@ function inspectStop(index: number): void {
   tourBarEl.hidden = false;
   tourToggleEl.hidden = false;
   tour.pause();
+  veilFadeEl.style.opacity = '0'; // the frame loop writes the veil only while the tour runs: a jump mid-cut left the screen black
   const pose = tour.goTo(idx);
   walker.setPose(pose);
   setWalkState(STATE_OF_STOP(idx), true);
@@ -496,11 +505,9 @@ tour.onStop = (stop, i) => {
   stage.setZone(stop.zone ?? null);
   updateHud();
 };
-tour.onEnd = () => endTour();
+ui.bindEnd({ id: 'nehemiah', tour, count: NEHEMIAH_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
 
-walker.onManualInput = () => {
-  if (tour.running || tour.paused) endTour();
-};
+installTakeover({ walker, tour, stops: NEHEMIAH_TOUR, canStand: () => walker.position.y <= nehemiah.MAX_WALL_Y + 8 * nehemiah.CUBIT, endTour });
 
 walker.onLockChange = (locked) => {
   setGate(!locked);
@@ -528,7 +535,6 @@ tourToggleEl.addEventListener('click', () => {
   } else startTour(); // after the tour has ended, the same button starts it again
 });
 document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
-document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
 stopSelectEl.addEventListener('change', () => inspectStop(Number(stopSelectEl.value)));
 // Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
 installCapture({ tour, stops: NEHEMIAH_TOUR, camera, walker, inspectStop });
@@ -644,6 +650,8 @@ const readyPromise = (async () => {
   stage.markShadowsDirty();
   // The Cycles bake (public/walks/bake/nehemiah[-dedication]/) for the current state, before the room probe.
   await stage.useBake();
+  // A phone draws the same scene from fewer triangles (phone-lod.ts).
+  if (PHONE) { await lighten(scene, camera, stage.statics, nehemiahOnPhone()); freeCopies(scene); }
   const tm = nehemiah.plan.temple;
   // the second temple's hekhal gets its own probe (render/probes.ts), box-projected to the room
   {
@@ -655,17 +663,27 @@ const readyPromise = (async () => {
   stage.markShadowsDirty();
   // The other state, ready before anyone asks for it (tech roadmap §7.4): its sky and its bake on the GPU, and every
   // program compiled with both states' props shown once — the switch then swaps uniforms and textures only.
-  if (!stage.bakeExport) {
-    const other = walkState === 'building' ? 'dedication' : null;
-    stage.prewarmVariant(other);
-    await preloadBake('nehemiah', other);
-    await stage.precompile();
-  }
   readyDone = true;
 })();
 stage.waitFor(readyPromise);
 let handover: 'waiting' | 'ready' | 'done' = 'waiting';
 void readyPromise.then(() => { loadingStep(); handover = 'ready'; });
+
+// The other state's sky, bake and programs, made ready after the first picture rather than before it: making them first
+// held the loading screen up by about three seconds, and nobody can ask for the other state until the walk is on the
+// screen (2026-12-27). A switch that comes before it is ready starts it and waits behind its own 1.2 s dissolve.
+let otherWarm: Promise<void> | null = null;
+function warmOther(): Promise<void> {
+  if (!otherWarm) otherWarm = (async () => {
+    if (stage.bakeExport) return;
+    const other = walkState === 'building' ? 'dedication' : null;
+    stage.prewarmVariant(other);
+    await preloadBake('nehemiah', other);
+    await stage.precompile();
+    if (PHONE) freePictures(scene, renderer); // after the warm-up: only what is on the card by now is let go
+  })();
+  return otherWarm;
+}
 
 let stateDissolving = false;
 stateBtn?.addEventListener('click', () => setWalkState(walkState === 'building' ? 'dedication' : 'building', false));
@@ -693,7 +711,11 @@ renderer.setAnimationLoop(() => {
   }
   updateHud();
   stage.render(dt);
-  if (handover === 'ready') { handover = 'done'; pageReady(); }
+  if (handover === 'ready') {
+    handover = 'done'; pageReady();
+    const idle = (globalThis as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (idle) idle(() => void warmOther(), { timeout: 4000 }); else setTimeout(() => void warmOther(), 1200);
+  }
 });
 
 function snapshot(): string {

@@ -35,7 +35,7 @@ export function dioramaModel(game: GameDef, item: CollectionItem, tick = 0): Dio
     if (game.id === 'ark') {
         const w = arkWorld(item.replay, current);
         boxes = [...w.structure, ...w.near];
-        if (id.startsWith('a4.') || id === 'a5.1') for (const f of w.figs) boxes.push(...move(turn(f.kind === 'person' ? personBoxes(f.robe ?? 'robeBlue', f.opts, 3) : animalBoxes(f.kind, f.pose), f.q ?? 0), f.x, f.y ?? 0, f.z));
+        if (id.startsWith('a4.') || id === 'a5.1') for (const f of w.figs) boxes.push(...move(turn(f.kind === 'person' ? personBoxes(f.robe ?? 'robeBlue', { ...f.opts, q: f.q ?? 0 }, 40) : animalBoxes(f.kind, f.pose), f.q ?? 0), f.x, f.y ?? 0, f.z));
         if (id === 'a6.3') {
             // Isolate the actual altar rather than adding smoke to the whole vessel.
             const [x, z] = w.altar ?? [60, 36];
@@ -60,7 +60,7 @@ export function dioramaModel(game: GameDef, item: CollectionItem, tick = 0): Dio
         } else if (id === 't5.1') loop = 'smoke';
         if (id.startsWith('t1.')) {
             boxes = [...w.props.filter(b => Math.abs(b[0]) < 22 && Math.abs(b[2]) < 14)];
-            for (const f of w.figs.filter(f => f.kind === 'person' && f.x < 12 && f.z > 0)) boxes.push(...move(turn(personBoxes(f.robe ?? 'robeBlue', { ...f.opts, pose: f.pose }, 3), f.q ?? 0), f.x, 0, f.z));
+            for (const f of w.figs.filter(f => f.kind === 'person' && f.x < 12 && f.z > 0)) boxes.push(...move(turn(personBoxes(f.robe ?? 'robeBlue', { ...f.opts, pose: f.pose, q: f.q ?? 0 }, 40), f.q ?? 0), f.x, 0, f.z));
         }
     } else {
         // Temple gameplay is still the existing P1 renderer. Use its boxes for stage snapshots,

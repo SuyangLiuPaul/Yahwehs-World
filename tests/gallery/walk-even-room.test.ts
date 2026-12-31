@@ -203,11 +203,10 @@ test('A2c F12: the furniture up-face floor is a floor on a reflection outside th
 });
 
 // Round 6 A2b (F4, F5, F6): the chest in the inner rooms. Three terms; each a floor on a reflection or a darkening, none a light.
-const { arkTermOf, arkContactFactor, arkCavityFactor, objectFloor, ARK_CONTACT, ARK_CONTACT_REACH, ARK_CAVITY, ARK_CAVITY_BAND, OBJECT_FLOOR, GROUND_FLOOR, OBJECT_FLOOR_FORM, OBJECT_FLOOR_UP } = await import('../../src/walk/render/ark-term.ts');
+const { arkTermOf, arkContactFactor, arkCavityFactor, objectFloor, ARK_CONTACT, ARK_CONTACT_REACH, ARK_CAVITY, ARK_CAVITY_BAND, OBJECT_FLOOR, OBJECT_FLOOR_FORM, OBJECT_FLOOR_UP } = await import('../../src/walk/render/ark-term.ts');
 const { ARK_GLSL, LAMP_GLSL } = await import('../../src/walk/render/chunks.ts');
-test('A2b: the object floor is a floor on the reflection, never above the horizon\'s own level', () => {
+test('A2b: the upward faces\' floor is a floor on the reflection, never above the horizon\'s own level', () => {
   assert.ok(OBJECT_FLOOR >= 0.72 && OBJECT_FLOOR <= 1, `objects keep at least the review's 0.72 of the horizon level and never more than the level itself (${OBJECT_FLOOR})`);
-  assert.ok(GROUND_FLOOR >= 0.5 && GROUND_FLOOR <= OBJECT_FLOOR, 'the floor keeps less than an object does');
   assert.ok(OBJECT_FLOOR_FORM > 0 && OBJECT_FLOOR_FORM <= 0.3);
   for (const hz of [0.2, 0.56, 1]) for (const lv of [0, 0.05, 0.22, 0.4, 0.56, 0.9, 2]) {
     const out = objectFloor(lv * hz, hz);
@@ -218,22 +217,16 @@ test('A2b: the object floor is a floor on the reflection, never above the horizo
   }
   assert.ok(objectFloor(0.05, 1) < objectFloor(0.5, 1), 'form still shows under the floor');
   const LFM = (THREE.ShaderChunk as Record<string, string>).lights_fragment_maps!;
-  const at = LFM.indexOf('walkIblR = mix( walkIblR, max( walkIblR, walkObF * (');
-  assert.ok(at > 0, 'the floor is a max() on the reflection, mixed in by how far the face looks up');
-  assert.match(LFM.slice(at - 1200, at + 260), new RegExp(`float walkObUp = smoothstep\\( ${OBJECT_FLOOR_UP[0].toFixed(2)}, ${OBJECT_FLOOR_UP[1].toFixed(2)}, normalize\\( \\( vec4\\( geometryNormal, 0\\.0 \\) \\* viewMatrix \\)\\.xyz \\)\\.y \\);[\\s\\S]*\\), walkObUp \\);`));
   for (const lv of [0.02, 0.2, 0.5]) { assert.equal(objectFloor(lv, 1, 0), lv, 'a vertical face keeps its own level'); assert.equal(objectFloor(lv, 1, -1), lv, 'so does an underside'); assert.ok(objectFloor(lv, 1, 0.6) < objectFloor(lv, 1, 1)); }
   assert.ok(OBJECT_FLOOR_UP[0] >= 0.2 && OBJECT_FLOOR_UP[1] <= 0.95 && OBJECT_FLOOR_UP[0] < OBJECT_FLOOR_UP[1]);
-  const elevation = Math.sin(35*Math.PI/180);
-  assert.ok(objectFloor(.22,1,0,OBJECT_FLOOR,elevation)>=.90);
-  assert.equal(objectFloor(.22,1,-1,OBJECT_FLOOR,elevation),.22);
-  assert.match(LFM,/reflect\(-geometryViewDir, geometryNormal\)/);
-  assert.match(LFM,/walkObUp = max\(walkObUp, walkObRefl\)/);
   assert.match(THREE.ShaderChunk.lights_fragment_end,/float walkCeil = WALK_OBJ_CEIL;[\s\S]*walkEvenLevel \* walkCeil/);   // the body's ceiling; wings take 1.0 (B5 K8)
-  const branch = nonWallBranch(LFM, at);
-  assert.match(branch, /if \( walkEnv\.evenRoom > 0\.0 && walkEnv\.probeOn > 0\.5 \)/, 'only with the camera in the even room');
-  assert.match(branch, /walkObIn = step\( walkEnv\.probeMin - 0\.3, vWalkWorld \) \* step\( vWalkWorld, walkEnv\.probeMax \+ 0\.3 \)/, 'and only inside its box');
-  assert.match(branch, new RegExp(`float walkObK = ${OBJECT_FLOOR.toFixed(4)};`));
-  assert.match(branch, new RegExp(`float walkObK = ${GROUND_FLOOR.toFixed(4)};`));
+  // 12-31 (coordinator's review: "one flat matt ochre"): no floor inside the inner rooms any more. What is there mirrors the room (room-gold.ts), only with
+  // the camera in it and only inside its box, and every object is still capped.
+  assert.doesNotMatch(LFM, /walkObF|walkObUp/);
+  const inner = LFM.slice(LFM.indexOf('bool walkInner = false;'), LFM.indexOf('#ifdef WALK_CARVE_SHADE'));
+  assert.match(inner, /if \( walkEnv\.evenRoom > 0\.0 && walkEnv\.probeOn > 0\.5 \)/, 'only with the camera in the even room');
+  assert.match(inner, /walkInIn = step\( walkEnv\.probeMin - 0\.3, vWalkWorld \) \* step\( vWalkWorld, walkEnv\.probeMax \+ 0\.3 \)/, 'and only inside its box');
+  assert.match(inner, /\* walkInnerGold\(/); assert.doesNotMatch(inner, /\+=|lamp|sunDir|arkFoot|emissive/, 'nothing added, no source, no place in the room singled out');
 });
 for (const [walk, build] of [['tabernacle', buildTab], ['temple', buildTem]] as const) {
   test(`A2b ${walk}: the chest's contact and cavity are darkenings, bounded, with no lamp weight in them`, async () => {
@@ -243,7 +236,7 @@ for (const [walk, build] of [['tabernacle', buildTab], ['temple', buildTem]] as 
     const { even } = lampBoxes(walk, C);
     assert.ok(even.containsPoint(new THREE.Vector3(term.foot.x, 1, term.foot.y)), 'the chest stands in the inner room');
     assert.deepEqual([term.foot.z, term.foot.w].sort().map((v) => +(v / C).toFixed(3)), [0.75, 1.25], 'footprint 2.5 x 1.5 cubits, square to the room');
-    assert.ok(ARK_CONTACT > 0 && ARK_CONTACT <= 0.3 && ARK_CONTACT_REACH <= 0.5 * C + 1e-9, 'gone by half a cubit');
+    assert.ok(ARK_CONTACT > 0 && ARK_CONTACT <= 0.5 && ARK_CONTACT_REACH <= 0.5 * C + 1e-9, 'gone by half a cubit');
     const floorTop = walk === 'tabernacle' ? 0.08 : C * 0.15 + 0.05, y = floorTop - 0.01;
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const edge = new THREE.Vector3(term.foot.x + dx * (term.foot.z + 0.001), y, term.foot.y + dz * (term.foot.w + 0.001));
@@ -281,10 +274,11 @@ test('A2b: the installed shaders hold the chest terms to the same rule', () => {
   assert.doesNotMatch(LFM.slice(cav, end), /\+=|lampW|viewMatrix|geometryViewDir/, 'the cavity adds nothing and has no direction');
 });
 
+// (12-31: the statues' roughness .52 to .36, and its range, so their folds mirror the room; at .52 they were clay.)
 test('only the inner figures and chest cap outgoing specular at 110 percent of the horizon', async () => {
   const { sanctuaryGold, FINISH, applyArkGold } = await import('../../src/walk/render/illumination.ts');
   const statue = sanctuaryGold('figure', null, .28, THREE.FrontSide, 'statue');
-  assert.deepEqual([statue.roughness, statue.envMapIntensity, FINISH.statue.sheetRough], [.52, 1, .10]);
+  assert.deepEqual([statue.roughness, statue.envMapIntensity, FINISH.statue.sheetRough], [.36, 1, .10]);
   assert.equal(+statue.defines!.WALK_OBJ_CEIL, 1.1);
   assert.ok(!('WALK_OBJ_CEIL' in sanctuaryGold('wall').defines!));
   const chest = new THREE.Group();
@@ -299,7 +293,7 @@ test('only the inner figures and chest cap outgoing specular at 110 percent of t
 test('sanctuary finishes keep their prescribed roughness and soot belongs to wall leaf only', async () => {
   const {sanctuaryGold} = await import('../../src/walk/render/illumination.ts');
   const {unbakedSurface} = await import('../../src/walk/render/lightmap.ts');
-  for(const [finish,lo,hi] of [['leaf',.30,.52],['carved',.30,.52],['floor',.40,.55],['statue',.45,.58],['furniture',.16,.34]] as const){
+  for(const [finish,lo,hi] of [['leaf',.30,.52],['carved',.30,.52],['floor',.40,.55],['statue',.28,.44],['furniture',.16,.34]] as const){
     const mat=unbakedSurface(sanctuaryGold('test',null,.28,THREE.FrontSide,finish));
     assert.equal(+mat.defines!.WALK_FINISH_MIN,lo);
     assert.equal(+mat.defines!.WALK_FINISH_MAX,hi);

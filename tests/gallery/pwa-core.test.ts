@@ -307,7 +307,7 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
 function precacheFixture(run: (dist: string) => void) {
   const dist = mkdtempSync(join(root, '.pwa-core-test-'));
   try {
-    for (const path of ['index.html', 'scenes.html', 'bible.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index.json', 'data/gallery/summaries.json']) {
+    for (const path of ['index.html', 'scenes.html', 'bible.html', 'camp.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index.json', 'data/gallery/summaries.json', 'data/gallery/lessons.json']) {
       const file = join(dist, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, path);
@@ -331,8 +331,8 @@ test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS
     const { list, bytes } = collectPrecache(dist);
     const paths = list.map(([path]: [string, string]) => path);
     assert.deepEqual(paths, [
-      '/404.html', '/apple-touch-icon.png', '/assets/a.css', '/assets/lazy.js', '/assets/z.js', '/bible.html', '/brand-logo.webp',
-      '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
+      '/404.html', '/apple-touch-icon.png', '/assets/a.css', '/assets/lazy.js', '/assets/z.js', '/bible.html', '/brand-logo.webp', '/camp.html',
+      '/data/gallery/index.json', '/data/gallery/lessons.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
       '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/privacy.html', '/scenes.html',
     ]);
     let expectedBytes = 0;
@@ -349,7 +349,7 @@ test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS
 });
 test('collectPrecache permits an absent optional reader catalogue', () => {
   precacheFixture((dist) => {
-    assert.equal(collectPrecache(dist).list.length, 12);
+    assert.equal(collectPrecache(dist).list.length, 14);
     assert.ok(!collectPrecache(dist).list.some(([path]: [string, string]) => path === '/data/reader/catalogue.json'));
   });
 });
@@ -401,4 +401,12 @@ test('no API-specific header block sets Cache-Control on feedback responses', ()
     if (rule.for.includes('/api')) assert.ok(!Object.keys(rule.values).some((key) => key.toLowerCase() === 'cache-control'), rule.for);
   }
   assert.equal(headersFor(rules, '/api/feedback')['cache-control'], undefined);
+});
+
+test('every page the worker saves carries the build stamp it is checked by (Netlify rewrites pages, so no checksum holds)', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  for (const f of ['404.html', 'offline.html', 'privacy.html']) assert.match(readFileSync(join(root, 'src/pwa', f), 'utf8'), /<meta name="ydh-build" content="__YDH_BUILD__">/, f);
+  const sw = readFileSync(join(root, 'src/pwa/sw.ts'), 'utf8');
+  const stamp = new RegExp(/const stampOf = .*?= > \/(.*)\/\.exec|\/(name=\["'\]ydh-build.*?)\/\.exec/.exec(sw)!.slice(1).find(Boolean)!);
+  assert.equal(stamp.exec(`<meta name='ydh-build' content='abc123'>`)?.[1], 'abc123', 'whatever quotes the host writes');
 });

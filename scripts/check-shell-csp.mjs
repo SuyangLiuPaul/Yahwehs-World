@@ -49,7 +49,6 @@ try {
     await page.addInitScript(() => {
       (window).__shellCspViolations = [];
       document.addEventListener('securitypolicyviolation', (event) => {
-        if (event.effectiveDirective === 'img-src' && /^https:\/\/world\.yahwehword\.com(?:\/|$)/.test(event.blockedURI)) return;
         window.__shellCspViolations.push(`${event.effectiveDirective}: ${event.blockedURI}`);
       });
     });

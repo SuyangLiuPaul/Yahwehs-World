@@ -4,7 +4,10 @@ export const vnoise = (x: number, z: number, s: number) => { const X = x / s, Z 
 export function rng(seed: number) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 /** A loose herd: `n` spots in a ragged cluster around (cx, cz), never closer than `gap`, each with its own quarter-turn facing.
  *  Deterministic from `seed`, so a save always draws the same herd. */
-export function herdSpots(n: number, cx: number, cz: number, r: number, seed: number, gap = 3.2): { x: number; z: number; q: number; seed: number; scale: number; pose: number }[] {
+/** `clear` (2026-12-27) keeps a spot out of whatever is already standing there: a herd laid out among stone blocks or a stack of
+ *  timber used to be scattered through them. A spot that cannot be found clear in 24 tries is still returned — engine/motion.ts
+ *  standClear then steps it out — so a crowded yard never loses its people. */
+export function herdSpots(n: number, cx: number, cz: number, r: number, seed: number, gap = 3.2, clear?: (x: number, z: number) => boolean, faces = [0, 1, 2, 3]): { x: number; z: number; q: number; seed: number; scale: number; pose: number }[] {
     const rnd = rng(seed), out: { x: number; z: number; q: number; seed: number; scale: number; pose: number }[] = [], lead = Math.floor(rnd() * 4);
     for (let i = 0; i < n; i++) {
         let best: { x: number; z: number } | undefined, far = -1;
@@ -15,12 +18,16 @@ export function herdSpots(n: number, cx: number, cz: number, r: number, seed: nu
             // pass within .5 tile of all of them. Further spots cannot undo that spread.
             const a = out[0], b = out[1], width = i === 2 ? Math.abs((b!.x - a!.x) * (z - a!.z) - (b!.z - a!.z) * (x - a!.x)) / Math.max(Math.hypot(b!.x - a!.x, b!.z - a!.z), Math.hypot(x - a!.x, z - a!.z), Math.hypot(x - b!.x, z - b!.z)) : Infinity;
             const rowGap = out.reduce((m, o) => Math.min(m, Math.abs(o.z - z)), Infinity);
-            const score = Math.min(near / gap, width / 1.1, rowGap / .15);
+            const score = Math.min(near / gap, width / 1.1, rowGap / .15, clear && !clear(x, z) ? 0 : 9);
             if (score >= 1) { best = { x, z }; break; }
             if (score > far) { far = score; best = { x, z }; }
         }
         // most of a herd faces the same way, a few look elsewhere
-        const q = i === 0 ? lead : i === 1 ? (lead + 1 + Math.floor(rnd() * 3)) % 4 : rnd() < .65 ? lead : Math.floor(rnd() * 4);
+        /* `faces` (2026-12-27) limits which way a herd may stand: the camera looks from +x and +z, so a beast turned to 0 shows nothing
+           but its back, and a close quest wants a head, an eye and a muzzle. The draws are unchanged — only the turn they land on is
+           mapped into the allowed set — so the ground a herd stands on does not move when a game limits its facings. */
+        const q0 = i === 0 ? lead : i === 1 ? (lead + 1 + Math.floor(rnd() * 3)) % 4 : rnd() < .65 ? lead : Math.floor(rnd() * 4);
+        const q = faces.includes(q0) ? q0 : faces[q0 % faces.length]!;
         out.push({ x: best!.x, z: best!.z, q, seed: seed * 7 + i * 13 + Math.floor(rnd() * 50), scale: .9 + rnd() * .2, pose: i % 2 });
     }
     return out;
@@ -29,6 +36,9 @@ export const segDist = (x: number, z: number, pts: number[][]) => { let best = 1
 /** A box list placed at x, z (and y). Used for every prop; a prop is 2–8 boxes (LOOK-SPEC §2.6). */
 export class Dress {
     boxes: Box[] = [];
+    /** Set by the country builders: how big a thing standing here may be drawn, where the drawn ground ends before the painted plain
+     *  does (engine/surroundings.ts). One is full size, zero is nothing at all. */
+    shoreSize?: (x: number, z: number) => number;
     put(bs: Box[], x: number, z: number, y = 0) { for (const [bx, by, bz, w, h, d, k] of bs) this.boxes.push([bx + x, by + y, bz + z, w, h, d, k]); }
     tree(x: number, z: number, h: number, conifer: boolean) {
         this.put([[-.6, 0, -.6, 1.2, h * .3, 1.2, 'trunk']], x, z);

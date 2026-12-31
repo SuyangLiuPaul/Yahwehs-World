@@ -81,7 +81,10 @@ function noise(x: CanvasRenderingContext2D, n: number, cells: number, alpha: num
   x.putImageData(img, 0, 0);
 }
 
-export interface Surface { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap?: THREE.Texture }
+export interface Surface { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap?: THREE.Texture;
+  /** a near-white shade of the relief itself (1 where the sheet stands proud, less in the cut): for metal, where the gold's
+   *  colour is its own and the carving must read as reflectance, not as light (illumination.ts sanctuaryGold) */
+  shadeMap?: THREE.Texture }
 
 /** Desert floor: fine grain over broad drift, the whole thing warm. */
 export function sand(): Surface {
@@ -495,36 +498,61 @@ const palm = (x: CanvasRenderingContext2D, cx: number, base: number, h: number) 
   }
 };
 
+/** A cherub in low relief: a robed figure standing, hands before the breast, one pair of wings raised at the shoulders and hanging to the hip in
+ *  two rows of coverts and a row of flight feathers. The face is left plain (its look is not described). Brightness is height. */
 const cherubRelief = (x: CanvasRenderingContext2D, cx: number, base: number, h: number) => {
-  // A standing winged figure: robe, head, two raised wings with feather
-  // lines. No face, no dress detail — the text names the creature and
-  // nothing about its appearance.
-  x.fillStyle = '#cfcfcf';
-  x.beginPath();
-  x.moveTo(cx - h * 0.09, base);
-  x.lineTo(cx + h * 0.09, base);
-  x.lineTo(cx + h * 0.05, base - h * 0.55);
-  x.lineTo(cx - h * 0.05, base - h * 0.55);
-  x.closePath(); x.fill();
-  x.beginPath(); x.arc(cx, base - h * 0.62, h * 0.06, 0, Math.PI * 2); x.fill();
-  for (const s of [-1, 1]) {
-    x.save(); x.translate(cx, base - h * 0.5); x.scale(s, 1);
-    x.fillStyle = '#dedede';
-    x.beginPath();
-    x.moveTo(h * 0.04, 0);
-    x.quadraticCurveTo(h * 0.22, -h * 0.30, h * 0.30, -h * 0.62);
-    x.quadraticCurveTo(h * 0.20, -h * 0.40, h * 0.06, -h * 0.12);
-    x.closePath(); x.fill();
-    x.strokeStyle = '#a8a8a8'; x.lineWidth = 1.5;
-    for (let i = 1; i < 6; i++) {
-      const t = i / 6;
-      x.beginPath();
-      x.moveTo(h * 0.05 + t * h * 0.02, -t * h * 0.12);
-      x.lineTo(h * 0.10 + t * h * 0.19, -t * h * 0.60);
-      x.stroke();
+  const grey = (v: number) => `rgb(${v},${v},${v})`;
+  const feather = (px: number, py: number, a: number, len: number, w: number, v: number) => {   // a blade lying on the one before it: a cut edge, a raised vane, a quill
+    x.save(); x.translate(px, py); x.rotate(a);
+    for (const [k, tone] of [[1.22, 118], [1, v], [.55, v + 16]] as const) {
+      x.fillStyle = grey(tone); x.beginPath(); x.moveTo(0, -w * .35 * k);
+      x.quadraticCurveTo(len * .6, -w * .62 * k, len * (k > 1 ? 1.02 : k < 1 ? .93 : 1), 0); x.quadraticCurveTo(len * .6, w * .62 * k, 0, w * .35 * k); x.closePath(); x.fill();
     }
+    x.strokeStyle = grey(v - 34); x.lineWidth = Math.max(1, h * .0022); x.beginPath(); x.moveTo(len * .06, 0); x.lineTo(len * .9, 0); x.stroke();
+    x.restore();
+  };
+  x.save(); x.translate(cx, base);
+  for (const s of [-1, 1]) {
+    x.save(); x.scale(s, 1);
+    // the bone of the wing: from the shoulder up to the wrist, then out to the last feather
+    const bone = (t: number): [number, number] => { const a = 1 - t; return [h * (a * a * .05 + 2 * a * t * .13 + t * t * .30), -h * (a * a * .66 + 2 * a * t * .99 + t * t * .90)]; };
+    for (let i = 0; i < 13; i++) { const t = i / 12, [px, py] = bone(t); feather(px, py, 1.72 - .42 * t, h * (.36 + .17 * Math.sin(t * 2.5)), h * .043, 176 + (i % 2) * 6); }
+    for (let i = 0; i < 12; i++) { const t = i / 11, [px, py] = bone(t); feather(px, py, 1.70 - .45 * t, h * (.20 + .07 * Math.sin(t * 2.4)), h * .038, 194 + (i % 2) * 6); }
+    for (let i = 0; i < 12; i++) { const t = i / 11, [px, py] = bone(t); feather(px, py, 1.66 - .5 * t, h * .105, h * .032, 210 + (i % 2) * 6); }
+    x.strokeStyle = grey(232); x.lineWidth = h * .026; x.beginPath();
+    for (let i = 0; i <= 14; i++) { const [px, py] = bone(i / 14); if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke();
     x.restore();
   }
+  // the robe, cut free of the wings by a groove
+  const robe = (grow: number) => {
+    x.beginPath(); x.moveTo(-h * (.125 + grow), h * grow * .5); x.quadraticCurveTo(-h * (.10 + grow), -h * .25, -h * (.062 + grow), -h * .46); x.quadraticCurveTo(-h * (.075 + grow), -h * .58, -h * (.092 + grow), -h * .655);
+    x.quadraticCurveTo(-h * (.07 + grow), -h * (.72 + grow), -h * .026, -h * (.735 + grow)); x.lineTo(h * .026, -h * (.735 + grow));
+    x.quadraticCurveTo(h * (.07 + grow), -h * (.72 + grow), h * (.092 + grow), -h * .655); x.quadraticCurveTo(h * (.075 + grow), -h * .58, h * (.062 + grow), -h * .46); x.quadraticCurveTo(h * (.10 + grow), -h * .25, h * (.125 + grow), h * grow * .5);
+    x.quadraticCurveTo(0, h * (.03 + grow), -h * (.125 + grow), h * grow * .5); x.closePath(); x.fill();
+  };
+  x.fillStyle = grey(110); robe(.012); x.fillStyle = grey(206); robe(0);
+  x.lineWidth = h * .007;
+  for (let i = -4; i <= 4; i++) {   // folds falling from the girdle
+    if (!i) continue;
+    x.strokeStyle = grey(168); x.beginPath(); x.moveTo(h * .013 * i, -h * .43); x.quadraticCurveTo(h * .017 * i, -h * .22, h * .027 * i, -h * .012); x.stroke();
+    x.strokeStyle = grey(232); x.beginPath(); x.moveTo(h * (.013 * i + .007), -h * .43); x.quadraticCurveTo(h * (.017 * i + .008), -h * .22, h * (.027 * i + .010), -h * .012); x.stroke();
+  }
+  x.fillStyle = grey(236); x.fillRect(-h * .064, -h * .475, h * .128, h * .026); x.fillStyle = grey(224); x.fillRect(-h * .010, -h * .45, h * .020, h * .13);
+  for (const s of [-1, 1]) {   // the arms: down the side, bent at the elbow, the hands laid together
+    x.save(); x.scale(s, 1);
+    x.strokeStyle = grey(140); x.lineWidth = h * .058; x.beginPath(); x.moveTo(h * .078, -h * .655); x.lineTo(h * .090, -h * .545); x.lineTo(h * .018, -h * .575); x.stroke();
+    x.strokeStyle = grey(226); x.lineWidth = h * .044; x.beginPath(); x.moveTo(h * .078, -h * .655); x.lineTo(h * .088, -h * .545); x.lineTo(h * .018, -h * .575); x.stroke();
+    x.fillStyle = grey(244); x.beginPath(); x.ellipse(h * .008, -h * .592, h * .010, h * .026, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = grey(216); x.beginPath(); x.ellipse(h * .038, h * .012, h * .026, h * .012, 0, 0, Math.PI * 2); x.fill();   // the feet
+    x.restore();
+  }
+  x.fillStyle = grey(200); x.fillRect(-h * .018, -h * .765, h * .036, h * .05);
+  // the head, narrow, with the hair lying close over the crown and down to the neck; nothing round it
+  x.fillStyle = grey(202); x.beginPath(); x.ellipse(0, -h * .812, h * .036, h * .054, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = grey(190); x.fillRect(-h * .034, -h * .815, h * .068, h * .058);
+  x.fillStyle = grey(236); x.beginPath(); x.ellipse(0, -h * .800, h * .025, h * .040, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = grey(248); x.fillRect(-h * .0035, -h * .812, h * .007, h * .022);
+  x.restore();
 };
 
 const rosette = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number) => {
@@ -545,6 +573,10 @@ const rosette = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number)
  *  flowers; `worldMetres` is how wide that tile stands on the wall, so the
  *  figures are carved at a human scale whatever the wall's size. bevelBox
  *  maps two texture units to the metre, which the repeat accounts for. */
+/** How much of the gold's own face the ground between the carved figures gives back (textures: the shade map; illumination.ts sets the
+ *  room's level back up by the same share, so the room keeps its brightness and only the relief is added). */
+export const CARVE_CUT = 0.32;
+
 export function carvedGold(worldMetres = 2.6): Surface {
   const n = 1024;
   const height = reliefCanvas(n, (x) => {
@@ -582,10 +614,28 @@ export function carvedGold(worldMetres = 2.6): Surface {
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const normalMap = normalFrom(height, 6.5);
   normalMap.repeat.set(repeat, repeat); normalMap.anisotropy = 8;
+  // The cut of the carving, as a shade of the gold itself: the deeper the cut, the less of the sheet's own face it shows, so
+  // the relief reads from every angle instead of only where the room it mirrors happens to be uneven. Near white, never above
+  // it: this takes away a little gold, it adds nothing, and it knows nothing but the relief (2026-12-27).
+  const shade = cv(n); shade.x.drawImage(height, 0, 0);
+  {
+    const img = shade.x.getImageData(0, 0, n, n), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      // the height field's ground is mid grey and the carving stands proud of it: the figures keep the sheet's full face, the
+      // ground between them lies lower and shows a quarter less of it
+      const v = Math.min(1, Math.max(0, (d[i]! - 128) / 127));
+      const k = Math.round(255 * (1 - CARVE_CUT * (1 - v)));
+      d[i] = d[i + 1] = d[i + 2] = k; d[i + 3] = 255;
+    }
+    shade.x.putImageData(img, 0, 0);
+  }
+  const shadeMap = new THREE.CanvasTexture(shade.c);
+  shadeMap.wrapS = shadeMap.wrapT = THREE.RepeatWrapping; shadeMap.repeat.set(repeat, repeat);
+  shadeMap.colorSpace = THREE.NoColorSpace; shadeMap.anisotropy = 8;   // a share of the sheet's face, not a colour: read as it is written
   const rough = cv(256); rough.x.fillStyle = '#b4b4b4'; rough.x.fillRect(0, 0, 256, 256);
   noise(rough.x, 256, 14, 0.22); noise(rough.x, 256, 96, 0.10);
   const roughnessMap = wrap(new THREE.CanvasTexture(rough.c), 3); roughnessMap.colorSpace = THREE.NoColorSpace;
-  return { map, normalMap, roughnessMap };
+  return { map, normalMap, roughnessMap, shadeMap };
 }
 
 /** The floor of the house: boards of cypress (6:15) overlaid with gold

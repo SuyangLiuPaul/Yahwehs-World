@@ -11,6 +11,12 @@ python3 tools/scenes/gate_check.py square --all --summary
 python3 tools/scenes/gate_check.py video --all --summary
 ```
 
+
+## 下一轮第一件事：拆分步行场景的渲染代码（2026-12-31 记）
+五个步行页的首屏代码超出预算（`node scripts/check-budget.mjs --profile gallery`，KB，现值 / 预算）：
+会幕 370/360、圣殿 388/365、方舟 364/360、王宫 377/360、尼希米 389/365，即超 4 到 24 KB。
+大部分是 Astra 的新画面代码（阴影、地面、后期、天空、金色、照明、远景），第一帧要用。
+业主方（协调会话）决定照此上线，不抬高任何上限；下一轮先把渲染器拆开。
 ## 业主定下、不变的规矩
 - 不重来；事件保持 1,443 个；不做新的 AI 视频；现有的 651 段逐段处理；网站先不更新。
 - 教会规矩：

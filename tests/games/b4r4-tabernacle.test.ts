@@ -86,8 +86,8 @@ test('B4R4 item 12: t4.1 opens on the ark as a drafted outline of 2.5 x 1.5 x 1.
     assert.equal(some.filter(b => b[6] === DRAFT_DONE_KEY).length, 3, 'three length edges are seen, each one solid bar');
     assert.ok(some.filter(b => b[6] === DRAFT_DONE_KEY).every(b => b[3] === 2.5));
     function b3(bs: readonly (readonly [number, number, number, number, number, number, string])[]) { return Math.min(...bs.map(b => Math.min(b[3], b[4], b[5]))) * 1.01; }
-    const scene = readFileSync(new URL('../../src/games/scene.ts', import.meta.url), 'utf8');
-    assert.match(scene, /questId === 't4\.1'\) \{ const a = ARK_DRAFT/);
+    const anchors = readFileSync(new URL('../../src/games/engine/handle-anchors.ts', import.meta.url), 'utf8');   // 2026-12-26: the anchors moved here from scene.ts
+    assert.match(anchors, /quest === 't4\.1'\) out\[k\] = k === 'length' \? \[draft\.x/);
 });
 
 test('B4R4 item 12 (after looking): the three pills of the drafted ark stand off its edges, one to each side, so the outline is not covered', () => {

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FOOTING, Tracks } from './terrain/ground.ts';
+import { TIER } from './quality.ts';
 
 // The Jerusalem hills (walks spec §2.5) — one height function for the three walks set on them: Solomon's temple,
 // Solomon's royal precinct and Nehemiah's Jerusalem, so the three are recognisably the same place.
@@ -22,7 +24,8 @@ const gauss = (x: number, z: number, cx: number, cz: number, r: number): number 
 
 const smax = (a: number, b: number, k = 0.18): number => {
   const m = Math.max(a, b);
-  return m + Math.log(Math.exp(k * (a - m)) + Math.exp(k * (b - m))) / k;
+  // One exponent is always exp(0). Save eight calls per terrain sample.
+  return m + Math.log(1 + Math.exp(k * (Math.min(a, b) - m))) / k;
 };
 
 export function smoothstep(e0: number, e1: number, x: number): number {
@@ -88,13 +91,15 @@ export const PALACE_FRAME: JerusalemFrame = { ox: 112, oz: 28, level: naturalCub
 /** Natural ground in a walk's own frame and cubits, relative to its zero. */
 export const localNatural = (f: JerusalemFrame, x: number, z: number): number => naturalCubits(x + f.ox, z + f.oz) - f.level;
 
+const LEDGE_START = .36;
+
 /**
  * Limestone ledges on the steeper ground (spec §2.5): a mean-neutral offset, cubits, to add to a height on slopes over
  * about 22°. `slope` is rise over run. Ledge risers are ~2.4 cubits (1.1 m) apart in height, with noise in the phase so
  * they read as bedding that comes and goes, not contour lines. Callers fade it out near anything walkable or built.
  */
 export function ledgeOffset(x: number, z: number, h: number, slope: number): number {
-  const k = smoothstep(0.36, 0.62, slope);
+  const k = smoothstep(LEDGE_START, 0.62, slope);
   if (k <= 0) return 0;
   const STEP = 2.4;
   const hp = h + (fbm(x * 0.012, z * 0.012, 2) - 0.5) * 3.2;
@@ -139,6 +144,17 @@ export function groundColour(x: number, z: number, h: number, slope: number, out
   const g = (out.r + out.g + out.b) / 3;
   out.lerp(tmpA.setRGB(g, g, g), 0.18);
   return out;
+}
+
+// The ground and the works receive the same per-city cubit getter. Key the
+// hand-off by that getter so a second build cannot paint another city's map.
+const cityMaterials = new WeakMap<() => number, THREE.Material>();
+export function cityFooting(cubit: () => number, phone: boolean) {
+  const material = cityMaterials.get(cubit);
+  if (!material) return;
+  const tracks = new Tracks([-272,-376,512,800], 1.5 * FOOTING.scale[phone ? 'phone' : TIER]);
+  tracks.bind(material, 'city');
+  return { tracks, height: material.userData.stoneHeight as TerrainBuild['heightAt'] };
 }
 
 /**
@@ -190,6 +206,7 @@ export function jerusalemGroundMaterial(unitMetresPerCubit: () => number, open =
         }`);
   };
   mat.customProgramCacheKey = () => open ? 'jerusalem-ground-open-1' : 'jerusalem-ground-v1';
+  if (!open) cityMaterials.set(unitMetresPerCubit, mat);
   mat.userData.setCubit = (c: number) => { uCubit.value = c; };
   return mat;
 }
@@ -217,7 +234,19 @@ export function buildJerusalemTerrain(b: TerrainBuild, material: THREE.Material)
   const p = geo.attributes.position!;
   const row = b.seg + 1, step = b.size / b.seg;
   const base = new Float32Array(p.count);
-  for (let i = 0; i < p.count; i++) base[i] = b.heightAt(p.getX(i), p.getZ(i));
+  // Only the palace has the stone ascent. Keep the earth below the bottom of
+  // each riser, allowing a whole grid cell at either cheek on the phone grid.
+  const [ox, oz] = b.toNeh(0, 0);
+  const ascent = ox === PALACE_FRAME.ox && oz === PALACE_FRAME.oz;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    let h = b.heightAt(x, z);
+    if (ascent && z > 118 && z < 180 && Math.abs(x) < 24) {
+      const bed = .9 + (z - 125.5) * 17 / (13 * 3.7);
+      h -= Math.max(0, h - bed) * (1 - smoothstep(13, 24, Math.abs(x)));
+    }
+    base[i] = h;
+  }
   const slopeAt = (i: number): number => {
     const c = i % row, r = (i / row) | 0;
     const hx = (base[i + (c < b.seg ? 1 : 0)]! - base[i - (c > 0 ? 1 : 0)]!) / (2 * step);
@@ -232,7 +261,9 @@ export function buildJerusalemTerrain(b: TerrainBuild, material: THREE.Material)
     const s = slopeAt(i);
     const [nx, nz] = b.toNeh(x, z);
     const hC = base[i]! / u;
-    const lm = b.ledgeMask ? b.ledgeMask(x, z) : 0;
+    // A gentle slope has zero ledge offset. Avoid the city wall distance
+    // search on those vertices, which include every level pad.
+    const lm = b.ledgeMask && s > LEDGE_START ? b.ledgeMask(x, z) : 0;
     const off = lm > 0 ? ledgeOffset(nx, nz, hC, s) * lm * u : 0;
     drawn[i] = base[i]! + off;
     p.setY(i, drawn[i]!);
@@ -255,6 +286,29 @@ export function buildJerusalemTerrain(b: TerrainBuild, material: THREE.Material)
     const a = drawn[i]!, bb = drawn[i + 1]!, c = drawn[i + row]!, d = drawn[i + row + 1]!;
     return (a * (1 - tx) + bb * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
   };
+  if (ascent) {
+    const tracks = new Tracks([-84,92,168,104], 3 * FOOTING.scale[TIER]);
+    tracks.stroke('wear', 6, .83, [[0,104],[.7,115],[0,124]]);
+    for (const side of [-1,1]) {
+      tracks.stroke('edge', 2.1, .94, [[side*7,122],[side*7,173]]);
+      tracks.stroke('edge', 2.4, .7, [[side*7,176],[side*58,176]]);
+      for (let i = 0; i < 88; i++) {
+        const x = side * (7.2 + rand(710+i)**2*26), z = 122 + rand(930+i)*51;
+        tracks.dab('fines', x, z, .6 + rand(620+i)*2, .44);
+        tracks.dab('edge', x+.44, z-.34, .93, .66);
+      }
+    }
+    tracks.bind(material, 'ascent');
+  } else if (ox === 0 && oz === 0) {
+    // The diagonals in PlaneGeometry run from top right to bottom left.
+    material.userData.stoneHeight = (x: number, z: number) => {
+      const fx = (x - cx + b.size/2)/step, fz = (z - cz + b.size/2)/step;
+      const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx-ix, tz = fz-iz;
+      const i = iz*row + ix;
+      return tx+tz <= 1 ? drawn[i]!*(1-tx-tz)+drawn[i+1]!*tx+drawn[i+row]!*tz
+        : drawn[i+row+1]!*(tx+tz-1)+drawn[i+1]!*(1-tz)+drawn[i+row]!*(1-tx);
+    };
+  }
   return { mesh, drawnHeight };
 }
 
@@ -268,13 +322,27 @@ export function buildJerusalemOuterRing(b: Omit<TerrainBuild, 'seg' | 'ledgeMask
   const p = geo.attributes.position!;
   const colors = new Float32Array(p.count * 3);
   const col = new THREE.Color();
-  const half = b.inner / 2 - (b.size / seg) * 0.5;
+  // A constant drop alone lets the unlevelled ridge break through the
+  // palace stairs. Omit whole cells inside the near grid, retaining an
+  // overlapping skirt one coarse cell wide around the join.
+  const step = b.size / seg, half = b.inner / 2 - step * .5;
+  const index = geo.index!;
+  let next = 0;
+  for (let i = 0; i < index.count; i += 6) {
+    const a = index.getX(i);
+    if (Math.abs(p.getX(a) + step / 2 - cx) < half - step &&
+        Math.abs(p.getZ(a) + step / 2 - cz) < half - step) continue;
+    for (let j = 0; j < 6; j++) index.setX(next++, index.getX(i + j));
+  }
+  geo.setIndex(new THREE.BufferAttribute(index.array.subarray(0, next), 1));
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     // Under the near grid the ring drops away, so the two never fight for the same pixels.
     const inside = Math.abs(x - cx) < half && Math.abs(z - cz) < half;
     const h = b.heightAt(x, z) - (inside ? 6 * u : 0);
     p.setY(i, h);
+    // Keep the height grid intact under the court, even where no triangles are drawn.
+    if (Math.abs(x - cx) < half - 2 * step && Math.abs(z - cz) < half - 2 * step) continue;
     const [nx, nz] = b.toNeh(x, z);
     const e = 4 * u;
     const s = Math.hypot(b.heightAt(x + e, z) - b.heightAt(x - e, z), b.heightAt(x, z + e) - b.heightAt(x, z - e)) / (2 * e);

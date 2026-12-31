@@ -40,7 +40,7 @@ test('B4R3 item 1 (R2-P1-3): no finish button can end in an ellipsis or be clipp
 });
 
 test('B4R3 item 1: the Russian Walk label is the short one the review allows; the other three are unchanged', () => {
-    assert.deepEqual([...UI.walk], ['Walk inside the one you built', '走进你建造的这一座', 'Войти в постройку']);
+    assert.deepEqual([...UI.walk], ['Walk inside at full size', '按原大走进去看', 'Войти: в натуральную величину']);
     for (const f of ['src/games/ui/strings.ts', 'src/games/games/ark/strings.ts', 'src/games/games/ark/parts.ts']) assert.doesNotMatch(read(f), /Войдите внутрь того/);
 });
 

@@ -5,7 +5,8 @@ import { masonryMaterial } from './jerusalem-masonry';
 import { libraryMaterial } from './library/materials.ts';
 import { massingParts, plasterMaterial } from './jerusalem-surfaces';
 import { buildTrees, type TreeSpot } from './jerusalem-flora';
-import { RobedCrowd, type FigureSpec } from './robed-figures';
+import { type FigureSpec } from './robed-figures';
+import { RigCrowd } from './rig-crowd.ts';
 import { rand } from './jerusalem-terrain';
 import { buildHillDress } from './hill-dress.ts';
 
@@ -132,7 +133,7 @@ export function buildTempleGround(cubit: number, summitHalfX: number, summitHalf
 }
 
 /** People in the court (metres, the temple's frame). `cameras` are tour-stop eyes: nobody within 4.2 m of one (spec ≥ 4 m). */
-export function buildTempleLife(cubit: number, phone: boolean, cameras: { x: number; z: number }[], seaPos: THREE.Vector3, altarPos: THREE.Vector3): RobedCrowd {
+export function buildTempleLife(cubit: number, phone: boolean, cameras: { x: number; z: number }[], seaPos: THREE.Vector3, altarPos: THREE.Vector3): RigCrowd {
   const c = cubit;
   const specs: FigureSpec[] = [];
   let seed = 900;
@@ -154,7 +155,7 @@ export function buildTempleLife(cubit: number, phone: boolean, cameras: { x: num
   }
   // no robed figure within 10 m of any tour camera or the review's free views S-A, S-B (art review 3.1)
   const keepClear = [...cameras, { x: 3 * cubit, z: -20.5 * cubit }, { x: 68 * cubit, z: -34 * cubit }];
-  return new RobedCrowd(specs, { unitsPerMetre: 1, phone, animateRadius: phone ? 40 : 70, keepClear, minClear: 10 });
+  return new RigCrowd(specs, { unitsPerMetre: 1, phone, animateRadius: phone ? 60 : 200, keepClear, minClear: 10, cell: 60, poses: phone ? 2 : 3 });
 }
 
 /** the zebu the sea's oxen are cast from: its file, and its measures in the file's own units (it stands facing -z, its middle at the origin) */

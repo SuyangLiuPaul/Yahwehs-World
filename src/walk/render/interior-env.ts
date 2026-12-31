@@ -5,6 +5,43 @@
 // while a curved or tilted surface (a cherub's wing, an ark's rail) finds a gentle gradient to model itself on.
 import * as THREE from 'three';
 
+// Package 05. Linear reflectance, radiance and finish controls. The chamber
+// limits are fractions of the same horizon, independent of camera exposure.
+export const METAL = {
+  gold: [1, .77, .34],
+  room: [.48, .31, .115],
+  cornerBlur: [.067, .145],
+  curtain: .54,
+  innerLevel: 1.60, innerContrast: 1.7, innerWall: [.82, .82, .20], carvingOcclusion: .20,
+  figure: .79, cover: .76,
+  plateTilt: .022, dent: .058, lap: .085, nailRadius: .006,
+  plateRange: [.18, .50], fineRelief: .21, litF90: .88, wallAO: .72,
+  lampRadius: .12, lampPeak: 1.25, lampShare: .55,
+  highSaturation: 1.14, greenTrim: .04,
+  hallGain: .28, hallRough: [.21, .39], hallBeat: .0019, shieldRoll: .005,
+  oxide: .32, castingNormal: .11, washNormal: .08,
+  silverEdge: .36, silverFloor: .44,
+} as const;
+
+// Installed during construction, before the first applyStatic. The same
+// translation pass updates this paragraph on subsequent locale changes.
+export function metalNote(walk: 'tabernacle' | 'temple' | 'palace') {
+  const dialog = typeof document !== 'undefined' && document.getElementById?.('assumptions');
+  if (!dialog || dialog.querySelector('[data-metal-note]')) return;
+  const note = document.createElement('p');
+  note.dataset.metalNote = '';
+  if (walk === 'palace') {
+    note.dataset.en = 'The shapes of the shield rims and bosses, hammer marks and reflections are illustrative. Scripture does not describe these details.';
+    note.dataset.zh = '盾牌边缘和中央凸起的形状、锤痕与反光均为示意。经文没有详述这些细节。';
+    note.dataset.ru = 'Форма краёв и выступов в центре щитов, следы чеканки и отражения показаны условно. Писание не описывает эти детали.';
+  } else {
+    note.dataset.en = 'The size and overlap of the gold sheets, the placement of fasteners, wear and reflections are illustrative. Scripture does not specify these details.';
+    note.dataset.zh = '金片的大小与搭接方式、固定件的位置、磨损和反光均为示意。经文没有详述这些细节。';
+    note.dataset.ru = 'Размер и нахлёст золотых листов, расположение креплений, следы износа и отражения показаны условно. Писание не уточняет эти детали.';
+  }
+  dialog.append(note);
+}
+
 /** radiance by elevation (radians, -pi/2 floor .. +pi/2 ceiling), scene-linear. Plateau |el| < 22 degrees. */
 export function interiorLevel(el: number): number {
   const d = THREE.MathUtils.radToDeg(el);
@@ -22,8 +59,7 @@ export function interiorLevel(el: number): number {
 export const ENV_COLOR = [1, 0.98, 0.2] as const;
 export interface InteriorEnvOptions { color?: readonly [number, number, number]; flatten?: number }
 const cache = new Map<string, THREE.DataTexture>();
-/** One equirect HDR per level (three turns it into a prefiltered cube when a material binds it). `level` scales the whole
- *  map: the sanctuaries use 1; the palace hall is seen 2.5 stops brighter (exposure) and uses a smaller level. */
+/** One equirect HDR per level and alloy. Three prefilters it when a material binds it. */
 export function sanctuaryInteriorEnv(level = 1, opts: InteriorEnvOptions = {}): THREE.DataTexture {
   const color = opts.color ?? ENV_COLOR, flatten = opts.flatten ?? 0, key = `${level}|${color.join(',')}|${flatten}`;
   const hit = cache.get(key); if (hit) return hit;
@@ -33,10 +69,12 @@ export function sanctuaryInteriorEnv(level = 1, opts: InteriorEnvOptions = {}): 
     const L = THREE.MathUtils.lerp(interiorLevel(el), horizon, flatten) * level;
     // warm: walls leaning amber, floor and ceiling a deeper brown
     const r = L * color[0], g = L * color[1], b = L * color[2];
+    // Every longitude in a row is identical. Convert the four channels only once.
+    const hr = THREE.DataUtils.toHalfFloat(r), hg = THREE.DataUtils.toHalfFloat(g);
+    const hb = THREE.DataUtils.toHalfFloat(b), ha = THREE.DataUtils.toHalfFloat(1);
     for (let i = 0; i < W; i++) {
       const k = (j * W + i) * 4;
-      data[k] = THREE.DataUtils.toHalfFloat(r); data[k + 1] = THREE.DataUtils.toHalfFloat(g);
-      data[k + 2] = THREE.DataUtils.toHalfFloat(b); data[k + 3] = THREE.DataUtils.toHalfFloat(1);
+      data[k] = hr; data[k + 1] = hg; data[k + 2] = hb; data[k + 3] = ha;
     }
   }
   const t = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.HalfFloatType);

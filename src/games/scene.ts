@@ -5,9 +5,10 @@ import { PixelPipeline } from './engine/pixel.ts';
 import { CameraRig, ZOOMS, fitZoom, nearestZoom, targetFor, titleFrame, bowPlace } from './engine/camera.ts';
 import { LOOKS } from './engine/look.ts';
 import { CLASS, boxData, geometryOf, rampFor, sharedMaterial, type MeshData } from './engine/mesh.ts';
-import { animalBoxes, personBoxes, turn } from './engine/figures.ts';
+import { animalBoxes, personBoxes, turn, PERSON_FAR, PERSON_NEAR } from './engine/figures.ts';
+import { figPose } from './engine/motion.ts';
 import { ambient } from './engine/ambient.ts';
-import { bindInput } from './engine/input.ts';
+import { bindInput, type Grab } from './engine/input.ts';
 import { arkWorld, ISL, PATHS, STREAM, WAITING, type ArkWorld, type Fig } from './games/ark/world.ts';
 import { KIDRON } from './games/temple/site.ts';
 import { templeWorld, TEMPLE_SUBJECTS, QUEST_YAW as TEMPLE_QUEST_YAW, EXACT_FIT as TEMPLE_EXACT_FIT, OX_SIDES as TEMPLE_OX_SIDES, OX_HANDLE as TEMPLE_OX_HANDLE, nearOf, lampPlace, altarGrate, HOUSE as TEMPLE_HOUSE, COURT as TEMPLE_COURT, PATHS as TEMPLE_PATHS, STILL_QUESTS, type TempleWorld } from './games/temple/world.ts';
@@ -17,6 +18,8 @@ import { Fx } from './engine/fx.ts';
 import { stillVessel } from './engine/water.ts';
 import { tabernacleWorld, arkDraft, ARK_DRAFT, TABERNACLE_SUBJECTS, EXACT_FIT as TABERNACLE_EXACT_FIT, TENT, COURT, PATHS as TAB_PATHS, type SceneWorld, type TabernacleWorld } from './games/tabernacle/world.ts';
 import { furnishingBoxes } from './games/tabernacle/parts.ts';
+import { fixedThings } from './core/guide.ts';
+import { measureAnchors } from './engine/handle-anchors.ts';
 import { ReplayPlayback } from './engine/playback.ts';
 import { SceneDissolve } from './engine/dissolve.ts';
 export interface SceneHooks {
@@ -24,6 +27,10 @@ export interface SceneHooks {
     sound(id: string, rate?: number): void;
     onFrame?(): void;
     onKey?(key: string): void;
+    /** A tap in the picture (not a drag of the camera), in CSS pixels. */
+    onTap?(x: number, y: number): void;
+    /** A finger set down on something in the picture that can be taken hold of and carried (Step B). Nothing there: the camera moves instead. */
+    onGrab?(x: number, y: number): Grab | undefined;
 }
 export interface Safe { left: number; top: number; right: number; bottom: number }
 type Subject = [number, number, number, number, number, number?];
@@ -51,9 +58,36 @@ export const ARK_EXACT_FIT: ReadonlySet<string> = new Set(['a4.2', 'a4.3']);
 /** LOOK-SPEC §4.2 subject boxes: [x0, z0, x1, z1, height]. */
 export const ARK_SUBJECTS: Record<string, Subject> = {
     'a1.1': [-90, 28, 30, 50, 6], 'a1.2': [-152, -27, 153, 29, 3], 'a1.3': HULL, 'a2.1': HULL, 'a2.2': [-50, -25, 50, 25, 30], 'a2.3': HULL,
-    'a3.1': [-10, 20, 70, 34, 30], 'a3.2': HULL, 'a4.1': HULL, 'a4.2': APRON, 'a4.3': APRON, 'a5.1': [10, 22, 60, 46, 12],
-    'a5.2': [-10, 20, 70, 34, 30], 'a6.1': ISLAND, 'a6.2': [-20, 20, 60, 60, 36], 'a6.3': [40, 24, 76, 50, 8], 'a6.4': ISLAND,
+    /* 2026-12-27: the door's own quests looked at eighty cubits of planking and the door was a slot in it. The frame is now the stretch of side
+       the door can be set in, so the doorway, its pale frame and the ramp are the picture (Gen 6:16 gives the side and no size; the size is ours). */
+    /* 2026-12-27: a4.1 stores the food, and its frame was the whole hull — the camera came in on a blank stretch of planking with the piles and the
+       people both outside it. Its subject is the ground where the food is gathered and carried in. */
+    'a3.1': [14, 18, 46, 30, 13], 'a3.2': HULL, 'a4.1': [30, 26, 78, 60, 10], 'a4.2': APRON, 'a4.3': APRON, 'a5.1': [10, 22, 60, 46, 12],
+    'a5.2': [14, 18, 46, 30, 13], 'a6.1': ISLAND, 'a6.2': [-20, 20, 60, 60, 36], 'a6.3': [40, 24, 76, 50, 8], 'a6.4': ISLAND,
 };
+/* 2026-12-27, Paul on a phone: "the little people cannot be made out and do not look like people". Measured at the quests' own framings, a person
+   stood 11 to 18 pixels high in the wide ones and 30 to 87 in the close ones — the wide ones are where a person stops being a person. A living
+   thing is drawn larger than life until it reaches about twenty-six pixels, and never more than twice and a fifth: at that size the head, the two
+   arms and the gap between the legs each hold a pixel of their own. The buildings never change size, so the ark is still the big thing. */
+const PERSON_PX = 26, GROW_CAP = 2.2;
+/* 2026-12-27, after the owner looked at the first picture pass on a phone: drawing a person larger was not enough, because the camera stood so
+   far back that the whole site was in the frame. In the quests whose subject IS the people or the animals — men carrying timber, the pairs going
+   up the ramp, the household going in, the craftsmen, the priests with the ark — the camera now comes in until a person stands about seventy
+   pixels high and looks at the middle of that company, not at the middle of the ground. Measuring quests are not in these sets: there the subject
+   is the building, and a hundred cubits of court cannot be shown with a person seventy pixels high. The cubits never change; a pinch shows all. */
+/* 2026-12-28, the third pass, after the owner looked at the first quest of the ark on his iPhone and asked again whether that was a man.
+   Seventy was still too far: measured on a 393x852 phone at three times density, a man stood 61 screen pixels high — a fourteenth of the
+   screen, with his face four pixels across. The owner's bar is an eighth of the screen height. The vertical of this view is foreshortened
+   to sqrt(3)/2, so a man drawn at 126 stands 109 pixels high, which is that eighth with a little over. */
+const LIFE_PERSON_PX = 126;
+const LIFE_QUESTS: Record<string, ReadonlySet<string>> = {
+    ark: new Set(['a1.1', 'a4.1', 'a4.2', 'a4.3', 'a5.1', 'a6.3']),
+    tabernacle: new Set(['t1.1', 't1.2']),
+    temple: new Set(['s1.1', 's1.2', 's6.2']),
+};
+/** W13: on a portrait phone the verse card leaves about 270 px of height, and the whole apron in it made a sheep 10 px long and gave both quests one
+ *  frame. There each quest frames its own animals, whole: the pairs waiting beside the way (a4.2), the clean herds before the door (a4.3). */
+export const ARK_PHONE_SUBJECTS: Record<string, Subject> = { 'a4.2': [71, 26, 114, 58, 11], 'a4.3': [25, 46, 76, 62, 4] };
 const ease = (t: number) => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 /** Colours of the one-texel lines (B4R3 item 10): a cord is the UI's third ink (#7d6a52), the hem the outer covering two steps down, the eave shadow
  *  the dark post tone; a peg is bronze one step down (Exod 27:19: all the pegs are bronze). */
@@ -78,6 +112,9 @@ export class GameScene {
     metrics = { calls: 0, triangles: 0, internalPixels: 0, cpuMs: 0 };
     private ground: T.Mesh; private water: T.Mesh; private basinMesh = new T.Mesh();
     private structMesh = new T.Mesh(); private propsMesh = new T.Mesh(); private figMesh = new T.Mesh(); private flameMesh = new T.Mesh();
+    /** The country beyond the site: the same boxes in every world of a game, so its mesh is built when the view first turns to it and
+     *  then left alone — during a moment the world is rebuilt on every frame, and nothing that never changes belongs in that work. */
+    private countryMesh = new T.Mesh(); private countryKey = '';
     private world: SceneWorld | undefined; private tabernacle: TabernacleWorld | undefined; private temple: TempleWorld | undefined;
     private replay: ReplayEntry[] = []; private current: { quest: string; choice: Choice } | undefined; private opts: { cutaway?: boolean; grid?: boolean; stageId?: string } = {};
     private safe: Safe = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -104,14 +141,14 @@ export class GameScene {
         this.ground = new T.Mesh(g, sharedMaterial(CLASS.ground)); this.ground.frustumCulled = false;
         this.water = new T.Mesh(new T.PlaneGeometry(ext[2]! - ext[0]! + 48, ext[3]! - ext[1]! + 48).rotateX(-Math.PI / 2).translate((ext[0]! + ext[2]!) / 2, 0, (ext[1]! + ext[3]!) / 2), sharedMaterial(CLASS.water));
         this.water.visible = false; this.water.frustumCulled = false;
-        for (const m2 of [this.structMesh, this.propsMesh, this.figMesh, this.flameMesh]) m2.frustumCulled = false;
-        this.structMesh.material = this.propsMesh.material = sharedMaterial(CLASS.architecture);
+        for (const m2 of [this.structMesh, this.propsMesh, this.figMesh, this.flameMesh, this.countryMesh]) m2.frustumCulled = false;
+        this.structMesh.material = this.propsMesh.material = this.countryMesh.material = sharedMaterial(CLASS.architecture);
         this.figMesh.material = sharedMaterial(CLASS.figure); this.flameMesh.material = sharedMaterial(CLASS.flame);
         this.basinMesh.material = sharedMaterial(CLASS.water); this.basinMesh.frustumCulled = false;
-        this.scene.add(this.ground, this.water, this.basinMesh, this.structMesh, this.propsMesh, this.figMesh, this.flameMesh);
+        this.scene.add(this.ground, this.water, this.basinMesh, this.structMesh, this.propsMesh, this.countryMesh, this.figMesh, this.flameMesh);
         this.questSubjects = game.id === 'ark' ? ARK_SUBJECTS : game.id === 'tabernacle' ? TABERNACLE_SUBJECTS : TEMPLE_SUBJECTS;
         this.fx = new Fx(this.pipeline.overlayCanvas);
-        this.offInput = bindInput(canvas, this.rig, () => { this.userMoved = true; this.move = undefined; this.requestRender(); }, key => this.hooks.onKey?.(key));
+        this.offInput = bindInput(canvas, this.rig, () => { this.userMoved = true; this.move = undefined; this.requestRender(); }, key => this.hooks.onKey?.(key), (x, y) => this.hooks.onTap?.(x, y), (x, y) => this.hooks.onGrab?.(x, y));
         this.clock = ambient(tick => this.onTick(tick), () => hooks.reduced() || this.frozen);
         this.motion = matchMedia('(prefers-reduced-motion: reduce)'); this.motion.addEventListener('change', this.syncMotion);
         this.pipeline.resize(this.cssW, this.cssH);
@@ -161,8 +198,9 @@ export class GameScene {
     private subjectFor(quest?: string, box?: 'island' | 'hull'): Subject | undefined {
         if (this.game.id === 'tabernacle') { if (box === 'island') return COURT; if (box === 'hull') return TENT; }
         if (this.game.id === 'temple') { if (box === 'island') return TEMPLE_COURT; if (box === 'hull') return TEMPLE_HOUSE; }
-        if (box === 'island') return ISLAND; if (box === 'hull') return HULL; return quest ? this.questSubjects[quest] : undefined;
+        if (box === 'island') return ISLAND; if (box === 'hull') return HULL; return quest ? this.questSubject(quest) : undefined;
     }
+    private questSubject(quest: string): Subject | undefined { return this.game.id === 'ark' && this.cssW < 768 && this.cssH > this.cssW && ARK_PHONE_SUBJECTS[quest] || this.questSubjects[quest]; }
     /** §4.1: centre the subject in the safe rectangle at the largest ladder zoom that fits 90 % × 84 % (96 % tall on the finish). */
     frame(target: { quest?: string; box?: 'island' | 'hull'; instant?: boolean; fill?: boolean; title?: boolean }) {
         this.momentCamera = undefined;
@@ -183,8 +221,178 @@ export class GameScene {
             [x, z] = f(cam.target[0], cam.target[1]);
             const c = Math.cos(yaw), s = Math.sin(yaw); x += (c * st.ex - 2 * s * -st.ey * -1) / zoom * 0; z += 0; void c; void s;
         }
+        if (target.quest && !target.box && !target.title && !target.fill && sub) {
+            const life = this.lifeFrame(target.quest, sub, zoom, yaw, st);
+            if (life) { zoom = life.zoom; [x, z] = life.xz; [x, z] = this.clearOfCard(x, z, zoom, yaw); }
+        }
         this.rig.yaw = yaw;
         this.go(x, z, zoom, target.instant);
+    }
+    /** Nobody is left with their legs showing below the verse card and the rest of them behind it. The card is a panel laid over the
+     *  picture, not an edge of it, and a man cut across the chest by it is the worst way to show a person; running off the side or the
+     *  bottom of the glass is ordinary and left alone. The frame slides up or down the screen's own diagonal until the card's lower edge
+     *  falls in a gap between the rows of them — whoever is above it goes behind it altogether, or comes out whole. Found with the card
+     *  open on a6.3, t1.1 and t1.2, where the card takes more than half the screen (2026-12-28).
+     *  The camera is driven to each candidate and the figures are projected through it, rather than the screen rows being worked out on
+     *  paper: targetFor's own offsets are then part of the answer and cannot be got wrong. */
+    private clearOfCard(x: number, z: number, zoom: number, yaw: number): [number, number] {
+        /* Only those near enough to be in the picture: the temple has fifty men in a quest and the frame is a dozen cubits across, and
+           every one of them would otherwise be projected once for every candidate slide. Forty cubits, not twelve: the slide itself may be
+           fourteen, and a man that far out can still come into the picture. */
+        const folk = (this.world?.figs ?? this.figs ?? []).filter(f => f.kind === 'person' && Math.hypot(f.x - x, f.z - z) <= 40);
+        if (folk.length < 2) return [x, z];
+        const held = { x: this.rig.target.x, z: this.rig.target.z, zoom: this.rig.zoom, yaw: this.rig.yaw };
+        const p = this.pipeline, top = this.safe.top, floor = this.cssH - this.safe.bottom;
+        this.rig.yaw = yaw; this.rig.zoom = zoom;
+        const grow = this.growFor(), pxPerU = zoom * p.k / p.dpr;
+        const rows = (dx: number) => {
+            this.rig.target.set(x + dx, 0, z + dx);
+            p.prepare(this.rig);
+            return folk.map(f => { const y = f.y ?? 0;
+                return { head: this.project(f.x, y + 4 * grow, f.z).y, feet: this.project(f.x, y, f.z).y,
+                    l: this.project(f.x - 1.15 * grow, y, f.z + 1.15 * grow).x, r: this.project(f.x + 1.15 * grow, y, f.z - 1.15 * grow).x };
+            });
+        };
+        const score = (dx: number) => {
+            let cut = 0, whole = 0;
+            for (const r of rows(dx)) {
+                const onX = r.r > 0 && r.l < this.cssW;
+                if (!onX) continue;
+                if (r.head < top && r.feet > top + 8) cut++;
+                else if (r.l >= 0 && r.r <= this.cssW && r.head >= top && r.feet <= floor) whole++;
+            }
+            return { cut, whole };
+        };
+        /* Three candidates for each figure: the slide that tucks them exactly behind the card, the one that brings them out from under it
+           whole, and the one that lifts their feet off the bottom edge — t1.1 with the card open missed the second man by four pixels of
+           grass. A positive dx moves the picture up the screen, because x and z both run away from the camera. */
+        const up = (dy: number) => dy / (Math.SQRT1_2 * pxPerU);
+        const cands = [0, ...rows(0).flatMap(r => [up(r.feet - top), up(r.head - top), up(r.feet - floor)])]
+            .filter(d => Number.isFinite(d) && Math.abs(d) <= 14).sort((a, b) => Math.abs(a) - Math.abs(b));   // trimmed again below, by how far this frame may travel
+        /* Fewest cut, but never by emptying the screen: among the slides that still show somebody whole, take the one that cuts fewest, then
+           the one that shows most. Scoring on the cut alone chose, in the temple's crowd under a long verse, a frame with nobody in it at all
+           over one that showed six men whole and clipped a seventh (2026-12-28). */
+        /* How far the frame may travel. The frame lifeFrame chose is the subject of the quest, and this is a correction to it, not a second
+           opinion: when nobody is being cut, the camera may only nudge — enough to lift a man's feet off the bottom edge, as t1.1 needed,
+           and no more. Let it roam when there are no cuts and it will leave the quest's own subject to go and find a crowd: in s1.1 it took
+           the camera thirteen cubits off the cedar of Lebanon, which is what that quest is about, to show six quarrymen (2026-12-28). */
+        const zero = { dx: 0, ...score(0) };
+        const reach = zero.cut > 0 ? 14 : 1.5;
+        /* And never by emptying the screen: scoring on the cut alone chose, in the temple's crowd under a long verse, a frame with nobody in
+           it over one that showed six men whole and clipped a seventh. */
+        const all = cands.filter(d => Math.abs(d) <= reach).map(d => ({ dx: d, ...score(d) })).filter(o => o.whole > 0 || zero.whole === 0);
+        let best = zero;
+        for (const o of all) if (o.cut < best.cut || (o.cut === best.cut && o.whole > best.whole)) best = o;
+        this.rig.target.set(held.x, 0, held.z); this.rig.zoom = held.zoom; this.rig.yaw = held.yaw;
+        p.prepare(this.rig);
+        return [x + best.dx, z + best.dx];
+    }
+    /** The frame for a quest about living things: close enough that a person is about {@link LIFE_PERSON_PX} pixels, on the company that is doing
+     *  the quest's work. Not the middle of everyone in the picture — the ark's household stands two hundred cubits apart in stage 1, and the
+     *  middle of them is a cooking fire with nobody at it. It is the thickest knot of them: the figure with the most others within a dozen cubits,
+     *  and the centre of that knot. Those at work are preferred to those standing. Undefined when the quest is not one of these, when the fitted
+     *  frame is already as close, or when no two of them stand together. */
+    private lifeFrame(quest: string, sub: Subject, zoom: number, yaw: number, st: { sw: number; sh: number; ex: number; ey: number }) {
+        if (!LIFE_QUESTS[this.game.id]?.has(quest)) return undefined;
+        const want = LIFE_PERSON_PX / (4 * this.pipeline.k / this.pipeline.dpr);
+        if (zoom >= want) return undefined;
+        /* The world's own list, not the drawn one: the drawn list is filled when the picture is next drawn, which is after this. */
+        const held = this.lifeHeld?.quest === quest ? this.lifeHeld : undefined;
+        const all = this.world?.figs ?? this.figs ?? [];
+        let near = all.filter(f => f.x >= sub[0] - 3 && f.x <= sub[2] + 3 && f.z >= sub[1] - 3 && f.z <= sub[3] + 3);
+        /* The company does not always stand on the quest's own ground. Noah builds his altar where the player sets it, and his household
+           gathers round it there, which can be fifty cubits from the spot ark.json opens the quest on; the camera used to hold the opening
+           frame and show bare grass (a6.3, measured 2026-12-28). When they have moved off it, follow them: take whoever stands nearest the
+           quest's ground and the rest of their company with them. */
+        if (near.length < 2) {
+            const folkAll = all.filter(f => f.kind === 'person');
+            if (folkAll.length >= 2) {
+                const cx = (sub[0] + sub[2]) / 2, cz = (sub[1] + sub[3]) / 2;
+                const first = folkAll.reduce((a, b) => Math.hypot(a.x - cx, a.z - cz) <= Math.hypot(b.x - cx, b.z - cz) ? a : b);
+                near = folkAll.filter(f => Math.hypot(f.x - first.x, f.z - first.z) <= 24);
+            }
+        }
+        /* And when the last of them is inside the ark there is nobody left to look at: the camera keeps the frame this quest opened with
+           rather than jumping back across the plain. */
+        if (near.length < 2 && held) return held;
+        const busy = near.filter(f => f.role === 'carry' || f.role === 'work' || f.role === 'walk' || f.kind !== 'person');
+        /* The thing the quest names counts as one of the company: in a gathering quest the timber, the cedar or the stone belongs in the frame
+           with the people who are carrying it, and it can be tapped, so it must be on the screen to be tapped. These are not held to the quest's
+           subject box: the ark's food and the cedar of Lebanon lie outside the box that frames the hull, and they are still what the quest is
+           about. A knot must still hold people, so a pile with nobody at it never draws the camera (2026-12-27). */
+        const things = fixedThings(quest, this.current?.choice ?? {}).map(t => ({ kind: 'thing', role: 'work', x: t.at[0], z: t.at[2] }));
+        if (near.length < 2) return held;   // a pile of timber with nobody at it is not a company
+        const R = 12;   // a dozen cubits: a knot that size still fits the frame this zoom gives
+        /* Those at work are preferred to those standing, but any animal counts as busy and an idle man does not, so in a quest with a herd
+           in it the people never reached the candidates at all: a4.1 "Store every kind of food" framed two oxen and left its four men,
+           who stand seven cubits from the food, off the picture (measured 2026-12-28). A man standing at the very thing the quest names
+           belongs in the frame whether or not he is doing anything. */
+        const atThing = near.filter(f => f.kind === 'person' && !busy.includes(f)
+            && things.some(t => Math.hypot(f.x - t.x, f.z - t.z) <= R));
+        const cands = [...(busy.length >= 2 ? busy : near), ...atThing, ...things];
+        const atSet = new Set<unknown>(atThing);
+        let knot: typeof cands = [], withThing: typeof cands = [], withFolk: typeof cands = [];
+        for (const f of cands) {
+            const c = cands.filter(g => Math.hypot(g.x - f.x, g.z - f.z) <= R);
+            if (c.length > knot.length) knot = c;
+            if (c.some(g => g.kind === 'thing') && c.some(g => g.kind !== 'thing') && c.length > withThing.length) withThing = c;
+            /* Counted by those who stand at the thing itself, not by every man who happens to be in the knot: in the temple's yard a dozen
+               quarrymen stand twenty cubits from the cedar the quest names, and letting them carry the frame took it off the cedar. */
+            const folkIn = c.filter(g => atSet.has(g)).length;
+            if (c.some(g => g.kind === 'thing') && folkIn >= 2 && folkIn > withFolk.filter(g => atSet.has(g)).length) withFolk = c;
+        }
+        /* A knot that holds the very thing the quest names wins over a larger one that does not: storing the food should show the food and the
+           people at it, not the finest crowd of cattle on the other side of the field (2026-12-27). And when one knot at the thing holds
+           two or more people and a bigger one holds beasts and a single man, the people win, and they are counted by heads and not
+           by the size of the knot they stand in: "Store every kind of food" showed six beasts filling the frame while the four who store
+           it stood seven cubits from the food, off the picture (2026-12-28). */
+        if (withFolk.length) knot = withFolk;
+        else if (withThing.length >= 2) knot = withThing;
+        /* And when no company stands at the thing at all — the cedar of Lebanon lies at the east end of the yard while the stone-cutters work
+           at the west — the camera looks at the thing the quest names rather than at the largest crowd, which belongs to another quest. */
+        else if (things.length) knot = things;
+        if (knot.length < 2) {   // nobody stands with anybody: take the two who are least far apart, and look between them
+            let pair: [number, number] = [0, 1], d = Infinity;
+            for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) { const e = Math.hypot(cands[i]!.x - cands[j]!.x, cands[i]!.z - cands[j]!.z); if (e < d) { d = e; pair = [i, j]; } }
+            knot = [cands[pair[0]]!, cands[pair[1]]!];
+        }
+        const marks = knot.filter(f => f.kind === 'thing'), folk = knot.filter(f => f.kind !== 'thing');
+        /* The frame is fitted on the PEOPLE, and the thing is taken in only when both still fit. Halfway between the two was the rule for
+           one day and it is wrong: at this zoom the picture is a dozen cubits across, so a thing six cubits off pushes the company to the
+           edges, and the owner got the food with two men's legs under the verse card (a4.1) and the quarry with nobody in it (s1.1),
+           measured on a 393x852 phone, 2026-12-28. When the company is too spread for one frame, the most of them that do fit together
+           are kept, rather than everybody being shown in halves. */
+        const pxPerU = want * this.pipeline.k / this.pipeline.dpr, C = Math.SQRT1_2, HALF = 1.15, TALL = 4 * .866;
+        /* Whether a company fits is asked of the figures themselves, not of the ground they stand on: three of the ark's household stand
+           along one diagonal, and the square that holds all three corners is half as wide again as they are. HALF is half a man's width across
+           the screen in cubits, measured to the shoulder and not to the last sliver of the outstretched arm, and TALL is his height up
+           it: holding the elbows inside as well cost a third man his place in the ark's first quest for the sake of six pixels. */
+        const fits = (g: readonly { x: number; z: number }[], also: readonly { x: number; z: number }[] = []) => {
+            const all = [...g, ...also];
+            const us = all.map(f => (f.x - f.z) * C), vs = all.map(f => -(f.x + f.z) * C / 2);
+            return (Math.max(...us) - Math.min(...us) + HALF * 2) * pxPerU <= this.cssW - this.safe.left - this.safe.right
+                && (Math.max(...vs) - Math.min(...vs) + TALL) * pxPerU <= this.cssH - this.safe.top - this.safe.bottom;
+        };
+        /* The most of the company that fit in one frame: each of them is taken in turn as the middle and their neighbours added outwards
+           until the next will not fit. Letting go of whoever is furthest from the mean instead leaves the two at the ends and shows both
+           of them in halves (measured, a1.1, 2026-12-28). */
+        let sel = folk.length ? [folk[0]!] : [...knot];
+        if (folk.length) for (const c of folk) {
+            const by = [...folk].sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z));
+            let take = by.length;
+            while (take > 1 && !fits(by.slice(0, take))) take--;
+            if (take > sel.length) sel = by.slice(0, take);
+        }
+        const inAll = [...sel, ...(marks.length && fits(sel, marks) ? marks : [])];
+        /* The camera is put on the middle of what they take up ON THE SCREEN, not on the middle of the ground under them. The two are not
+           the same: a company strung out along one diagonal sits off to one side of the square that holds its corners, and the ark's third
+           man stood with a third of himself past the left edge while the picture had room to spare (measured 2026-12-28). */
+        const us = inAll.map(f => (f.x - f.z) * C), vs = inAll.map(f => -(f.x + f.z) * C / 2);
+        const uc = (Math.min(...us) + Math.max(...us)) / 2, vc = (Math.min(...vs) + Math.max(...vs) + TALL) / 2;   // TALL: they stand on that ground, they do not lie on it
+        const sum = -2 * vc / C, dif = uc / C;   // x + z and x - z of that middle
+        const ax = (sum + dif) / 2, az = (sum - dif) / 2;
+        this.lifeHeld = { quest, zoom: want, xz: targetFor([ax - .5, az - .5, ax + .5, az + .5], 4, yaw, want, st.ex, st.ey) };
+        return this.lifeHeld;
     }
     private go(x: number, z: number, zoom: number, instant = false) {
         if (instant || this.hooks.reduced()) { this.move = undefined; this.rig.target.set(x, 0, z); this.rig.zoom = zoom; this.requestRender(); return; }
@@ -217,9 +425,16 @@ export class GameScene {
         const wid = current?.quest ?? '';
         if (!this.moDone && this.watchQuest !== wid && this.mo) { this.mo = undefined; this.hushed = false; if (!this.finished && !['a6.4'].includes(wid)) this.setBow(0, false); }
         this.recompute();
+        /* The camera is framed before the world is rebuilt, so a quest framed on its people was first aimed at the last quest's. Once, when the
+           quest opens, aim again now that the figures are its own — and only once: taking a word rebuilds the world too, and re-aiming on every
+           take cut the picture at each tap and let it drift wide again when the household had walked in (found in review, 2026-12-27). */
+        if (!this.userMoved && this.lastFrame?.quest && this.lifeAimed !== this.lastFrame.quest && LIFE_QUESTS[this.game.id]?.has(this.lastFrame.quest)) {
+            this.lifeAimed = this.lastFrame.quest;
+            this.frame({ ...this.lastFrame, instant: true });
+        }
         this.syncWatch();
     }
-    private watchQuest = '';
+    private watchQuest = ''; private lifeAimed = ''; private lifeHeld: { quest: string; zoom: number; xz: [number, number] } | undefined;
     private chapterCut() {
         this.render(); // Read the WebGL buffer synchronously, before it is cleared by the compositor.
         this.dissolve.play(this.canvas, this.hooks.reduced(), 8);
@@ -254,34 +469,39 @@ export class GameScene {
     }
     private finishedReplay() { return this.replay; }
     private sound(id: string, rate?: number) { if (this.game.id !== 'temple' || templeSoundAllowed(id, this.mo?.kind, this.mo?.t)) this.hooks.sound(id, rate); }
+    /** How much larger than life a living thing is drawn: enough to keep a person about {@link PERSON_PX} pixels tall on the screen, never more
+     *  than {@link GROW_CAP} times life size (2026-12-27; see figBoxes). Measured, not guessed: four cubits times the zoom times the upscale. */
+    private growFor() {
+        const px = 4 * this.rig.zoom * this.pipeline.k / this.pipeline.dpr;
+        return Math.min(GROW_CAP, Math.max(1, PERSON_PX / Math.max(1, px)));
+    }
+    /** How tall a living thing is drawn on the screen, in CSS pixels: four cubits, grown, times the zoom and the upscale. The models take
+     *  this and not the zoom, because the same zoom gives a figure a different number of pixels on a phone and on a desktop, and what a
+     *  face needs is pixels (2026-12-28). */
+    private figPx() { return 4 * this.rig.zoom * this.growFor() * this.pipeline.k / this.pipeline.dpr; }
     private figBoxes(f: Fig, pose: number): Box[] {
-        const far = this.rig.zoom < 2;
-        const m = f.kind === 'person' ? personBoxes(f.robe ?? 'robeBlue', { ...f.opts, pose }, this.rig.zoom) : animalBoxes(f.kind, pose, far);
-        return turn(m, f.q ?? 0);
+        const px = this.figPx();
+        const m = f.kind === 'person' ? personBoxes(f.robe ?? 'robeBlue', { ...f.opts, pose, q: f.q ?? 0 }, px) : animalBoxes(f.kind, pose, px < PERSON_FAR, px >= PERSON_NEAR);
+        /* 2026-12-27: a person is four cubits and the ark is three hundred long, so at the widest framing a person came to four pixels and an
+           animal to two. Living things are drawn larger than life as the camera pulls back — half as large again at the widest, their true size
+           from zoom 2.2 inwards — which is how a picture book draws them. Nothing else in the world changes size. */
+        const grow = this.growFor();
+        const s = grow;
+        return turn(s === 1 ? m : m.map(b => [b[0] * s, b[1] * s, b[2] * s, b[3] * s, b[4] * s, b[5] * s, b[6]] as Box), f.q ?? 0);
     }
     private poseOf(f: Fig, tick: number): { pose: number; x: number; z: number; q: number } {
-        let pose = f.pose ?? 0, x = f.x, z = f.z, q = f.q ?? 0; const s = f.seed;
-        if (this.hooks.reduced() || this.hushed || this.frozen) return { pose, x, z, q };
-        if (f.role === 'stand') { const per = 32 + s * 7 % 25; pose = (tick + s * 11) % per < 8 ? 1 : 0; }
-        else if (f.role === 'work') pose = ((tick + s) >> 2) & 1;
-        else if (f.role === 'carry' && f.path) {
-            const len = Math.hypot(f.path[0] - f.x, f.path[1] - f.z) || 1, step = Math.floor((tick + s * 3) / 2), cyc = step % (2 * Math.floor(len)), p = cyc < len ? cyc : 2 * Math.floor(len) - cyc, ux = (f.path[0] - f.x) / len, uz = (f.path[1] - f.z) / len;
-            x += ux * p; z += uz * p; pose = step & 1; q = (cyc < len ? ux > 0 : ux < 0) ? 3 : 1;
-        } else if (f.role === 'graze') { const per = 40 + s * 5 % 33; pose = ((tick + s * 13) % per < 16 ? 1 : 0) | ((tick + s * 5) % 28 === 0 ? 2 : 0); if (f.kind === 'elephant') pose = ((tick >> 3) & 1) * 2; if (f.kind === 'giraffe') pose = ((tick + s) % 48 < 4 ? 2 : 0); }
-        else if (f.role === 'hop') pose = (tick + s * 3) % 7 === 0 ? 1 : 0;
-        else if (f.role === 'fly') { const u = (tick % 80) / 80; x = f.x + (u - .5) * 70; z = f.z + Math.sin(u * Math.PI) * -12; pose = (tick & 1); q = 3; }
-        else if (f.role === 'walk') pose = (Math.floor(performance.now() / 220) + s) & 1;
-        return { pose, x, z, q };
+        if (this.hooks.reduced() || this.hushed || this.frozen) return { pose: f.pose ?? 0, x: f.x, z: f.z, q: f.q ?? 0 };
+        return figPose(f, tick);
     }
     private buildFigures() {
         const arr: MeshData = { pos: [], col: [], aux: [] };
         for (const f of this.figs) {
             if (!f.kind) continue;
             const p = this.poseOf(f, this.tick), ff = { ...f, q: p.q };
-            const key = `${f.kind}|${f.robe}|${p.pose}|${p.q}|${this.rig.zoom < 2}|${this.rig.zoom >= 4}|${f.opts?.carry}|${f.opts?.work}|${f.opts?.beard}|${f.id === 'p0'}|${this.rig.yaw.toFixed(2)}`;
+            const key = `${f.kind}|${f.robe}|${p.pose}|${p.q}|${this.growFor().toFixed(2)}|${this.figPx() >= PERSON_FAR}|${this.figPx() >= PERSON_NEAR}|${f.opts?.carry}|${f.opts?.work}|${f.opts?.beard}|${f.opts?.grey}|${f.opts?.priest}|${f.opts?.cloth}|${f.id === 'p0'}|${this.rig.yaw.toFixed(2)}`;
             let m = this.modelCache.get(key);
             if (!m) { m = boxData(this.figBoxes(ff, p.pose), this.rig.yaw); this.modelCache.set(key, m); }
-            const n = m.pos.length / 3, scale = f.kind === 'person' ? 1 : f.scale ?? 1;
+            const n = m.pos.length / 3, scale = f.kind === 'person' ? 1 : f.scale ?? 1;   // the figure's own size; how far the camera stands is already in the model
             for (let i = 0; i < n; i++) arr.pos.push(m.pos[i * 3]! * scale + p.x, m.pos[i * 3 + 1]! * scale + (f.y ?? 0), m.pos[i * 3 + 2]! * scale + p.z);
             for (const c of m.col) arr.col.push(c);
             for (const c of m.aux) arr.aux.push(c);
@@ -316,6 +536,9 @@ export class GameScene {
         if (this.temple) { structure = [...structure]; for (const p of this.temple.furnishings) { if (cut && p.hidden) continue; structure.push(...placedFurnishing(p, 1 / Math.max(.5, this.rig.zoom))); } for (const pl of this.temple.places) structure.push(...lampPlace(pl.x, pl.z, 1 / Math.max(.5, this.rig.zoom), this.hooks.dark())); if (this.temple.grate) structure.push(...altarGrate(1 / Math.max(.5, this.rig.zoom))); this.basinMesh.geometry.dispose(); this.basinMesh.geometry = geometryOf(boxData(this.temple.water, yaw)); }
         this.flames = flames;
         this.structMesh.geometry.dispose(); this.structMesh.geometry = geometryOf(boxData(structure, yaw));
+        /* The country is the same in every world of a game: only a turn of the camera can change its mesh. */
+        const country = w?.country ?? [], ck = `${country.length}|${yaw}`;
+        if (ck !== this.countryKey) { this.countryKey = ck; this.countryMesh.geometry.dispose(); this.countryMesh.geometry = geometryOf(boxData(country, yaw)); }
         const pk = JSON.stringify([props, yaw]);
         if (pk !== this.propKey) { this.propKey = pk; this.propsMesh.geometry.dispose(); this.propsMesh.geometry = geometryOf(boxData(props, yaw)); }
         this.buildFigures();
@@ -383,34 +606,75 @@ export class GameScene {
     }
     // ---------------------------------------------------------------- handles & projection
     private handleWorld(questId: string, c: Choice): Record<string, [number, number, number]> {
-        const q = quests(this.game).find(v => v.id === questId), out: Record<string, [number, number, number]> = {};
-        if (!q) return out;
-        const exp = q.expect.dims ?? {}, w = this.world, d = { ...exp, ...(w?.length ? { length: w.length } : {}), ...(w?.width ? { width: w.width } : {}), ...(w?.height ? { height: w.height } : {}), ...(c.dims ?? {}) } as Record<string, number>;
-        const L = d.length ?? 300, W = d.width ?? 50, H = d.height ?? 30;
-        for (const k of Object.keys(exp)) {
-            if (this.game.id === 'ark') out[k] = k === 'length' ? [0, 0, W / 2 + 3] : k === 'width' ? [L / 2 + 3, 0, 0] : k === 'height' ? [L / 2 + 1, H / 2, W / 2 + 1] : [0, (d.height ?? H), W / 2];
-            else if (questId === 't4.1') { const a = ARK_DRAFT; out[k] = k === 'length' ? [a.x, 0, a.z + a.width / 2] : k === 'width' ? [a.x + a.length / 2, 0, a.z] : [a.x + a.length / 2, a.height / 2, a.z + a.width / 2]; }   // B4R4 item 12: the pills sit on the drafted ark's own edges
-            else { const b = (this.subjectFor(questId) ?? [-10, -10, 10, 10, 8]); out[k] = k === 'length' ? [(b[0] + b[2]) / 2, 0, b[3] + 1] : k === 'width' ? [b[2] + 1, 0, (b[1] + b[3]) / 2] : [b[2], b[4] / 2, b[3]]; }
-        }
+        const q = quests(this.game).find(v => v.id === questId);
+        if (!q) return {};
+        const exp = q.expect.dims ?? {}, w = this.world, ark = this.game.id === 'ark';
+        const d = { ...exp, ...(ark && w?.length ? { length: w.length } : {}), ...(ark && w?.width ? { width: w.width } : {}), ...(ark && w?.height ? { height: w.height, houseHeight: w.height } : {}), ...(c.dims ?? {}) } as Record<string, number>;
+        const out = measureAnchors(this.game.id, questId, Object.keys(exp), d, this.subjectFor(questId) ?? [-10, -10, 10, 10, 8], ARK_DRAFT);
         /* B4R3 item 6: the four groups of oxen each carry a handle (s5.2) */
         for (const side of this.groupSides(questId)) out[side] = TEMPLE_OX_HANDLE[side]!;
         return out;
     }
     /** Groups in the scene that a quest turns one by one (temple s5.2: the oxen's four compass groups), in order. */
     groupSides(questId: string): string[] { return this.game.id === 'temple' && questId === 's5.2' && !!this.temple?.counts.oxen ? [...TEMPLE_OX_SIDES] : []; }
-    handlePoints(questId: string, choice: Choice): Record<string, { x: number; y: number }> {
-        const out: Record<string, { x: number; y: number }> = {};
-        for (const [k, p] of Object.entries(this.handleWorld(questId, choice))) out[k] = this.project(...p);
+    /** x, y: where the label would like to stand; ax, ay: the point of its part that it is joined to. */
+    handlePoints(questId: string, choice: Choice): Record<string, { x: number; y: number; ax: number; ay: number }> {
+        const out: Record<string, { x: number; y: number; ax: number; ay: number }> = {};
+        for (const [k, p] of Object.entries(this.handleWorld(questId, choice))) { const at = this.project(...p); out[k] = { ...at, ax: at.x, ay: at.y }; }
         /* B4R4 item 12 (after looking): the drafted ark is smaller than its three pills, so each stands off its own edge and the outline stays in view */
         if (questId === 't4.1') for (const [k, o] of Object.entries(DRAFT_PILL_OFFSET)) { const p = out[k]; if (p) { p.x += o[0]; p.y += o[1]; } }
         return out;
     }
+    /** The one place in the scene where a word without a measure is let go: the middle of the quest's own subject. */
+    dropPoint(questId: string) {
+        const b = this.subjectFor(questId), at = b ? this.project((b[0] + b[2]) / 2, b[4] * .3, (b[1] + b[3]) / 2) : { x: this.cssW / 2, y: this.cssH / 2 }, s = this.safe, m = 44;
+        return { x: Math.min(this.cssW - s.right - m, Math.max(s.left + m, at.x)), y: Math.min(this.cssH - s.bottom - m, Math.max(s.top + m, at.y)) };
+    }
+    /** The thing in the picture under a finger that stands for a word of the verse: a pile of timber, the quarried stones. */
+    thingAt(x: number, y: number, questId: string, choice: Choice) {
+        let best: ReturnType<typeof fixedThings>[number] | undefined, least = Infinity;
+        for (const t of fixedThings(questId, choice)) {
+            const p = this.project(...t.at), reach = Math.max(30, t.reach * this.rig.zoom * this.pipeline.k / this.pipeline.dpr), d = Math.hypot(p.x - x, p.y - y);
+            if (d < reach && d < least) { least = d; best = t; }
+        }
+        return best;
+    }
+    /** The animal under the finger, so a tap can say what it is (Paul, 2026-12-27: one cannot tell what the animals are). People are not named. */
+    figureAt(x: number, y: number) {
+        let best: Fig | undefined, least = Infinity;
+        const reach = Math.max(26, 2.6 * this.rig.zoom * this.pipeline.k / this.pipeline.dpr);
+        for (const f of this.figs) {
+            if (!f.kind || f.kind === 'person') continue;
+            const p = this.project(f.x, (f.y ?? 0) + 1, f.z), d = Math.hypot(p.x - x, p.y - y);
+            if (d < reach && d < least) { least = d; best = f; }
+        }
+        return best;
+    }
+    /** The picture's own rectangle on the page, and how many screen pixels a cubit is worth there (for the rings on things one may tap). */
+    canvasRect() { return this.canvas.getBoundingClientRect(); }
+    /** The part of the picture that is not under the verse card or the buttons: where a thing can be marked and taken hold of. */
+    safeRect() { const s = this.safe; return { left: s.left + 8, top: s.top + 8, right: this.cssW - s.right - 8, bottom: this.cssH - s.bottom - 8 }; }
+    perCubit() { return this.rig.zoom * this.pipeline.k / this.pipeline.dpr; }
     project(x: number, y: number, z: number) {
         const v = new T.Vector3(x, y, z).project(this.rig.camera), r = this.canvas.getBoundingClientRect(), p = this.pipeline, f = p.k / p.dpr;
         return { x: r.left + (v.x + 1) / 2 * (p.w + 4) * f, y: r.top + (1 - v.y) / 2 * (p.h + 4) * f };
     }
+    /** The point of the ground (or of a floor at height y) under a finger: the other way round from project, for carrying a thing by hand. */
+    groundAt(px: number, py: number, y = 0) {
+        const r = this.canvas.getBoundingClientRect(), p = this.pipeline, f = p.k / p.dpr;
+        const nx = (px - r.left) / ((p.w + 4) * f) * 2 - 1, ny = 1 - (py - r.top) / ((p.h + 4) * f) * 2;
+        const near = new T.Vector3(nx, ny, -1).unproject(this.rig.camera), far = new T.Vector3(nx, ny, 1).unproject(this.rig.camera);
+        const dir = far.sub(near);   // orthographic: every ray is the camera's own direction
+        if (Math.abs(dir.y) < 1e-6) return undefined;
+        const t = (y - near.y) / dir.y;
+        return { x: near.x + dir.x * t, z: near.z + dir.z * t };
+    }
+    /** A small puff of dust where a hand sets something down (Step B). */
+    dustAt(x: number, y: number, z: number) { this.fx.dust([x, y, z], this.rig.zoom); this.requestRender(); }
+    /** The middle of what a quest is about, on the screen: where a hand is laid to turn a thing that stands as one. */
+    subjectPoint(questId: string) { const b = this.subjectFor(questId); return b ? this.project((b[0] + b[2]) / 2, (b[4] ?? 0) * .4, (b[1] + b[3]) / 2) : undefined; }
     subjectInSafe(questId: string) {
-        const s = this.questSubjects[questId]; if (!s) return true;
+        const s = this.questSubject(questId); if (!s) return true;
         const sf = this.safe; let ok = true;
         /* B4R4 item 10: on a wide screen stage 4 is framed closer than the whole apron; what must be inside is the middle of the waiting ground and, to within the cards' margin, the door */
         if (s === APRON && this.cssW >= APRON_WIDE_FROM) { const inside = (p: { x: number; y: number }, m: number) => p.x >= sf.left - m && p.x <= this.cssW - sf.right + m && p.y >= sf.top - m && p.y <= this.cssH - sf.bottom + m; return inside(this.project(WAITING[0], 2, WAITING[1]), 1) && inside(this.project((this.world as ArkWorld | undefined)?.doorX ?? 30, 4, 25), 32); }
@@ -448,7 +712,7 @@ export class GameScene {
                 place(COURT, viewYaw);
             } else place(TENT);
         } else if (this.game.id === 'temple') {
-            this.cutaway = ['offsets', 'gold', 'procession'].includes(kind) && !(kind === 'procession' && t >= .92);
+            this.cutaway = (['gold', 'procession'].includes(kind) || kind === 'offsets' && t < .99) && !(kind === 'procession' && t >= .92);
             place(templeMomentSubject(kind, t));
         } else if (kind === 'scale') {
             // Fit the expanding subject itself; interpolating targets independently of a stepped

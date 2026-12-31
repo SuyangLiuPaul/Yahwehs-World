@@ -1,5 +1,8 @@
 import { installTourFraming } from './tour-framing.ts';
+import { installAsk } from './ui/ask.ts';
+import { installTakeover } from './takeover.ts';
 import { addWalkers } from './render/walkers.ts';
+import { addStanding } from './stop-people.ts';
 import * as THREE from 'three';
 import { installCapture } from './capture.ts';
 import './style.css';
@@ -8,11 +11,12 @@ import { Walker } from './controls.ts';
 import { createStage } from './render/stage.ts';
 import { installTourUi, refFor } from './ui/tour-ui.ts';
 import { buildArkWorld } from './ark-world.ts';
+import { leanArk } from './ark-lean.ts';
+import { releasePictures } from './render/pictures.ts';
 import { bindInputUi } from './hud-input.ts';
 import { Tour } from './tour.ts';
 import { ARK_TOUR } from './ark-tour.ts';
-import './ru-static/common.ts';
-import './ru-static/ark.ts';
+import { ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
@@ -20,6 +24,8 @@ import { installWalkMeasures } from '../structures/walk-measures.ts';
 import { materialsReady as loadMaterials } from './materials.ts';
 import { libraryReady } from './library/materials.ts';
 import { yieldToUI } from './yield.ts';
+
+ruStatic(() => import('./ru-static/ark.ts'));
 
 let cubit = 0.445; // the common cubit; interactive card handles comparison
 
@@ -51,12 +57,14 @@ await yieldToUI(); // the module's set-up is seconds of synchronous work on a ph
 
 const materialsReady = loadMaterials();
 const verseWalkers = addWalkers(stage, { cubit: () => cubit, ground: (x,z) => ark.floorY(x,z), colliders: () => ark.colliders, touring: () => tour.running });
-const sceneReady = Promise.all([materialsReady, ark.ready, world.ready, libraryReady(), verseWalkers.ready]).then(async ([ok]) => {
+const familyReady = ark.ready.then(() => addStanding(stage, ark.family, undefined, 27 * cubit));
+const sceneReady = Promise.all([materialsReady, ark.ready, world.ready, libraryReady(), verseWalkers.ready, familyReady]).then(async ([ok]) => {
   document.body.dataset.materials = ok ? 'ready' : 'fallback';
   stage.markShadowsDirty();
   await stage.useBake();
-  if (!stage.bakeExport) stage.prewarmVariant('storm');
+  if (stage.tier === 'phone') await leanArk(stage, cubit);
   await stage.precompile();
+  if (stage.tier === 'phone') releasePictures(renderer, scene);
   document.body.dataset.reflections = 'ready';
   return ok;
 });
@@ -78,6 +86,9 @@ const walker = new Walker(camera, canvas, ark.colliders, {
   floorY,
 });
 scene.add(walker.yaw);
+// The walker also meets what stands about on the decks (ark.furniture): the beasts among it are there once the ark is ready.
+const solidArk = () => walker.setColliders([...ark.colliders, ...ark.furniture], ark.platforms);
+void ark.ready.then(solidArk);
 
 const ui = installTourUi({
   stage,
@@ -172,6 +183,7 @@ const PLAN = { x0: 1, y0: 1, w: 130, h: 72 };
 
 const tour = new Tour(cubit, ARK_TOUR);
 installTourFraming(tour, camera, 'ark', ARK_TOUR, () => cubit, () => ark.colliders);
+installAsk({ stops: ARK_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => cubit, colliders: () => ark.colliders });
 tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
@@ -192,14 +204,9 @@ tour.onStop = (stop, i, total) => {
   ui.stop(stop, i);
   stage.setZone(stop.zone ?? null);
 };
-tour.onEnd = () => {
-  tourToggle.textContent = '↺';
-  tourToggle.setAttribute('aria-label', t('Replay the tour', '重新导览', 'Повторить экскурсию'));
-};
+ui.bindEnd({ id: 'ark', tour, count: ARK_TOUR.length, inspectStop, endTour, startTour });
 
-walker.onManualInput = () => {
-  if (tour.running || tour.paused) endTour();
-};
+installTakeover({ walker, tour, stops: ARK_TOUR, holding: () => !!tourCaption, canStand: () => !airborne(), endTour });
 
 function startTour() {
   setGate(false);
@@ -218,14 +225,18 @@ function startTour() {
   tour.start(walker.pose);
 }
 
-function landIfAirborne() {
+/** Above the roof or out in the air beside the hull: nowhere a person stands. */
+function airborne() {
   const { x, y, z } = walker.position;
   const aboard = Math.abs(x) < cubit * 150 && Math.abs(z) < cubit * 25 && y < cubit * 26;
-  if (aboard || y < 3) return;
-  spawn();
+  return !aboard && y >= 3;
+}
+function landIfAirborne() {
+  if (airborne()) spawn();
 }
 
 function endTour() {
+  ui.dismissEnd();
   tour.stop();
   stage.setZone(null);
   landIfAirborne();
@@ -265,7 +276,6 @@ stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)
 // Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
 installCapture({ tour, stops: ARK_TOUR, camera, walker, inspectStop });
 document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
-document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
 
 function exitWalk() {
   endTour();
@@ -295,7 +305,16 @@ function syncAtmoLabel() {
   atmoBtn.setAttribute('aria-pressed', String(isStorm));
 }
 
+// The storm's sky and its programs, made ready after the first picture rather than before it: making them first held the
+// loading screen up by seconds, and nobody can ask for the storm until the walk is on the screen (2026-12-27).
+let stormWarm: Promise<void> | null = null;
+function warmStorm(): Promise<void> {
+  if (!stormWarm) stormWarm = (async () => { if (!stage.bakeExport) { stage.prewarmVariant('storm'); await stage.precompile(); } })();
+  return stormWarm;
+}
+
 function setAtmosphere(mode: ArkAtmosphere) {
+  void warmStorm();
   ark.setAtmosphere(mode);
   const isStorm = mode === 'storm';
   stage.setVariant(isStorm ? 'storm' : null);
@@ -318,9 +337,10 @@ function setCubit(nextCubit: number) {
   ark = buildArk(cubit);
   attachShadows(ark.group);
   scene.add(ark.group);
-  walker.setColliders(ark.colliders, ark.platforms);
+  solidArk();
   walker.moveTo(cx * cubit, cz * cubit, facing);
   void ark.ready.then(() => {
+    solidArk();
     stage.markShadowsDirty();
     renderTally();
   });
@@ -407,6 +427,8 @@ renderer.setAnimationLoop(() => {
   if (handover === 'ready') {
     handover = 'done';
     pageReady();
+    const idle = (globalThis as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+    if (idle) idle(() => void warmStorm(), { timeout: 4000 }); else setTimeout(() => void warmStorm(), 1200);
   }
 });
 

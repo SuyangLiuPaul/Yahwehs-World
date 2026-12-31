@@ -316,8 +316,8 @@ test("the modelled cover cherub passes the same section 5.7 wing and placement s
 });
 
 // Round 6 B5 K6: the oracle's modelled figures are one carved body, so no world-aligned sheet grid (WALK_LEAF seams, drawn in world space at 0.52 m)
-// crosses the robe. Their own clone of the statue gold carries WALK_ONE_PIECE; the temple chest's own materials keep their sheets (Ex 25:11).
-test('the temple\'s standing figures carry WALK_ONE_PIECE on their own material; the chest\'s overlaid parts do not', async () => {
+// crosses the robe. Their own clone of the statue gold carries WALK_ONE_PIECE.
+test('the temple\'s standing figures and ark panels carry WALK_ONE_PIECE; the poles do not', async () => {
   const { installCherubFiles } = await import('./fixtures/cherub-glbs.ts');
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { buildTemple } = await import('../../src/walk/temple.ts');
@@ -341,7 +341,7 @@ test('the temple\'s standing figures carry WALK_ONE_PIECE on their own material;
       assert.ok('WALK_FEATHERS' in d && 'WALK_LEAF' in d, 'still the statue gold with the feather finish');
     }
     assert.equal(standing[0]!.material, standing[1]!.material, 'one material for the pair');
-    for (const m of chest) assert.ok(!('WALK_ONE_PIECE' in ((m.material as THREE.MeshStandardMaterial).defines ?? {})), 'the overlaid chest keeps its sheets');
+    for (const m of chest) assert.equal('WALK_ONE_PIECE' in ((m.material as THREE.MeshStandardMaterial).defines ?? {}), m.userData.arkPart === 'recess');
   } finally {
     GLTFLoader.prototype.load = previous;
   }

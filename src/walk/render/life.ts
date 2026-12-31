@@ -17,7 +17,13 @@ export function gltfLoader() {
 }
 const cache = new Map<string, Promise<{ scene: THREE.Group; animations: THREE.AnimationClip[] }>>();
 export function loadModel(url: string) {
-  if (!cache.has(url)) cache.set(url, gltfLoader().loadAsync(url).then((g) => ({ scene: g.scene, animations: g.animations })));
+  if (!cache.has(url)) cache.set(url, gltfLoader().loadAsync(url).then(async (g) => {
+    // simpler triangle lists over the same vertices, packed beside the first one (scripts/pack-cast.mjs)
+    const jobs: Promise<unknown>[] = [];
+    g.scene.traverse((o) => { const lods = o.userData.lods as number[] | undefined; if (lods?.length) jobs.push(Promise.all(lods.map((i) => g.parser.getDependency('accessor', i))).then((l) => { (o as THREE.Mesh).geometry.userData.lodIndex = l; })); });
+    await Promise.all(jobs);
+    return { scene: g.scene, animations: g.animations };
+  }));
   return cache.get(url)!;
 }
 

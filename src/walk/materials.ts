@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PHONE } from './quality.ts';
 
 /** Original Higgsfield material studies, NOT site photography or measured PBR
  * scans. The height channel is a restrained artistic luminance approximation.
@@ -10,7 +11,7 @@ const cache = new Map<SurfaceName, Promise<Surface>>();
 
 function surface(name: SurfaceName) {
   if (!cache.has(name)) {
-    cache.set(name, new THREE.TextureLoader().loadAsync(`/materials/${name}-v1.webp`).then(color => {
+    cache.set(name, new THREE.TextureLoader().loadAsync(`/materials/${name}-v1${PHONE && name === 'screen-embroidery' ? '-phone' : ''}.webp`).then(color => {
       color.colorSpace = THREE.SRGBColorSpace;
       color.wrapS = color.wrapT = THREE.RepeatWrapping;
       color.anisotropy = 8;

@@ -26,7 +26,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 // page's requests (the worker makes them), and these checks inject failures with page.route(). The worker has its own suite: verify-pwa.mjs.
 async function open(vp, lang, { block = [], reduced = false } = {}) {
   const [w, h] = vp;
-  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h }, hasTouch: w < 500, isMobile: w < 500, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ serviceWorkers: 'block', bypassCSP: true /* axe is injected as a script */, viewport: { width: w, height: h }, hasTouch: w < 500, isMobile: w < 500, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   for (const b of block) await ctx.route(b, (r) => r.abort());
@@ -329,7 +329,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check((await page.locator('#pc-title').innerText()).length > 3, `${tag}: caption title`);
     check(await page.locator('#pc-plate .gx-plate.is-loaded').count() === 1 || await page.waitForSelector('#pc-plate .gx-plate.is-loaded', { timeout: 15000 }).then(() => true), `${tag}: the plate (text-free square) loaded`);
     const imgSrc = await page.locator('#pc-plate img').getAttribute('src');
-    check(/^\/pictures\/full\/genesis-15-1\.webp$/.test(imgSrc), `${tag}: the plate is this site's own file (${imgSrc})`);
+    check(/^\/pictures\/full\/genesis-15-1\.webp(\?v=[0-9a-f]+)?$/.test(imgSrc), `${tag}: the plate is this site's own file (${imgSrc})`);
     const text = await page.locator('.yr-passage .yr-body').innerText();
     check(!/<H0>|<G0>|<note/.test(text), `${tag}: no markup tags in the verses`);
     check(/God.s Covenant with Abram/.test(await page.locator('.yr-passage .yr-h').first().innerText()), `${tag}: the section heading (小标题) stands over the verses`);
@@ -1002,7 +1002,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     }
   }
   // each walk opens in the gallery's bar, its tour starts, and nothing on it points at a page this build does not ship
-  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|(?:tabernacle|temple|ark|palace|nehemiah)\.html)(?:[#?].*)?$/;
+  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple)\.html|(?:tabernacle|temple|ark|palace|nehemiah)\.html)(?:[#?].*)?$/;
   const browser3d = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist'] });
   for (const w of WALKS.filter(isOpenWalk)) {
     const ctx = await browser3d.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });

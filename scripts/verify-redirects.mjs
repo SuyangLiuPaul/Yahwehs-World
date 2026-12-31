@@ -98,7 +98,7 @@ for (const w of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah'].filter(isO
   await page.waitForSelector('#sc-picture:not([hidden])', { timeout: 15000 }).then(() => pass('...and shows it'), () => fail('#event= did not open the picture page')); }
 { const u = await land('/p/genesis-15-1'); u.startsWith('/scenes.html#p=genesis-15-1') ? pass(`/p/genesis-15-1 -> ${u}`) : fail(`/p/genesis-15-1 -> ${u}`);
   const og = await (await fetch(base + '/p/genesis-15-1')).text();
-  og.includes('og:image" content="https://world.yahwehword.com/pictures/full/genesis-15-1.webp"') && og.includes('Covenant') ? pass('/p/<id> carries its own title and image for sharing') : fail('/p/genesis-15-1 has no own og tags'); }
+  /og:image" content="https:\/\/world\.yahwehword\.com\/pictures\/full\/genesis-15-1\.webp\?v=[0-9a-f]{8}"/.test(og) && og.includes('Covenant') ? pass('/p/<id> carries its own title and image for sharing') : fail('/p/genesis-15-1 has no own og tags'); }
 { await land('/#lang=ru'); const l = await page.evaluate(() => document.documentElement.lang); l === 'ru' ? pass('/#lang=ru opens in Russian') : fail(`/#lang=ru -> lang ${l}`); }
 { const u = await land('/p/genesis-15-1#lang=ru'); u.includes('p=genesis-15-1') && u.includes('lang=ru') ? pass('a shared link keeps its #lang') : fail(`/p/...#lang=ru -> ${u}`); }
 errors.length ? fail(`page errors: ${errors.slice(0, 3)}`) : pass('no page error on any of them');

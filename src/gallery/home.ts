@@ -179,7 +179,10 @@ function paintGames() {
   const heading = document.createElement('h2'); heading.id = 'hm-games-h'; heading.className = 'gx-h3';
   heading.textContent = t('Games', '游戏', 'Игры'); shelf.setAttribute('aria-labelledby', heading.id);
   const list = document.createElement('ul'); list.id = 'hm-games'; list.className = 'hm-walk-row';
-  shelf.replaceChildren(heading, list);
+  // the camp of Israel is a flat board of its own (camp.html), beside the three building games
+  const camp = document.createElement('a'); camp.id = 'hm-camp'; camp.className = 'hm-camp'; camp.href = '/camp.html';
+  camp.textContent = t('The camp of Israel · Numbers 2 ›', '以色列的营 · 民数记 2 章 ›', 'Стан Израиля · Числа 2 ›');
+  shelf.replaceChildren(heading, list, camp);
   paintCards('hm-games', GAMES.filter((g) => isOpenGame(g.id)).map((game) => {
     const p = gamesSave?.games[game.id], achievements = gamesSave?.achievements;
     const progress = achievements?.[`${game.id}.finished`] ? t('Finished','已完成','Завершено') + (achievements[`${game.id}.cubit`] ? ` · ${t('To the cubit','精确到肘','До локтя')}` : '')

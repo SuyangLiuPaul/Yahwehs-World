@@ -361,7 +361,7 @@ for (const tier of ['desktop', 'phone']) test(`${tier}: separate visibility bind
     const shader = { uniforms: {} } as THREE.WebGLProgramParametersWithUniforms;
     mat.onBeforeCompile(shader, h.renderer as unknown as THREE.WebGLRenderer);
     const uniform = shader.uniforms.walkVisibilityMap!;
-    assert.ok((uniform.value.image as { url: string }).url.endsWith(`/${name}${suffix}.webp`));
+    assert.ok(uniform.value.name.endsWith(`/${name}${suffix}.webp`));
     assert.equal(uniform.value.colorSpace, THREE.NoColorSpace);
     uniforms.push(uniform);
     if (mesh !== ground) {
@@ -369,13 +369,13 @@ for (const tier of ['desktop', 'phone']) test(`${tier}: separate visibility bind
       assert.equal(mat.customProgramCacheKey(), 'procedural|walk-visibility');
     }
   }
-  assert.ok(h.uploads.every(({ tex }) => (tex.image as { url: string }).url.endsWith(`${suffix}.webp`)));
+  assert.ok(h.uploads.every(({ tex }) => tex.name.endsWith(`${suffix}.webp`)));
   await drain(applyLightmap(walk, [root], 'other', interior), 9);
-  for (const uniform of uniforms) assert.ok((uniform.value.image as { url: string }).url.includes(`${walk}-other/`));
+  for (const uniform of uniforms) assert.ok(uniform.value.name.includes(`${walk}-other/`));
   const uploads = h.uploads.length;
   assert.equal(await applyLightmap(walk, [root], null, interior), true);
   assert.equal(h.uploads.length, uploads, 'switching back uploads nothing');
-  for (const uniform of uniforms) assert.ok((uniform.value.image as { url: string }).url.includes(`${walk}/`));
+  for (const uniform of uniforms) assert.ok(uniform.value.name.includes(`${walk}/`));
 });
 
 test('separate visibility is also preloaded for every set', async (t) => {

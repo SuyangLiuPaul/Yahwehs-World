@@ -1,0 +1,1146 @@
+[
+ {
+  "id": "ark.a1",
+  "game": "ark",
+  "stage": "a1",
+  "ref": {
+   "en": "Genesis 6:14",
+   "zh-Hans": "创世记 6:14",
+   "zh-Hant": "創世記 6:14",
+   "ru": "Бытие 6:14"
+  },
+  "verse": {
+   "en": "Make for yourself an ark of gopher wood; make rooms in the ark and coat it with pitch inside and out.",
+   "zh-Hans": "你要用歌斐木造一只方舟，分一间一间地造，里外抹上松香。",
+   "zh-Hant": "你要用歌斐木造一隻方舟，分一間一間地造，裏外抹上松香。",
+   "ru": "Сделай себе ковчег из дерева гофер; отделения сделай в ковчеге и осмоли его смолою внутри и снаружи."
+  },
+  "ask": {
+   "en": "What wood was Noah to make the ark of?",
+   "zh-Hans": "挪亚要用什么木造方舟？",
+   "zh-Hant": "挪亞要用什麼木造方舟？",
+   "ru": "Из какого дерева Ной должен был сделать ковчег?"
+  },
+  "mark": {
+   "en": [
+    "gopher"
+   ],
+   "zh-Hans": [
+    "歌斐木"
+   ],
+   "zh-Hant": [
+    "歌斐木"
+   ],
+   "ru": [
+    "гофер"
+   ]
+  },
+  "choices": [
+   {
+    "en": "gopher",
+    "zh-Hans": "歌斐木",
+    "zh-Hant": "歌斐木",
+    "ru": "гофер"
+   },
+   {
+    "en": "cedar",
+    "zh-Hans": "香柏木",
+    "zh-Hant": "香柏木",
+    "ru": "кедр"
+   },
+   {
+    "en": "acacia",
+    "zh-Hans": "皂荚木",
+    "zh-Hant": "皂莢木",
+    "ru": "ситтим"
+   }
+  ]
+ },
+ {
+  "id": "ark.a2",
+  "game": "ark",
+  "stage": "a2",
+  "ref": {
+   "en": "Genesis 6:16",
+   "zh-Hans": "创世记 6:16",
+   "zh-Hant": "創世記 6:16",
+   "ru": "Бытие 6:16"
+  },
+  "verse": {
+   "en": "You are to make a roof for the ark, finish its walls a cubit from the top, place a door in the side of the ark, and build lower, middle, and upper decks.",
+   "zh-Hans": "方舟上边要留透光处，高一肘。方舟的门要开在旁边。方舟要分上、中、下三层。",
+   "zh-Hant": "方舟上邊要留透光處，高一肘。方舟的門要開在旁邊。方舟要分上、中、下三層。",
+   "ru": "И сделай отверстие в ковчеге, и в локоть сведи его вверху, и дверь в ковчег сделай с боку его; устрой в нем нижнее, второе и третье жилье."
+  },
+  "ask": {
+   "en": "Which decks was the ark to have?",
+   "zh-Hans": "方舟要分几层？",
+   "zh-Hant": "方舟要分幾層？",
+   "ru": "Какие жилья должны были быть в ковчеге?"
+  },
+  "mark": {
+   "en": [
+    "lower, middle, and upper"
+   ],
+   "zh-Hans": [
+    "上、中、下三层"
+   ],
+   "zh-Hant": [
+    "上、中、下三層"
+   ],
+   "ru": [
+    "нижнее, второе и третье"
+   ]
+  },
+  "choices": [
+   {
+    "en": "lower, middle, and upper",
+    "zh-Hans": "上、中、下三层",
+    "zh-Hant": "上、中、下三層",
+    "ru": "нижнее, второе и третье"
+   },
+   {
+    "en": "one deck only",
+    "zh-Hans": "只有一层",
+    "zh-Hant": "只有一層",
+    "ru": "только одно"
+   },
+   {
+    "en": "seven decks",
+    "zh-Hans": "七层",
+    "zh-Hant": "七層",
+    "ru": "семь"
+   }
+  ]
+ },
+ {
+  "id": "ark.a3",
+  "game": "ark",
+  "stage": "a3",
+  "ref": {
+   "en": "Genesis 6:16",
+   "zh-Hans": "创世记 6:16",
+   "zh-Hant": "創世記 6:16",
+   "ru": "Бытие 6:16"
+  },
+  "verse": {
+   "en": "You are to make a roof for the ark, finish its walls a cubit from the top, place a door in the side of the ark, and build lower, middle, and upper decks.",
+   "zh-Hans": "方舟上边要留透光处，高一肘。方舟的门要开在旁边。方舟要分上、中、下三层。",
+   "zh-Hant": "方舟上邊要留透光處，高一肘。方舟的門要開在旁邊。方舟要分上、中、下三層。",
+   "ru": "И сделай отверстие в ковчеге, и в локоть сведи его вверху, и дверь в ковчег сделай с боку его; устрой в нем нижнее, второе и третье жилье."
+  },
+  "ask": {
+   "en": "Where was the door of the ark to be?",
+   "zh-Hans": "方舟的门要开在哪里？",
+   "zh-Hant": "方舟的門要開在哪裏？",
+   "ru": "Где в ковчеге должна быть дверь?"
+  },
+  "mark": {
+   "en": [
+    "in the side"
+   ],
+   "zh-Hans": [
+    "旁边"
+   ],
+   "zh-Hant": [
+    "旁邊"
+   ],
+   "ru": [
+    "с боку"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in the side",
+    "zh-Hans": "旁边",
+    "zh-Hant": "旁邊",
+    "ru": "с боку"
+   },
+   {
+    "en": "in the floor",
+    "zh-Hans": "底下",
+    "zh-Hant": "底下",
+    "ru": "на дне"
+   },
+   {
+    "en": "at the bow",
+    "zh-Hans": "船头",
+    "zh-Hant": "船頭",
+    "ru": "на носу"
+   }
+  ]
+ },
+ {
+  "id": "ark.a4",
+  "game": "ark",
+  "stage": "a4",
+  "ref": {
+   "en": "Genesis 6:21",
+   "zh-Hans": "创世记 6:21",
+   "zh-Hant": "創世記 6:21",
+   "ru": "Бытие 6:21"
+  },
+  "verse": {
+   "en": "You are also to take for yourself every kind of food that is eaten and gather it as food for yourselves and for the animals.”",
+   "zh-Hans": "你要拿各样食物积蓄起来，好作你和它们的食物。”",
+   "zh-Hant": "你要拿各樣食物積蓄起來，好作你和它們的食物。」",
+   "ru": "Ты же возьми себе всякой пищи, какою питаются, и собери к себе; и будет она для тебя и для них пищею."
+  },
+  "ask": {
+   "en": "What was Noah to gather for himself and the animals?",
+   "zh-Hans": "挪亚要为自己和活物积蓄什么？",
+   "zh-Hant": "挪亞要為自己和活物積蓄什麼？",
+   "ru": "Что Ной должен был собрать для себя и для животных?"
+  },
+  "mark": {
+   "en": [
+    "food"
+   ],
+   "zh-Hans": [
+    "各样食物"
+   ],
+   "zh-Hant": [
+    "各樣食物"
+   ],
+   "ru": [
+    "пищи"
+   ]
+  },
+  "choices": [
+   {
+    "en": "food",
+    "zh-Hans": "各样食物",
+    "zh-Hant": "各樣食物",
+    "ru": "пищи"
+   },
+   {
+    "en": "silver and gold",
+    "zh-Hans": "金银",
+    "zh-Hant": "金銀",
+    "ru": "серебра и золота"
+   },
+   {
+    "en": "weapons",
+    "zh-Hans": "兵器",
+    "zh-Hant": "兵器",
+    "ru": "оружия"
+   }
+  ]
+ },
+ {
+  "id": "ark.a5",
+  "game": "ark",
+  "stage": "a5",
+  "ref": {
+   "en": "Genesis 7:13",
+   "zh-Hans": "创世记 7:13",
+   "zh-Hant": "創世記 7:13",
+   "ru": "Бытие 7:13"
+  },
+  "verse": {
+   "en": "On that very day Noah entered the ark, along with his sons Shem, Ham, and Japheth, and his wife, and the three wives of his sons—",
+   "zh-Hans": "正当那日，挪亚和他三个儿子闪、含、雅弗，并挪亚的妻子和三个儿妇，都进入方舟。",
+   "zh-Hant": "正當那日，挪亞和他三個兒子閃、含、雅弗，並挪亞的妻子和三個兒婦，都進入方舟。",
+   "ru": "В сей самый день вошел в ковчег Ной, и Сим, Хам и Иафет, сыновья Ноевы, и жена Ноева, и три жены сынов его с ними."
+  },
+  "ask": {
+   "en": "Which sons of Noah entered the ark with him?",
+   "zh-Hans": "和挪亚一起进方舟的是哪三个儿子？",
+   "zh-Hant": "和挪亞一起進方舟的是哪三個兒子？",
+   "ru": "Какие сыновья Ноя вошли с ним в ковчег?"
+  },
+  "mark": {
+   "en": [
+    "Shem, Ham, and Japheth"
+   ],
+   "zh-Hans": [
+    "闪、含、雅弗"
+   ],
+   "zh-Hant": [
+    "閃、含、雅弗"
+   ],
+   "ru": [
+    "Сим, Хам и Иафет"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Shem, Ham, and Japheth",
+    "zh-Hans": "闪、含、雅弗",
+    "zh-Hant": "閃、含、雅弗",
+    "ru": "Сим, Хам и Иафет"
+   },
+   {
+    "en": "Cain, Abel, and Seth",
+    "zh-Hans": "该隐、亚伯、塞特",
+    "zh-Hant": "該隱、亞伯、塞特",
+    "ru": "Каин, Авель и Сиф"
+   },
+   {
+    "en": "Abraham, Isaac, and Jacob",
+    "zh-Hans": "亚伯拉罕、以撒、雅各",
+    "zh-Hant": "亞伯拉罕、以撒、雅各",
+    "ru": "Авраам, Исаак и Иаков"
+   }
+  ]
+ },
+ {
+  "id": "ark.a6",
+  "game": "ark",
+  "stage": "a6",
+  "ref": {
+   "en": "Genesis 8:11",
+   "zh-Hans": "创世记 8:11",
+   "zh-Hant": "創世記 8:11",
+   "ru": "Бытие 8:11"
+  },
+  "verse": {
+   "en": "And behold, the dove returned to him in the evening with a freshly plucked olive leaf in her beak. So Noah knew that the waters had receded from the earth.",
+   "zh-Hans": "到了晚上，鸽子回到他那里，嘴里叼着一个新拧下来的橄榄叶子，挪亚就知道地上的水退了。",
+   "zh-Hant": "到了晚上，鴿子回到他那裏，嘴裏叼着一個新擰下來的橄欖葉子，挪亞就知道地上的水退了。",
+   "ru": "Голубь возвратился к нему в вечернее время, и вот, свежий масличный лист во рту у него, и Ной узнал, что вода сошла с земли."
+  },
+  "ask": {
+   "en": "What did the dove bring back in the evening?",
+   "zh-Hans": "晚上鸽子嘴里叼回来什么？",
+   "zh-Hant": "晚上鴿子嘴裏叼回來什麼？",
+   "ru": "Что принёс голубь в вечернее время?"
+  },
+  "mark": {
+   "en": [
+    "olive leaf"
+   ],
+   "zh-Hans": [
+    "橄榄叶子"
+   ],
+   "zh-Hant": [
+    "橄欖葉子"
+   ],
+   "ru": [
+    "масличный лист"
+   ]
+  },
+  "choices": [
+   {
+    "en": "olive leaf",
+    "zh-Hans": "橄榄叶子",
+    "zh-Hant": "橄欖葉子",
+    "ru": "масличный лист"
+   },
+   {
+    "en": "fig leaf",
+    "zh-Hans": "无花果叶子",
+    "zh-Hant": "無花果葉子",
+    "ru": "смоковный лист"
+   },
+   {
+    "en": "cluster of grapes",
+    "zh-Hans": "一挂葡萄",
+    "zh-Hant": "一掛葡萄",
+    "ru": "кисть винограда"
+   }
+  ]
+ },
+ {
+  "id": "tabernacle.t1",
+  "game": "tabernacle",
+  "stage": "t1",
+  "ref": {
+   "en": "Exodus 25:2",
+   "zh-Hans": "出埃及记 25:2",
+   "zh-Hant": "出埃及記 25:2",
+   "ru": "Исход 25:2"
+  },
+  "verse": {
+   "en": "“Tell the Israelites to bring Me an offering. You are to receive My offering from every man whose heart compels him.",
+   "zh-Hans": "“你告诉以色列人当为我送礼物来；凡甘心乐意的，你们就可以收下归我。",
+   "zh-Hant": "「你告訴以色列人當為我送禮物來；凡甘心樂意的，你們就可以收下歸我。",
+   "ru": "скажи сынам Израилевым, чтобы они сделали Мне приношения; от всякого человека, у которого будет усердие, принимайте приношения Мне."
+  },
+  "ask": {
+   "en": "From whom was the offering to be received?",
+   "zh-Hans": "什么样的人送来的礼物可以收下？",
+   "zh-Hant": "什麼樣的人送來的禮物可以收下？",
+   "ru": "От какого человека принимать приношения?"
+  },
+  "mark": {
+   "en": [
+    "every man whose heart compels him"
+   ],
+   "zh-Hans": [
+    "甘心乐意的"
+   ],
+   "zh-Hant": [
+    "甘心樂意的"
+   ],
+   "ru": [
+    "у которого будет усердие"
+   ]
+  },
+  "choices": [
+   {
+    "en": "every man whose heart compels him",
+    "zh-Hans": "甘心乐意的",
+    "zh-Hant": "甘心樂意的",
+    "ru": "у которого будет усердие"
+   },
+   {
+    "en": "only the richest men",
+    "zh-Hans": "最富足的",
+    "zh-Hant": "最富足的",
+    "ru": "у которого много серебра"
+   },
+   {
+    "en": "only the oldest men",
+    "zh-Hans": "最年长的",
+    "zh-Hant": "最年長的",
+    "ru": "который старше всех"
+   }
+  ]
+ },
+ {
+  "id": "tabernacle.t2",
+  "game": "tabernacle",
+  "stage": "t2",
+  "ref": {
+   "en": "Exodus 26:18",
+   "zh-Hans": "出埃及记 26:18",
+   "zh-Hant": "出埃及記 26:18",
+   "ru": "Исход 26:18"
+  },
+  "verse": {
+   "en": "Construct twenty frames for the south side of the tabernacle,",
+   "zh-Hans": "帐幕的南面要做板二十块。",
+   "zh-Hant": "帳幕的南面要做板二十塊。",
+   "ru": "Так сделай брусья для скинии: двадцать брусьев для полуденной стороны к югу,"
+  },
+  "ask": {
+   "en": "How many frames were to stand on the south side?",
+   "zh-Hans": "帐幕的南面要做板多少块？",
+   "zh-Hant": "帳幕的南面要做板多少塊？",
+   "ru": "Сколько брусьев на полуденной стороне?"
+  },
+  "mark": {
+   "en": [
+    "twenty"
+   ],
+   "zh-Hans": [
+    "二十块"
+   ],
+   "zh-Hant": [
+    "二十塊"
+   ],
+   "ru": [
+    "двадцать"
+   ]
+  },
+  "choices": [
+   {
+    "en": "twenty",
+    "zh-Hans": "二十块",
+    "zh-Hant": "二十塊",
+    "ru": "двадцать"
+   },
+   {
+    "en": "twelve",
+    "zh-Hans": "十二块",
+    "zh-Hant": "十二塊",
+    "ru": "двенадцать"
+   },
+   {
+    "en": "fifty",
+    "zh-Hans": "五十块",
+    "zh-Hant": "五十塊",
+    "ru": "пятьдесят"
+   }
+  ]
+ },
+ {
+  "id": "tabernacle.t3",
+  "game": "tabernacle",
+  "stage": "t3",
+  "ref": {
+   "en": "Exodus 26:2",
+   "zh-Hans": "出埃及记 26:2",
+   "zh-Hant": "出埃及記 26:2",
+   "ru": "Исход 26:2"
+  },
+  "verse": {
+   "en": "Each curtain shall be twenty-eight cubits long and four cubits wide—all curtains the same size.",
+   "zh-Hans": "每幅幔子要长二十八肘，宽四肘，幔子都要一样的尺寸。",
+   "zh-Hant": "每幅幔子要長二十八肘，寬四肘，幔子都要一樣的尺寸。",
+   "ru": "длина каждого покрывала двадцать восемь локтей, а ширина каждого покрывала четыре локтя: мера одна всем покрывалам."
+  },
+  "ask": {
+   "en": "How long was each of these curtains to be?",
+   "zh-Hans": "这些幔子每幅要长多少？",
+   "zh-Hant": "這些幔子每幅要長多少？",
+   "ru": "Какой длины должно быть каждое из этих покрывал?"
+  },
+  "mark": {
+   "en": [
+    "twenty-eight cubits"
+   ],
+   "zh-Hans": [
+    "二十八肘"
+   ],
+   "zh-Hant": [
+    "二十八肘"
+   ],
+   "ru": [
+    "двадцать восемь локтей"
+   ]
+  },
+  "choices": [
+   {
+    "en": "twenty-eight cubits",
+    "zh-Hans": "二十八肘",
+    "zh-Hant": "二十八肘",
+    "ru": "двадцать восемь локтей"
+   },
+   {
+    "en": "fifty cubits",
+    "zh-Hans": "五十肘",
+    "zh-Hant": "五十肘",
+    "ru": "пятьдесят локтей"
+   },
+   {
+    "en": "ten cubits",
+    "zh-Hans": "十肘",
+    "zh-Hant": "十肘",
+    "ru": "десять локтей"
+   }
+  ]
+ },
+ {
+  "id": "tabernacle.t4",
+  "game": "tabernacle",
+  "stage": "t4",
+  "ref": {
+   "en": "Exodus 25:10",
+   "zh-Hans": "出埃及记 25:10",
+   "zh-Hant": "出埃及記 25:10",
+   "ru": "Исход 25:10"
+  },
+  "verse": {
+   "en": "And they are to construct an ark of acacia wood, two and a half cubits long, a cubit and a half wide, and a cubit and a half high.",
+   "zh-Hans": "“要用皂荚木做一柜，长二肘半，宽一肘半，高一肘半。",
+   "zh-Hant": "「要用皂莢木做一櫃，長二肘半，寬一肘半，高一肘半。",
+   "ru": "Сделайте ковчег из дерева ситтим: длина ему два локтя с половиною, и ширина ему полтора локтя, и высота ему полтора локтя;"
+  },
+  "ask": {
+   "en": "What wood was the ark of the Testimony made of?",
+   "zh-Hans": "柜要用什么木头做？",
+   "zh-Hant": "櫃要用什麼木頭做？",
+   "ru": "Из какого дерева сделать ковчег?"
+  },
+  "mark": {
+   "en": [
+    "acacia"
+   ],
+   "zh-Hans": [
+    "皂荚木"
+   ],
+   "zh-Hant": [
+    "皂莢木"
+   ],
+   "ru": [
+    "ситтим"
+   ]
+  },
+  "choices": [
+   {
+    "en": "acacia",
+    "zh-Hans": "皂荚木",
+    "zh-Hant": "皂莢木",
+    "ru": "ситтим"
+   },
+   {
+    "en": "cedar",
+    "zh-Hans": "香柏木",
+    "zh-Hant": "香柏木",
+    "ru": "кедр"
+   },
+   {
+    "en": "olive",
+    "zh-Hans": "橄榄木",
+    "zh-Hant": "橄欖木",
+    "ru": "маслин"
+   }
+  ]
+ },
+ {
+  "id": "tabernacle.t5",
+  "game": "tabernacle",
+  "stage": "t5",
+  "ref": {
+   "en": "Exodus 40:30",
+   "zh-Hans": "出埃及记 40:30",
+   "zh-Hant": "出埃及記 40:30",
+   "ru": "Исход 40:30"
+  },
+  "verse": {
+   "en": "He placed the basin between the Tent of Meeting and the altar and put water in it for washing;",
+   "zh-Hans": "把洗濯盆安在会幕和坛的中间，盆中盛水，以便洗濯。",
+   "zh-Hant": "把洗濯盆安在會幕和壇的中間，盆中盛水，以便洗濯。",
+   "ru": "И поставил умывальник между скиниею собрания и жертвенником и налил в него воды для омовения,"
+  },
+  "ask": {
+   "en": "Where was the basin set?",
+   "zh-Hans": "洗濯盆安在哪里？",
+   "zh-Hant": "洗濯盆安在哪裏？",
+   "ru": "Где был поставлен умывальник?"
+  },
+  "mark": {
+   "en": [
+    "between the Tent of Meeting and the altar"
+   ],
+   "zh-Hans": [
+    "会幕和坛的中间"
+   ],
+   "zh-Hant": [
+    "會幕和壇的中間"
+   ],
+   "ru": [
+    "между скиниею собрания и жертвенником"
+   ]
+  },
+  "choices": [
+   {
+    "en": "between the Tent of Meeting and the altar",
+    "zh-Hans": "会幕和坛的中间",
+    "zh-Hant": "會幕和壇的中間",
+    "ru": "между скиниею собрания и жертвенником"
+   },
+   {
+    "en": "inside the Most Holy Place",
+    "zh-Hans": "至圣所里",
+    "zh-Hant": "至聖所裏",
+    "ru": "во Святом Святых"
+   },
+   {
+    "en": "outside the camp",
+    "zh-Hans": "营外",
+    "zh-Hant": "營外",
+    "ru": "за станом"
+   }
+  ]
+ },
+ {
+  "id": "temple.s1",
+  "game": "temple",
+  "stage": "s1",
+  "ref": {
+   "en": "1 Kings 6:7",
+   "zh-Hans": "列王纪上 6:7",
+   "zh-Hant": "列王紀上 6:7",
+   "ru": "3 Царств 6:7"
+  },
+  "verse": {
+   "en": "The temple was constructed using finished stones cut at the quarry, so that no hammer or chisel or any other iron tool was heard in the temple while it was being built.",
+   "zh-Hans": "建殿是用山中凿成的石头。建殿的时候，锤子、斧子，和别样铁器的响声都没有听见。",
+   "zh-Hant": "建殿是用山中鑿成的石頭。建殿的時候，錘子、斧子，和別樣鐵器的響聲都沒有聽見。",
+   "ru": "Когда строился храм, на строение употребляемы были обтесанные камни; ни молота, ни тесла, ни всякого другого железного орудия не было слышно в храме при строении его."
+  },
+  "ask": {
+   "en": "What was not heard while the house was being built?",
+   "zh-Hans": "建殿的时候，听不见什么响声？",
+   "zh-Hant": "建殿的時候，聽不見什麼響聲？",
+   "ru": "Чего не было слышно при строении храма?"
+  },
+  "mark": {
+   "en": [
+    "hammer or chisel"
+   ],
+   "zh-Hans": [
+    "锤子、斧子"
+   ],
+   "zh-Hant": [
+    "錘子、斧子"
+   ],
+   "ru": [
+    "молота, ни тесла"
+   ]
+  },
+  "choices": [
+   {
+    "en": "hammer or chisel",
+    "zh-Hans": "锤子、斧子",
+    "zh-Hant": "錘子、斧子",
+    "ru": "молота, ни тесла"
+   },
+   {
+    "en": "trumpet or horn",
+    "zh-Hans": "号角",
+    "zh-Hant": "號角",
+    "ru": "труб и рогов"
+   },
+   {
+    "en": "harp or lyre",
+    "zh-Hans": "琴瑟",
+    "zh-Hant": "琴瑟",
+    "ru": "гуслей и арф"
+   }
+  ]
+ },
+ {
+  "id": "temple.s2",
+  "game": "temple",
+  "stage": "s2",
+  "ref": {
+   "en": "1 Kings 6:2",
+   "zh-Hans": "列王纪上 6:2",
+   "zh-Hant": "列王紀上 6:2",
+   "ru": "3 Царств 6:2"
+  },
+  "verse": {
+   "en": "The house that King Solomon built for Yahweh was sixty cubits long, twenty cubits wide, and thirty cubits high.",
+   "zh-Hans": "所罗门王为雅伟所建的殿，长六十肘，宽二十肘，高三十肘。",
+   "zh-Hant": "所羅門王為雅偉所建的殿，長六十肘，寬二十肘，高三十肘。",
+   "ru": "Храм, который построил царь Соломон Яхве, длиною был в шестьдесят локтей, шириною в двадцать и вышиною в тридцать локтей,"
+  },
+  "ask": {
+   "en": "How long was the house that Solomon built?",
+   "zh-Hans": "所罗门所建的殿长多少？",
+   "zh-Hant": "所羅門所建的殿長多少？",
+   "ru": "Какой длины был храм, построенный Соломоном?"
+  },
+  "mark": {
+   "en": [
+    "sixty cubits"
+   ],
+   "zh-Hans": [
+    "六十肘"
+   ],
+   "zh-Hant": [
+    "六十肘"
+   ],
+   "ru": [
+    "шестьдесят локтей"
+   ]
+  },
+  "choices": [
+   {
+    "en": "sixty cubits",
+    "zh-Hans": "六十肘",
+    "zh-Hant": "六十肘",
+    "ru": "шестьдесят локтей"
+   },
+   {
+    "en": "one hundred cubits",
+    "zh-Hans": "一百肘",
+    "zh-Hant": "一百肘",
+    "ru": "сто локтей"
+   },
+   {
+    "en": "eighty cubits",
+    "zh-Hans": "八十肘",
+    "zh-Hant": "八十肘",
+    "ru": "восемьдесят локтей"
+   }
+  ]
+ },
+ {
+  "id": "temple.s3",
+  "game": "temple",
+  "stage": "s3",
+  "ref": {
+   "en": "1 Kings 6:23",
+   "zh-Hans": "列王纪上 6:23",
+   "zh-Hant": "列王紀上 6:23",
+   "ru": "3 Царств 6:23"
+  },
+  "verse": {
+   "en": "In the inner sanctuary he made two cherubim, each ten cubits high, out of olive wood.",
+   "zh-Hans": "他用橄榄木做两个基路伯，各高十肘，安在内殿。",
+   "zh-Hant": "他用橄欖木做兩個基路伯，各高十肘，安在內殿。",
+   "ru": "И сделал в давире двух херувимов из масличного дерева, вышиною в десять локтей."
+  },
+  "ask": {
+   "en": "What wood were the two cherubim made of?",
+   "zh-Hans": "两个基路伯是用什么木头做的？",
+   "zh-Hant": "兩個基路伯是用什麼木頭做的？",
+   "ru": "Из какого дерева сделаны два херувима?"
+  },
+  "mark": {
+   "en": [
+    "olive"
+   ],
+   "zh-Hans": [
+    "橄榄木"
+   ],
+   "zh-Hant": [
+    "橄欖木"
+   ],
+   "ru": [
+    "масличного"
+   ]
+  },
+  "choices": [
+   {
+    "en": "olive",
+    "zh-Hans": "橄榄木",
+    "zh-Hant": "橄欖木",
+    "ru": "масличного"
+   },
+   {
+    "en": "acacia",
+    "zh-Hans": "皂荚木",
+    "zh-Hant": "皂莢木",
+    "ru": "ситтим"
+   },
+   {
+    "en": "cypress",
+    "zh-Hans": "松木",
+    "zh-Hant": "松木",
+    "ru": "кипарисового"
+   }
+  ]
+ },
+ {
+  "id": "temple.s4",
+  "game": "temple",
+  "stage": "s4",
+  "ref": {
+   "en": "1 Kings 7:21",
+   "zh-Hans": "列王纪上 7:21",
+   "zh-Hant": "列王紀上 7:21",
+   "ru": "3 Царств 7:21"
+  },
+  "verse": {
+   "en": "Thus he set up the pillars at the portico of the temple. The pillar to the south he named Jachin, and the pillar to the north he named Boaz.",
+   "zh-Hans": "他将两根柱子立在殿廊前头：右边立一根，起名叫雅斤；左边立一根，起名叫波阿斯。",
+   "zh-Hant": "他將兩根柱子立在殿廊前頭：右邊立一根，起名叫雅斤；左邊立一根，起名叫波阿斯。",
+   "ru": "И поставил столбы к притвору храма; поставил столб на правой стороне и дал ему имя Иахин, и поставил столб на левой стороне и дал ему имя Воаз."
+  },
+  "ask": {
+   "en": "What names were given to the two pillars?",
+   "zh-Hans": "两根柱子起名叫什么？",
+   "zh-Hant": "兩根柱子起名叫什麼？",
+   "ru": "Какие имена получили два столба?"
+  },
+  "mark": {
+   "en": [
+    "Jachin",
+    "Boaz"
+   ],
+   "zh-Hans": [
+    "雅斤",
+    "波阿斯"
+   ],
+   "zh-Hant": [
+    "雅斤",
+    "波阿斯"
+   ],
+   "ru": [
+    "Иахин",
+    "Воаз"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Jachin and Boaz",
+    "zh-Hans": "雅斤和波阿斯",
+    "zh-Hant": "雅斤和波阿斯",
+    "ru": "Иахин и Воаз"
+   },
+   {
+    "en": "Moses and Aaron",
+    "zh-Hans": "摩西和亚伦",
+    "zh-Hant": "摩西和亞倫",
+    "ru": "Моисей и Аарон"
+   },
+   {
+    "en": "Caleb and Joshua",
+    "zh-Hans": "迦勒和约书亚",
+    "zh-Hant": "迦勒和約書亞",
+    "ru": "Халев и Иисус Навин"
+   }
+  ]
+ },
+ {
+  "id": "temple.s5",
+  "game": "temple",
+  "stage": "s5",
+  "ref": {
+   "en": "1 Kings 7:25",
+   "zh-Hans": "列王纪上 7:25",
+   "zh-Hant": "列王紀上 7:25",
+   "ru": "3 Царств 7:25"
+  },
+  "verse": {
+   "en": "The Sea stood on twelve oxen, three facing north, three facing west, three facing south, and three facing east. The Sea rested on them, with all their hindquarters toward the center.",
+   "zh-Hans": "有十二只铜牛驮海：三只向北，三只向西，三只向南，三只向东；海在牛上，牛尾都向内。",
+   "zh-Hant": "有十二隻銅牛馱海：三隻向北，三隻向西，三隻向南，三隻向東；海在牛上，牛尾都向內。",
+   "ru": "Оно стояло на двенадцати волах: три глядели к северу, три глядели к западу, три глядели к югу и три глядели к востоку; море лежало на них, и зады их обращены были внутрь под него."
+  },
+  "ask": {
+   "en": "What did the Sea stand on?",
+   "zh-Hans": "铜海由什么驮着？",
+   "zh-Hant": "銅海由什麼馱著？",
+   "ru": "На чём стояло это «море»?"
+  },
+  "mark": {
+   "en": [
+    "twelve oxen"
+   ],
+   "zh-Hans": [
+    "十二只铜牛"
+   ],
+   "zh-Hant": [
+    "十二隻銅牛"
+   ],
+   "ru": [
+    "на двенадцати волах"
+   ]
+  },
+  "choices": [
+   {
+    "en": "twelve oxen",
+    "zh-Hans": "十二只铜牛",
+    "zh-Hant": "十二隻銅牛",
+    "ru": "на двенадцати волах"
+   },
+   {
+    "en": "four lions",
+    "zh-Hans": "四只铜狮子",
+    "zh-Hant": "四隻銅獅子",
+    "ru": "на четырёх львах"
+   },
+   {
+    "en": "two pillars",
+    "zh-Hans": "两根铜柱",
+    "zh-Hant": "兩根銅柱",
+    "ru": "на двух столбах"
+   }
+  ]
+ },
+ {
+  "id": "temple.s6",
+  "game": "temple",
+  "stage": "s6",
+  "ref": {
+   "en": "1 Kings 8:6",
+   "zh-Hans": "列王纪上 8:6",
+   "zh-Hant": "列王紀上 8:6",
+   "ru": "3 Царств 8:6"
+  },
+  "verse": {
+   "en": "Then the priests brought the ark of the covenant of Yahweh to its place in the inner sanctuary of the temple, the Most Holy Place, beneath the wings of the cherubim.",
+   "zh-Hans": "祭司将雅伟的约柜抬进内殿，就是至圣所，放在两个基路伯的翅膀底下。",
+   "zh-Hant": "祭司將雅偉的約櫃抬進內殿，就是至聖所，放在兩個基路伯的翅膀底下。",
+   "ru": "И внесли священники ковчег завета Яхве на место его, в давир храма, во Святое Святых, под крылья херувимов."
+  },
+  "ask": {
+   "en": "Where did the priests put the ark of the covenant?",
+   "zh-Hans": "祭司把约柜抬到哪里？",
+   "zh-Hant": "祭司把約櫃抬到哪裏？",
+   "ru": "Куда священники внесли ковчег завета?"
+  },
+  "mark": {
+   "en": [
+    "the Most Holy Place"
+   ],
+   "zh-Hans": [
+    "至圣所"
+   ],
+   "zh-Hant": [
+    "至聖所"
+   ],
+   "ru": [
+    "во Святое Святых"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the Most Holy Place",
+    "zh-Hans": "至圣所",
+    "zh-Hant": "至聖所",
+    "ru": "во Святое Святых"
+   },
+   {
+    "en": "the outer court",
+    "zh-Hans": "外院",
+    "zh-Hant": "外院",
+    "ru": "во внешний двор"
+   },
+   {
+    "en": "the portico",
+    "zh-Hans": "殿前的廊子",
+    "zh-Hant": "殿前的廊子",
+    "ru": "в притвор"
+   }
+  ]
+ },
+ {
+  "id": "camp.tribes",
+  "game": "camp",
+  "stage": "tribes",
+  "ref": {
+   "en": "Numbers 2:3",
+   "zh-Hans": "民数记 2:3",
+   "zh-Hant": "民數記 2:3",
+   "ru": "Числа 2:3"
+  },
+  "verse": {
+   "en": "On the east side, toward the sunrise, the divisions of Judah are to camp under their standard: The leader of the Judahites is Nahshon son of Amminadab,",
+   "zh-Hans": "在东边向日出之地，照着军队安营的，是犹大营的纛。有亚米拿达的儿子拿顺，作犹大人的首领。",
+   "zh-Hant": "在東邊向日出之地，照着軍隊安營的，是猶大營的纛。有亞米拿達的兒子拿順，作猶大人的首領。",
+   "ru": "С передней стороны к востоку ставят стан: знамя стана Иудина по ополчениям их, и начальник сынов Иуды Наассон, сын Аминадава,"
+  },
+  "ask": {
+   "en": "On which side did the camp of Judah stay?",
+   "zh-Hans": "犹大营安在哪一边？",
+   "zh-Hant": "猶大營安在哪一邊？",
+   "ru": "С какой стороны ставил стан Иуда?"
+  },
+  "mark": {
+   "en": [
+    "east side"
+   ],
+   "zh-Hans": [
+    "东边"
+   ],
+   "zh-Hant": [
+    "東邊"
+   ],
+   "ru": [
+    "к востоку"
+   ]
+  },
+  "choices": [
+   {
+    "en": "east side",
+    "zh-Hans": "东边",
+    "zh-Hant": "東邊",
+    "ru": "к востоку"
+   },
+   {
+    "en": "west side",
+    "zh-Hans": "西边",
+    "zh-Hant": "西邊",
+    "ru": "к западу"
+   },
+   {
+    "en": "north side",
+    "zh-Hans": "北边",
+    "zh-Hant": "北邊",
+    "ru": "к северу"
+   }
+  ]
+ },
+ {
+  "id": "camp.houses",
+  "game": "camp",
+  "stage": "houses",
+  "ref": {
+   "en": "Numbers 3:38",
+   "zh-Hans": "民数记 3:38",
+   "zh-Hant": "民數記 3:38",
+   "ru": "Числа 3:38"
+  },
+  "verse": {
+   "en": "Moses, Aaron, and Aaron’s sons were to camp to the east of the tabernacle, toward the sunrise, before the Tent of Meeting. They were to perform the duties of the sanctuary as a service on behalf of the Israelites; but any outsider who approached the sanctuary was to be put to death.",
+   "zh-Hans": "在帐幕前东边，向日出之地安营的是摩西、亚伦，和亚伦的儿子。他们看守圣所，替以色列人守雅伟所吩咐的。近前来的外人，必被治死。",
+   "zh-Hant": "在帳幕前東邊，向日出之地安營的是摩西、亞倫，和亞倫的兒子。他們看守聖所，替以色列人守雅偉所吩咐的。近前來的外人，必被治死。",
+   "ru": "А с передней стороны скинии, к востоку пред скиниею собрания, должны ставить стан Моисей и Аарон и сыны его, которым вверено хранение святилища за сынов Израилевых; а если приступит кто посторонний, предан будет смерти."
+  },
+  "ask": {
+   "en": "Who camped to the east, in front of the tabernacle?",
+   "zh-Hans": "谁在帐幕前东边安营？",
+   "zh-Hant": "誰在帳幕前東邊安營？",
+   "ru": "Кто ставил стан перед скиниею, к востоку?"
+  },
+  "mark": {
+   "en": [
+    "Moses, Aaron, and Aaron’s sons"
+   ],
+   "zh-Hans": [
+    "摩西、亚伦"
+   ],
+   "zh-Hant": [
+    "摩西、亞倫"
+   ],
+   "ru": [
+    "Моисей и Аарон"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Moses, Aaron, and Aaron’s sons",
+    "zh-Hans": "摩西、亚伦",
+    "zh-Hant": "摩西、亞倫",
+    "ru": "Моисей и Аарон"
+   },
+   {
+    "en": "Reuben and Simeon",
+    "zh-Hans": "流便和西缅",
+    "zh-Hant": "流便和西緬",
+    "ru": "Рувим и Симеон"
+   },
+   {
+    "en": "Dan and Asher",
+    "zh-Hans": "但和亚设",
+    "zh-Hant": "但和亞設",
+    "ru": "Дан и Асир"
+   }
+  ]
+ },
+ {
+  "id": "camp.march",
+  "game": "camp",
+  "stage": "march",
+  "ref": {
+   "en": "Numbers 2:9",
+   "zh-Hans": "民数记 2:9",
+   "zh-Hant": "民數記 2:9",
+   "ru": "Числа 2:9"
+  },
+  "verse": {
+   "en": "The total number of men in the divisions of the camp of Judah is 186,400; they shall set out first.",
+   "zh-Hans": "凡属犹大营按着军队被数的，共有十八万六千四百名，要作第一队往前行。",
+   "zh-Hant": "凡屬猶大營按着軍隊被數的，共有十八萬六千四百名，要作第一隊往前行。",
+   "ru": "всех вошедших в исчисление к стану Иуды сто восемьдесят шесть тысяч четыреста, по ополчениям их; первыми они должны отправляться."
+  },
+  "ask": {
+   "en": "Which camp was to set out first?",
+   "zh-Hans": "哪一营要作第一队往前行？",
+   "zh-Hant": "哪一營要作第一隊往前行？",
+   "ru": "Чей стан должен отправляться первым?"
+  },
+  "mark": {
+   "en": [
+    "Judah"
+   ],
+   "zh-Hans": [
+    "犹大营"
+   ],
+   "zh-Hant": [
+    "猶大營"
+   ],
+   "ru": [
+    "Иуды"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Judah",
+    "zh-Hans": "犹大营",
+    "zh-Hant": "猶大營",
+    "ru": "Иуды"
+   },
+   {
+    "en": "Reuben",
+    "zh-Hans": "流便营",
+    "zh-Hant": "流便營",
+    "ru": "Рувима"
+   },
+   {
+    "en": "Dan",
+    "zh-Hans": "但营",
+    "zh-Hant": "但營",
+    "ru": "Дана"
+   }
+  ]
+ }
+]

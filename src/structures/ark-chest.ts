@@ -2,6 +2,36 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildCherub } from './cherub.ts';
 
+// A running chain of chased leaves just inside the bead. The two ridges meet at each tip.
+function chasing(w: number, h: number, C: number) {
+  const x = w / 2 - 0.065 * C, y = h / 2 - 0.065 * C, r = 0.1 * C, q = Math.PI / 2;
+  const path = new THREE.Path();
+  path.moveTo(x, 0); path.lineTo(x, y - r);
+  path.absarc(x - r, y - r, r, 0, q);
+  path.absarc(r - x, y - r, r, q, 2 * q);
+  path.absarc(r - x, r - y, r, 2 * q, 3 * q);
+  path.absarc(x - r, r - y, r, 3 * q, 4 * q);
+  path.closePath();
+  // Eight sections per leaf, a whole number of leaves on each half of the circuit.
+  const n = 16 * Math.round(path.getLength() / (0.3 * C));
+  const p: number[] = [], ix: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const at = path.getPoint(i / n), t = path.getTangent(i / n);
+    const s = Math.sin(Math.PI * (i % 8) / 8), d = 0.004 + 0.018 * s;
+    const point = (u: number, z: number) => p.push(at.x - t.y * u * C, at.y + t.x * u * C, z * C);
+    point(-d - 0.011, -0.001); point(-d, 0.009); point(0, 0.009 - 0.018 * s);
+    point(d, 0.009); point(d + 0.011, -0.001);
+    for (let j = 0; j < 4; j++) {
+      const a = i * 5 + j, b = ((i + 1) % n) * 5 + j;
+      ix.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  geo.setIndex(ix); geo.computeVertexNormals();
+  return geo;
+}
+
 /** Builds the Ark of the Covenant (2.5 × 1.5 × 1.5 cubits) with its mercy seat, carrying poles and two golden cherubim (Exod 25:10-20). */
 export function buildArkChest(C: number): THREE.Group {
   const L = 2.5 * C;
@@ -51,7 +81,7 @@ export function buildArkChest(C: number): THREE.Group {
   // corner stiles
   const stile = 0.1 * C;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) rbox(stile, bodyH, stile, 0.02 * C, crownGold, 'crown', sx * (L / 2 - stile / 2), bodyY, sz * (W / 2 - stile / 2));
-  // raised rails round a recessed panel, on the long faces and the ends; a small boss at each panel's heart
+  // raised rails round a recessed panel, on the long faces and the ends
   const rail = 0.05 * C, rd = 0.03 * C;
   const frame = (faceW: number, face: 'z' | 'x', sign: number) => {
     const off = (face === 'z' ? W : L) / 2 - rd / 2 + 0.004 * C;
@@ -72,10 +102,10 @@ export function buildArkChest(C: number): THREE.Group {
       rbox(dims[0], dims[1], dims[2], 0.005 * C, crownGold, 'crown', ...pos);
     };
     fat(0, bh / 2, bw, fine); fat(0, -bh / 2, bw, fine); fat(-bw / 2, 0, fine, bh); fat(bw / 2, 0, fine, bh);
-    const boss = new THREE.Mesh(new THREE.SphereGeometry(0.035 * C, 14, 10), crownGold);
-    boss.scale.z = 0.4; boss.userData.arkPart = 'crown';
-    if (face === 'z') { boss.position.set(0, bodyY, sign * (W / 2 - inset * 0.2)); } else { boss.rotation.y = Math.PI / 2; boss.position.set(sign * (L / 2 - inset * 0.2), bodyY, 0); }
-    g.add(boss);
+    const border = part(new THREE.Mesh(chasing(bw, bh, C), crownGold), 'crown');
+    border.rotation.y = face === 'x' ? sign * Math.PI / 2 : sign < 0 ? Math.PI : 0;
+    border.position.y = bodyY;
+    border.translateZ((face === 'z' ? W : L) / 2 - inset);
   };
   for (const sg of [-1, 1]) { frame(L, 'z', sg); frame(W, 'x', sg); }
 

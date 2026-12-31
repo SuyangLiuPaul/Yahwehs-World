@@ -26,8 +26,8 @@ args = parser.parse_args()
 PROJECT_DIR = PROJECT_ROOT / f"no-text-derivatives-{args.version}"
 
 events = json.loads(EVENTS_FILE.read_text())["events"]
-if len(events) != 1443 or len({event["id"] for event in events}) != 1443:
-    raise SystemExit("Expected exactly 1,443 unique event IDs; refusing initialization.")
+if not events or len({event["id"] for event in events}) != len(events):
+    raise SystemExit(f"Expected one entry per unique event id; got {len(events)}. Refusing initialization.")
 if PROJECT_DIR.exists():
     raise SystemExit(f"Project directory already exists; refusing overwrite: {PROJECT_DIR}")
 if not SOURCE_DIR.is_dir():

@@ -112,6 +112,9 @@ export interface Quest {
     refs: Reference[];
     takes: Record<Edition, Take[]>;
     expect: Expect;
+    /** Where a thing that is set in its place stands before the player moves it: the place the scene draws it, so the arrows, a finger and the
+     *  picture all begin at the same point. Left out, it is the middle of the quest's zone (Step B, 2026-12-27). */
+    start?: { x?: number; y?: number; z?: number };
     /** "Your choice" / "the game fixes this" notes, one Words per note (CONTENT.md). Empty when the text is not silent. */
     interp: Words[];
     cam: {
@@ -186,6 +189,8 @@ export interface Progress {
     cardsRead: string[];
     playMs: number;
     finishedAt?: number;
+    /** When this run was begun with "Start again" (ms); absent in a first run. The later run wins over a longer replay of an earlier one. */
+    run?: number;
 }
 export interface Save {
     v: 1;

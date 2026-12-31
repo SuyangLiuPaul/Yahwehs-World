@@ -193,8 +193,9 @@ test('the shipped atlas still identifies every static tabernacle builder batch',
       vertex.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
       for(const value of [vertex.x,vertex.y,vertex.z]) hash=Math.imul(hash^Math.round(value*1000),16777619)>>>0;
     }
+    // the page tells a batch by its shape, not its name (loadLightmap): the screens' cloth took a name of its own after the bake (31 Dec)
     assert.ok(manifest.meshes.some((m:{name:string;set:string;hash:string;vertices:number})=>
-      m.name===mesh.name && m.set===set && m.vertices===p.count && m.hash===hash.toString(16)),mesh.name);
+      (m.name===mesh.name || mesh.name==='Batched · Screen cloth') && m.set===set && m.vertices===p.count && m.hash===hash.toString(16)),mesh.name);
     checked++;
   }
   assert.equal(checked,23);

@@ -1,0 +1,35 @@
+// data/checks/questions.mjs + the reader's edition texts -> src/checks/checks.json (committed) and the list the owner reads.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import questions from '../data/checks/questions.mjs';
+
+export const LANGS = [['en', 'bsb-yhwh'], ['zh-Hans', 'cuvs-yhwh'], ['zh-Hant', 'cuvs-yhwh-tr'], ['ru', 'rst-yhwh']];
+const BOOK = { 1: ['Genesis', '创世记', '創世記', 'Бытие'], 2: ['Exodus', '出埃及记', '出埃及記', 'Исход'], 4: ['Numbers', '民数记', '民數記', 'Числа'], 11: ['1 Kings', '列王纪上', '列王紀上', '3 Царств'] };
+const byLang = (row) => Object.fromEntries(LANGS.map(([l], i) => [l, row[i]]));
+/** An answer of two names is written "A|B": each must be in the verse, and they are shown joined. */
+export const parts = (s) => s.split('|');
+const JOIN = [' and ', '和', '和', ' и '];
+
+export function build(read = (ed, b) => JSON.parse(readFileSync(new URL(`../public/data/reader/text/${ed}/${b}.json`, import.meta.url), 'utf8'))) {
+  return questions.map((x) => ({
+    id: x.id, game: x.game, stage: x.stage,
+    ref: byLang(BOOK[x.b].map((name) => `${name} ${x.c}:${x.v}`)),
+    verse: Object.fromEntries(LANGS.map(([l, ed]) => [l, read(ed, x.b)[x.c - 1][x.v - 1]])),
+    ask: byLang(x.ask),
+    mark: byLang(x.right.map(parts)),
+    choices: [x.right, ...x.wrong].map((row) => byLang(row.map((s, i) => parts(s).join(JOIN[i])))),   // the first is right
+  }));
+}
+
+if (process.argv[1]?.endsWith('build-checks.mjs')) {
+  const out = build();
+  writeFileSync(new URL('../src/checks/checks.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
+  const list = ['# Check questions, to be read against the text before anything goes live', '', 'The first answer is the right one (the game shuffles). Right answers quote the verse in each edition.', ''];
+  for (const q of out) {
+    list.push(`## ${q.id}`, '');
+    for (const [l] of LANGS) list.push(`- ${l}: ${q.ask[l]}`, `  - answers: **${q.choices[0][l]}** / ${q.choices[1][l]} / ${q.choices[2][l]}`, `  - ${q.ref[l]}: ${q.verse[l]}`);
+    list.push('');
+  }
+  writeFileSync(`${homedir()}/Builds/codex-world/QUESTIONS-2026-12-31.md`, list.join('\n'));
+  console.log(`${out.length} questions`);
+}

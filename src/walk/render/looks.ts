@@ -3,8 +3,26 @@
 // World axes are the walks' own: +x east, +z north, +y up. A sun "from" azimuth is the compass bearing the light comes
 // from (0 = north, 90 = east), so the vector toward the sun is (sin az, ·, cos az) in (east, ·, north) = (x, ·, z).
 import * as THREE from 'three';
+import { METAL } from './interior-env.ts';
 
 export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah';
+
+// Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
+// Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
+// A phone spends the old four cylinders' triangle budget on three cylinders and the apron.
+export const DISTANCE = {
+  bands: [[850, 1650], [1650, 3150], [3150, 6700]] as [number, number][],
+  overlap: 150,
+  // Scene-linear radiance. The disc is added after the shoulder. Outside it
+  // even the bright side of a cloud stays below the bloom threshold (4).
+  skyKnee: .58, skyCeiling: 1.85, disc: 4.5, glare: .85,
+  horizon: .70, warmRatio: 1.26, ridgeFoot: .19, // fraction of the strip, measured from its buried edge
+  cloudWidth: 640, phoneCloudWidth: 320, cloudSeconds: 1, wind: .004, cirrusSpeed: 1.68,
+  outdoorShadowLift: .48, // gain at black, falling to zero before the bright midtones
+  hills: { judea: 1, granite: 1, meadow: 1 },
+  desktop: { angular: 720, radial: 40, apron: 288, rows: 18, shadowSteps: 7 },
+  phone: { angular: 480, radial: 28, apron: 128, rows: 5, shadowSteps: 4 },
+};
 
 export interface Look {
   /** six albedo swatches (sRGB) and the one accent; the tint pass pulls assets inside them */
@@ -13,6 +31,8 @@ export interface Look {
   sun: { elevation: number; azimuth: number; color: string; intensity: number; on?: boolean };
   /** Preetham sky parameters and the colour of the ground seen in the lower hemisphere of the lighting copy */
   sky: { turbidity: number; rayleigh: number; mie: number; mieG: number; clouds: number; ground: string; desat?: number };
+  /** Visible weather only, never sampled by the IBL or lightmap. */
+  weather: { cirrus: number; heaps: number; seed: number };
   /** target sunlit : shadow ratio on a vertical mid-grey wall (spec 4:1–6:1); the IBL strength is solved for it */
   /** linear RGB multiplier on the baked light (default 1, 1, 1) */
   bakeTint?: [number, number, number];
@@ -55,8 +75,9 @@ export const LOOKS: Record<WalkId, Look> = {
     sun: { elevation: 20, azimuth: 105, color: '#ffe2bf', intensity: 3.4 },
     sky: { turbidity: 2.6, rayleigh: 1.4, mie: 0.0026, mieG: 0.8, clouds: 0, ground: '#b89a7c' },   // less aureole: T-A looks into the sun
     ratio: 5,
-    fog: { density: 0.0009, halfHeight: 60 },
-    grade: { ...neutralGrade, slope: 1.22, shadowTint: '#8f9bad', highlightTint: '#ffd6a0', tint: 0.04, interiorSaturation: .96, interiorSaturationHi: 1.33 },
+    weather: { cirrus: 0.16, heaps: 0.09, seed: 1 },
+    fog: { density: 0.0002, halfHeight: 90 },
+    grade: { ...neutralGrade, slope: 1.22, shadowTint: '#8f9bad', highlightTint: '#ffd6a0', tint: 0.04, interiorSaturation: .96, interiorSaturationHi: METAL.highSaturation },
     ev: 0,
     hour: { en: 'Early morning — the morning offering', zh: '清晨 · 早晨的献祭', ru: 'Раннее утро — утренняя жертва' },
     far: 9000,
@@ -67,8 +88,9 @@ export const LOOKS: Record<WalkId, Look> = {
     sun: { elevation: 38, azimuth: 125, color: '#fff0dc', intensity: 3.4 },
     sky: { turbidity: 2.6, rayleigh: 1.2, mie: 0.005, mieG: 0.8, clouds: 0.18, ground: '#cdbfa3', desat: 0.3 },
     ratio: 5,
-    fog: { density: 0.0009, halfHeight: 60 },
-    grade: { ...neutralGrade, slope: 1.08, interiorSlope: 1.32, tint: 0.035, saturation: 0.97, interiorSaturation: 1.04, interiorSaturationHi: 1.33, interiorGreenHi: 0.07 },
+    weather: { cirrus: 0.32, heaps: 0.38, seed: 2 },
+    fog: { density: 0.00043, halfHeight: 150 },
+    grade: { ...neutralGrade, slope: 1.08, interiorSlope: 1.32, tint: 0.035, saturation: 0.97, interiorSaturation: 1.04, interiorSaturationHi: METAL.highSaturation, interiorGreenHi: METAL.greenTrim },
     ev: 0.4,   // walk-meter 11-23: court medians 54–136, most under 105
     hour: { en: 'Mid-morning', zh: '上午', ru: 'Утро' },
     far: 9000,
@@ -80,7 +102,8 @@ export const LOOKS: Record<WalkId, Look> = {
     sun: { elevation: 12, azimuth: 95, color: '#ffd4a8', intensity: 3.2 },
     sky: { turbidity: 4.2, rayleigh: 1.6, mie: 0.003, mieG: 0.9, clouds: 0.35, ground: '#6a6a48' },
     ratio: 4.5,
-    fog: { density: 0.001, halfHeight: 14, dust: 0.0012, dustTop: 3 },   // was 0.0016 / 0.0025: the hull went milky from the air (review 11-23)
+    weather: { cirrus: 0.43, heaps: 0.28, seed: 3 },
+    fog: { density: 0.00024, halfHeight: 68, dust: 0.0003, dustTop: 3 },
     grade: { ...neutralGrade, slope: 1.10, shadowTint: '#8f9bad', highlightTint: '#ffd2a0', tint: 0.04, saturation: 0.93, vignette: 0.09 },
     ev: 0.4,   // walk-meter 11-23: the yard at s02/s03 crushed (67, 34; review ark 3), aerials 113–119
     hour: { en: 'Dawn', zh: '黎明', ru: 'Рассвет' },
@@ -89,7 +112,8 @@ export const LOOKS: Record<WalkId, Look> = {
       storm: {
         sun: { elevation: 30, azimuth: 95, color: '#9fb0c4', intensity: 0, on: false },
         sky: { turbidity: 10, rayleigh: 3, mie: 0.02, mieG: 0.6, clouds: 1, ground: '#3e443c' },
-        fog: { density: 0.004, halfHeight: 40 },
+        weather: { cirrus: 0.55, heaps: 1, seed: 4 },
+        fog: { density: 0.0035, halfHeight: 60 },
         grade: { slope: 1.12, shadowTint: '#7d8fa3', highlightTint: '#c9d3dd', tint: 0.03, saturation: 0.88, vignette: 0.12 },
         ev: -0.5,
         wet: 1,
@@ -104,7 +128,8 @@ export const LOOKS: Record<WalkId, Look> = {
     sun: { elevation: 30, azimuth: 235, color: '#ffdcb0', intensity: 3.4 },
     sky: { turbidity: 3.4, rayleigh: 1.4, mie: 0.006, mieG: 0.82, clouds: 0, ground: '#cfc3a8', desat: 0.2 },
     ratio: 5,
-    fog: { density: 0.0009, halfHeight: 60 },
+    weather: { cirrus: 0.39, heaps: 0.14, seed: 5 },
+    fog: { density: 0.00046, halfHeight: 140 },
     grade: { ...neutralGrade, slope: 1.16, shadowTint: '#9792ad', highlightTint: '#ffcf95', tint: 0.04 },
     ev: 0,   // walk-meter 11-23: court medians 127–161 against 105–125
     hour: { en: 'Late afternoon', zh: '下午', ru: 'Ближе к вечеру' },
@@ -116,7 +141,8 @@ export const LOOKS: Record<WalkId, Look> = {
     sun: { elevation: 34, azimuth: 120, color: '#fff0dc', intensity: 3.4 },
     sky: { turbidity: 4, rayleigh: 1.3, mie: 0.0015, mieG: 0.72, clouds: 0, ground: '#b39a78' },
     ratio: 5,
-    fog: { density: 0.0009, halfHeight: 60, dust: 0.0006, dustTop: 8 },
+    weather: { cirrus: 0.14, heaps: 0.34, seed: 6 },
+    fog: { density: 0.00046, halfHeight: 150, dust: 0.00018, dustTop: 8 },
     // Building: shade toward a neutral warm grey (the review found new stone mint-green in shade)
     grade: { ...neutralGrade, slope: 1.45, saturation: 0.92, tint: 0.03, shadowTint: '#ab9d90' },
     bakeTint: [1.13, 1.0, 0.84],   // walk-hue: shaded limestone at N-A read 110° at 6 % saturation (band 25–60°)
@@ -128,7 +154,8 @@ export const LOOKS: Record<WalkId, Look> = {
         // golden (the review: Dedication read as blue midday): warmer sun and highlights, paler dome, a little brighter
         sun: { elevation: 24, azimuth: 250, color: '#ffd9a0', intensity: 3.4 },
         sky: { turbidity: 3.6, rayleigh: 1.5, mie: 0.0015, mieG: 0.724, clouds: 0, ground: '#b39a78', desat: 0.3 },
-        fog: { density: 0.0008, halfHeight: 60 },
+        weather: { cirrus: 0.24, heaps: 0.21, seed: 7 },
+        fog: { density: 0.00042, halfHeight: 150 },
         grade: { ...neutralGrade, slope: 1.45, highlightTint: '#ffc88a', tint: 0.04, saturation: 0.98 },
         ev: -0.8,   // +0.2 over the Building look (walk-meter 11-23); golden is the sun and grade, not exposure
         hour: { en: 'Late afternoon — the dedication', zh: '下午 · 献城墙', ru: 'Ближе к вечеру — освящение' },

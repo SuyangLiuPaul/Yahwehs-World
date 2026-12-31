@@ -1,7 +1,8 @@
 import { houseShellParts } from './jerusalem-surfaces';
 import * as THREE from 'three';
 import { insideCity, ringPoint, ringS, RING_SEGS, wallThick, type NehemiahPlan } from './nehemiah';
-import { fbm, rand, vnoise } from './jerusalem-terrain';
+import { FOOTING, type Tracks } from './terrain/ground.ts';
+import { cityFooting, fbm, rand, vnoise } from './jerusalem-terrain';
 import { plasterMaterial, roughStoneMaterial, timberMaterial } from './jerusalem-surfaces';
 import { type FigureSpec, type Prop } from './robed-figures';
 import { RigCrowd } from './rig-crowd.ts';
@@ -90,6 +91,7 @@ class Bucket {
     mesh.castShadow = this.cast;
     mesh.receiveShadow = true;
     mesh.userData.dynamic = true;
+    if (name.includes('rubble') || name.startsWith('Rubble bank')) mesh.userData.bakeIgnore = true;
     mesh.name = name;
     mesh.computeBoundingSphere();
     return mesh;
@@ -103,10 +105,10 @@ function distToPolyline(x: number, z: number, pl: { x: number; z: number }[]): n
     const dx = b.x - a.x, dz = b.z - a.z;
     const L2 = dx * dx + dz * dz || 1e-9;
     const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2));
-    best = Math.min(best, Math.hypot(a.x + dx * t - x, a.z + dz * t - z));
+    best = Math.min(best, (a.x + dx * t - x)**2 + (a.z + dz * t - z)**2);
   }
-  if (pl.length === 1) best = Math.hypot(pl[0]!.x - x, pl[0]!.z - z);
-  return best;
+  if (pl.length === 1) return Math.hypot(pl[0]!.x - x, pl[0]!.z - z);
+  return Math.sqrt(best);
 }
 
 /** Distance (cubits) from a point to the wall's centre line. */
@@ -115,9 +117,84 @@ function distToRing(x: number, z: number): number {
   return Math.hypot(p.x - x, p.z - z);
 }
 
+// All street alignments are illustrative. Keep the wear on the earth,
+// leaving the stone steps, square, pool and upper temple paving alone.
+function cityLanes(map: Tracks, plan: NehemiahPlan) {
+  type Point = [number, number];
+  const junctions: Point[] = [];
+  for (const x of [plan.citySteps.x0,plan.citySteps.x1]) {
+    map.stroke('edge',1.62,.81,[[x,plan.citySteps.z0],[x,plan.citySteps.z1]]);
+  }
+  function lane(...points: Point[]) {
+    map.stroke('wear', 5.3, .95, points);
+    const curve = new THREE.SplineCurve(points.map(([x,z]) => new THREE.Vector2(x,z)));
+    for (const p of curve.getPoints(points.length*8)) junctions.push([p.x,p.y]);
+  }
+  const gate = (id: string): Point => {
+    const g = plan.gates.find(g => g.id === id)!;
+    return [g.x, g.z];
+  };
+  // From the pool up the eastern ridge, then across the saddle to the north.
+  lane(gate('dung'),[-34,-298],[-17,-279],[0,-269],[34,-268],gate('fountain'));
+  lane([34,-268],[34,-193],[41,-129],[43,-87],[41,-52],[48,-23],[57,7],[72,19],gate('water'));
+  lane(gate('valley'),[-164,7],[-105,27],[-43,18],[11,12],[57,7]);
+  lane([57,7],[47,72],[40,130],[45,196],[33,256],[14,305],gate('fish'));
+  lane([40,130],[72,144],[126,143],[149,132],gate('horse'));
+  lane(gate('old'),[-76,319],[-15,314],[47,303],[119,312],gate('sheep'));
+  lane([119,312],[154,307],gate('miphkad'));
+  lane([154,307],[174,285],[179,254],gate('east'));
+  // The masons work on the outer north face, below Meah and Hananel.
+  lane(gate('fish'),[-13,359],[14,364],[58,359],[116,361],[146,354],gate('sheep'));
+  for (const g of plan.gates) {
+    const {nx,nz} = g.seg;
+    map.stroke('wear',4.8,.92,[[g.x-8*nx,g.z-8*nz],[g.x,g.z],[g.x+29*nx,g.z+29*nz]]);
+  }
+  for (const seg of RING_SEGS) for (let d = 0; d < seg.L; d += 1.4) {
+    const s = seg.s0 + d;
+    if (plan.gates.some(g => Math.abs(g.s-s) < 4.5)) continue;
+    const x = seg.ax+seg.dx*d, z = seg.az+seg.dz*d, offset = wallThick(s)/2;
+    for (const side of [-1,1]) map.dab('edge',x+side*seg.nx*offset,z+side*seg.nz*offset,2.4+rand(s)*.94,.83);
+  }
+  return (x: number, z: number, w: number, d: number, rot: number, ruin = false) => {
+    const cs = Math.cos(rot), sn = Math.sin(rot);
+    const local = (a: number, b: number): Point => [x+a*cs+b*sn,z-a*sn+b*cs];
+    const corners = [local(-w/2,-d/2),local(w/2,-d/2),local(w/2,d/2),local(-w/2,d/2)];
+    for (let i = 0; i < 4; i++) map.stroke('edge',1.73,.71,[corners[i]!,corners[(i+1)%4]!]);
+    if (ruin) return;
+    const door = local(0,-d/2), step = local(0,-d/2-3);
+    let best = Infinity, closest = step;
+    for (const p of junctions) {
+      const cost = (p[0]-step[0])**2+(p[1]-step[1])**2;
+      if (cost >= best) continue;
+      // Two front doors on the same side of the stepped street can face
+      // away from one another. Don't take a shortcut through the other house.
+      const blocked = plan.houses.some(h => {
+        if (h.x === x && h.z === z) return false;
+        const ax = p[0]-step[0], az = p[1]-step[1];
+        const t = THREE.MathUtils.clamp(((h.x-step[0])*ax+(h.z-step[1])*az)/(cost || 1),0,1);
+        return Math.abs(step[0]+t*ax-h.x) < h.w/2+1 && Math.abs(step[1]+t*az-h.z) < h.d/2+1;
+      });
+      if (!blocked) { closest = p; best = cost; }
+    }
+    // If the lane is behind the house, turn around its nearer corner.
+    const route = [door, step];
+    const dx = closest[0]-x, dz = closest[1]-z;
+    if (dx*sn+dz*cs > -d/2) {
+      const side = dx*cs-dz*sn < 0 ? -1 : 1;
+      route.push(local(side*(w/2+3),-d/2-3));
+      if (dx*sn+dz*cs > d/2) route.push(local(side*(w/2+3),d/2+3));
+    }
+    map.stroke('wear',2.08,.78,[...route,closest]);
+    junctions.push(step);
+  };
+}
+
 export function buildNehemiahWorks(inp: WorksInput): Works {
   const { plan, phone } = inp;
   const cubit = inp.cubit;
+  const site = cityFooting(cubit, phone);
+  const doorstep = site && cityLanes(site.tracks, plan);
+  for (const h of plan.houses) doorstep?.(h.x,h.z,h.w,h.d,0);
   const ground = (x: number, z: number) => plan.terrainVisualC(x, z);
   const building = new THREE.Group(); building.name = 'Nehemiah · building state (Neh 3–4; 6:1)';
   const dedication = new THREE.Group(); dedication.name = 'Nehemiah · dedication state (Neh 8; 12:27–43)';
@@ -151,9 +228,23 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
     rockGeo.computeVertexNormals();
   }
 
+  // One end is rebated to half thickness. Turn the other board over end for end
+  // to make a flush lap over the middle putlog, without coplanar top faces.
+  const lap = 0.05; // fraction of the board length
+  const board = new THREE.Shape();
+  board.moveTo(-0.5, -0.5);
+  board.lineTo(0.5, -0.5);
+  board.lineTo(0.5, 0);
+  board.lineTo(0.5 - lap, 0);
+  board.lineTo(0.5 - lap, 0.5);
+  board.lineTo(-0.5, 0.5);
+  const plankGeo = new THREE.ExtrudeGeometry(board, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5);
+
+  const binding = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true);
+
   // Building-state buckets
   const B = {
-    pole: new Bucket(unitCyl, poleMat), plank: new Bucket(unitBox, plankMat), lash: new Bucket(unitCyl, ropeMat, false),
+    pole: new Bucket(unitCyl, poleMat), plank: new Bucket(plankGeo, plankMat), lash: new Bucket(binding, ropeMat, false),
     block: new Bucket(unitBox, blockMat), baulk: new Bucket(unitBox, freshTimber), rubble: new Bucket(rockGeo, rubbleMat),
     soot: new Bucket(unitBox, sootMat), lime: new Bucket(unitCyl, limeMat, false), earth: new Bucket(unitBox, earthMat),
     door: new Bucket(unitBox, doorMat), jar: new Bucket(new THREE.CylinderGeometry(0.75, 1, 1, 8).translate(0, 0.5, 0), clayMat),
@@ -244,64 +335,72 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
     const v0 = w.T / 2 + 0.9, v1 = w.T / 2 + 3.7;
     const topY = w.top + 1.6;
     const yaw = Math.atan2(-(w.nx * face), -(w.nz * face)) + Math.PI; // facing the wall
-    // poles
-    const nU = Math.max(3, Math.round(st.L / 4.2) + 1);
-    const lifts = 3;
+    // Work in the wall's tangent (u) and outward distance (v), in cubits.
+    const at = (u: number, y: number, v: number) => { const p = along(u, v); return V(p.x, y, p.z); };
+    const rot = Math.atan2(-w.dz, w.dx);
+    const mid = (v0 + v1) / 2, half = st.L / 2;
     const footAt = (u: number, v: number) => { const p = along(u, v); return ground(p.x, p.z); };
     const foot0 = Math.min(footAt(0, v0), footAt(0, v1));
-    const liftH = (topY - foot0) / (lifts + 0.4);
-    for (let i = 0; i < nU; i++) {
-      const u = -st.L / 2 + (st.L * i) / (nU - 1) + (rand(stationIx * 31 + i) - 0.5) * 0.4;
-      for (const v of [v0, v1]) {
-        const p = along(u, v);
-        const g0 = ground(p.x, p.z) - 0.3;
-        const lean = (rand(stationIx * 97 + i * 3 + v) - 0.5) * 0.25;
-        B.pole.pole(V(p.x, g0, p.z), V(p.x + lean * w.dx, topY + 2.4 + rand(i + v) * 0.8, p.z + lean * w.dz), 0.11);
-      }
-      // transoms (putlogs) at each lift, into the wall face
-      for (let k = 1; k <= lifts; k++) {
-        const y = foot0 + liftH * k;
-        const a = along(u, w.T / 2 - 0.4), b = along(u, v1 + 0.5);
-        B.pole.pole(V(a.x, y, a.z), V(b.x, y, b.z), 0.08);
-      }
+    const liftH = (topY - foot0) / 3.4;
+    // Keep the working height, lowering the earlier lifts where a man's head
+    // would otherwise meet the timber above. Ophel abuts the Water Gate stair.
+    const topDeck = st.name === 'ophel' ? w.top + 0.35 : foot0 + 3 * liftH + 0.3;
+    const deckY = (k: number) => topDeck - (3 - k) * Math.max(liftH, 4.6);
+    const thickness = 0.14, pitch = 0.78;
+    const span = half - 0.48;
+    const posts = [-span - 0.2, -0.2, span + 0.2] as const;
+    for (const u of posts) for (const v of [v0, v1]) {
+      B.pole.pole(at(u, footAt(u, v) - 0.3, v), at(u, topY + 2.4 + rand(u + v) * 0.8, v), 0.11);
     }
-    for (let k = 1; k <= lifts; k++) {
-      const y = foot0 + liftH * k;
+    // Raking braces on the wall side leave the outer face free for the ladders.
+    for (const end of [posts[0], posts[2]]) {
+      B.pole.pole(at(end, deckY(1) - 0.7, v0 - 0.18), at(posts[1], deckY(2) - 0.7, v0 - 0.18), 0.075);
+    }
+    for (let k = 1; k <= 3; k++) {
+      const bed = deckY(k) - thickness;
+      // Seat the six-sided timbers to their flats (apothem = 0.866 × radius).
+      const putlog = bed - 0.086, ledger = putlog - 0.086 - 0.078;
       for (const v of [v0, v1]) {
-        const a = along(-st.L / 2 - 0.6, v), b = along(st.L / 2 + 0.6, v);
-        B.pole.pole(V(a.x, y + 0.12, a.z), V(b.x, y + 0.12, b.z), 0.09);
-      }
-      // the deck: three boards, gaps between, butt joints
-      for (let bd = 0; bd < 3; bd++) {
-        const v = v0 + 0.25 + bd * 0.95;
-        for (let seg = 0; seg < 2; seg++) {
-          const u0 = -st.L / 2 + seg * st.L / 2, u1 = u0 + st.L / 2 - 0.1;
-          const c = along((u0 + u1) / 2, v);
-          const alongX = Math.abs(w.dx) > Math.abs(w.dz);
-          B.plank.box(c.x, y + 0.22, c.z, alongX ? u1 - u0 : 0.85, 0.16, alongX ? 0.85 : u1 - u0, 0, new THREE.Color().setScalar(0.9 + rand(stationIx + bd * 7 + seg + k * 13) * 0.2), new THREE.Euler(0, Math.atan2(w.dx, w.dz) - Math.PI / 2 + (alongX ? Math.PI / 2 : 0), 0));
+        const side = v === v0 ? -1 : 1;
+        const rail = v + side * 0.19;
+        B.pole.pole(at(-half, ledger, rail), at(half, ledger, rail), 0.09);
+        for (const u of posts) {
+          // Two close turns around the upright and ledger together.
+          const wrap = along(u, v + side * 0.09);
+          for (const turn of [-0.1, 0]) {
+            B.lash.box(wrap.x, ledger + turn, wrap.z, 0.14, 0.085, 0.22, rot);
+          }
         }
       }
-      // lashings at the joints
-      for (let i = 0; i < nU; i += 1) {
-        const u = -st.L / 2 + (st.L * i) / (nU - 1);
-        for (const v of [v0, v1]) {
-          const p = along(u, v);
-          B.lash.pole(V(p.x, y - 0.05, p.z), V(p.x, y + 0.35, p.z), 0.15);
+      for (let i = -2; i <= 2; i++) {
+        const u = span * i / 2;
+        B.pole.pole(at(u, putlog, w.T / 2 - 0.4), at(u, putlog, v1 + 0.5), 0.10);
+      }
+      for (let row = -1; row <= 1; row++) {
+        const key = stationIx * 37 + k * 9 + row * 3;
+        const length = (half - 0.04 - rand(key) * 0.12) / (1 - lap / 2);
+        for (const side of [-1, 1]) {
+          const p = along(side * length * (1 - lap) / 2, mid + row * pitch);
+          const tint = new THREE.Color().setScalar(0.85 + rand(key + side) * 0.26);
+          B.plank.box(p.x, bed, p.z, length, thickness, pitch - 0.012, 0, tint,
+            new THREE.Euler(0, rot, side === 1 ? Math.PI : 0, 'YXZ'));
         }
       }
-    }
-    // a ladder at one end: two poles and lashed rungs
-    {
-      const a = along(st.L / 2 + 1.4, v1 + 0.2), top = foot0 + liftH;
-      const g0 = ground(a.x, a.z);
-      for (const off of [-0.55, 0.55]) {
-        B.pole.pole(V(a.x + w.dx * off, g0, a.z + w.dz * off), V(a.x + w.dx * off - w.nx * face * 1.4, top + 1.5, a.z + w.dz * off - w.nz * face * 1.4), 0.07);
+
+      // Stagger the flights along the outer edge. The first leans in from
+      // the ground; the next two sit against both decks, clear of the posts.
+      const u = k === 2 ? -1.5 : 1.5;
+      const edge = mid + pitch * 1.5 + 0.045;
+      const base = k === 1 ? edge + 1.2 : edge;
+      const lo = k === 1 ? footAt(u, base) : deckY(k - 1), hi = deckY(k);
+      for (const off of [-0.52, 0.52]) {
+        const y = k === 1 ? footAt(u + off, base) - 0.1 : lo;
+        B.pole.pole(at(u + off, y, base), at(u + off, hi, edge), 0.075);
       }
-      for (let r = 1; r < 9; r++) {
-        const f = r / 9;
-        const y = g0 + (top + 1.5 - g0) * f;
-        const cx = a.x - w.nx * face * 1.4 * f, cz = a.z - w.nz * face * 1.4 * f;
-        B.pole.pole(V(cx - w.dx * 0.55, y, cz - w.dz * 0.55), V(cx + w.dx * 0.55, y, cz + w.dz * 0.55), 0.045);
+      const steps = Math.max(2, Math.round((hi - lo) / 0.66));
+      for (let r = 1; r < steps; r++) {
+        const f = r / steps, p = along(u, base + (edge - base) * f);
+        B.baulk.box(p.x, lo + (hi - lo) * f - 0.05, p.z, 1.12, 0.10, 0.12, rot);
       }
     }
     // the work at the foot: a stack of squared blocks, timber baulks, a lime pit, jars and baskets
@@ -319,6 +418,23 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       // lime pit with white spill
       const lp = along(2, v1 + 6.5);
       const ly = ground(lp.x, lp.z);
+      if (site) {
+        const { tracks, height } = site;
+        tracks.stroke('wear', 3.36, .84, [[sp.x,sp.z],[lp.x,lp.z],[bp.x,bp.z]]);
+        tracks.dab('fines',lp.x,lp.z,5,.89,4);
+        const n = FOOTING.rubble[phone ? 'phone' : 'desktop'] / stations.length;
+        for (let j = 0; j < n; j++) {
+          const seed = 26000+stationIx*153+j*5;
+          const p = along((rand(seed)-.5)*(st.L+12),v0+rand(seed+1)**2*10);
+          if (tracks.at(p.x,p.z) > .57 || inp.avoid.some(pl => distToPolyline(p.x,p.z,pl) < 3.5)) continue;
+          const size = .13 + .78*rand(seed+2)**3;
+          const q = new THREE.Quaternion().setFromAxisAngle(V(0,1,0),rand(seed+3)*6.28);
+          const at = V(p.x,height(p.x,p.z)+size*.06,p.z);
+          B.rubble.at(new THREE.Matrix4().compose(at,q,V(size*1.34,size,size)),new THREE.Color().setScalar(.78+.54*rand(seed+4)));
+          tracks.dab('edge',p.x,p.z,.85+size,.86);
+          tracks.dab('fines',lp.x+(p.x-lp.x)*.56,lp.z+(p.z-lp.z)*.56,1.5,.52);
+        }
+      }
       limePits.push(new THREE.Vector3(lp.x, ly + 0.3, lp.z));
       { const cp = along(0, v1 + 1.5); stationCentres.push(new THREE.Vector3(cp.x, ground(cp.x, cp.z) + 1.6, cp.z)); }
       B.lime.box(lp.x, ly - 0.05, lp.z, 2.2, 0.32, 2.2);
@@ -358,11 +474,12 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
     }
     // the gang: masons on the decks, a pair on a lever, carriers with baskets AND a weapon (4:17), a guard
     {
-      const deckY = (k: number) => foot0 + liftH * k + 0.3;
       const gangKind = st.tag === 'priests' ? 'priest' : undefined;
       for (let k = 0; k < 3; k++) {
-        const p = along(-st.L / 2 + 2 + k * (st.L - 4) / 2, v0 + 1.2);
-        if (keep(k)) person(people.building, { x: p.x, y: deckY(k === 1 ? 2 : 3), z: p.z, yaw, action: k === 1 ? 'set-stone' : 'hammer', kind: gangKind, props: k === 1 ? undefined : ['mallet', 'sword'] });
+        const p = along((k - 1) * (half - 2), mid);
+        // The Water Gate stairs fill the lower lifts at Ophel.
+        const lift = k === 1 && st.name !== 'ophel' ? 2 : 3;
+        if (keep(k)) person(people.building, { x: p.x, y: deckY(lift), z: p.z, yaw, fixed: true, action: k === 1 ? 'set-stone' : 'hammer', kind: gangKind, props: k === 1 ? undefined : ['mallet', 'sword'] });
       }
       // two on a lever at the foot, setting a block
       for (let k = 0; k < 2; k++) {
@@ -465,7 +582,8 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
 
   // ── rubble: long heaps at the inner foot of the wall, and choking the east slope (2:14; 4:10) ─────────────────────
   {
-    const N = phone ? 900 : 1900;
+    // Reallocate part of the old wall-wide scatter budget to the work bays.
+    const N = (phone ? 900 : 1900) - B.rubble.mats.length;
     let placed = 0;
     for (let i = 0; placed < N && i < N * 6; i++) {
       const s = rand(i * 3 + 1) * PERIM;
@@ -478,6 +596,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       const x = w.x + w.nx * v + w.dx * (rand(i * 11) - 0.5) * 3, z = w.z + w.nz * v + w.dz * (rand(i * 11) - 0.5) * 3;
       if (inp.avoid.some((pl) => distToPolyline(x, z, pl) < 3.5)) continue;
       const size = 0.25 + rand(i * 13) ** 3 * 1.5;
+      site?.tracks.dab('edge',x,z,size*1.7,.67);
       const y = ground(x, z) + size * 0.15 + Math.max(0, (heap - 0.52) * 3.5) * (v < 0 ? 1 : 0.3) * rand(i * 17);
       B.rubble.at(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(i) * 3, rand(i * 2) * 6, rand(i * 4) * 3)), V(size * 1.3, size, size)), new THREE.Color().setScalar(0.82 + rand(i * 19) * 0.3));
       if (placed % 5 === 0) {
@@ -536,6 +655,7 @@ export function buildNehemiahWorks(inp: WorksInput): Works {
       const { x, z, w, d, h, base, rot } = hm;
       const cosR = Math.cos(rot), sinR = Math.sin(rot);
       const loc = (lx: number, lz: number) => ({ x: x + lx * cosR + lz * sinR, z: z - lx * sinR + lz * cosR });
+      doorstep?.(x,z,w,d,rot,hm.ruin);
       const H = hm.roofY - base;
       if (hm.ruin) {
         ruins++;

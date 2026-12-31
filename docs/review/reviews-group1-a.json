@@ -1,0 +1,284 @@
+{
+  "job-1-1": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted in this square."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "Every man carries a short blocky scissor-cut that stops above the collar (household servants, herdsmen, the man leaning on the field wall at ~(950,365)). Job himself has short white hair plus a trimmed white beard. No shaved scalp, buzz cut, fade or shaved sides anywhere."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The entire heavenly vignette of the old picture (cloud bank, sunburst, golden throne, winged figures and the dark-winged man) is gone. The sky is now plain blue with ordinary cumulus; no human form, no giant face, no bearded elder."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No figures in the sky at all, so no triangular arrangement and no three symmetrical figures."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Ancient Near Eastern household: mudbrick and stone house with awnings, oil lamps, terraced fields, sheep, cattle, donkeys and laden camels. No armour, heraldic banners, brass trumpets, Greek temple, Roman arch or cactus. The top-left corner emblem is a floating island with a tree - no architecture at all."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'; I counted 12 people (8 in the courtyard including Job and the woman in blue, 3 herdsmen, 1 man on the field wall) plus large flocks and herds. A crowd is clearly present."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "All figures in full-length robes; no nudity, no exposed thighs, no gore anywhere in the frame."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Cropped and enlarged the two gate-pillar capitals at ~(625,312) and ~(770,330) at 18-22x: each face carries an abstract gold ornament (a ring/rosette, a vessel-like shape, a stroke cluster) of the same decorative family as the chevron and bell marks on the same pillars in the old picture. No letterforms, no pseudo-writing. The corner emblem enlarged 4x is text-free, as are the house, walls and distant village."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The two olive-robed servants standing together differ in robe shade and face; the three herdsmen are seen from different angles in different places. No one person appears twice."
+      },
+      "registryFix": {
+        "answer": "pass",
+        "note": "Re-answered 2026-12-28 against the amended registry line ('No throne and no figure in the sky: Job 1:1-12 happens on earth, so the heavenly vignette is gone altogether and the sky is ordinary daylight', superseding the old blazing-light demand, which the entry quotes). Checked each clause: no throne and no figure anywhere in the sky, the whole vignette (cloud bank, sunburst, golden throne, winged figures, dark-winged man) is gone, and the band where it stood at x 780-1376, y 0-220 is now plain blue sky, cumulus, hills and a village with no residual glow. All clauses met."
+      }
+    },
+    "humanFigures": 12,
+    "observations": "Everything the redraw brief asked for is done: heavenly vignette and burning ruin both gone, Job's household and livestock kept, no God-depiction of any kind left in the frame. The registry line that this square previously failed was amended by the owner on 2026-12-28 to require exactly what the brief asked for, and the picture meets it, so the square now passes on every key. Losses against the old picture, all inside the burning-ruin half that was ordered removed: roughly 9 mourning and kneeling figures on the right, the boy at the far right edge, and the cattle around (1150-1350, 440-500) are gone, replaced by terraced farmland and a village. Nothing belonging to Job's household was dropped. Quality notes no veto key covers: (1) the far field, village and mountains (x>950, y<330) are painted in a smooth near-photographic style that does not match the blocky voxel foreground, with a visible seam along the field wall; (2) the man leaning on the wall at ~(950,365) is much softer than every other figure and his face is mush at 9x, though head, arms and torso all read correctly and he is not broken; (3) three camel heads around (1050-1130, 465-495) overlap so tightly the necks are hard to separate - occlusion, not deformity. No halo, nimbus, rays behind a head, aura or self-luminous person anywhere."
+  },
+  "job-2-1": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted in this square."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "The nine mourners all wear short blocky crops above the collar. Job's hair is a short white block level with the jaw, well above the shoulders, with a white beard. No shaved, buzzed, faded or shaved-sided scalp."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The old picture's cloud, sunburst, golden throne, white-robed winged figures and dark-robed accuser are all gone. Plain blue sky with cumulus; no human form, no face, no throne."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "Nothing is left in the sky; no symmetrical trio and no triangular arrangement."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Ancient Near Eastern: stone-and-timber house with a cloth awning, terracotta jar, drystone walls, timber pens. No armour, banner, brass instrument, Greek temple or Roman arch."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'; I counted 11 people - Job, his wife, and 9 mourners (4 standing in the background row, 4 kneeling with faces covered, 1 standing at right with a hand to his head). This matches the earthly count in the live review of the old picture (Job, wife, 9 mourners), i.e. only the 8 heavenly figures were removed."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Enlarged Job 3.6x: the sores are plain flat red dots on face, arms, hands and shins - no blood, no open wounds, no pus, no spray. His robe covers him to mid-shin; only lower legs and sandalled feet are bare. The dead cattle are drawn whole and bloodless. Nothing nude, nothing gory."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Top-left corner emblem (rocky mound with a small gold finial) enlarged 7x: no letters or numbers. House, walls, pens, jar and the ruined timbers carry no writing or text-like strokes."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The mourners differ in robe colour (blue, green, white, teal, cream, olive, grey), hair colour and posture; Job and his wife each appear once."
+      },
+      "registryFix": {
+        "answer": "pass",
+        "note": "Re-answered 2026-12-28 against the amended registry line ('No throne, no blazing light and no figure in the sky; Job on the ash heap with a potsherd and plain, non-gory sores (2:7-8)', superseding the old blazing-light demand, which the entry quotes). Checked each clause at 3.6x: sky is clear blue with no throne, light or figure; Job is seated directly on a spread of grey ash that lies under his robe, legs and feet and mounds to his right; a jagged terracotta potsherd is gripped in his right hand; the sores are flat red dots on face, arms, hands and shins with no blood, open wounds or spray. All clauses met."
+      }
+    },
+    "humanFigures": 11,
+    "observations": "All three additions the redraw was asked for are present and legible at 3.6x: plain non-gory sores (flat red dots), a terracotta potsherd held in Job's right hand, and a grey ash and gravel heap he is sitting on that spreads around his feet. Everything that should have stayed stayed: wife gesturing at him, all nine mourners, the dead brown and white cattle, the burning ruin with its fire and smoke plume (correctly kept - only the heavenly vignette was to go), the hill town at the upper right, the corner emblem. Nothing is missing, duplicated or deformed relative to the old picture, and no halo, nimbus, rays behind a head, aura or self-luminous person. The registry line this square previously failed was amended by the owner on 2026-12-28 and the picture meets the amended wording clause by clause, so the square now passes on every key; it is the cleanest of the six. Minor: background hills and clouds render more smoothly than the voxel foreground, a style seam inherited from the old picture."
+  },
+  "psalms-82-1": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted in this square."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "Checked both benches at 1.9-2.4x: all 11 seated judges wear short crops above the collar with varied beards. The standing petitioners below are seen mostly from behind with short blocky hair above the collar. No shaved, buzzed, faded or shaved-sided scalp."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The central golden throne, its blazing light and the cloud bank behind it are replaced by a plain stone gateway with an open doorway looking out to hills. No figure, no face, no light source where the throne stood. The eleven men on gold chairs are the human judges Psalm 82 describes, not God."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No figures in the sky, no symmetrical trio, no triangular arrangement."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Scene content is Ancient Near Eastern: ashlar terraces, palm-relief pillars, gold fire bowls, robes and sandals; no armour, heraldic banner, brass instrument or Roman arch. On the top-left corner emblem, which I enlarged 6x and judged on its own merits rather than excusing as a badge: it is a small gold canopied shrine with slender columns, a triangular top and an arched niche, with four-lobed finials. It is NOT a Greek temple - there is no peristyle, no fluted Doric or Ionic order and no entablature with triglyphs. The quatrefoil finials and arched niche read closer to a medieval reliquary than to anything Greek or Ancient Near Eastern, which is worth an owner's eye; it is unchanged from the old picture and recurs across the series, so it is not something this redraw introduced."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'. I counted 11 seated (5 on the left bench, 6 on the right) and 12 standing or seated below (far-left man, maroon man, green man, veiled woman, child, blue and maroon man, the central orator in red and cream, old man with a staff, child, veiled woman in blue, olive-robed man, brown-robed man at the right). Total 23 - exactly the same as the live review of the old picture ('11 seated judges, ~12 standing/seated petitioners'), so no one was lost in the redraw."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Full-length robes throughout; no nudity, no exposed thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Tiled and enlarged the gateway (1.9x), the pillar reliefs, the throne side-panels and the gold wall panels (up to 8x). The repeated motif is a palm tree; the smaller panels are indistinct gold smudges with no letterforms. The new stone gateway carries no inscription at all. Corner emblem enlarged 6x: no letters or numbers."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "The 11 judges differ in robe colour and face; the petitioners differ in dress, age and posture. No one appears twice."
+      },
+      "registryFix": {
+        "answer": "pass",
+        "note": "Re-answered 2026-12-28 against the amended registry line ('No throne and no divine light above the judges: Psalm 82 is read as a council of human judges in the gate, so the upper seat is a plain stone gateway in even daylight', superseding the old blazing-divine-light demand, which the entry quotes). Checked each clause: no throne, no divine light anywhere above the eleven seated judges, and the upper seat is now a plain stone gateway with an open doorway onto hills, lit by flat even daylight with no beam or hotspot. All clauses met."
+      }
+    },
+    "humanFigures": 23,
+    "observations": "The swap itself is clean: throne, light and cloud out, a plain stone gateway in, with the eleven human judges still seated on either side. Head count matches the old picture exactly, so nothing was quietly dropped, and there is no halo, nimbus, rays behind a head, aura or self-luminous person. The registry line this square previously failed was amended by the owner on 2026-12-28 and the picture meets it, so the square now passes on every key. Quality notes outside the veto keys: (1) the new gateway, the hills seen through it and the seated judges render noticeably more photographically than the blocky voxel petitioners in the foreground, so the frame reads as two art styles joined across the steps; (2) the small gold relief panels on the lower walls, e.g. at ~(240,940), are mushy at 8x and resolve to nothing in particular, though they are clearly not letters; (3) the corner emblem's medieval-reliquary styling, discussed under anachronism, is inherited and recurs across the series but would be worth a one-off owner ruling since it sits in every Old Testament square."
+  },
+  "psalms-93-1": {
+    "verdict": "fail",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not depicted in this square."
+      },
+      "mensHair": {
+        "answer": "unclear",
+        "note": "The men in the crowd - capped worshippers and the green, red, blue and purple robed figures - all have short blocky hair above the collar. But the four white-robed figures on the upper terrace at ~(83,390), (195,368), (252,349) and (305,339) have dark wavy hair that falls clearly BELOW the collar onto the upper back; enlarged 18x the hair of the figure at (83,390) hangs over the robe's shoulder seam and down the back, and the figure at (252,349) is the same. If they are men this is a straight breach of the rule. They are beardless, slender and seen from behind or in profile, so I cannot establish their sex from the picture, and I will not call them women just to clear the key. They are pixel-for-pixel identical to the same four figures in the old picture, so this is inherited, not introduced. An owner needs to say whether these four are men or women."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The cosmic throne and its red carpet are replaced by a bare stone lookout with a plain balustrade. Nothing sits on it. The sky holds an ordinary sun breaking through cloud; enlarged 2.8x there is no figure, face or silhouette in the light."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No figures in the sky, no trio, no triangular arrangement."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Ashlar terraces, gold fire bowls, cypresses, robes and caps. No armour, banner, brass instrument, Greek temple or Roman arch. The new balustrade is a plain turned-baluster stone rail."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'. Counted across two overlapping half-crops at 3x with the overlap de-duplicated: about 24 people (17 in the left half, 7 further in the right). A crowd is plainly present. This count includes the three malformed figures listed in observations."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Full-length robes throughout; no nudity, no exposed thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "The new stone lookout and balustrade carry no inscription. The gold fire-bowl pedestals have plain block panelling. Corner emblem (golden shrine) has no letters or numbers. Nothing text-like anywhere."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "Robes, caps, hair and postures vary through the crowd; no one figure is repeated."
+      },
+      "registryFix": {
+        "answer": "pass",
+        "note": "Re-answered 2026-12-28 against the amended registry line ('No throne and no Shekinah glory over the waters: the platform carries a bare stone lookout, and the daylight falls evenly on the sea and the people instead of converging on one spot', superseding the old Shekinah-glory demand, which the entry quotes). Checked each clause including the specific one: no throne and no red carpet, no glory over the waters, the platform carries a bare balustraded stone lookout with nothing on it, and the daylight is even - at 2.8x the rays fan outward from a sun behind cloud and die at the sea horizon rather than narrowing onto any spot, the lookout is no brighter than the terraces around it, and the brightest point below the sky is sun glitter on the open sea at (1257,186), the same place as in the old picture, not a spot on the platform or on any person. All clauses met. NOTE: registryFix is now pass, but this square remains FAIL on mensHair (unclear) and on the three inherited malformed figures recorded in observations."
+      }
+    },
+    "humanFigures": 24,
+    "observations": "registryFix was re-answered pass on 2026-12-28 against the owner's amended registry line, but this square still FAILS on mensHair and on the malformed figures below. Both things the redraw was asked for are done: the throne and its red carpet are gone, and the rays no longer converge - at 2.8x the light fans out from a sun behind cloud and dies at the sea horizon, well above and behind every head, so nothing lands as a halo or nimbus. The wave, cypresses, braziers and crowd are all still present. HARD-RULE BREACH, 'no malformed or broken figure': there are three ghost figures in the crowd, all three inherited from the old picture rather than introduced here (I diffed each box: under 10 percent of pixels changed, consistent with global relighting only). (a) ~(155,450): a vertical blown-out white smear with no head, no limbs and no feet, standing where a worshipper should be - the worst of the three. (b) ~(285,445): a translucent white column with a vague raised-arm shape, no head and no feet, fading into the step; confirmed at 11x against the same box in the old picture. (c) ~(420,520): a smaller pale lumpy mass between the white-robed figure's legs and the red-robed man's shoulder, which in the old picture still read as a small child with raised hands and in the new one has degraded to an indistinct blob. Inherited or not, three broken figures are in this picture and the brief says to apply that rule hard. Separately, several raised fists read as detached because the forearms are occluded by the parapet edge; following each one down, the owners are visible, so those are fine. Style seam again: balustrade, sea and cliffs are near-photographic while the figures are voxel."
+  },
+  "psalms-110-1": {
+    "verdict": "fail",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "Jesus is not drawn as such in this square. The crowned messianic king, enlarged 11x, has brown hair that stops at the jaw, clearly above his white mantle collar, with a trimmed beard. No shaved, buzzed, faded or long hair."
+      },
+      "mensHair": {
+        "answer": "fail",
+        "note": "The crowd, the two worship leaders and the crowned king are all fine - short, above the collar. But the four horn players and the three lyre players wear a thick black slab of hair that runs from the crown straight down past the ear and the jaw and rests ON the shoulder: enlarged 20x at ~(1202,400) and ~(1278,400), the bottom edge of the hair sits at the same height as the robe's shoulder seam and overlaps it. That is not 'short, natural scissor-cut hair above the collar'. The rule also asks for hair 'varied from person to person', and these seven men share one identical cut. I had first talked myself into passing this on the strength of the owner ruling recorded in square_accepts for daniel-11-1 ('a short crop that stops at or above the collar'), but that entry forgives only the square it names, reviewers are to judge the rule as written, and at 20x this hair does not stop above the collar. Inherited unchanged from the old picture, which passed this key; an owner ruling could forgive it for this square, but a reviewer cannot."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "The second burning throne and its pillar of blazing light are replaced by a plain stone building front with a dark doorway. No divine figure, no face, no light. The only person on a throne is the crowned human king at the right."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "No figures in the sky, no trio, no triangular arrangement."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Checked the wind instruments at 3.8x: they are curved ram's-horn shofars, not valved or straight brass instruments, which matches Israel's own instrument. The lyres are small hand harps. Ashlar terraces, gold fire bowls, robes and sandals. No armour, heraldic banner, Greek temple or Roman arch; the new building front is a plain block facade with a dentil course and no columns."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'. Counted across four tiles at 2.6-4x with overlaps de-duplicated: about 50 people - the seated king, 4 horn players, 3 lyre players, 2 worship leaders on the stair, and roughly 40 worshippers with raised arms across the terraces. The structured groups are exact; the dense crowd figure is approximate to within about 3. This matches the live review of the old picture ('seated messianic king, four horn players, two raised-arm worship leaders, three lyre players, and numerous worshippers'), so no group was lost."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Full-length robes throughout; no nudity, no exposed thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "The new stone building front enlarged 3.4x carries no inscription - plain ashlar, a dentil cornice and an empty doorway. Corner emblem (golden empty throne with footstool) enlarged 10x: no letters or numbers. Pillars, fire bowls and terraces are text-free."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "I enlarged the two lower lyre players to 20x and compared them side by side. They share one template - same hair block, same beard outline, same robe, same pose - but the faces genuinely differ: the right-hand man's face is narrower with different eye placement and a different nose and mouth. They read as two different men built from one model, not one person drawn twice. The crowned king, the only named figure in the square, appears exactly once. The near-identical musicians are a figure-variety problem, and I have charged that against mensHair's 'varied from person to person' clause rather than double-counting it here."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "psalms-110-1 has no entry in content-qc-registry.json and its fact card lists no registry correction."
+      }
+    },
+    "humanFigures": 50,
+    "observations": "Both requested changes are done and done cleanly: the second burning throne with its pillar of light is now a plain stone building front with a dark doorway, and I swept the whole frame - the crowned king is the only person seated. Everything else carried over: the four shofar players, the three lyre players, the two worship leaders, the braziers, the hillside cities, the corner emblem. No halo, nimbus, rays behind a head, aura or self-luminous person; the king has no glow of any kind. The square fails on mensHair alone, for the seven musicians' shoulder-length hair. That defect is inherited and untouched by this redraw, so fixing it means repainting figures the brief did not ask anyone to touch - which makes it a good candidate for an owner ruling under square_accepts rather than another redraw. Style seam: the building front, pillars and background cities are near-photographic against the voxel figures."
+  },
+  "hebrews-10-11": {
+    "verdict": "pass",
+    "veto": {
+      "jesusHair": {
+        "answer": "pass",
+        "note": "The seated figure has been removed, so Jesus is no longer depicted in this square; nothing remains to judge."
+      },
+      "mensHair": {
+        "answer": "pass",
+        "note": "Enlarged the altar court 2.8x: all nine priests have short brown or dark crops above the collar. The four attendants on the upper platform and the seven worshippers on the steps are likewise short above the collar. No shaved, buzzed, faded or shaved-sided scalp, and no shoulder-length hair on anyone."
+      },
+      "godDepiction": {
+        "answer": "pass",
+        "note": "Enlarged the seat 4x: it is empty. The glow on the backrest is a soft diffuse bloom with no edges, no silhouette, no face, no wings and no dove shape. No human form anywhere in the sky or on the platform."
+      },
+      "trinityComposition": {
+        "answer": "pass",
+        "note": "One empty seat, no figures in the sky, no trio, no triangular arrangement."
+      },
+      "anachronism": {
+        "answer": "pass",
+        "note": "Stone temple courts, a block altar with fire and smoke, gold lampstands, bowls and tables, white priestly robes. No armour, banner, brass instrument, Greek temple or Roman arch. The corner emblem is a gold throne, not a building."
+      },
+      "headCount": {
+        "answer": "pass",
+        "note": "Card asks for 'crowd'. Counted 20: 9 priests in the altar court, 4 attendants on the upper platform (2 left, 2 right of the seat), 7 worshippers on the steps. The live review of the old picture counted Christ 1 + attendants 4 + step worshippers 7 + the altar priests, so the only person who left is the seated figure, which is exactly what the redraw was for."
+      },
+      "modesty": {
+        "answer": "pass",
+        "note": "Full-length robes throughout; no nudity, no exposed thighs, no gore."
+      },
+      "fakeText": {
+        "answer": "pass",
+        "note": "Enlarged the throne base moulding 11x: it resolves to an architectural recessed panel with block divisions, not letters. The gold parapet frieze at ~(1415-1500, 365-400), which at a glance resembles a row of glyphs, enlarged 14x is a repeating scroll-and-upright ornament, and a pixel diff proves that box is byte-identical to the old picture, so it was neither added nor altered here. Corner emblem (golden empty throne) enlarged 7x: no letters or numbers."
+      },
+      "duplicatedPerson": {
+        "answer": "pass",
+        "note": "Priests and worshippers vary in robe, posture and position; no one appears twice."
+      },
+      "registryFix": {
+        "answer": "na",
+        "note": "hebrews-10-11 has no entry in content-qc-registry.json and its fact card lists no registry correction."
+      }
+    },
+    "humanFigures": 20,
+    "observations": "A genuinely surgical edit: a pixel diff puts 99 percent of the changed pixels inside x 398-1375, y 206-406, and only about 1 percent of the frame moved at all, so the altar court, the steps, the waterfall, the city on the hill and the corner emblem are untouched. The seated figure is gone, the golden seat is empty, and the light on it is formless - no silhouette, no dove, and it does not fall behind any person's head; the nearest attendants stand well clear to the right. Nothing was quietly lost: attendant and worshipper counts still match the live review of the old picture once the seated figure is subtracted, and I found no malformed or broken figure, no halo, nimbus, aura or self-luminous person. This is the only one of the six I can pass. One thing no veto key covers, for the owner to decide: the square is titled and fact-carded on Christ having offered himself once and sat down at God's right hand, and with the figure removed the picture now shows an empty seat instead of that action. That is a content-fidelity question, not a rule breach - it breaks no veto key and no church rule, and removing a seated figure that stood for enthroned deity is consistent with the project's current direction."
+  }
+}

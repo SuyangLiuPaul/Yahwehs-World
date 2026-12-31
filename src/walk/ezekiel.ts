@@ -862,40 +862,11 @@ export function buildEzekiel(initialCubit = 0.525): EzekielTemple {
   }
 
   // ---------------------------------------------------------------------------
-  // 9. ANICONIC EASTERN GLORY RADIANCE SHAFTS (Ezek 43:1-5 — ZERO HUMAN FORM!)
+  // 9. THE EAST GATE, AND NOTHING COMING THROUGH IT
+  //     Ezek 43:1-5 has the glory of Yahweh come from the east; we build the gate, the court and the light of day, and
+  //     leave what comes through unshown. The six radiance shafts that stood here until 2026-12-27 are gone: nothing in
+  //     this walk glows of itself, and nothing stands in for him (church rule).
   // ---------------------------------------------------------------------------
-  const gloryBeams: { mesh: THREE.Mesh; baseOpacity: number; phase: number }[] = [];
-  const beamConfigs = [
-    { x: 225, y: 26, z: 0, len: 120, w: 18, tilt: 0.38, op: 0.16 },
-    { x: 155, y: 24, z: 0, len: 115, w: 20, tilt: 0.36, op: 0.17 },
-    { x: 75, y: 22, z: 0, len: 105, w: 17, tilt: 0.35, op: 0.18 },
-    { x: -18, y: 21, z: 0, len: 95, w: 18, tilt: 0.33, op: 0.19 },
-    { x: -64, y: 18, z: 0, len: 64, w: 13, tilt: 0.3, op: 0.22 },
-    { x: -94, y: 15, z: 0, len: 46, w: 11, tilt: 0.25, op: 0.24 },
-  ];
-  for (let i = 0; i < beamConfigs.length; i++) {
-    const bc = beamConfigs[i]!;
-    const bMat = new THREE.MeshBasicMaterial({
-      map: tex.beamTex,
-      color: new THREE.Color('#ffda82'),
-      transparent: true,
-      opacity: bc.op,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    for (const rot of [0, Math.PI / 2]) {
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(bc.w, bc.len), bMat);
-      plane.position.set(bc.x, bc.y, bc.z);
-      plane.rotation.z = Math.PI * 0.5 - bc.tilt;
-      if (rot !== 0) plane.rotateY(rot);
-      plane.userData.dynamic = true;
-      plane.userData.noCast = true;
-      plane.userData.noAO = true;
-      dynamicGroup.add(plane);
-      gloryBeams.push({ mesh: plane, baseOpacity: bc.op, phase: i * 0.8 + rot });
-    }
-  }
 
   // ---------------------------------------------------------------------------
   // 10. LIVING RIVER (Ezek 47:1-12) & FRUIT TREES ON BOTH BANKS
@@ -1065,11 +1036,6 @@ export function buildEzekiel(initialCubit = 0.525): EzekielTemple {
         p.sprite.scale.set(sc, sc, 1);
       }
 
-      // Subtle living shimmer on the Eastern Glory radiance shafts (Ezek 43:2)
-      for (const b of gloryBeams) {
-        const mat = b.mesh.material as THREE.MeshBasicMaterial;
-        mat.opacity = b.baseOpacity * (0.86 + 0.14 * Math.sin(elapsed * 1.15 + b.phase));
-      }
     },
   };
 

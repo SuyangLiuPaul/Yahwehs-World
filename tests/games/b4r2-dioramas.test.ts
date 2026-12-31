@@ -33,7 +33,14 @@ test('B4R2 item 2: the Sea dioramas (temple 14, 15): the cup stands on the pavin
         assert.ok(sc.water!.every(b => Math.max(Math.hypot(b[0], b[2]), Math.hypot(b[0], b[2] + b[5])) < r), 'no water outside the brim');
     }
     const cup = oxen.boxes.filter(b => !b[6].includes('#') && b[6] !== 'bronze@c-3') /* the wall and the underside disc */, beasts = oxen.boxes.filter(b => /#\d+$/.test(b[6]));   // B4R4 item 4: every ox box carries its outline id; @c-3 is the flat shade under the cup
-    assert.equal(beasts.length, 12 * 10, 'twelve oxen (B4R3 item 5: ten plain boxes each)'); assert.deepEqual([...new Set(beasts.map(b => Number(b[6].split('#')[1])))].sort((p, q) => p - q), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    /* 2026-12-27: this read 12 x 10 boxes. 94e0fc7 ("World games: horned oxen...") gave every ox its horns, so each is built of more boxes now.
+       What the check is for stands: twelve beasts, all built alike, none of them stripped down. The number of parts is read from the oxen themselves. */
+    const perOx = new Map<number, number>();
+    for (const b of beasts) { const i = Number(b[6].split('#')[1]); perOx.set(i, (perOx.get(i) ?? 0) + 1); }
+    assert.deepEqual([...perOx.keys()].sort((p, q) => p - q), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'twelve oxen');
+    assert.equal(new Set(perOx.values()).size, 1, 'every ox is built of the same boxes');
+    assert.equal([...perOx.values()][0], 17, 'seventeen boxes to an ox since 94e0fc7 gave them their horns (ten before)');
+    assert.equal(beasts.length, 12 * 17);
     // the backs under the cup: the boxes whose footprint reaches inside the underside's radius (the horns and heads stand outside it)
     const reach = (b: (typeof beasts)[number]) => Math.hypot(Math.max(b[0], 0, -b[0] - b[3]), Math.max(b[2], 0, -b[2] - b[5]));
     const under = Math.min(...cup.map(b => b[1])), backs = Math.max(...beasts.filter(b => reach(b) < 3.75 * 1.08).map(b => b[1] + b[4]));

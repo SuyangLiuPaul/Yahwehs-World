@@ -4,7 +4,8 @@ import { batchStatic, bevelBox } from './craft';
 import { buildJerusalemOuterRing, buildJerusalemTerrain, jerusalemGroundMaterial, localNatural, PALACE_FRAME, smoothstep as sstep } from './jerusalem-terrain';
 import { masonryMaterial } from './jerusalem-masonry';
 import { buildHillDress } from './hill-dress.ts';
-import { sanctuaryInteriorEnv } from './render/interior-env.ts';
+import { joinLevels } from './phone-lod.ts';
+import { METAL, metalNote } from './render/interior-env.ts';
 import { ivoryMaterial, plasterMaterial, timberMaterial } from './jerusalem-surfaces';
 import { libraryMaterial } from './library/materials';
 import { placeThroneLions } from './palace-throne';
@@ -138,6 +139,7 @@ interface PalaceMaterials {
 let palaceCubit = 0.445;
 
 function buildPalaceMaterials(): PalaceMaterials {
+  metalNote('palace');
   const makeTex = (
     size: number,
     draw: (ctx: CanvasRenderingContext2D, s: number) => void,
@@ -305,35 +307,6 @@ function buildPalaceMaterials(): PalaceMaterials {
     }
   });
 
-  // 5. Hammered Pure Gold (1 Kgs 10:16-21)
-  const goldBump = makeTex(
-    256,
-    (ctx, s) => {
-      ctx.fillStyle = '#808080';
-      ctx.fillRect(0, 0, s, s);
-      let seed = 41;
-      const rnd = () => {
-        seed = (seed * 16807) % 2147483647;
-        return (seed - 1) / 2147483646;
-      };
-      for (let i = 0; i < 220; i++) {
-        const x = rnd() * s;
-        const y = rnd() * s;
-        const rad = 5 + rnd() * 10;
-        const grd = ctx.createRadialGradient(x, y, 1, x, y, rad);
-        grd.addColorStop(0, 'rgba(220,220,220,0.45)');
-        grd.addColorStop(1, 'rgba(128,128,128,0)');
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.arc(x, y, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    },
-    2,
-    2,
-    false,
-  );
-
   // 6. Carved Elephant Ivory with subtle grain & gold inlay border (1 Kgs 10:18)
   const ivoryMap = makeTex(256, (ctx, s) => {
     ctx.fillStyle = '#efe4c8';
@@ -415,22 +388,64 @@ function buildPalaceMaterials(): PalaceMaterials {
     metalness: 0.08,
   });
 
-  // Beaten gold (1 Kgs 10:16–21) and burnished bronze as real metals (walks spec §2.7; roadmap §4.2): metalness 1 flat,
-  // F0 passed directly (gold linear 1.00/0.77/0.34; bronze 0.72/0.45/0.22 — golden-brown, not orange), hammer-mark
-  // normal from the CC0 set at 0.5 m, roughness 0.32–0.45 so a sun glint is a glint and a diffusely lit wall does not
-  // bloom. They reflect the room's own probe (palace-main.ts), not the open sky.
-  const goldMat = libraryMaterial('gold-hammered', {
-    tile: 0.5, albedo: new THREE.Color('#c58a2c'), metalness: 1, roughness: [0.3, 0.45], normalScale: 0.55, name: 'InteriorGold',
+  // InteriorGold is registered by palace-main with the three existing
+  // box-projected probes. A uniform amber panorama hid the windows and the
+  // difference between cedar and floor. Reuse the actual hall, with a soft
+  // highlight shoulder for its high exposure. No new texture or capture.
+  const goldMat = new THREE.MeshStandardMaterial({
+    name: 'InteriorGold', metalness: 1, color: new THREE.Color(...METAL.gold), roughness: .31,
   });
-  // the hall is seen 2.5 stops up: gold reflects the authored warm interior at a lower level, so it is gold and not clipped cream
-  goldMat.envMap = sanctuaryInteriorEnv(0.15); goldMat.envMapIntensity = 1; goldMat.userData.authoredEnv = true;
-  goldMat.defines = { ...(goldMat.defines ?? {}), WALK_AUTHORED_ENV: '' };   // the hall's reflected light is at hall exposure: full strength clipped the gold to cream
+  goldMat.onBeforeCompile = shader => {
+    // The profile marks the roll, dark return and bronze peg on both shapes.
+    const varying = '\n#ifdef WALK_SHIELD\nvarying vec3 vShield;\n#endif\n';
+    shader.vertexShader = varying + '\n#ifdef WALK_SHIELD\nattribute vec3 shieldFinish;\n#endif\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef WALK_SHIELD
+        vShield = shieldFinish;
+      #endif
+    `);
+    shader.fragmentShader = varying + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        #ifdef WALK_SHIELD
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .19, .06), .85 * vShield.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.40, .20, .075), vShield.z);
+        #endif
+      `)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        #ifdef WALK_SHIELD
+          // the hollow faces a dark shaft at a hand's breadth: as a pure mirror it was a black disc from behind
+          metalnessFactor *= 1.0 - .5 * max(vShield.y, vShield.z);
+        #endif
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float sizeM = max(length(fwidth(vWalkWorld)), .0001);
+        float relief = walkNoise3(vWalkWorld * 23.0);
+        float resolved = 1.0 - smoothstep(.008, .03, sizeM);
+        float beat = ${METAL.hallBeat} * (relief - .5);
+        float ridge = smoothstep(4.0, 16.0, length(fwidth(nonPerturbedNormal)) / sizeM);
+        #ifdef WALK_SHIELD
+          float rolled = smoothstep(.0, 1.0, vShield.x);
+          beat -= ${METAL.shieldRoll} * rolled;
+          ridge = max(ridge, rolled);
+        #endif
+        // Filter after differentiation. The screen footprint itself uses
+        // derivatives, whose higher-order derivatives are undefined in GLSL.
+        normal = walkBump(-vViewPosition, normal, vec2(dFdx(beat), dFdy(beat)) * resolved * walkEnv.detailNormals, faceDirection);
+        float beaten = ${METAL.hallRough[1]} - .10 * mix(.5, relief, resolved);
+        roughnessFactor = mix(roughnessFactor, mix(beaten, ${METAL.hallRough[0]}, ridge), walkEnv.detailWear);
+      `)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        #ifdef USE_ENVMAP
+          radiance *= ${METAL.hallGain} / (1.0 + .35 * max3(radiance));
+        #endif
+      `);
+  };
   const ivoryMat = ivoryMaterial(() => palaceCubit, '#94795a');   // ivory overlaid with gold (1 Kgs 10:18): warm and a little aged, not the hall's white
   ivoryMat.name = 'InteriorIvory';
   const bronzeMat = libraryMaterial('bronze', {
     tile: 0.8, albedo: new THREE.Color().setRGB(0.72, 0.45, 0.22, THREE.LinearSRGBColorSpace), metalness: 1, roughness: [0.38, 0.5], normalScale: 0.4, name: 'BurnishedBronze',
   });
-  void goldBump; void ivoryMap;
+  void ivoryMap;
 
   const royalCarpetMat = new THREE.MeshStandardMaterial({
     name: 'InteriorRoyalTrim',
@@ -550,6 +565,73 @@ function createStandingLionGeometry(): THREE.BufferGeometry {
   for (const p of parts) p.dispose();
   merged.computeVertexNormals();
   return merged;
+}
+
+// Sweep one continuous sheet from the boss out over the lip and back into
+// the hollow. Radii and relief are cubits. A .067-wide roll is 3 cm at .445.
+type ShieldRing = [rx: number, ry: number, z: number, roll?: number, back?: number];
+function shieldGeometry(large: boolean, phone: boolean): THREE.BufferGeometry {
+  const w = large ? .82 * .72 : .515, h = large ? .82 * 1.38 : .515;
+  const depth = large ? .25 : .276;
+  // The instance origin stays at the old mounting point. Only the peg
+  // reaches the cedar, with one dish depth of air behind the rolled edge.
+  const mount = large ? -.06 : -.045, edge = mount + depth;
+  const lip: ShieldRing[] = [
+    [w - .067, h - .067, .027], [w - .053, h - .053, .058, 1],
+    [w - .032, h - .032, .072, 1], [w, h, .035, 1, .25], [w - .03, h - .03, 0, 0, 1],
+  ];
+  const rings: ShieldRing[] = large ? [
+    // A long low spine fades into the bow of the field.
+    [.045, .38, .246], [.082, .529, .231], [.114, .606, .19],
+    [.16, .665, .187], [.29, .75, .157], [.42, .90, .099],
+    ...lip, [.35, .75, .095, 0, 1],
+  ] : [
+    [.085, .085, .258], [.15, .15, .218], [.18, .18, .144],
+    [.21, .21, .138], [.335, .335, .098], ...lip,
+  ];
+
+  function form(steps: number, profile: ShieldRing[]) {
+    const positions = [0, 0, edge + depth], finish = [0, 0, 0], indices: number[] = [];
+    for (const [rx, ry, z, roll = 0, back = 0] of profile) {
+      const start = positions.length / 3;
+      for (let i = 0; i < steps; i++) {
+        const angle = 2 * Math.PI * i / steps, x = Math.cos(angle), y = Math.sin(angle);
+        // Broader shoulders and straighter sides on the body shield.
+        positions.push(rx * x * (large ? 1 + .32 * y * y : 1), ry * y * (large ? 1 + .22 * x * x : 1), edge + z);
+        finish.push(roll, back, 0);
+        const a = start + i, b = start + (i + 1) % steps;
+        if (start === 1) indices.push(0, a, b);
+        else indices.push(a - steps, a, b, a - steps, b, b - steps);
+      }
+    }
+    const end = positions.length / 3;
+    positions.push(0, 0, edge + (large ? .165 : .107));
+    finish.push(0, 1, 0);
+    for (let i = 0; i < steps; i++) indices.push(end, end - steps + (i + 1) % steps, end - steps + i);
+    const dish = new THREE.BufferGeometry();
+    dish.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    dish.setAttribute('shieldFinish', new THREE.Float32BufferAttribute(finish, 3));
+    dish.setIndex(indices);
+    dish.computeVertexNormals();
+
+    // A short bronze peg through the top roll, in the same instanced draw.
+    const length = depth + .085;
+    const peg = new THREE.CylinderGeometry(.049, .039, length, 5).rotateX(Math.PI / 2);
+    // Sink the foot just enough to meet the shaft where it tapers above the anchor.
+    peg.translate(0, h - .025, mount + length / 2 - (large ? 0 : .004));
+    peg.deleteAttribute('uv');
+    const bronze = new THREE.Float32BufferAttribute(new Float32Array(peg.attributes.position!.count * 3), 3);
+    for (let i = 0; i < bronze.count; i++) bronze.setZ(i, 1);
+    peg.setAttribute('shieldFinish', bronze);
+    return mergeGeometries([dish, peg]);
+  }
+
+  const full = form(large ? 28 : 24, rings);
+  if (!phone) return full;
+  const middle = form(large ? 16 : 12, rings);
+  // Keep the back of the roll so its normals stay separate from the hollow.
+  const far = form(large ? 12 : 8, [rings[1]!, lip[0]!, [w, h, .065, 1], [w - .02, h - .02, 0, 0, 1]]);
+  return joinLevels([full, middle, far], [5, 14], 2);
 }
 
 export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}): SolomonPalace {
@@ -780,7 +862,9 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   const life = buildPalaceLife({ ground: (x, z) => ophelCubits(x, z, true), cubit: () => palaceCubit, phone: !!opts.phone, cameras: [...PALACE_TOUR.map((s) => ({ x: s.x, z: s.z })), { x: -16, z: -125 }, { x: 0, z: 29.5 }] });
   dynamicGroup.add(life.group);
   // the ring only bridges the near grid to the far cards (addJerusalemFar from 520 m, ~1170 c, out)
-  dynamicGroup.add(buildJerusalemOuterRing({ size: 2500, inner: 900, cx: 0, cz: 40, seg: 72, heightAt: (x, z) => localNatural(PALACE_FRAME, x, z), toNeh: (x, z) => [x + PALACE_FRAME.ox, z + PALACE_FRAME.oz], unitsPerCubit: 1 }, groundMat));
+  // Its own 6 c drop is not enough here: the natural hill stands up to 12 c over the court at its north end, and the coarse triangles came up through the
+  // paving (6.3 c high at x 2, z 118). Every vertex of a triangle that touches the court (35 c a side) goes 14 c lower; the near grid hides them all.
+  dynamicGroup.add(buildJerusalemOuterRing({ size: 2500, inner: 900, cx: 0, cz: 40, seg: 72, heightAt: (x, z) => localNatural(PALACE_FRAME, x, z) - (Math.abs(x) < 130 && Math.abs(z) < 160 ? 14 : 0), toNeh: (x, z) => [x + PALACE_FRAME.ox, z + PALACE_FRAME.oz], unitsPerCubit: 1 }, groundMat));
 
   // ---------------------------------------------------------------------------
   // 2. GREAT COURT PAVEMENT, SOUTH APPROACH PLAZA & 3-STONE + 1-CEDAR WALL (7:9, 12)
@@ -1105,28 +1189,19 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   // 200 LARGE GOLD SHIELDS + 300 GOLD BUCKLERS + PURE-GOLD VESSELS (1 Kgs 10:16-17, 21)
   // ---------------------------------------------------------------------------
   // 200 Large Beaten-Gold Shields (tsinnah, 10:16) via InstancedMesh
-  const largeShieldParts: THREE.BufferGeometry[] = [];
-  const lsBody = new THREE.CylinderGeometry(0.82, 0.76, 0.12, 40);
-  lsBody.scale(0.72, 1.0, 1.38);
-  lsBody.rotateX(Math.PI * 0.5);
-  const lsBoss = new THREE.SphereGeometry(0.24, 12, 8);
-  lsBoss.scale(1.0, 1.3, 0.45);
-  lsBoss.translate(0, 0, 0.08);
-  for (const g of [lsBody, lsBoss]) {
-    const ng = g.index ? g.toNonIndexed() : g;
-    largeShieldParts.push(ng);
-  }
-  const largeShieldGeo = mergeGeometries(largeShieldParts);
-  largeShieldParts.forEach((g) => g.dispose());
-
-  const largeShieldMesh = new THREE.InstancedMesh(largeShieldGeo, mats.goldMat, 200);
+  // The throne lions also instance InteriorGold, but have no shield attributes.
+  const shieldGold = mats.goldMat.clone();
+  shieldGold.onBeforeCompile = mats.goldMat.onBeforeCompile;
+  shieldGold.defines = { ...mats.goldMat.defines, WALK_SHIELD: '' };
+  const largeShieldGeo = shieldGeometry(true, !!opts.phone);
+  const largeShieldMesh = new THREE.InstancedMesh(largeShieldGeo, shieldGold, 200);
   largeShieldMesh.name = 'Large gold shields'; largeShieldMesh.castShadow = true;
   largeShieldMesh.receiveShadow = true;
   const dummy = new THREE.Object3D();
   let lsIdx = 0;
-  // 100 along South wall (50 West + 50 East in lower & upper friezes) + 100 along North wall = 200 exact!
+  // Fifty on each of the four walls.
   for (const side of [-1, 1]) {
-    // flush with the cedar lining's hall face (south -93.21, north -46.57; the shield's body is 0.12 thick, bosses stand proud)
+    // Peg ends flush with the cedar lining (south -93.21, north -46.57).
     const wz = side < 0 ? -93.21 + 0.06 : -46.57 - 0.06;
     const rotY = side < 0 ? 0 : Math.PI;
     // 25 on West lower wall + 25 on East lower wall
@@ -1145,8 +1220,6 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
         largeShieldMesh.setMatrixAt(lsIdx++, dummy.matrix);
       }
     }
-    // 50 along upper clerestory/gallery frieze (25 West + 25 East) -> Wait: we already placed 50 per side (25*2)!
-    // 2 sides * 2 wings * 25 = 100! Let's place the remaining 100 along East (50) and West (50) end walls!
   }
   for (const exSide of [-1, 1]) {
     const wx = exSide < 0 ? -(48.25 - 0.14) + 0.06 : (48.25 - 0.14) - 0.06;
@@ -1169,12 +1242,9 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   counts.largeShields = lsIdx; // 200 exact!
 
   // 300 Beaten-Gold Bucklers (magen, 10:17): 5 round convex shields mounted on each of the 60 cedar pillars!
-  // One beaten dish, half a cubit in radius: domed to a boss, its rim rolled, hollow behind, and hung by a grip plate that lies on the shaft (back face at
-  // z = -0.045). It was a flat plate bent round the trunk: seen along the nave, as the walk sees it, that was a half-moon cutting through the wood.
-  const bucklerGeo = new THREE.LatheGeometry(([[0, -.045], [.15, -.045], [.15, .03], [.30, .035], [.44, .005], [.49, -.02], [.515, .0], [.50, .03], [.45, .04],
-    [.36, .085], [.24, .125], [.165, .14], [.15, .165], [.13, .20], [.08, .235], [0, .25]] as const).map(([r, z]) => new THREE.Vector2(r, z)), 40).rotateX(Math.PI / 2);
+  const bucklerGeo = shieldGeometry(false, !!opts.phone);
 
-  const bucklerMesh = new THREE.InstancedMesh(bucklerGeo, mats.goldMat, 300);
+  const bucklerMesh = new THREE.InstancedMesh(bucklerGeo, shieldGold, 300);
   bucklerMesh.name = 'Gold bucklers'; bucklerMesh.castShadow = true;
   bucklerMesh.receiveShadow = true;
   let bkIdx = 0;
@@ -1182,7 +1252,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const faceNaveRot = rz < -70 ? 0 : Math.PI;
     const faceAisleRot = rz < -70 ? Math.PI : 0;
     const dzSign = rz < -70 ? 1 : -1;
-    // the plate's back (0.045 behind its centre) sits on the shaft's surface at that height (the trunk tapers 0.75 to 0.625)
+    // The peg reaches back .045 to the tapered shaft.
     const pillarR = (hOff: number) => 0.75 - 0.125 * (hOff - 0.65) / colH;
     for (let i = 0; i < 15; i++) {
       const cx = -42.0 + i * 6.0;

@@ -1,3 +1,4 @@
+import { altarHearth } from './altar-hearth.ts';
 import { incensePhase } from './capture.ts';
 import { basinWater, breadFinish, dressLoaf, vessels, lampTools, oilFlame, FLAME_CORE_GAIN, incenseThreads } from './sanctuary-furnishings.ts';
 import { sanctuaryGold, applyArkGold, evenPlane, type GoldFinish, sanctuarySilver } from './render/illumination.ts';
@@ -165,7 +166,7 @@ const M = {
     return m;
   },
   screen: () => detailedSurface(new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide,
+    name: 'Screen cloth', color: 0xffffff, roughness: 0.88, side: THREE.DoubleSide,
     map: TEX.screenWork.map, normalMap: TEX.screenWork.normalMap,
     sheen:.4,sheenColor:0x9aa4cf,sheenRoughness:.8,
   }), 'screen-embroidery', 1, .003),
@@ -201,6 +202,11 @@ export function buildTabernacle(cubit: number): Tabernacle {
   const addCollider = (o: THREE.Object3D) => {
     o.updateWorldMatrix(true, false);
     colliders.push(new THREE.Box3().setFromObject(o));
+  };
+
+  /** Both halves of a screen across the way in (at x, from z0 out to z1 on either side), as solid as the hangings. */
+  const closedCloth = (x: number, z0: number, z1: number, h: number) => {
+    for (const s of [-1, 1]) colliders.push(new THREE.Box3(new THREE.Vector3(x - .06, 0, Math.min(s * z0, s * z1)), new THREE.Vector3(x + .06, h, Math.max(s * z0, s * z1))));
   };
 
   // ── the court, Exodus 27:9-18 ──────────────────────────────────────────
@@ -309,8 +315,11 @@ export function buildTabernacle(cubit: number): Tabernacle {
       new THREE.CylinderGeometry(cubit * 0.11, cubit * 0.13, hangH * 1.06, 12), bronze);
     post.position.set(hx, hangH * 0.53, z);
     g.add(post);
+    addCollider(post);
     counts.courtPillars++;
   }
+  // The gate is entered where its screen is parted, three cubits in the middle; each half of the cloth is a cloth, not a way through.
+  closedCloth(hx, C(1.5), C(10), hangH);
 
   // ── the bronze altar, Exodus 27:1 ──────────────────────────────────────
   // 27:8 explicitly says hollow boards, not a solid bronze cube. The network
@@ -358,23 +367,11 @@ export function buildTabernacle(cubit: number): Tabernacle {
       ring.rotation.y=Math.PI/2;ring.position.set(hx-C(22)+sx*C(2.1),C(1.7),sz*C(2.7));g.add(ring);
     }
   }
-  // Glowing ember bed below the grating and subtle heat shimmer above (visual
-  // warmth on the bronze hearth; no extra collider added).
+  // Leave the outer ash below the half-height grating. Bank the centre up to the fire.
   const altarX = hx - C(22);
-  const emberMat = new THREE.MeshStandardMaterial({
-    color: 0x261a14, roughness: 0.92,
-    map: emberTex, emissiveMap: emberTex,
-    emissive: new THREE.Color(0xff7629), emissiveIntensity: 1.35,
-  });
-  const emberBed = new THREE.Mesh(new THREE.PlaneGeometry(C(4.15), C(4.15)), emberMat);
-  emberBed.rotation.x = -Math.PI / 2;
-  emberBed.position.set(altarX, C(1.44), 0);
-  emberBed.userData.dynamic = true;
-  emberBed.userData.noCast = true;
-  g.add(emberBed);
-  animators.push((t) => {
-    emberMat.emissiveIntensity = 1.35 * (0.9 + Math.sin(t * 2.9) * 0.06 + Math.sin(t * 6.4 + 1.1) * 0.04);
-  });
+  const bed = altarHearth(C(4.74), C(4.74), .64, 613, .42);
+  bed.position.set(altarX, C(1.32), 0);
+  g.add(bed);
   // Ash and scuffed ground round the altar (the fire, smoke and embers are the page's: render/atmosphere.ts).
   const ash = new THREE.Mesh(new THREE.CircleGeometry(C(5.2), 48), new THREE.MeshStandardMaterial({
     color: 0x6e6660, roughness: 1, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
@@ -691,6 +688,7 @@ export function buildTabernacle(cubit: number): Tabernacle {
     const hook = new THREE.Mesh(new THREE.TorusGeometry(cubit * 0.06, cubit * 0.018, 6, 12), gold);
     hook.position.set(x, pillarH - cubit * 0.12, z);
     g.add(hook);
+    return p;
   };
   for (let i = 0; i < 4; i++) pillar(veilX, -tentW / 2 + (tentW / 3) * i, socketSilver);
   // The screen at the door — 26:36: "a curtain for the entrance to the tent,
@@ -710,12 +708,13 @@ export function buildTabernacle(cubit: number): Tabernacle {
   doorScreen.position.set(doorX - cubit * 0.2, 0, 0);
   underCeiling(doorScreen, doorX - cubit * 0.2, boardH * .985);
   g.add(doorScreen);
-  // No collider: this is the way in. The veil keeps its own, because the one
-  // barrier in this building that means something is the one at 26:33.
+  // No collider in the two bays beside the middle pillar, where the cloth is parted: this is the way in. The outer bays are closed. The veil keeps its own
+  // whole width, because the one barrier in this building that means something is the one at 26:33.
+  closedCloth(doorX - cubit * 0.2, tentW / 4, tentW / 2, boardH);
   // The door's five stand in the morning sun: their own gold, outside the room's reflection probe and rougher, so the sun
   // makes a soft sheen on them, not five neon tubes (review 11-23).
   const doorGold = sanctuaryGold('Door-pillar gold');
-  for (let i = 0; i < 5; i++) pillar(doorX, -tentW / 2 + (tentW / 4) * i, bronze, doorGold);
+  for (let i = 0; i < 5; i++) addCollider(pillar(doorX, -tentW / 2 + (tentW / 4) * i, bronze, doorGold));
 
   // ── the holy place furnishings, Exodus 25, 30 ─────────────────────────
   // Walking into an empty gold box teaches nothing. These three are what stood
@@ -917,7 +916,7 @@ export function buildTabernacle(cubit: number): Tabernacle {
   };
   const doorHalf = C(1.1), doorTop = C(9.6);
   const anchors = {
-    altarFire: new THREE.Vector3(altarX, C(2.8), 0),   // the burning rises over the altar's rim (a fire in a 3-cubit box was hidden by its own walls)
+    altarFire: bed.position.clone().setY(bed.position.y + bed.userData.fireY),
     lampstand: new THREE.Vector3(holyMidX, lampY + 0.3, -tentW * 0.3),
     wisps: thread,
     incense: new THREE.Vector3(veilX + C(2.2), C(2.05), 0),

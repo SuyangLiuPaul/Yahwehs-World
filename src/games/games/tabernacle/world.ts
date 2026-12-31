@@ -1,6 +1,8 @@
 import type { Box, Choice, ReplayEntry } from '../../core/contracts.ts';
 import type { ArkWorld, Moment } from '../ark/world.ts';
 import { Dress, tentBoxes, herdSpots, rng, vnoise } from '../../engine/props.ts';
+import { standClear } from '../../engine/motion.ts';
+import { surroundings } from '../../engine/surroundings.ts';
 import { turn } from '../../engine/figures.ts';
 
 /** Ground box and the height it rises to; an optional sixth number is the height it starts at (a capital on its shaft). */
@@ -56,7 +58,7 @@ export interface SceneLine { a: [number, number, number]; b: [number, number, nu
 /** A board of the frame: one gold; the joint between two boards is drawn by the first pass (mesh.ts @j). */
 export const BOARD = 'gold@j0';
 export const CORD_REACH = 5, CORD_AT = [-5, -15, -25] as const;
-export type SceneWorld = Pick<ArkWorld, 'structure' | 'near' | 'props' | 'flames' | 'figs' | 'flood' | 'lift' | 'forceCut' | 'hideAll' | 'length' | 'width' | 'height'>;
+export type SceneWorld = Pick<ArkWorld, 'structure' | 'near' | 'props' | 'flames' | 'figs' | 'flood' | 'lift' | 'forceCut' | 'hideAll' | 'length' | 'width' | 'height' | 'solid' | 'country'>;
 export interface TabernacleWorld extends SceneWorld {
     at: string; stage: number; pieces: Furnishing[]; nearPieces: Furnishing[]; water: Box[];
     /** The ark as a drafted outline, with the measures already tapped (t4.1). */
@@ -233,6 +235,16 @@ export function tabernacleWorld(replay: ReplayEntry[], current?: { quest: string
         w.structure = w.structure.filter(b => b[0] >= -20.2).map(b => [b[0], b[1], b[2], b[3], b[4], b[5], `${b[6].split('@')[0]}@-2`] as Box);
         w.pieces = w.pieces.filter(p => p.x > -20); w.figs = []; w.props = [];
     }
+    /* The furniture of the court and the tent is drawn as structure at render time, so it is named here too, as the plain footprint
+       each piece's own measures give (the drawn geometry needs a canvas, and this is only asking where a body may not stand):
+       the ark 2.5 x 1.5 (Exod 25:10), the table 2 x 1 (25:23), the altar of incense 1 x 1 (30:2), the bronze altar 5 x 5 (27:1),
+       the lampstand the span of its branches. */
+    const FOOT: Record<FurnishingKind, [number, number, number]> = { ark: [2.5, 1.5, 1.5], table: [2, 1.5, 1], lampstand: [1.5, 2.5, 1], incense: [1, 2, 1], altar: [5, 3, 5] };
+    w.solid = [...w.structure, ...w.props, ...[...w.pieces, ...w.nearPieces].filter(p2 => p2.scale.every(v => v > 0)).map(p2 => {
+        const [fw, fh, fd] = FOOT[p2.kind];
+        return [p2.x - fw * p2.scale[0] / 2, 0, p2.z - fd * p2.scale[2] / 2, fw * p2.scale[0], fh * p2.scale[1], fd * p2.scale[2], 'gold'] as Box;
+    })];
+    standClear(w.figs, w.solid);   // nobody stands inside the tents or the altar (2026-12-27)
     return w;
 }
 
@@ -301,5 +313,6 @@ function dress(w: TabernacleWorld, by: Record<string, Choice>, mo: Moment) {
     if (stage === 3) for (let i = 0; i < 4; i++) d.put([[0, 0, 0, 4, .6, 3, ['linen', 'goatHair', 'scarlet', 'tentB'][i]!], [.4, .6, .3, 3.2, .5, 2.4, ['linen', 'goatHair', 'scarlet', 'tentB'][i]!]], -20 + i * 8, 18);
     if (stage === 4) d.put([[0, 0, 0, 8, .18, .18, 'gold'], [0, 0, 1, 8, .18, .18, 'gold']], 3, 13);
     if (stage === 5 && w.at !== 't5.5') { for (let i = 0; i < 6; i++) d.put([[0, 0, 0, 5, .7, .7, 'bronze'], [0, .7, 0, 5, .7, .7, 'bronze']], 33 + i % 3 * 7, 12 + Math.floor(i / 3) * 6); d.pile(8, -12, 2); }
+    w.country = surroundings('tabernacle');   // the camp and the desert beyond the court (2026-12-27)
     w.props = d.boxes;
 }

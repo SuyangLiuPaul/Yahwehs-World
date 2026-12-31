@@ -1,10 +1,11 @@
 import { HEKHAL_POOL_RADIUS, lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
 import { arkTermOf } from './render/ark-term.ts';
 import { installTourFraming } from './tour-framing.ts';
+import { installAsk } from './ui/ask.ts';
+import { installTakeover } from './takeover.ts';
 import { addWalkers } from './render/walkers.ts';
-import './ru-static/common.ts';
+import { ruStatic } from './ru-static/load.ts';
 import { installCapture } from './capture.ts';
-import './ru-static/temple.ts';
 import * as THREE from 'three';
 import './style.css';
 import { buildTemple } from './temple.ts';
@@ -26,6 +27,10 @@ import { addAnimals, addBirds } from './render/life.ts';
 import { addJerusalemFar } from './terrain/jerusalem.ts';
 import { TEMPLE_FRAME } from './jerusalem-terrain.ts';
 import { yieldToUI } from './yield.ts';
+import { freeCopies, freePictures, lighten } from './phone-lod.ts';
+import { templeOnPhone } from './phone-walks.ts';
+
+ruStatic(() => import('./ru-static/temple.ts'));
 
 const CUBIT = 0.445;   // the common cubit; the card feed carries the argument
 
@@ -42,6 +47,7 @@ scene.add(group);
 stage.addStatic(group);
 scene.add(life);
 stage.addDynamic(life);
+stage.onFrame(() => life.update(stage.time, stage.camera));
 // Far layers: the same hills to the Mount of Olives and the wilderness ridges, baked into haze-separated cards.
 addJerusalemFar(stage, TEMPLE_FRAME, CUBIT);
 
@@ -58,7 +64,7 @@ stage.setZones([
 ]);
 
 // The altar's fire (2 Chr 4:1; Lev 6:13) and its smoke drifting across the morning sun; embers.
-addFire(stage, { position: anchors.altarFire, size: 1.4, intensity: 14, distance: 16, name: 'Altar fire' });
+addFire(stage, { position: anchors.altarFire, onLogs: true, size: 1.4, intensity: 14, distance: 16, name: 'Altar fire' });
 addSmoke(stage, { sources: [anchors.altarFire.clone().add(new THREE.Vector3(0, 0.8, 0))], height: 3.5, puffs: 16, width: 1.8, opacity: 0.14, shear: [-0.7, 0.25], speed: 0.6 });
 // Shaft volumes are off in every walk for 1.0 (owner's ruling 2026-11-23: no light-beam forms anywhere); the sun patches
 // on floors and walls through the real openings are the shadows' own work and stay.
@@ -86,7 +92,7 @@ stage.setArkTerm(arkTermOf(group, CUBIT));
 // donkey outside the court gate on the road up.
 addBirds(stage, { kind: 'dove', count: 5, centre: new THREE.Vector3(CUBIT * 20, 0, 0), radius: CUBIT * 70, height: CUBIT * 12 });
 addBirds(stage, { kind: 'swallow', count: 7, centre: new THREE.Vector3(0, 0, 0), radius: CUBIT * 60, height: CUBIT * 42 });
-const dressingJobs: Promise<unknown>[] = [];
+const dressingJobs: Promise<unknown>[] = [life.ready];
 dressingJobs.push(addAnimals(stage, {
   url: '/walks/assets/oga-sheep.glb', height: 0.85, tint: '#cfc6b2', tintAmount: 0.6, ground: floorY, name: 'Sheep',
   spots: Array.from({ length: 6 }, (_, i) => ({ x: CUBIT * (90 + Math.sin(i * 2.1) * 6), z: CUBIT * (-62 - i * 3.2 + Math.cos(i * 1.4) * 3), yaw: i * 1.1 })),
@@ -99,6 +105,7 @@ dressingJobs.push(addAnimals(stage, {
 dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: floorY, colliders: () => colliders, touring: () => tour.running }).ready);
 
 const materialsReady = loadMaterials();
+let toRooms: (() => void) | null = null;
 const sceneReady = Promise.all([materialsReady, ready, ...dressingJobs]).then(async ([ok]) => {
   const libraryOk = await libraryReady();
   document.body.dataset.materials = ok && libraryOk ? 'ready' : 'fallback';
@@ -115,15 +122,24 @@ const sceneReady = Promise.all([materialsReady, ready, ...dressingJobs]).then(as
     }
   });
   materials.forEach((m) => stage.probeMaterials.add(m));
+  // A phone draws the same scene from fewer triangles (phone-lod.ts).
+  if (stage.tier === 'phone') { toRooms = await lighten(scene, camera, stage.statics, templeOnPhone(CUBIT, anchors.lampstands)); freeCopies(scene); }
   // the house's two rooms each get their own probe (render/probes.ts), box-projected to the room
   {
     const box = (x0: number, x1: number, h: number) => new THREE.Box3(new THREE.Vector3(CUBIT * x0, 0, CUBIT * -10), new THREE.Vector3(CUBIT * x1, CUBIT * h, CUBIT * 10));
     await stage.addProbes([
       { name: 'hekhal', zone: 'hekhal', position: new THREE.Vector3(CUBIT * 8, CUBIT * 9, 0), box: box(-10, 30, 30), neutral: 0.7, gold: { floor: .36, ceiling: .50, west: .85, east: .70, joint: CUBIT * 2.5 } }   /* gold on every side; panelled walls, doors at the ends */,
-      { name: 'oracle', zone: 'oracle', position: new THREE.Vector3(CUBIT * -20, CUBIT * 9, 0), box: box(-30, -10, 20), neutral: 0.7, gold: { floor: .36, ceiling: .50, west: 1, east: .85, joint: CUBIT * 2.5 } },
+      { name: 'oracle', zone: 'oracle', position: new THREE.Vector3(CUBIT * -20, CUBIT * 9, 0), box: box(-30, -10, 20), neutral: 0.7,
+        // Every surface of this room is overlaid with gold, the floor included (1 Kgs 6:20-22, 30), but it is dim gold: seen a second time, in the wall,
+        // floor and covering come back deeper than the wall itself. That difference is what makes the metal read as metal; at .88 and .92 (2026-12-26)
+        // everything was one ochre. Too much of it (.36 and .50) leaves a bright band round the ark at eye height, which the picture gate reads as a halo,
+        // so the walls also hold back what two of them give each other in a corner (METAL.innerWall). Shares of the room's own wall: nothing here emits.
+        gold: { floor: .38, ceiling: .64, west: 1, east: .70, joint: CUBIT * 2.5 } },
     ]);
   }
+  if (toRooms) stage.onFrame(toRooms);
   await stage.precompile();
+  if (stage.tier === 'phone') freePictures(scene, renderer);
   document.body.dataset.reflections = 'ready';
   return ok;
 });
@@ -237,6 +253,7 @@ const COURT_L = CUBIT * 110, COURT_W = CUBIT * 56;
 
 const tour = new Tour(CUBIT, TEMPLE_TOUR);
 installTourFraming(tour, camera, 'temple', TEMPLE_TOUR, () => CUBIT, () => colliders);
+installAsk({ stops: TEMPLE_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => CUBIT, colliders: () => colliders });
 tour.handheld = stage.tier !== 'phone' && !stage.shot;
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
@@ -290,12 +307,10 @@ tour.onStop = (stop, i, total) => {
   ui.stop(stop, i);
   stage.setZone(stop.zone ?? null);
 };
-tour.onEnd = () => {
-  tourToggle.textContent = '↺';
-  tourToggle.setAttribute('aria-label', t('Replay the tour', '重新导览', 'Повторить экскурсию'));
-};
+ui.bindEnd({ id: 'temple', tour, count: TEMPLE_TOUR.length, inspectStop, endTour, startTour });
 
-walker.onManualInput = () => { if (tour.running || tour.paused) endTour(); };
+// A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
+installTakeover({ walker, tour, stops: TEMPLE_TOUR, holding: () => !!tourCaption, canStand: onSummit, endTour });
 
 function startTour() {
   setGate(false);
@@ -318,13 +333,16 @@ function startTour() {
  *  anyone who is not standing on the paved summit is returned to the gate. */
 function onSummit() {
   const { x, y, z } = walker.position;
-  return Math.abs(x) < summit.halfX && Math.abs(z) < summit.halfZ && y < 4;
+  // the oracle is looked into, not walked from (Lev 16:2): a tour that ends there hands back at the gate
+  const oracle = x < CUBIT * -10 && x > CUBIT * -30 && Math.abs(z) < CUBIT * 10;
+  return !oracle && Math.abs(x) < summit.halfX && Math.abs(z) < summit.halfZ && y < 4;
 }
 function landIfAirborne() {
   if (onSummit()) return;
   spawn();
 }
 function endTour() {
+  ui.dismissEnd();
   tour.stop();
   stage.setZone(null);
   landIfAirborne();
@@ -356,7 +374,6 @@ stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)
 // Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
 installCapture({ tour, stops: TEMPLE_TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
 document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
-document.getElementById('tour-next')!.addEventListener('click', () => inspectStop(tour.currentIndex + 1));
 function exitWalk() { endTour(); walker.exit(); setGate(true); hud.hidden = true; }
 document.getElementById('walk-exit')!.addEventListener('click', exitWalk);
 // Esc closes whichever dialog is over the walk before it means "leave the

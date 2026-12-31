@@ -40,7 +40,7 @@ const FULL_PAGES = {
   // The walks are model pages: their budget is the code and styles needed to
   // start; the models themselves are loaded behind the walk's own progress UI.
   'tabernacle.html': { budget: 480, js: 420, extra: [] },
-  'temple.html':     { budget: 470, js: 410, extra: [] },
+  'temple.html':     { budget: 470, js: 420, extra: [] },   // js 410 to 420 on 12-31: 401 KB became 413 with the people's eyes, skin and cloth
   // ark.html carries a 465 KB reference JPEG in its own markup, which is most of this.
   'ark.html':        { budget: 950, js: 320, extra: [] },
 };

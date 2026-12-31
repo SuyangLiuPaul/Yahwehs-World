@@ -44,26 +44,28 @@ test('every altar uses a low drifting smoke volume, and shared smoke caps legacy
   }
 });
 
-test('phone and desktop horizon cards preserve soft alpha with linear/mipmap filtering and no larger textures', () => {
+test('phone and desktop horizon cards preserve soft alpha with linear/mipmap filtering and no texture over 2048 x 256', async () => {
   const source = stripTypeScriptTypes(read('src/walk/render/farcards.ts')).replace(/^import .*;\n/gm, '').replace(/export /g, '');
   const addFarLayers = vm.runInNewContext(source + '\naddFarLayers;', {
     THREE: { ...THREE, CubeCamera: class extends THREE.Object3D { update() {} } },
     sunVector: () => new THREE.Vector3(1, 1, 1).normalize(),
+    exposeFar() {}, loadFarData: async () => null, yieldToUI: async () => {},
   });
   for (const tier of ['phone', 'desktop']) {
     const shaders: THREE.ShaderMaterial[] = [];
     const stage = { tier, look: { sun: { color: '#fff', intensity: 1 } }, sky: { env: null }, variant: null,
       renderer: { getClearAlpha: () => 1, getClearColor: (c: THREE.Color) => c, setClearColor() {}, setRenderTarget() {}, clear() {},
         render: (s: THREE.Scene) => shaders.push((s.children[0] as THREE.Mesh).material as THREE.ShaderMaterial) },
-      scene: new THREE.Scene(), onVariant() {}, onPrewarm() {},
+      scene: new THREE.Scene(), onVariant() {}, onPrewarm() {}, walk: 'test', warm: Promise.resolve() as Promise<unknown>, beforeWarm(p: Promise<unknown>) { this.warm = p; },
     };
     const group = addFarLayers(stage, { height: () => 5, color: (_x: number, _z: number, _h: number, _s: number, c: THREE.Color) => c.setRGB(0.4, 0.3, 0.2),
       bands: [[400, 800], [800, 1600]], angular: 8, radial: 2 });
+    await stage.warm;
     assert.equal(group.children.length, 2);
     for (const card of group.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[]) {
       const mat = card.material, texture = mat.map!;
-      assert.equal(texture.image.width, tier === 'phone' ? 1024 : 2048);
-      assert.equal(texture.image.height, tier === 'phone' ? 128 : 256);
+      assert.equal(texture.image.width, 2048);
+      assert.equal(texture.image.height, 256);
       assert.equal(texture.type, THREE.HalfFloatType);
       assert.equal(texture.minFilter, THREE.LinearMipmapLinearFilter); assert.equal(texture.magFilter, THREE.LinearFilter);
       assert.equal(texture.generateMipmaps, true); assert.equal(texture.wrapS, THREE.RepeatWrapping);

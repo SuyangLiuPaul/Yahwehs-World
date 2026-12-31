@@ -7,9 +7,9 @@ import type { Ark } from './ark.ts';
 import { PHONE } from './quality.ts';
 import { riverHills } from './terrain/riverplain.ts';
 import { riverPlain } from './terrain/riverplain.ts';
-import { buildGround } from './terrain/ground.ts';
+import { buildGround, Tracks, FOOTING } from './terrain/ground.ts';
 import { addGrass } from './terrain/grass.ts';
-import { addFarLayers } from './render/farcards.ts';
+import { addFarLayers, farLayout } from './render/farcards.ts';
 import { buildWoodland, type TreeForm, type TreeSpot } from './library/trees.ts';
 import { addFire, addLamp, addMotes, addSmoke } from './render/atmosphere.ts';
 import { addAnimals, addBirds, conformModel, loadModel } from './render/life.ts';
@@ -25,10 +25,19 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
   const r = stage.rng('ark-world');
 
   // ── ground: trampled earth in the yard → patchy grass → meadow by 60 m; reeds and wet ground at the river ──
+  const tracks = new Tracks([-84,-68,168,64], 8 * FOOTING.scale[stage.tier]);
   const meadow = (x: number, z: number) => {
+    // Outside the yard only the river can interrupt the meadow. Its
+    // centreline spans z = -340 ± (55 + 24) m, plus 18 m of wet bank.
+    if (Math.abs(z) >= halfW + 60 || Math.abs(x) >= halfL + 60)
+      return Math.abs(z + 340) > 97 ? 1 : ss(plain.river(x,z), 6, 18);
     const yd = plain.yardDistance(x, z);
+    if (yd >= 60) return 1;
+    if (yd < 10) return 0;
     const patchy = 0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(z * 0.17) * 3) * Math.cos(z * 0.23 + Math.sin(x * 0.11) * 2);
-    return Math.min(1, ss(yd, 40, 60) + ss(yd, 18, 40) * patchy * 0.6) * (1 - ss(-plain.river(x, z), -18, -6));
+    // Tufts encroach on the banks of the yard, with a bare working centre.
+    const fringe = ss(yd,10,22) * ss(patchy,.41,.87) * .46;
+    return Math.min(1, ss(yd,40,60) + Math.max(fringe,ss(yd,18,40)*patchy*.6));
   };
   const ground = buildGround({
     height: plain.height, core: 120, extent: 520, coreStep: 1.25, outerStep: 4,
@@ -38,14 +47,16 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
       layer2: meadow,
       // ruts and the worn way to the ramp
       path: (x, z) => Math.max(1 - ss(Math.abs(x), 3, 8) * 1, 0) * (z < -halfW ? 1 - ss(-z - halfW, 30, 60) : 0),
-      dirt: (x, z) => 1 - ss(plain.yardDistance(x, z), 0.5, 4),
+      dirt: (x, z) => Math.abs(z) >= halfW + 4 || Math.abs(x) >= halfL + 4 ? 0 : 1 - ss(plain.yardDistance(x, z), 0.5, 4),
     },
   });
+  tracks.bind(ground.material, 'yard');
   ground.mesh.userData.lightmapPlanar = { x0: -halfL - 25, z0: -halfW - 45, size: Math.max(2 * halfL + 50, 2 * halfW + 90) };
   stage.scene.add(ground.mesh);
   stage.addStatic(ground.mesh, { wear: false });
   jobs.push(ground.ready);
-  addGrass(stage, { ground: plain.height, density: (x, z) => meadow(x, z) * 2.6 });
+  addGrass(stage, { ground: ground.drawnHeight, density: (x, z) =>
+    meadow(x,z) * 2.6 * (1 - ss(Math.max(tracks.at(x,z), tracks.at(x,z,'edge')), .05, .42)) });
 
   // ── the river: still water catching the sky (spec §2.7 water: Fresnel, sky reflection, depth tint, no sparkle) ──
   {
@@ -66,15 +77,20 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
   }
 
   // ── far layers: wooded rises, then soft hills ──
+  const grass = new THREE.Color('#6f7849'), grove = new THREE.Color('#3f4a2e'), bank = new THREE.Color('#5a4a3a');
   addFarLayers(stage, {
-    height: (x, z) => riverHills(x, z, -lift),
-    bands: [[520, 1100], [1100, 2200], [2200, 4400], [4400, 9000]],
+    ...farLayout(stage, 410),
+    height: (x, z) => {
+      const t = ss(Math.hypot(x, z), 520, 860);
+      const h = riverHills(x, z, -lift);
+      return t === 1 ? h : THREE.MathUtils.lerp(plain.height(x, z), h, t);
+    },
     eye: 1.6 - lift,
     color: (x, z, h, slope, out) => {
       // wooded: dark olive canopy with lighter meadow openings
       const wood = ss(Math.sin(x * 0.013 + Math.sin(z * 0.011) * 2) * Math.cos(z * 0.012), -0.2, 0.3);
-      out.set('#6f7849').lerp(new THREE.Color('#3f4a2e'), 0.55 + 0.4 * wood).multiplyScalar(0.85 + 0.2 * Math.sin(x * 0.05 + z * 0.04));
-      if (slope > 0.5) out.lerp(new THREE.Color('#5a4a3a'), 0.3);
+      out.copy(grass).lerp(grove, ss(Math.hypot(x, z), 500, 850) * (0.55 + 0.4 * wood)).multiplyScalar(0.85 + 0.2 * Math.sin(x * 0.05 + z * 0.04));
+      if (slope > 0.5) out.lerp(bank, 0.3);
       return out;
     },
   });
@@ -130,6 +146,16 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
   const yard = new THREE.Group(); yard.name = 'Construction yard (illustrative)';
   const logGeo = new THREE.CylinderGeometry(0.28, 0.3, 9, 10); logGeo.rotateZ(Math.PI / 2);
   const plankGeo = new THREE.BoxGeometry(7, 0.08, 0.34);
+  const ends: { x: number; z: number; yaw: number; side: number; logs: boolean }[] = [];
+  const cuttingArea = (x: number, z: number, yaw: number, logs: boolean, length: number) => {
+    tracks.dab('edge', x,z,length*.72,.92,logs ? 2.12 : 1.38);
+    for (const side of [-1,1]) {
+      const ex = x + side*length*.5*Math.cos(yaw), ez = z - side*length*.5*Math.sin(yaw);
+      ends.push({ x: ex, z: ez, yaw, side, logs });
+      tracks.dab('fines',ex+side*.84,ez,1.68,.78,1.08);
+      tracks.stroke('wear',1.12,.68,[[ex+side*.6,ez],[ex+side*2,ez+2],[ex+side*3,-halfW-5.6]]);
+    }
+  };
   const addStack = (x: number, z: number, yaw: number, logs: boolean) => {
     const g = new THREE.Group();
     if (logs) {
@@ -146,6 +172,7 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
       }
       for (const sx of [-2.8, 0, 2.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 1.8), timber); b.position.set(sx, 0.02, 0); g.add(b); }
     }
+    cuttingArea(x,z,yaw,logs,logs ? 9 : 7);
     g.position.set(x, plain.height(x, z), z); g.rotation.y = yaw;
     yard.add(g);
   };
@@ -156,6 +183,7 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
   // the sawpit: a pit with a log on trestles over it (no figures in it: nobody within 6 m of a stop camera)
   {
     const x = C(64), z = S - 22, y = plain.height(x, z);
+    cuttingArea(x,z,0,true,7.2);
     const pit = new THREE.Mesh(new THREE.BoxGeometry(6, 0.05, 1.6), new THREE.MeshStandardMaterial({ color: 0x241c15, roughness: 1 }));
     pit.position.set(x, y + 0.01, z); yard.add(pit);
     const log = new THREE.Mesh(logGeo, timber); log.position.set(x, y + 0.9, z); log.scale.set(0.8, 1, 1); yard.add(log);
@@ -163,18 +191,66 @@ export function buildArkWorld(stage: Stage, ark: Ark, cubit: number) {
       const t = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.8, 1.9), timber); t.position.set(x + sx, y + 0.4, z); yard.add(t);
     }
   }
-  // adze-chip litter by the hull and the stacks
+  // The gangway starts 15 cubits beyond the hull. Two wheel lines bend
+  // slightly apart where the loads turn, with narrower beam scores beyond.
+  const foot = S - C(15);
+  const lane: [number, number][] = [[-69,S-6],[-43,S-5],[-17,S-5.78],[0,foot],[22,S-5.56],[42,S-5.12],[63,S-6.5]];
+  tracks.stroke('wear',2.45,.94,lane);
+  tracks.stroke('wear',2.28,1,[[0,foot],[.24,foot-7],[-.34,foot-16],[.3,-62]]);
+  for (const side of [-1,1]) {
+    tracks.stroke('edge',.25,.94,lane.map(([x,z]) => [x,z+side*(.72+.11*Math.cos(x*.2))]));
+    tracks.stroke('wet',.56,.66,[[side*.65,foot],[side*.84,foot-5],[side*.53,foot-13]]);
+    tracks.stroke('edge',.21,.85,[[C(64)+side*4,S-22],[C(62)+side*4,S-18],[C(54)+side*4,S-10]]);
+  }
+  tracks.dab('wet',1,foot-.65,3.6,.77,2.43);
+  // Broken pools in the wheel hollows alongside the nearest boards.
+  const mud = stage.rng('yard mud');
+  for (let i = 0; i < 48; i++) {
+    const x = C(91) + (mud()-.5)*19;
+    tracks.dab('wet', x, S-5.18+(i%2 ? .8 : -.76)+(mud()-.5)*.54, .35+mud()*1.15, .24+mud()*.48, .18+mud()*.43);
+  }
+  tracks.stroke('edge',.76,.81,[[-halfL,S-.48],[halfL,S-.48]]);
+  // Chips thin away from each cut. Larger shards and bark collect at the
+  // apex. Keep the established random stream for all later yard props.
   {
-    const chip = new THREE.BoxGeometry(0.09, 0.012, 0.05);
-    const n = 900, inst = new THREE.InstancedMesh(chip, fresh, n);
-    const mm = new THREE.Matrix4(), q = new THREE.Quaternion();
-    for (let i = 0; i < n; i++) {
-      const x = (r() - 0.5) * 2 * (halfL + 12), z = (r() < 0.6 ? -1 : 1) * (halfW + 1 + r() ** 2 * 18);
-      q.setFromEuler(new THREE.Euler(r() * 0.3, r() * 6.28, r() * 0.3));
-      mm.compose(new THREE.Vector3(x, plain.height(x, z) + 0.01, z), q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.6 + r() * 1.4));
-      inst.setMatrixAt(i, mm);
+    const n = FOOTING.chips[stage.tier];
+    const shaving = new THREE.BoxGeometry(.092,.012,.047);
+    const vertices = shaving.attributes.position!;
+    for (let i = 0; i < vertices.count; i++) {
+      if (vertices.getX(i) > 0) vertices.setZ(i,vertices.getZ(i)*.57+.007);
+      if (vertices.getY(i) > 0) vertices.setX(i,vertices.getX(i)*.88);
     }
+    shaving.computeVertexNormals();
+    const inst = new THREE.InstancedMesh(shaving, fresh, n);
+    const corner = new THREE.Vector3();
+    const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), scale = new THREE.Vector3();
+    const angle = new THREE.Euler(), tint = new THREE.Color();
+    const chip = stage.rng('cut ends');
+    for (let i = 0; i < n; i++) {
+      const end = ends[i % ends.length]!;
+      const d = .16 + chip()**2 * 2.75, spread = (chip()-.5)*(.98+d*.96);
+      const x = end.x + end.side*d*Math.cos(end.yaw) + spread*Math.sin(end.yaw);
+      const z = end.z - end.side*d*Math.sin(end.yaw) + spread*Math.cos(end.yaw);
+      const pile = Math.max(0,1-d*.77-Math.abs(spread)*.72);
+      const bark = end.logs && chip() < .47;
+      q.setFromEuler(angle.set((chip()-.5)*.48,chip()*Math.PI,(chip()-.5)*(.3+pile*.96)));
+      scale.set((.5+chip()*1.65)*(bark ? 1.62 : 1), .54+chip()*1.24+pile*1.6, .48+chip()*.9);
+      // Lean the deeper chips into the heap. Seat the lowest corner on the
+      // actual yard triangle, including when the chip straddles a rut.
+      mm.compose(p.set(x,0,z),q,scale);
+      let y = -Infinity;
+      for (const u of [-.046,.046]) for (const v of [-.0235,.0235]) {
+        corner.set(u,-.006,u > 0 ? v*.57+.007 : v).applyMatrix4(mm);
+        y = Math.max(y,ground.drawnHeight(corner.x,corner.z)-corner.y);
+      }
+      inst.setMatrixAt(i,mm.setPosition(x,y-.001,z));
+      tracks.dab('edge',x,z,.14,.54);
+      inst.setColorAt(i,bark ? tint.setRGB(.32,.24,.18) : tint.setScalar(.78+chip()*.47));
+    }
+    for (let i = 0; i < 900*7; i++) r(); // original batch consumed seven samples per chip
+    inst.name = 'Adze chips and bark';
     inst.castShadow = false; inst.userData.noCast = true;
+    inst.userData.dynamic = true; inst.userData.bakeIgnore = true;
     yard.add(inst);
   }
   stage.scene.add(yard);

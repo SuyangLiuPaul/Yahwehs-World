@@ -2,7 +2,7 @@
 // The shell's boot script runs here with the WEB platform adapter (there is no Tauri), which is exactly the fallback path; the Tauri
 // adapter itself is covered by tests/platform/tauri.test.ts with fake plugins and, for the real thing, by running the built app.
 //   - every page loads without a script error; <html data-target="shell" data-shell data-channel> are set
-//   - thumbnails are requested from this origin (bundled), full pictures from SITE_HOST (never from this origin)
+//   - thumbnails are requested from this origin (bundled), full pictures too (never from SITE_HOST)
 //   - the "Offline pictures" entry opens the sheet and lists the three packs with the byte counts of packs.json
 //   - the font stylesheet is switched on by boot.ts (no inline handler), and nothing else leaves the app for another host
 //   - THE NAME FOLLOWS THE LANGUAGE: the bar's wordmark reads "Yahweh's World" to an English and a Russian reader,
@@ -54,7 +54,7 @@ try {
     await page.close();
   }
 
-  // the picture page: bundled thumbnail, fetched full picture
+  // the picture page: bundled thumbnail, bundled full picture
   const page = await ctx.newPage();
   await page.goto(`${base}/scenes.html`, { waitUntil: 'load' });
   await page.waitForSelector('.gx-plate img', { timeout: 8000 });
@@ -65,8 +65,8 @@ try {
   await page.goto(`${base}/scenes.html#p=genesis-15-1`, { waitUntil: 'load' });
   await page.waitForTimeout(2500);
   const srcs = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.currentSrc || i.src).filter((s) => /\/pictures\//.test(s)));
-    check(srcs.every((s) => !s.startsWith(`${base}/pictures/full/`)), 'no full picture is requested from the bundle');
-  check(fullHits.length > 0 && fullHits.every((u) => u.startsWith(`${SITE_HOST}/pictures/full/`)), `full pictures are requested from ${SITE_HOST} (${fullHits.length})`);
+  check(srcs.some((s) => s.startsWith(`${base}/pictures/full/`)), 'the full picture comes from the bundle');
+  check(fullHits.length === 0, `no full picture is requested from ${SITE_HOST} (${fullHits.length})`);
 
   // The offline-pictures sheet was a stub and the entry has been removed until it is real (P1-5): what is checked is
   // that it is GONE, so it cannot creep back in unreviewed, and that the pack manager behind it still works.

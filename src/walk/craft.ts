@@ -93,6 +93,20 @@ export function pressCloth(group:THREE.Group,atY:number,atZ:number,depth:number,
   });
 }
 
+/** Set by the phone's stage: batchStatic then marks the faces of every bevelBox for render/slim.ts. `boxRadii`: each marked box's edge radius. */
+export const marking={on:false};
+export const boxRadii:number[]=[];
+/** A `face` number per vertex, for a bevelBox's 900: box*6+face+1 on the two triangles of the face's flat middle, the same negative on its rounded
+ * edge, and 0 for every other shape (and for a box squashed by an uneven scale). */
+function markFaces(o:THREE.Mesh,geo:THREE.BufferGeometry){
+  const n=geo.attributes.position!.count,out=new Float32Array(n),box=o.geometry as RoundedBoxGeometry,e=o.matrixWorld.elements,k=[0,4,8].map(i=>Math.hypot(e[i]!,e[i+1]!,e[i+2]!));
+  if(box.type==='RoundedBoxGeometry'&&n===900&&Math.max(...k)-Math.min(...k)<1e-4*k[0]!){
+    const id=boxRadii.push((box.parameters as unknown as {radius:number}).radius*k[0]!)-1;
+    for(let i=0;i<900;i++){const f=id*6+Math.floor(i/150)+1;out[i]=Math.floor(i%150/6)===12?f:-f;}
+  }
+  geo.setAttribute('face',new THREE.BufferAttribute(out,1));
+}
+
 /** Static authored meshes become one GPU draw per material. Colliders and
  * semantic bounds are computed before batching; moving/loaded assets opt out. */
 export function batchStatic(root:THREE.Group){
@@ -111,6 +125,7 @@ export function batchStatic(root:THREE.Group){
     // All static geometry is PBR position/normal/uv, with no morph attributes.
     for(const name of Object.keys(geo.attributes))if(!['position','normal','uv','socketOrigin','loafOffset','crust'].includes(name))geo.deleteAttribute(name);
     if(!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count*2),2));
+    if(marking.on)markFaces(o,geo);
     buckets.get(key)!.geos.push(geo);buckets.get(key)!.off.push(o.userData.lightmapOff===true);buckets.get(key)!.retired.push(o.userData.retired===true);originals.push(o);
   });
   for(const {material,cast,geos,off,retired} of buckets.values()){

@@ -475,34 +475,6 @@ function paintCrystalWater(): HTMLCanvasElement {
   return c;
 }
 
-function paintBeamTex(): THREE.CanvasTexture {
-  const W = 128;
-  const H = 256;
-  const [c, ctx] = makeCanvas(W, H);
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0.0, 'rgba(255, 250, 225, 0.0)');
-  g.addColorStop(0.25, 'rgba(255, 246, 205, 0.65)');
-  g.addColorStop(0.75, 'rgba(255, 235, 175, 0.32)');
-  g.addColorStop(1.0, 'rgba(255, 225, 150, 0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  // Soft horizontal edge fade
-  ctx.globalCompositeOperation = 'destination-in';
-  const hg = ctx.createLinearGradient(0, 0, W, 0);
-  hg.addColorStop(0.0, 'rgba(255,255,255,0)');
-  hg.addColorStop(0.3, 'rgba(255,255,255,1)');
-  hg.addColorStop(0.7, 'rgba(255,255,255,1)');
-  hg.addColorStop(1.0, 'rgba(255,255,255,0)');
-  ctx.fillStyle = hg;
-  ctx.fillRect(0, 0, W, H);
-
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.needsUpdate = true;
-  return t;
-}
-
 function paintEmeraldRainbowTex(): THREE.CanvasTexture {
   const W = 64;
   const H = 256;
@@ -632,10 +604,8 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
   const waterNormal = normalFromLuminance(waterCanvas, 2.0);
   waterNormal.repeat.set(16, 2);
 
-  const beamTex = paintBeamTex();
   const rainbowTex = paintEmeraldRainbowTex();
   const jasperHaloTex = paintSoftHaloTex('rgba(255, 252, 230, 0.95)', 'rgba(110, 245, 212, 0.48)');
-  const carnelianHaloTex = paintSoftHaloTex('rgba(255, 236, 198, 0.92)', 'rgba(255, 92, 74, 0.46)');
 
   // Core Architectural Materials
   const jasperCoreMat = new THREE.MeshStandardMaterial({
@@ -1565,72 +1535,10 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
   addBoxMesh(staticGroup, -264.5, 17.2, 0, 10.2, 2.8, 16.5, goldTrimMat, 0.04, 0.24);
   addGlassLayer(-264.5, 20.0, 0, 9.6, 0.4, 15.6, seaOfGlassMat);
 
-  // Pure Aniconic Jasper & Carnelian Glory Light Core above the Dais (Rev 4:3; 21:11, 23 — ZERO FIGURES!)
-  const jasperCoreFacet = new THREE.Mesh(
-    new THREE.OctahedronGeometry(4.4, 1),
-    new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#cffff0'),
-      transparent: true,
-      opacity: 0.62,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  jasperCoreFacet.scale.set(0.85, 2.1, 1.15);
-  jasperCoreFacet.position.set(-264.5, 28.5, 0);
-  jasperCoreFacet.userData.dynamic = true;
-  jasperCoreFacet.userData.noCast = true;
-  jasperCoreFacet.userData.noAO = true;
-  dynamicGroup.add(jasperCoreFacet);
-
-  const carnelianInnerGlow = new THREE.Mesh(
-    new THREE.OctahedronGeometry(2.8, 2),
-    new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#ff735c'),
-      transparent: true,
-      opacity: 0.56,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  carnelianInnerGlow.scale.set(0.8, 1.85, 1.0);
-  carnelianInnerGlow.position.set(-264.5, 28.0, 0);
-  carnelianInnerGlow.userData.dynamic = true;
-  carnelianInnerGlow.userData.noCast = true;
-  carnelianInnerGlow.userData.noAO = true;
-  dynamicGroup.add(carnelianInnerGlow);
-
-  const gloryJasperSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: jasperHaloTex,
-      transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  gloryJasperSprite.position.set(-264.5, 29.0, 0);
-  gloryJasperSprite.scale.set(34, 42, 1);
-  gloryJasperSprite.userData.dynamic = true;
-  gloryJasperSprite.userData.noCast = true;
-  gloryJasperSprite.userData.noAO = true;
-  dynamicGroup.add(gloryJasperSprite);
-
-  const gloryCarnelianSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: carnelianHaloTex,
-      transparent: true,
-      opacity: 0.68,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  gloryCarnelianSprite.position.set(-264.0, 27.5, 0);
-  gloryCarnelianSprite.scale.set(24, 30, 1);
-  gloryCarnelianSprite.userData.dynamic = true;
-  gloryCarnelianSprite.userData.noCast = true;
-  gloryCarnelianSprite.userData.noAO = true;
-  dynamicGroup.add(gloryCarnelianSprite);
+  // Above the dais: nothing. Rev 21:23 says the city has no need of sun or moon, and we do not put a shape, a light or a
+  // glow in the place the text leaves to God himself (church rule: no depiction of God, nothing that glows of itself).
+  // What stood here until 2026-12-27 — a jasper core, a carnelian glow inside it, two haloes and six light shafts — was
+  // a stand-in for his presence, and it is gone; the dais, its steps and the sea of glass before it stay as building.
 
   // Overarching Emerald Rainbow Encircling the Throne Dais (Rev 4:3)
   const rainbowMats: THREE.MeshBasicMaterial[] = [];
@@ -1656,37 +1564,6 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
     rainbowArc.userData.noCast = true;
     rainbowArc.userData.noAO = true;
     dynamicGroup.add(rainbowArc);
-  }
-
-  // Radiant Crystal Light Shafts Fanning Outward from the Throne Glory (Rev 21:23; 22:5)
-  const gloryBeams: { mesh: THREE.Mesh; baseOp: number; phase: number }[] = [];
-  const beamDefs = [
-    { x: -252, y: 36, z: 0, w: 22, len: 130, tiltZ: -0.48, rotY: 0, col: '#fff1b8', op: 0.22 },
-    { x: -248, y: 38, z: -12, w: 16, len: 125, tiltZ: -0.52, rotY: -0.16, col: '#a8ffe4', op: 0.17 },
-    { x: -248, y: 38, z: 12, w: 16, len: 125, tiltZ: -0.52, rotY: 0.16, col: '#a8ffe4', op: 0.17 },
-    { x: -256, y: 42, z: 0, w: 18, len: 110, tiltZ: -0.26, rotY: 0, col: '#ffb899', op: 0.16 },
-    { x: -165, y: 30, z: 0, w: 20, len: 115, tiltZ: -0.55, rotY: 0, col: '#ffea9e', op: 0.14 },
-    { x: -75, y: 28, z: 0, w: 20, len: 110, tiltZ: -0.55, rotY: 0, col: '#ffea9e', op: 0.13 },
-  ];
-  for (let i = 0; i < beamDefs.length; i++) {
-    const bd = beamDefs[i]!;
-    const bMat = new THREE.MeshBasicMaterial({
-      map: beamTex,
-      color: new THREE.Color(bd.col),
-      transparent: true,
-      opacity: bd.op,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(bd.w, bd.len), bMat);
-    plane.position.set(bd.x, bd.y, bd.z);
-    plane.rotation.set(0, bd.rotY, bd.tiltZ);
-    plane.userData.dynamic = true;
-    plane.userData.noCast = true;
-    plane.userData.noAO = true;
-    dynamicGroup.add(plane);
-    gloryBeams.push({ mesh: plane, baseOp: bd.op, phase: i * 0.85 });
   }
 
   // ---------------------------------------------------------------------------
@@ -1748,12 +1625,7 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
   springRim.position.set(-251.5, 11.2, 0);
   staticGroup.add(springRim);
 
-  // Real-time PointLights for Throne Glory & Golden Street Luminance
-  const throneGloryLight = new THREE.PointLight('#fff0c2', 36, 150, 1.3);
-  throneGloryLight.position.set(-258, 30, 0);
-  throneGloryLight.userData.dynamic = true;
-  dynamicGroup.add(throneGloryLight);
-
+  // Real-time PointLights for the city's streets and gates. None stands at the dais.
   const emeraldArchLight = new THREE.PointLight('#5ef5b0', 18, 95, 1.4);
   emeraldArchLight.position.set(-250, 22, 0);
   emeraldArchLight.userData.dynamic = true;
@@ -1788,7 +1660,6 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
       );
     }
     unitGroup.scale.setScalar(cubitVal);
-    throneGloryLight.distance = 150 * cubitVal;
     emeraldArchLight.distance = 95 * cubitVal;
     streetMidLight.distance = 130 * cubitVal;
     pearlGateLight.distance = 95 * cubitVal;
@@ -1827,22 +1698,8 @@ export function buildNewJerusalemCity(initialCubit = 0.445): NewJerusalemCity {
       waterNormal.offset.x -= dt * 0.68;
       waterNormal.offset.y += Math.sin(elapsed * 0.8) * dt * 0.03;
 
-      // Subtle living breathing of the aniconic Jasper & Carnelian Throne Glory (Rev 4:3; 21:11, 23)
-      jasperCoreFacet.rotation.y = elapsed * 0.18;
-      carnelianInnerGlow.rotation.y = -elapsed * 0.24;
-      const pulse = 0.9 + 0.1 * Math.sin(elapsed * 1.6);
-      (gloryJasperSprite.material as THREE.SpriteMaterial).opacity = 0.84 * pulse;
-      (gloryCarnelianSprite.material as THREE.SpriteMaterial).opacity =
-        0.64 * (0.9 + 0.1 * Math.cos(elapsed * 2.1));
-      throneGloryLight.intensity = 34 + Math.sin(elapsed * 1.8) * 3.5;
-
       if (rainbowMats[1]) {
         rainbowMats[1].opacity = 0.34 + 0.08 * Math.sin(elapsed * 1.25);
-      }
-
-      for (const b of gloryBeams) {
-        const mat = b.mesh.material as THREE.MeshBasicMaterial;
-        mat.opacity = b.baseOp * (0.86 + 0.14 * Math.sin(elapsed * 1.1 + b.phase));
       }
 
       for (const h of treeFoliageHalos) {

@@ -216,7 +216,16 @@ test('B4R4 item 4: the outline is drawn by the post pass per id, in the darkest 
 
 test('B4R4 item 8 (R3-P2-1): the light edge pass is gone; a pillar shaft is cast metal with no flutes', () => {
     const px = read('src/games/engine/pixel.ts');
-    assert.doesNotMatch(px, /WARM/, 'no highlight colour is left in the post pass'); assert.doesNotMatch(px, /mix\(rgb,/);
+    assert.doesNotMatch(px, /WARM/, 'no highlight colour is left in the post pass');
+    /* The light-edge pass blended a warm colour over everything and had to go. The one blend left in the post pass is the distance
+       haze that takes the far country into the backdrop (2026-12-27, Paul: zoom out 外面就是一片地了); it is named here so that no
+       other blend can creep back in beside it. */
+    assert.deepEqual(px.match(/mix\(rgb,[^;]*/g) ?? [], ['mix(rgb,far2,floor(hz2*8.+bayerAt(fragI))/8.)']);
+    /* The country is drawn as boxes, but the plain it stands on past the drawn ground is painted on the backdrop, so a hill or a tree
+       out there must give way to the backdrop near the horizon row rather than hang over it. The gate is pinned here with its fourteen
+       texels of dither: without it the far props floated (2026-12-28, seen in the ark's own widest framing). */
+    assert.match(px, /float hzR=horizon\*size\.y,above=hzR\+14\.-float\(px\.y\);/, 'the horizon takeover keeps its band');
+    assert.match(px, /if\(above>0\.&&above\/14\.>bayerAt\(fragI\)\*\.9\)\{outColor=vec4\(rainOn\(backdrop\(px\),px\),1\.\);return;\}/, 'and it is dithered, not a straight cut');
     assert.match(px, /if\(n>=2\.&&ek<1\.5\)\{float cq=cls\(classes,p\+vec2\(pp\.x,-pp\.y\)\);rgb\*=\(cq==1\.\|\|cq==4\.\)\?SIL:LRD;\}\}\}/, 'one edge treatment on architecture: the dark line under a step');
     // the shaft: every box cast (the flag that keeps depth-edge lines off it), toned about the pillar's own axis once placed
     const shaft = templePart('pillar').filter(b => b[1] + b[4] <= 18); assert.ok(shaft.length >= 12 && shaft.every(b => b[6] === 'bronze@f0'));

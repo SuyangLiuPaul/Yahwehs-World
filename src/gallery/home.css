@@ -171,6 +171,7 @@ html[lang^="zh"] .hm-footer h3 { text-transform: none; letter-spacing: var(--tr-
    passage under it. A phone gets a shelf that scrolls sideways with the next tile showing at the edge, so it reads as
    "more this way"; from 1024 the five sit in one row. */
 .hm-walks { display: grid; gap: var(--sp-3); min-width: 0; }
+.hm-camp { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--line-gold); border-radius: var(--radius); color: var(--gold); text-decoration: none; font-size: var(--fs-300); }
 .hm-walks-head { display: grid; gap: var(--sp-1); }
 .hm-walks-lede { margin: 0; color: var(--ink-3); font-size: var(--fs-300); line-height: 1.55; max-width: 62ch; }
 html[lang="ru"] .hm-walks-lede { -webkit-hyphens: auto; hyphens: auto; }

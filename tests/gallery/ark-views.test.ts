@@ -20,13 +20,22 @@ const {viewPopulation}=await import('./fixtures/ark-visibility.ts');
 for(const phone of [false,true]) test(`ark: every stop has varied animals in its actual ${phone?'portrait':'desktop'} frustum`,()=>{
   const animals=buildArkAnimals(pack,ark.animalSpaces(),{phone});const scan=[];
   for(const [i,stop] of ARK_TOUR.entries()) {
-    const camera=frameCamera(framedStop('ark',i,stop,phone?390/844:1440/900),subjectBox('ark',i,stop),C,phone?390/844:1440/900,tourFov(phone?390/844:1440/900,'ark',i),ark.colliders);
+    const camera=frameCamera(framedStop('ark',i,stop,phone?390/844:1440/900),subjectBox('ark',i,stop,phone?390/844:1440/900),C,phone?390/844:1440/900,tourFov(phone?390/844:1440/900,'ark',i),ark.colliders);
     scan.push(viewPopulation(animals,camera));
 
   }
   console.log('ARK_VIEW_SCAN',phone?'phone':'desktop',JSON.stringify(scan));
-  for(const [i,row] of scan.entries()) {const window=i===13;  // the stop that looks up at the light slot under the eaves: stalls are only the foreground there
-    assert.ok(row.kinds>=(window?1:3),`stop ${i}: ${row.kinds} distinct kinds (need 3)`);assert.ok(row.animals>=(window?4:8),`stop ${i}: ${row.animals} animals (need 8)`);}
+  for(const [i,row] of scan.entries()) {
+    if(i===13)continue;   // the stop looks up into the open hatch (W11; desktop too since 12-31): the pens round it hold only the provisions, no animal within 20 cubits. Its own check is below.
+    assert.ok(row.kinds>=3,`stop ${i}: ${row.kinds} distinct kinds (need 3)`);assert.ok(row.animals>=8,`stop ${i}: ${row.animals} animals (need 8)`);}
+});
+
+for(const phone of [false,true]) test(`ark: the window stop shows the open hatch, near and in the middle of a ${phone?'portrait':'desktop'} frame`,()=>{
+  const aspect=phone?390/844:1440/900,stop=framedStop('ark',13,ARK_TOUR[13]!,aspect);
+  const camera=frameCamera(stop,subjectBox('ark',13,stop,aspect),C,aspect,tourFov(aspect,'ark',13),ark.colliders);camera.updateMatrixWorld();
+  const hatch=new THREE.Vector3(40*C,27.3*C,-9.2*C),eye=camera.getWorldPosition(new THREE.Vector3());
+  assert.ok(eye.distanceTo(hatch)<20*C,`${(eye.distanceTo(hatch)/C).toFixed(1)} cubits off`);
+  const seen=hatch.clone().project(camera);assert.ok(Math.abs(seen.x)<.35&&Math.abs(seen.y)<.35&&seen.z<1,`${seen.x},${seen.y}`);
 });
 
 test('actual ark pens retain every catalogue count on both tiers, with the centre passage and stairs clear',()=>{
@@ -64,7 +73,7 @@ for(const phone of [false,true]) test(`ark: at least 70% of the stalls in each s
   const report=[];
   for(const [i,stop] of ARK_TOUR.entries()) {
     if(stop.x===undefined||Math.abs(stop.x)>150||Math.abs(stop.z)>24.4||stop.cut)continue;   // interior stops
-    const camera=frameCamera(framedStop('ark',i,stop,aspect),subjectBox('ark',i,stop),C,aspect,tourFov(aspect,'ark',i),ark.colliders);
+    const camera=frameCamera(framedStop('ark',i,stop,aspect),subjectBox('ark',i,stop,aspect),C,aspect,tourFov(aspect,'ark',i),ark.colliders);
     const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const floor=Math.min(2,Math.floor((camera.position.y/C+3)/10));
     const seen=spaces.pens.filter(p=>p.deck===floor&&frustum.intersectsBox(footprint(p)));
@@ -142,7 +151,7 @@ for(const phone of [false,true]) test(`ark: unoccluded animals and stores in the
   for(const pr of animals.props){if(!['bales','sacks','jars','trough'].includes(pr.shape))continue;targets.push({p:new THREE.Vector3(pr.x,pr.y+.45,pr.z),alt:[-.5,.5].map(dx=>new THREE.Vector3(pr.x+dx,pr.y+.8,pr.z))});}
   for(const [i,stop] of ARK_TOUR.entries()) {
     if(Math.abs(stop.x)>150||Math.abs(stop.z)>24.4||stop.cut)continue;
-    const camera=frameCamera(framedStop('ark',i,stop,aspect),subjectBox('ark',i,stop),C,aspect,tourFov(aspect,'ark',i),ark.colliders);
+    const camera=frameCamera(framedStop('ark',i,stop,aspect),subjectBox('ark',i,stop,aspect),C,aspect,tourFov(aspect,'ark',i),ark.colliders);
     const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const floor=Math.min(2,Math.floor((camera.position.y/C+3)/10));
     let seen=0,clear=0;

@@ -2,7 +2,7 @@
 //
 //   Static (always): the Tauri configuration, the capabilities, the ids and names, the one host constant, the store/direct channel rule,
 //   the workflow files (manual only, secret NAMES only), the scripts parse, the Android patch is idempotent.
-//   Built (when dist-shell/ exists, i.e. after npm run app:dist): size budget, no full pictures inside, no website-only files, no inline
+//   Built (when dist-shell/ exists, i.e. after npm run app:dist): size budget, every full picture inside, no website-only files, no inline
 //   handlers (the app's CSP forbids them), the pack manifest parses and matches the files, boot script present.
 //
 // Exit 1 on any failure; every line says what it checked.
@@ -98,7 +98,7 @@ check(dir('script-src').slice().sort().join(' ') === "'self' 'wasm-unsafe-eval'"
 const feedbackUrl = `${SITE_HOST}/api/feedback`;
 const releaseUrl = 'https://api.github.com/repos/SuyangLiuPaul/Yahwehs-World/releases/latest';
 const connectSources = ["'self'", 'blob:', 'ipc:', 'http://ipc.localhost', feedbackUrl, releaseUrl];
-check(dir('img-src').includes(SITE_HOST), `CSP lets pictures load from ${SITE_HOST} (the one host constant)`);
+check(!/https?:/.test(dir('img-src').join(' ')), 'CSP lets no picture load from the network (the app carries them all)');
 check(dir('connect-src').sort().join(' ') === connectSources.sort().join(' '), 'CSP connections are limited to local resources, IPC, model textures, feedback and release metadata');
 check(dir('default-src').join(' ') === "'self'" && dir('object-src').includes("'none'"), 'CSP: default-src \'self\', object-src none');
 const hosts = Object.values(csp).join(' ').match(/https?:\/\/[^\s;]+/g) ?? [];
@@ -303,10 +303,11 @@ if (!existsSync(join(OUT, 'shell-sizes.json'))) {
 } else {
   const sizes = json('dist-shell/shell-sizes.json');
   const MiB = (n) => `${(n / 1048576).toFixed(1)} MiB`;
-  check(sizes.totalBytes <= 145 * 1024 * 1024, `bundle is ${MiB(sizes.totalBytes)}, under the 145 MiB budget (raised from 100 on 2026-11-22, walks spec §8; to 145 on 2026-11-25 for the ark's animals, the games and the walkers; lead's ruling)`);
-  check(!existsSync(join(OUT, 'pictures/full')), 'no full-size pictures inside the bundle');
+  check(sizes.totalBytes <= 380 * 1024 * 1024, `bundle is ${MiB(sizes.totalBytes)}, under the 380 MiB budget (raised from 160 on 2026-12-28: the full pictures are inside)`);
+  const fulls = readdirSync(join(OUT, 'pictures/full')).length;
+  check(fulls === 1444, `all the full pictures are inside (${fulls})`);
   const thumbs = readdirSync(join(OUT, 'pictures/thumb')).length;
-  check(thumbs === 1443, `all 1,443 thumbnails are inside (${thumbs})`);
+  check(thumbs === 1444, `all 1,444 thumbnails are inside (${thumbs})`);
   check(existsSync(join(OUT, 'data/reader/catalogue.json')), 'the Bible data is inside (data/reader/catalogue.json)');
   for (const f of ['p', 'sitemap.xml', 'robots.txt', '_redirects', '_headers', 'sw.js', 'offline.html']) check(!existsSync(join(OUT, f)), `the bundle has no website-only ${f}`);
   check(!readdirSync(OUT).some((n) => /^manifest.*webmanifest$/.test(n)), 'the bundle has no web manifest');
@@ -315,7 +316,7 @@ if (!existsSync(join(OUT, 'shell-sizes.json'))) {
   check(htmls.every(([, h]) => /assets\/boot-[\w-]+\.js/.test(h) && h.includes('data-target="shell"')), 'every page loads the shell boot script and is marked data-target="shell"');
   check(htmls.every(([, h]) => !/<script(?![^>]*\bsrc=)(?![^>]*type="module")[^>]*>[^<]*(fetch|XMLHttpRequest)/.test(h)), 'no inline script makes network requests');
   const js = readdirSync(join(OUT, 'assets')).filter((n) => n.endsWith('.js')).map((n) => readFileSync(join(OUT, 'assets', n), 'utf8')).join('\n');
-  check(js.includes(`${SITE_HOST}`) && js.includes('/pictures/full/'), 'the compiled code builds full-picture URLs from the site host');
+  check(js.includes('/pictures/full/') && !js.includes(`${SITE_HOST}/pictures/`), 'the compiled code never builds a picture URL on the site host');
   // The five walks work offline in the app: every file they fetch is inside the bundle (nothing comes from the site host).
   {
     const need = ['models/ark-animals.glb', 'models/laver.glb', 'models/ox.glb', 'models/camel.glb', 'models/dove.glb', 'models/raven.glb', 'models/man.glb', 'models/woman.glb',
@@ -336,7 +337,7 @@ if (!existsSync(join(OUT, 'shell-sizes.json'))) {
   if (manifest) {
     const by = Object.fromEntries(manifest.packs.map((p) => [p.id, p]));
     check(manifest.host === SITE_HOST, 'the pack manifest host is SITE_HOST');
-    check(by.thumbs.files.length === 1443 && by.full.files.length === 1443 && !by.full.bundled && by.thumbs.bundled && by.editions.bundled, 'pack manifest: 1,443 thumbnails (bundled), 1,443 full pictures (fetched), the Bible data (bundled)');
+    check(by.thumbs.files.length === 1444 && by.full.files.length === 1444 && by.full.bundled && by.thumbs.bundled && by.editions.bundled, 'pack manifest: 1,444 thumbnails and 1,444 full pictures (bundled), the Bible data (bundled)');
     const onDisk = by.thumbs.files.every(([n, b]) => existsSync(join(OUT, 'pictures/thumb', n)) && statSync(join(OUT, 'pictures/thumb', n)).size === b);
     check(onDisk, 'every bundled thumbnail is in the bundle with the size the manifest says');
     check(by.full.bytes === sizes.fullBytes && by.thumbs.bytes === sizes.thumbBytes, 'manifest byte counts equal the size report');

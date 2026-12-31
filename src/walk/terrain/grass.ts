@@ -3,6 +3,7 @@
 // a few metres, faded by scale at the edge rather than popped. Zero shipped bytes.
 import * as THREE from 'three';
 import type { Stage } from '../render/stage.ts';
+import { FOOTING } from './ground.ts';
 import { QUALITY } from '../quality.ts';
 
 function bladeTexture(dry: boolean): THREE.CanvasTexture {
@@ -42,11 +43,13 @@ export function addGrass(stage: Stage, o: GrassOptions): THREE.InstancedMesh {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([...(a.attributes.uv!.array as Float32Array), ...(b.attributes.uv!.array as Float32Array)], 2));
   // normals straight up: tufts shade like the ground they stand on, not like cards
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(8).fill([0, 1, 0]).flat(), 3));
+  geo.setAttribute('aSway', new THREE.Float32BufferAttribute([1,1,0,0,1,1,0,0],1));
   geo.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]);
   const mat = new THREE.MeshStandardMaterial({ map: bladeTexture(!!o.dry), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9, name: 'Grass tufts' });
-  mat.defines = { USE_TRANSLUCENCY: '', TRANSLUCENCY: '0.25' };
+  mat.defines = { USE_TRANSLUCENCY: '', TRANSLUCENCY: '0.25', USE_SWAY: '', SWAY_AMP: String(FOOTING.sway), SWAY_PHASE: 'instanceMatrix[3].x * .48' };
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.name = 'Ground cover';
+  mesh.userData.dynamic = true; mesh.userData.bakeIgnore = true;
   mesh.castShadow = false; mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;

@@ -31,6 +31,9 @@ import { QUALITY } from '../quality.ts';
 import { WALK_ENV } from './chunks.ts';
 
 export const ATLAS = 2048;   // default; a walk with more surface sets stage.bakeAtlas (the ark: 4096)
+/** The blue screens (gate and door), by their material's name. Their folds broke the bake into slivers, some baked and some too small to bake: side by side the
+ *  two lights drew hard rectangles down the cloth (12-31). When the light is laid on (never when it is baked) such a cloth takes the sun and the sky live, all of it. */
+const FOLDED = /^Screen cloth$/;
 const PAD = 3;               // texels between charts (Blender's bake margin fills them)
 // Charts under this take a neutral block. It was 0.25 m², and the palace's column plinths (0.18 m² a face), the torus
 // drums, the window lattices and the balusters all took the per-axis mean of the whole walk — an exterior, sunlit value
@@ -163,18 +166,20 @@ export function packLayout(meshes: THREE.Mesh[], atlas = ATLAS, minArea = MIN_CH
 /** The same layout with the main thread given back between meshes: charting a walk's meshes is seconds of work on a
  *  phone, and the loading screen's Cancel has to answer meanwhile (src/walk/yield.ts). */
 export async function packLayoutAsync(meshes: THREE.Mesh[], atlas = ATLAS, minArea = MIN_CHART_AREA, padding = PAD, precise = false): Promise<Layout> {
-  const steps = packLayoutSteps(meshes, atlas, minArea, padding, precise);
+  const steps = packLayoutSteps(meshes, atlas, minArea, padding, precise, true);
   const slice = slicer(12);
   for (;;) { const r = steps.next(); if (r.done) return r.value; await slice(); }
 }
-function* packLayoutSteps(meshes: THREE.Mesh[], atlas: number, minArea: number, padding: number, precise: boolean): Generator<void, Layout, void> {
+function* packLayoutSteps(meshes: THREE.Mesh[], atlas: number, minArea: number, padding: number, precise: boolean, live = false): Generator<void, Layout, void> {
   const ATLAS_ = atlas;
   const PAD = padding; // legacy manifests retain three; layout 3 exports ten (bake margin is eight)
-  type Chart = { mesh: number; tris: number[]; cls: number; minU: number; minV: number; w: number; h: number; area: number; x?: number; y?: number; neutral?: boolean };
+  // Plain numbers in typed arrays: with a string per edge and a vector per triangle this took 5 s of the temple's load on a slow phone (2026-12-26).
+  // The arithmetic and the order are the same to the last bit, so every existing bake still fits (tests/gallery/walk-pack-layout.test.ts).
+  type Chart = { mesh: number; cls: number; minU: number; minV: number; maxU: number; maxV: number; w: number; h: number; area: number; x?: number; y?: number; neutral?: boolean };
   const charts: Chart[] = [];
-  const perMesh: { pos: Float32Array; cls: Uint8Array; u: Float32Array; v: Float32Array; tri: Int32Array }[] = [];
+  const perMesh: { u: Float32Array; v: Float32Array; tri: Int32Array; live: boolean }[] = [];
   const out: Layout['meshes'] = [];
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const a = new THREE.Vector3();
 
   for (const [mi, mesh] of meshes.entries()) {
     if (mesh.geometry.index) {
@@ -189,80 +194,87 @@ function* packLayoutSteps(meshes: THREE.Mesh[], atlas: number, minArea: number, 
     let hash = 2166136261;
     for (let i = 0; i < count; i++) {
       a.fromBufferAttribute(src, i).applyMatrix4(mesh.matrixWorld);
-      pos[i * 3] = a.x; pos[i * 3 + 1] = a.y; pos[i * 3 + 2] = a.z;
-      hash = fnv(hash, Math.round(a.x * 1000)); hash = fnv(hash, Math.round(a.y * 1000)); hash = fnv(hash, Math.round(a.z * 1000));
+      const { x, y, z } = a;
+      pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+      hash = fnv(fnv(fnv(hash, Math.round(x * 1000)), Math.round(y * 1000)), Math.round(z * 1000));
     }
-    const cls = new Uint8Array(triCount);
-    const normals: THREE.Vector3[] = [];
-    const planes: number[] = [];
+    const cls = new Uint8Array(triCount), areas = new Float64Array(triCount);
+    const nx = new Float64Array(triCount), ny = new Float64Array(triCount), nz = new Float64Array(triCount), planes = new Float64Array(triCount);
     for (let t = 0; t < triCount; t++) {
-      a.fromArray(pos, t * 9); b.fromArray(pos, t * 9 + 3); c.fromArray(pos, t * 9 + 6);
-      n.subVectors(b, a).cross(c.clone().sub(a));
-      const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
-      normals.push(n.clone().normalize()); planes.push(normals[t]!.dot(a));
-      cls[t] = ax >= ay && ax >= az ? (n.x >= 0 ? 0 : 1) : ay >= az ? (n.y >= 0 ? 2 : 3) : (n.z >= 0 ? 4 : 5);
+      const p = t * 9, x0 = pos[p]!, y0 = pos[p + 1]!, z0 = pos[p + 2]!;
+      const ux = pos[p + 3]! - x0, uy = pos[p + 4]! - y0, uz = pos[p + 5]! - z0, vx = pos[p + 6]! - x0, vy = pos[p + 7]! - y0, vz = pos[p + 8]! - z0;
+      const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+      const length = Math.sqrt(cx * cx + cy * cy + cz * cz), inv = 1 / (length || 1);
+      nx[t] = cx * inv; ny[t] = cy * inv; nz[t] = cz * inv; areas[t] = length / 2;
+      planes[t] = nx[t]! * x0 + ny[t]! * y0 + nz[t]! * z0;
+      const ax = Math.abs(cx), ay = Math.abs(cy), az = Math.abs(cz);
+      cls[t] = ax >= ay && ax >= az ? (cx >= 0 ? 0 : 1) : ay >= az ? (cy >= 0 ? 2 : 3) : (cz >= 0 ? 4 : 5);
     }
     // union-find over shared edges within one axis class
-    const parent = new Int32Array(triCount).map((_, i) => i);
+    const parent = new Int32Array(triCount);
+    for (let t = 0; t < triCount; t++) parent[t] = t;
     const find = (x: number): number => { while (parent[x] !== x) { parent[x] = parent[parent[x]!]!; x = parent[x]!; } return x; };
     // Layout 3 keeps genuinely separate surfaces apart (a coplanar test), but a curved surface (a column's 16-40 flats) is ONE
     // chart per axis class: as a chart per facet each was a sub-texel sliver that Cycles never baked (every palace pillar black).
     const chartable = (t: number, o: number) => {
-      const d = normals[t]!.dot(normals[o]!);
+      const d = nx[t]! * nx[o]! + ny[t]! * ny[o]! + nz[t]! * nz[o]!;
       return d > 0.99999 ? Math.abs(planes[t]! - planes[o]!) < 0.00002 : d > 0.9;
     };
+    // one number per distinct corner (equal after rounding), by open addressing
     const precision = precise ? 100000 : 1000;
-    const key = (i: number) => `${Math.round(pos[i * 3]! * precision)},${Math.round(pos[i * 3 + 1]! * precision)},${Math.round(pos[i * 3 + 2]! * precision)}`;
-    const edges = new Map<string, number>();
-    for (let t = 0; t < triCount; t++) {
-      const k = [key(t * 3), key(t * 3 + 1), key(t * 3 + 2)];
-      for (let e = 0; e < 3; e++) {
-        const k1 = k[e]!, k2 = k[(e + 1) % 3]!;
-        const ek = (k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1) + '#' + cls[t];
-        const other = edges.get(ek);
-        if (other === undefined) edges.set(ek, t);
-        else if (!precise || chartable(t, other)) { const ra = find(t), rb = find(other); if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb); }
+    let slots = 16; while (slots < count * 2) slots *= 2;
+    const mask = slots - 1, table = new Int32Array(slots).fill(-1), corner = new Int32Array(count), q = new Float64Array(count * 3);
+    let corners = 0;
+    for (let i = 0; i < count; i++) {
+      const x = Math.round(pos[i * 3]! * precision) + 0, y = Math.round(pos[i * 3 + 1]! * precision) + 0, z = Math.round(pos[i * 3 + 2]! * precision) + 0;
+      let h = Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663) ^ Math.imul(z | 0, 83492791);
+      h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = (h ^ (h >>> 13)) & mask;
+      for (;;) {
+        const id = table[h]!;
+        if (id < 0) { table[h] = corners; q[corners * 3] = x; q[corners * 3 + 1] = y; q[corners * 3 + 2] = z; corner[i] = corners++; break; }
+        if (q[id * 3] === x && q[id * 3 + 1] === y && q[id * 3 + 2] === z) { corner[i] = id; break; }
+        h = (h + 1) & mask;
+      }
+    }
+    // the first triangle at each edge (two corners and the axis class), the same way
+    const owner = new Int32Array(slots).fill(-1), eLo = new Int32Array(slots), eHi = new Int32Array(slots);
+    for (let t = 0; t < triCount; t++) for (let e = 0; e < 3; e++) {
+      const i1 = corner[t * 3 + e]!, i2 = corner[t * 3 + (e + 1) % 3]!, lo = Math.min(i1, i2), hi = Math.max(i1, i2), k = cls[t]!;
+      let h = Math.imul(lo, 73856093) ^ Math.imul(hi, 19349663) ^ Math.imul(k + 1, 83492791);
+      h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = (h ^ (h >>> 13)) & mask;
+      for (;;) {
+        const other = owner[h]!;
+        if (other < 0) { owner[h] = t; eLo[h] = lo; eHi[h] = hi; break; }
+        if (eLo[h] === lo && eHi[h] === hi && cls[other] === k) {
+          if (!precise || chartable(t, other)) { const ra = find(t), rb = find(other); if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb); }
+          break;
+        }
+        h = (h + 1) & mask;
       }
     }
     const u = new Float32Array(count), v = new Float32Array(count);
-    const byRoot = new Map<number, number>();
+    const byRoot = new Int32Array(triCount).fill(-1);
     const triChart = new Int32Array(triCount);
     for (let t = 0; t < triCount; t++) {
       const r = find(t);
-      let ci = byRoot.get(r);
-      if (ci === undefined) { ci = charts.length; byRoot.set(r, ci); charts.push({ mesh: mi, tris: [], cls: cls[t]!, minU: Infinity, minV: Infinity, w: 0, h: 0, area: 0 }); }
-      charts[ci]!.tris.push(t);
+      let ci = byRoot[r]!;
+      if (ci < 0) { ci = charts.length; byRoot[r] = ci; charts.push({ mesh: mi, cls: cls[t]!, minU: Infinity, minV: Infinity, maxU: -Infinity, maxV: -Infinity, w: 0, h: 0, area: 0 }); }
       triChart[t] = ci;
-    }
-    for (let t = 0; t < triCount; t++) {
-      const ch = charts[triChart[t]!]!;
-      const k = ch.cls >> 1;
-      for (let j = 0; j < 3; j++) {
-        const i = t * 3 + j;
-        const x = pos[i * 3]!, y = pos[i * 3 + 1]!, z = pos[i * 3 + 2]!;
+      const ch = charts[ci]!, k = ch.cls >> 1;
+      for (let i = t * 3; i < t * 3 + 3; i++) {
         // project onto the plane across the dominant axis
-        u[i] = k === 0 ? z : x;
-        v[i] = k === 1 ? z : y;
+        const pu = pos[i * 3 + (k === 0 ? 2 : 0)]!, pv = pos[i * 3 + (k === 1 ? 2 : 1)]!;
+        u[i] = pu; v[i] = pv;
+        if (pu < ch.minU) ch.minU = pu; if (pu > ch.maxU) ch.maxU = pu; if (pv < ch.minV) ch.minV = pv; if (pv > ch.maxV) ch.maxV = pv;
       }
-      a.fromArray(pos, t * 9); b.fromArray(pos, t * 9 + 3); c.fromArray(pos, t * 9 + 6);
-      ch.area += n.subVectors(b, a).cross(c.clone().sub(a)).length() / 2;
+      ch.area += areas[t]!;
     }
-    perMesh.push({ pos, cls, u, v, tri: triChart });
+    perMesh.push({ u, v, tri: triChart, live: live && FOLDED.test((mesh.material as THREE.Material).name ?? '') });
     out.push({ mesh, name: mesh.name || `mesh${mi}`, vertices: count, hash: hash.toString(16), uv1: new Float32Array(count * 2) });
     yield;
   }
 
-  // chart extents
-  for (const ch of charts) {
-    const pm = perMesh[ch.mesh]!;
-    let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
-    for (const t of ch.tris) for (let j = 0; j < 3; j++) {
-      const i = t * 3 + j;
-      u0 = Math.min(u0, pm.u[i]!); u1 = Math.max(u1, pm.u[i]!); v0 = Math.min(v0, pm.v[i]!); v1 = Math.max(v1, pm.v[i]!);
-    }
-    ch.minU = u0; ch.minV = v0; ch.w = u1 - u0; ch.h = v1 - v0;
-    ch.neutral = ch.area < minArea;
-  }
+  for (const ch of charts) { ch.w = ch.maxU - ch.minU; ch.h = ch.maxV - ch.minV; ch.neutral = ch.area < minArea; }
   const real = charts.filter((ch) => !ch.neutral);
   const order = real.map((_, i) => i).sort((i, j) => (real[j]!.h - real[i]!.h) || (real[j]!.w - real[i]!.w) || (i - j));
   const totalArea = real.reduce((s, ch) => s + Math.max(ch.w * ch.h, ch.area), 0);
@@ -285,21 +297,18 @@ function* packLayoutSteps(meshes: THREE.Mesh[], atlas: number, minArea: number, 
   if (!packed) throw new Error(`lightmap: charts do not fit ${atlas}²; increase the atlas size`);
   const neutral = (precise ? [] : [0, 1, 2, 3, 4, 5]).map((cls) => ({ cls, x: PAD + cls * (NEUTRAL + PAD * 2), y: PAD }));
 
-  for (const ch of charts) {
-    const pm = perMesh[ch.mesh]!, uv1 = out[ch.mesh]!.uv1;
-    if (precise && ch.neutral) {
-      // Sub-texel detail takes the room probe, never a shared sunlit UV island.
-      const geo = out[ch.mesh]!.mesh.geometry;
-      if (!geo.attributes.lightmapOff) geo.setAttribute('lightmapOff', new THREE.BufferAttribute(new Uint8Array(geo.attributes.position!.count), 1));
-      for (const t of ch.tris) for (let j = 0; j < 3; j++) geo.attributes.lightmapOff!.setX(t * 3 + j, 1);
-      continue;
-    }
-    for (const t of ch.tris) for (let j = 0; j < 3; j++) {
-      const i = t * 3 + j;
-      if (ch.neutral) {
+  for (const [mi, pm] of perMesh.entries()) {
+    const uv1 = out[mi]!.uv1, geo = out[mi]!.mesh.geometry;
+    for (let t = 0; t < pm.tri.length; t++) {
+      const ch = charts[pm.tri[t]!]!;
+      if (precise && (ch.neutral || pm.live)) {
+        // Sub-texel detail takes the room probe, never a shared sunlit UV island.
+        if (!geo.attributes.lightmapOff) geo.setAttribute('lightmapOff', new THREE.BufferAttribute(new Uint8Array(geo.attributes.position!.count), 1));
+        for (let j = 0; j < 3; j++) geo.attributes.lightmapOff!.setX(t * 3 + j, 1);
+      } else if (ch.neutral) {
         const nb = neutral[ch.cls]!;
-        uv1[i * 2] = (nb.x + NEUTRAL / 2) / ATLAS_; uv1[i * 2 + 1] = (nb.y + NEUTRAL / 2) / ATLAS_;
-      } else {
+        for (let i = t * 3; i < t * 3 + 3; i++) { uv1[i * 2] = (nb.x + NEUTRAL / 2) / ATLAS_; uv1[i * 2 + 1] = (nb.y + NEUTRAL / 2) / ATLAS_; }
+      } else for (let i = t * 3; i < t * 3 + 3; i++) {
         uv1[i * 2] = (ch.x! + PAD + (pm.u[i]! - ch.minU) * density) / ATLAS_;
         uv1[i * 2 + 1] = (ch.y! + PAD + (pm.v[i]! - ch.minV) * density) / ATLAS_;
       }
@@ -334,7 +343,8 @@ function planarUv(mesh: THREE.Mesh): { uv1: Float32Array; hash: string; vertices
 }
 
 function setUv1(layout: Layout) {
-  for (const m of layout.meshes) m.mesh.geometry.setAttribute('uv1', new THREE.BufferAttribute(m.uv1, 2));
+  // the mesh owns it from here: a later variant only compares the hashes, and the phone rewrites the geometry (slim.ts)
+  for (const m of layout.meshes) { m.mesh.geometry.setAttribute('uv1', new THREE.BufferAttribute(m.uv1, 2)); m.uv1 = new Float32Array(0); }
 }
 
 // ── atlas loading (tech roadmap §7.3, §7.4): decoded off the main thread, uploaded one per frame, cached for good ──
@@ -370,6 +380,8 @@ function uploadAtlas(renderer: THREE.WebGLRenderer, tex: THREE.Texture): Promise
   atlasUploadTail = job.then(() => {}, () => {});
   return job;
 }
+/** the bake's grey atlases, by file name: ao, ao-int, vis, vis-int, ground-ao, ground-vis (and their -half copies) */
+const ONE_CHANNEL = /\/(?:ground-)?(?:ao|vis)(?:-int)?(?:-half)?\.webp$/;
 function loadAtlas(url: string, srgb = false, clamp = false): Promise<THREE.Texture> {
   const renderer = lmRenderer;
   if (!renderer) return Promise.reject(new Error('lightmap: no renderer for atlas upload'));
@@ -413,6 +425,9 @@ function loadAtlas(url: string, srgb = false, clamp = false): Promise<THREE.Text
       tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
       if (clamp) tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
       tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.name = url;
+      // occlusion and sun visibility are one grey value a texel (the shader reads .r): one byte on a phone's card, not four
+      if (QUALITY.tier === 'phone' && ONE_CHANNEL.test(url)) tex.format = THREE.RedFormat;
       tex.needsUpdate = true;
       try {
         // Concurrent decodes share one queue; wait for each upload and its mipmaps on the GPU before the next.
@@ -423,6 +438,8 @@ function loadAtlas(url: string, srgb = false, clamp = false): Promise<THREE.Text
         bitmap?.close();
         throw error;
       }
+      // the decoded picture (2048² is 16 MB) is on the card now, and a lost context reloads the page (lost.ts): let it go
+      if (QUALITY.tier === 'phone' && bitmap) { tex.source.data = { width: bitmap.width, height: bitmap.height, freed: true }; bitmap.close(); }
       return tex;
     })();
     const ownCache = cache;
@@ -621,7 +638,7 @@ function surfaceClone(src: THREE.MeshStandardMaterial): THREE.MeshStandardMateri
   }
   mat.userData = src.userData;
   // Material.copy() resets `defines` to {STANDARD}: the illumination floors set on the source (illumination.ts) must survive the clone
-  const keep = Object.entries(src.defines ?? {}).filter(([k]) => /^(WALK_(INDIRECT_FLOOR|INTERIOR_FILL|CLOTH|RADIANCE_FLOOR|ROUGH_MIN|ROUGH_MAX|LEAF|TIMBER|SPEC_SCALE|AUTHORED_ENV|EVEN_PLANE|ROOM_GOLD|HAM|HAM_C|HAM_F|HAM_M|HAM_S|SHEET_TILT|SHEET_ROUGH|CAVITY|SCATTER|SCATTER_OWN|GROUND|UPFLOOR|ONE_PIECE|AO_OFF|LINEN_FILL|CAST_BOWL|SHEET_TONE|ORACLE_FINE|LOAF|LID_FLOOR|FEATHERS|SOCKET|OBJ_CEIL|FINISH_MIN|FINISH_MAX|WALL_WEAR|TENT_EARTH)|USE_HULL|HULL_PLANK|HULL_PITCH_K|HULL_PITCH)$/.test(k));
+  const keep = Object.entries(src.defines ?? {}).filter(([k]) => /^(WALK_(INDIRECT_FLOOR|INTERIOR_FILL|CLOTH|RADIANCE_FLOOR|ROUGH_MIN|ROUGH_MAX|LEAF|TIMBER|SPEC_SCALE|AUTHORED_ENV|EVEN_PLANE|ROOM_GOLD|CARVE_SHADE|HAM|HAM_C|HAM_F|HAM_M|HAM_S|SHEET_TILT|SHEET_ROUGH|CAVITY|SCATTER|SCATTER_OWN|GROUND|UPFLOOR|ONE_PIECE|AO_OFF|LINEN_FILL|CAST_BOWL|SHEET_TONE|ORACLE_FINE|LOAF|LID_FLOOR|FEATHERS|SOCKET|OBJ_CEIL|FINISH_MIN|FINISH_MAX|WALL_WEAR|TENT_EARTH)|USE_HULL|HULL_PLANK|HULL_PITCH_K|HULL_PITCH)$/.test(k));
   if ('WALK_CAST_BOWL' in (src.defines ?? {})) {
     for (const key of ['USE_WORLDMAP','WORLDMAP_SCALE']) keep.push([key,src.defines![key]]);
   }

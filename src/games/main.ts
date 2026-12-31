@@ -4,14 +4,20 @@ import { applyStatic, bindSwitch, fullLocale, onLocale, setLocale, t } from '../
 import { loadingSteps, loadingStep, pageReady } from '../site-shell.ts';
 import { getPlatform } from '../platform/index.ts';
 import { readTheme, setReadTheme, type ReadTheme } from '../gallery/chrome.ts';
-import type { Card, Cards, Choice, Edition, GameDef, GameId, Intent, Quest, ResolvedTake, Save, Stage, State } from './core/contracts.ts';
+import type { Card, Cards, Choice, Edition, GameDef, GameId, Intent, Progress, Quest, ResolvedTake, Save, Stage, State } from './core/contracts.ts';
 import { validateGame } from './core/validate.ts';
-import { layoutHandles } from './engine/handle-layout.ts';
-import { initial, quests, reduce, replay, correctChoice, handleSlots } from './core/state.ts';
-import { freshSave, load, writer } from './core/save.ts';
-import { createSound, type SoundId } from './engine/audio.ts';
+import { arrangeLabels } from './engine/handle-layout.ts';
+import { STACKED } from './engine/handle-anchors.ts';
+import { emptyProgress, initial, quests, reduce, replay, correctChoice, handleSlots } from './core/state.ts';
+import { slotFor, wrongSlots, remaining, wordsOf, placeOf, stepOf, fixedThings, DROP } from './core/guide.ts';
+import { bindWordDrag, LIFT } from './ui/drag.ts';
+import { Coach } from './ui/coach.ts';
+import { answer } from './core/validate.ts';
+import { ahead, freshSave, load, merge, parsed, writer, SAVE_KEY } from './core/save.ts';
+import { createSound, SOUND_IDS, type SoundId } from './engine/audio.ts';
 import { GameScene, type Safe } from './scene.ts';
-import { label, UI } from './ui/strings.ts';
+import type { Grab } from './engine/input.ts';
+import { label, cubits, storey, mend, missing, taskLine, beastName, UI, THINK } from './ui/strings.ts';
 import { button, el, gbtn, ibtn, ico, link } from './ui/dom.ts';
 import { refRow, refLabel, takeKey, verse } from './ui/card.ts';
 import { briefOf } from '../gallery/editions.ts';
@@ -25,9 +31,13 @@ const query = new URLSearchParams(location.search), capture = import.meta.env.DE
 const definitions = { ark: () => import('./data/ark.json'), tabernacle: () => import('./data/tabernacle.json'), temple: () => import('./data/temple.json') };
 const audio = createSound();
 const sound = { ...audio, play(sid: SoundId, rate?: number) { if (id !== 'temple' || !['knock', 'saw'].includes(sid)) audio.play(sid, rate); } };
-let game: GameDef, cards: Cards = {}, state: State, record: Save = freshSave(), persist: (s: Save) => Promise<void> = async () => { }, scene: GameScene;
-let slot = '', rolled = false, lookAround = false, momentOn = false, stillAt = -1, stillMoment = '', timelapse = false, cameraOpen = false, finalShown = false;
-let promptFor = '', promptUntil = 0, promptTimer: ReturnType<typeof setTimeout> | undefined;
+let game: GameDef, cards: Cards = {}, state: State, record: Save = freshSave(), persist: ReturnType<typeof writer> = async () => record, reread = async () => record, scene: GameScene;
+/** Settings changed on this page and not yet written; whether anything was done here at all (a page only looked at never writes). */
+let chosen: Partial<Save['settings']> = {}, touched = false;
+let slot = '', rolled = false, autoRolled = '', lookAround = false, momentOn = false, stillAt = -1, stillMoment = '', timelapse = false, cameraOpen = false, finalShown = false;
+/** The hand that teaches: on in the first quest of a game, and again whenever it is asked for. */
+let teaching = false, idleTimer: ReturnType<typeof setTimeout> | undefined, readyFor = '', scrollFor = '';
+const demoKey = () => `${id}.demo`;
 let savedStatus = '', lastTick = performance.now(), watchAt = '', watchFrame = 0, holdScene = false, pulseUndo = false;
 let watchTimer: ReturnType<typeof setTimeout> | undefined;
 let finalHolding = false, finalReady = false, lapseStill = -1, lapseEnd: (() => void) | undefined;
@@ -36,6 +46,8 @@ let watchMode = false, demoTimer: ReturnType<typeof setTimeout> | undefined;
 let momentVerse: Card | undefined;
 let finishShelf: ReturnType<typeof collectionShelf> | undefined;
 let nudgeNext = false;
+/** The labels a refusal points at, until the player changes something. */
+let wrong = new Set<string>();
 let taken = new Set<string>(), takenHistory: Set<string>[] = [], pending = new Set<string>(), landedSlot = '';
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => record.settings.motion === 'reduced' || record.settings.motion === 'auto' && systemMotion.matches;
@@ -49,7 +61,7 @@ const labelCanvas = () => canvas.setAttribute('aria-label', t('Build scene', '�
 labelCanvas();
 onLocale(labelCanvas);
 canvas.setAttribute('role', 'img');
-const ui = el('div', 'g-ui'), handlesLayer = el('div', 'g-handles');
+const ui = el('div', 'g-ui'), handlesLayer = el('div', 'g-handles'), spotsLayer = el('div', 'g-spots');
 const sheet = new Sheet();
 document.body.prepend(ui);
 document.body.append(canvas);
@@ -57,7 +69,7 @@ const edition = (): Edition => fullLocale() === 'zh-Hans' ? 'cuvs-yhwh' : fullLo
 const words = (w: { en: string; zh: string; ru: string }) => t(w.en, w.zh, w.ru);
 const q = () => quests(game)[state.at];
 const stageOf = (quest: Quest | undefined): Stage | undefined => game.stages.find(s => s.quests.some(v => v.id === quest?.id));
-const slotName = (s: string) => { const m = s.match(/^(length|width|height|girth)(\d)?$/); return m ? `${label(m[1] as keyof typeof UI)}${m[2] ? ` ${m[2]}` : ''}` : label(({ opening: 'opening', material: 'material', count: 'count', zone: 'zone', pick: 'pick' } as Record<string, keyof typeof UI>)[s] ?? 'pick'); };
+const slotName = (s: string) => { const level = s.match(/^width([123])$/); if (level) return storey(Number(level[1])); const m = s.match(/^(length|width|height|girth)(\d)?$/); return m ? `${label(m[1] as keyof typeof UI)}${m[2] ? ` ${m[2]}` : ''}` : label(({ opening: 'opening', material: 'material', count: 'count', zone: 'zone', pick: 'pick' } as Record<string, keyof typeof UI>)[s] ?? 'pick'); };
 const cardsOf = (quest: Quest | undefined): Card[] => quest ? cards[quest.id]?.[edition()] ?? [] : [];
 const motionAttr = () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; document.dispatchEvent(new Event('games-motion-change')); };
 // Exact prompt from CONTENT.md a6.1; shared here as the watch entry label.
@@ -124,12 +136,37 @@ function computeSafe(): Safe {
     if (docked && docked.height > 0 && H < 481 && W > H && ui.querySelector('.g-start') && docked.left > 240) return { left: 0, right: Math.max(0, W - docked.left + 12), top: 56, bottom: 12 };
     if (docked && docked.height > 0) return { left: 0, right: 0, top: 64, bottom: Math.max(0, H - docked.top + 12) };
     const card = rect('.g-card'), act = rect('.g-actions'), actTop = act && act.height > 0 ? act.top : H - 90;
+    const task = rect('.g-task'), taskTop = task && task.height > 0 ? Math.min(actTop, task.top) : actTop;
     const mode = layout();
-    if (mode === 'land') return { left: 324, right: 0, top: 56, bottom: Math.max(0, H - actTop + 8) };
-    if (mode === 'phone') return { left: 0, right: 0, top: card ? card.bottom + 34 : 66, bottom: Math.max(0, H - actTop + 12) };
+    if (mode === 'land') return { left: 324, right: 0, top: 56, bottom: Math.max(0, H - taskTop + 8) };
+    if (mode === 'phone') return { left: 0, right: 0, top: card ? card.bottom + 34 : 66, bottom: Math.max(0, H - taskTop + 12) };
     /* B4R1 P1-10 a: the subject is centred between the card and the quest panel, not under the panel */
     const qp = rect('.g-quests'), panel = qp && qp.width > 0 && qp.left > W * .5 ? Math.max(0, W - qp.left + 20) : 0;
-    return { left: card ? Math.min(W / 2, card.right + 20) : 0, right: panel, top: 76, bottom: Math.max(0, H - actTop + 12) };
+    return { left: card ? Math.min(W / 2, card.right + 20) : 0, right: panel, top: 76, bottom: Math.max(0, H - taskTop + 12) };
+}
+/* 2026-12-27, Paul: "everything I have to press must be framed, or I have to try them one by one". In the quests where the thing itself can be
+   tapped in the picture — the timber, the food, the cedar, the stone — a ring stands on each one whose word is still out, so the player can see
+   that it is a thing to press and not scenery. The ring takes no taps itself: the picture under it does. */
+function placeSpots() {
+    const current = q();
+    if (!scene || !current || state.phase !== 'playing' || momentOn || drag.active) { spotsLayer.replaceChildren(); return; }
+    const left = remaining(cardsOf(current), taken);
+    const want = fixedThings(current.id, state.choice).filter(th => left.some(v => v.take.value === th.value));
+    while (spotsLayer.childElementCount > want.length) spotsLayer.lastElementChild!.remove();
+    while (spotsLayer.childElementCount < want.length) spotsLayer.append(el('i', 'g-spot'));
+    const box = scene.canvasRect();
+    want.forEach((th, i) => {
+        const p = scene.project(th.at[0], th.at[1], th.at[2]), node = spotsLayer.children[i] as HTMLElement;
+        const r = Math.round(Math.max(24, Math.min(56, th.reach * scene.perCubit() * .55)));   // a mark on the thing, not a hoop around half the picture
+        /* The mark must be where a finger can reach it: a thing whose centre is off the screen, or under the card or the buttons, is not shown
+           as something to press (2026-12-27 — a4.1's ring stood 18 px past the right edge of the phone). */
+        const safe = scene.safeRect();
+        const on = p.x > safe.left && p.x < safe.right && p.y > safe.top && p.y < safe.bottom
+            && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom;
+        node.style.display = on ? '' : 'none';
+        node.style.width = node.style.height = `${r * 2}px`;
+        node.style.left = `${Math.round(p.x)}px`; node.style.top = `${Math.round(p.y)}px`;
+    });
 }
 let safeKey = '';
 function updateSafe() {
@@ -139,25 +176,32 @@ function updateSafe() {
     safeKey = key;
     scene.setSafe(s);
 }
+const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+lines.setAttribute('class', 'g-lines'); lines.setAttribute('aria-hidden', 'true');
+/** Every label stands by its own part and is joined to it by a line; no label sits under a control or on another label. */
 function placeHandles() {
     const current = q();
-    if (!scene || !current || state.phase !== 'playing') return;
+    if (!scene || !current || state.phase !== 'playing') { lines.replaceChildren(); return; }
     const points = scene.handlePoints(current.id, state.choice);
-    // B4R1 N-P2-4: the temple's handles are the same pill as the ark's and the tabernacle's, anchored at the measured edge and separated by layoutHandles.
-    const handles = Array.from(handlesLayer.querySelectorAll<HTMLElement>('.g-handle'));
-    for (const b of handles) {
-        const p = points[b.dataset.slot ?? ''];
-        b.style.display = p ? '' : 'none';
-        if (p) { b.style.left = `${p.x}px`; b.style.top = `${p.y}px`; }
-    }
-    keepHandlesClear();
-}
-/** A handle belongs to a spot in the scene, but it must never sit under a control: slide it to the nearest free place. */
-function keepHandlesClear() {
+    const handles = Array.from(handlesLayer.querySelectorAll<HTMLElement>('.g-handle')).filter(b => { const p = points[b.dataset.slot ?? '']; b.style.display = p ? '' : 'none'; return !!p; });
     const obstacles = Array.from(ui.querySelectorAll<HTMLElement>('.g-top > *, .g-card, .g-roll, .g-actions, .g-cam:not(.closed), .g-cam-fab, .g-quests, .g-toast, .g-skip')).map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
-    const handles = Array.from(handlesLayer.querySelectorAll<HTMLElement>('.g-handle')).filter(b => b.style.display !== 'none');
-    const spots = layoutHandles(handles.map(b => ({ x: parseFloat(b.style.left), y: parseFloat(b.style.top), w: b.offsetWidth + 8, h: b.offsetHeight + 8 })), obstacles, { width: innerWidth, height: innerHeight });
-    handles.forEach((b, i) => { b.style.left = `${spots[i]!.x}px`; b.style.top = `${spots[i]!.y}px`; });
+    const labels = handles.map(b => ({ ...points[b.dataset.slot!]!, w: b.offsetWidth + 8, h: b.offsetHeight + 8 }));
+    const spots = arrangeLabels(labels, obstacles, { width: innerWidth, height: innerHeight }, STACKED.has(current.id));
+    let path = '', dots = '';
+    handles.forEach((b, i) => {
+        const at = spots[i]!, l = labels[i]!, hw = l.w / 2 - 4, hh = l.h / 2 - 4;
+        b.style.left = `${at.x}px`; b.style.top = `${at.y}px`;
+        const ex = Math.max(at.x - hw, Math.min(at.x + hw, l.ax)), ey = Math.max(at.y - hh, Math.min(at.y + hh, l.ay));
+        if (Math.hypot(ex - l.ax, ey - l.ay) < 5) return;
+        path += `M${ex.toFixed(1)} ${ey.toFixed(1)}L${l.ax.toFixed(1)} ${l.ay.toFixed(1)}`; dots += `M${l.ax.toFixed(1)} ${l.ay.toFixed(1)}h.01`;
+    });
+    const key = path + dots;
+    if (lines.dataset.key !== key || !lines.childNodes.length) {
+        lines.dataset.key = key;
+        lines.innerHTML = path ? `<path class="halo" d="${path}"/><path class="line" d="${path}"/><path class="dot" d="${dots}"/>` : '';
+    }
+    if (lines.parentNode !== handlesLayer) handlesLayer.prepend(lines);
+    if (teaching) coachNow();   // the hand points at the label where it now stands, not where it stood a frame ago
 }
 
 /* ───────────────────────────── state flow ───────────────────────────── */
@@ -166,25 +210,62 @@ function saveNow() {
     const now = performance.now();
     if (!document.hidden) state.progress.playMs += Math.min(60000, Math.max(0, now - lastTick));
     lastTick = now;
-    record.games[id] = structuredClone(state.progress);
+    touched = true;
     if (state.phase === 'finished') {
-        record.achievements[`${id}.finished`] = Date.now();
-        if (state.progress.hints === 0) record.achievements[`${id}.cubit`] = Date.now();
+        record.achievements[`${id}.finished`] ??= Date.now();
+        if (state.progress.hints === 0) record.achievements[`${id}.cubit`] ??= Date.now();
     }
-    void persist(record).catch(() => { savedStatus = label('saveFailed'); paint(); });
+    const page = structuredClone({ id, progress: state.progress, achievements: record.achievements, settings: chosen });
+    void persist(stored => merge(stored, page)).then(saved => {
+        for (const key of Object.keys(page.settings) as (keyof Save['settings'])[]) if (chosen[key] === page.settings[key]) delete chosen[key];
+        adopt(saved);
+    }, () => { savedStatus = label('saveFailed'); paint(); });
 }
+function choose<K extends keyof Save['settings']>(key: K, value: Save['settings'][K]) { record.settings[key] = chosen[key] = value; }
+/** Take in what the store holds: after a write, or when another tab has written. Settings at once; this game when that copy is further on. In a
+ *  reveal, a moment or the finish the page keeps what it shows; merge() still keeps its next write from setting the store back. */
+function adopt(saved: Save) {
+    const old = record.settings, was = state.phase, theirs = saved.games[id];
+    record = { ...saved, settings: { ...saved.settings, ...chosen } };
+    if ((Object.keys(old) as (keyof Save['settings'])[]).some(key => old[key] !== record.settings[key])) { sound.setEnabled(record.settings.sound); syncScene(); clock(); }
+    if (!theirs || was !== 'title' && was !== 'playing' || ahead(theirs, state.progress) <= 0) return;
+    restore(theirs);
+    if (state.phase === 'title') state.phase = was;
+    clearQuest(); syncScene(); paint(); updateSafe(); frame(true);
+}
+function restore(p: Progress | undefined) {
+    state = p ? replay(game, p) : initial(game);
+    // A save taken after the last quest still owes the final card and time-lapse.
+    if (game.final?.length && state.at === quests(game).length && !state.progress.finishedAt) { state.phase = 'reveal'; stillMoment = game.stages.at(-1)!.quests.at(-1)!.moment ?? 'stage'; }
+}
+/** What belongs to the quest on the screen goes with it. */
+function clearQuest() { slot = ''; taken = new Set(); takenHistory = []; pending = new Set(); watchAt = ''; watchFrame = 0; clearTimeout(watchTimer); rolled = false; autoRolled = ''; }
+/** The stage question already put for this place in the game (-1: none). */
+let checkedAt = -1, asking = false;
+/* The question card is fetched after the game is standing, not with it (first-load size). */
+const questionCard = () => import('../checks/card.ts');
+setTimeout(() => void questionCard().catch(() => {}), 3000);
 function send(intent: Intent) {
+    // the end of a stage: its one question first, then on as before. Never in the watched demo or the capture route.
+    if (asking && intent.type === 'next') return;
+    if (intent.type === 'next' && state.phase === 'reveal' && !watchMode && !capture && checkedAt !== state.at) {
+        const done = quests(game)[state.at - 1], stage = stageOf(done);
+        if (stage && stage.quests.at(-1)!.id === done!.id) { checkedAt = state.at; const on = () => { asking = false; send(intent); checkedAt = -1; };
+            asking = true;   // a second Next while the card is on its way must not go past the question
+            questionCard().then((card) => card.askCheck(`${id}.${stage.id}`, on), on); return; }
+    }
     if (intent.type === 'next' && state.phase === 'reveal' && state.at >= quests(game).length) {
         if (game.final?.length && !finalShown) beginFinalCard(); else startTimelapse();
         return;
     }
+    touched = true;
     const prev = state, result = reduce(game, state, intent);
     state = result.state;
     // The cloud verses appear only in the text-only final card. Complete the empty watch
     // before painting it, and run Procession over the preceding placement instead.
     if (id === 'temple' && state.phase === 'playing' && q()?.id === 's6.3') { send({ type: 'check' }); return; }
-    if (state.at !== prev.at) { slot = ''; taken = new Set(); takenHistory = []; pending = new Set(); watchAt = ''; watchFrame = 0; clearTimeout(watchTimer); rolled = false; }
-    if (intent.type === 'undo' && takenHistory.length) taken = takenHistory.pop()!;
+    if (state.at !== prev.at) clearQuest();
+    if (intent.type === 'undo') { slot = ''; if (takenHistory.length) taken = takenHistory.pop()!; }   // the aim goes back to the first open place too
     let moment = '';
     for (const e of result.effects) {
         if (e.type === 'sound' && e.id !== 'take' && e.id !== 'knock') sound.play(e.id as SoundId);
@@ -196,16 +277,24 @@ function send(intent: Intent) {
             if (held) { clearTimeout(holdTimer); holdTimer = setTimeout(() => frame(), held); } else frame();
         }
     }
+    if (intent.type === 'check' && state.at > prev.at) { stamp(quests(game)[prev.at]!); if (teaching && quests(game)[prev.at]!.mech !== 'watch') endLesson(); }
     if (intent.type === 'undo') sound.play('page', .85);
     if (intent.type === 'check' && state.misses > prev.misses) {
-        const wrong = Object.entries(prev.choice.dims ? q()!.expect.dims ?? {} : {}).find(([key, n]) => prev.choice.dims?.[key] !== n)?.[0];
-        savedStatus = `${wrong ? `${slotName(wrong)} · ` : ''}${label('checkAgain')}`;
+        const current = q()!;
+        wrong = new Set(wrongSlots(current, prev.choice));
+        savedStatus = mend(current, prev.choice, [...wrong].map(slotName));
+        sound.play('stone', .7);
         pulseUndo = true;
         nudgeNext = true;
-    } else if (intent.type !== 'read') savedStatus = '';
+    } else if (intent.type !== 'read') {
+        // what is put right loses its red; what is still wrong keeps it, and the line names the next one
+        const current = q(), left = state.at === prev.at && current && state.phase === 'playing' ? new Set(wrongSlots(current, state.choice)) : new Set<string>();
+        wrong = new Set([...wrong].filter(k => left.has(k)));
+        savedStatus = wrong.size ? mend(current!, state.choice, [...wrong].map(slotName)) : '';
+    }
     if (!holdScene) syncScene();
     paint();
-    if (nudgeNext) { nudgeNext = false; const next = ui.querySelector<HTMLElement>('.take[aria-pressed=false]'); if (next) { next.classList.add('nudge'); } }
+    if (nudgeNext) { nudgeNext = false; nudge(); }
     if (result.effects.some(e => e.type === 'settle')) { sound.play('knock'); if (!reduced()) scene.settle(); }
     if (moment) enterMoment(moment);
     if (intent.type === 'next') { finalShown = false; if (state.phase === 'reveal' || state.phase === 'finished') afterLastMoment(); else { frame(); saveNow(); } }
@@ -268,8 +357,8 @@ function socketFor(s: string) { return ui.querySelector<HTMLElement>(`.g-socket[
 function take(value: ResolvedTake, cardIndex: number, from: DOMRect | undefined) {
     const current = q();
     if (!current || state.phase !== 'playing') return;
-    const slots = handleSlots(current), aimed = typeof value.value === 'number' && slots.includes(value.slot);
-    const target = aimed ? slot || slots[0]! : value.slot;
+    // the verse itself says which measure a word is: it goes there, in whatever order the words are taken
+    const target = slotFor(value);
     const before = structuredClone(state.choice);
     takenHistory.push(new Set(taken));
     taken.add(takeKey(cardIndex, value));
@@ -277,9 +366,8 @@ function take(value: ResolvedTake, cardIndex: number, from: DOMRect | undefined)
     send({ type: 'take', take: value, slot: target });
     holdScene = false;
     const after = structuredClone(state.choice);
-    savedStatus = '';
-    if (aimed && value.value === current.expect.dims![target]) slot = slots.find(s => state.choice.dims?.[s] !== current.expect.dims![s]) ?? target;
-    else if (aimed) slot = target;
+    slot = '';
+    idle();
     const land = () => {
         pending.delete(target);
         landedSlot = target;
@@ -298,7 +386,7 @@ function take(value: ResolvedTake, cardIndex: number, from: DOMRect | undefined)
 function fly(from: DOMRect, text: string, target: string, done: () => void) {
     const handle = handlesLayer.querySelector<HTMLElement>(`.g-handle[data-slot="${target}"]`), socketBox = socketFor(target);
     const box = (handle && handle.style.display !== 'none' ? handle : socketBox)?.getBoundingClientRect();
-    const end = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : { x: innerWidth / 2, y: innerHeight * .6 };
+    const end = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : scene.dropPoint(q()?.id ?? '');
     const copy = el('span', 'g-fly', text);
     copy.style.left = `${from.left}px`; copy.style.top = `${from.top}px`; copy.style.fontSize = getComputedStyle(ui.querySelector('.g-verse') ?? ui).fontSize;
     copy.style.transform = 'none';
@@ -333,19 +421,203 @@ function clearSlot(s: string) {
     const current = q();
     if (!current || !state.choice.dims || state.choice.dims[s] === undefined) return;
     const dims = { ...state.choice.dims }; delete dims[s];
-    const wordKeys = [...taken].filter(k => (cardsOf(current).flatMap((c, i) => c.takes.map(tk => ({ k: takeKey(i, tk), tk }))).find(v => v.k === k)?.tk.value) === state.choice.dims![s]);
+    const wordKeys = [...taken].filter(k => cardsOf(current).some((c, i) => c.takes.some(tk => takeKey(i, tk) === k && tk.slot === s)));
     takenHistory.push(new Set(taken));
     for (const k of wordKeys.slice(0, 1)) taken.delete(k);
     slot = s;
     send({ type: 'choose', choice: { ...state.choice, dims } });
 }
+const nextWord = () => { const c = q(); return c && state.phase === 'playing' ? remaining(cardsOf(c), taken)[0] : undefined; };
+const wordButton = (key?: string) => key ? ui.querySelector<HTMLButtonElement>(`.take[data-take="${key}"]`) : null;
+/** The next word to take moves a little. */
+function nudge(only?: string) {
+    const list = remaining(q() ? cardsOf(q()!) : [], taken), w = only ? list.find(v => v.take.slot === only) : list[0], b = wordButton(w?.key);
+    if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); b.scrollIntoView({ block: 'nearest' }); setTimeout(() => b.classList.remove('nudge'), 1600); return; }
+    const go = ui.querySelector<HTMLElement>('[data-k=build]'); if (go && !list.length) { go.classList.remove('g-ready'); void go.offsetWidth; go.classList.add('g-ready'); }
+}
+/** Nothing done for 8 s: a small sign, again every 8 s, never a voice. */
+function idle() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (state?.phase === 'playing' && !document.hidden && !document.querySelector('.g-scrim:not([hidden])') && !drag.active) nudge(); idle(); }, 8000); }
+/** Build was touched too early: it answers with the word that is missing. */
+function notYet() { nudge(); const line = ui.querySelector<HTMLElement>('.g-task'); if (line) { line.classList.remove('g-look'); void line.offsetWidth; line.classList.add('g-look'); } sound.play('stone', .7); }
+function startLesson() { teaching = true; lookAround = false; if (state.phase === 'title') { send({ type: 'start' }); frame(); } paint(); }
+function endLesson() { teaching = false; coach.hide(); if (!capture) { record.achievements[demoKey()] ||= Date.now(); saveNow(); } }
+/** The hand's place for this moment: from the next word to where it belongs, then to Build. */
+function coachNow() {
+    const current = q();
+    if (!teaching || !current || state.phase !== 'playing' || momentOn || current.mech === 'watch' || drag.active || pending.size || document.querySelector('.g-scrim:not([hidden])')) { coach.hide(); return; }
+    const w = solved(current) ? undefined : nextWord();
+    if (!w) { const r = ui.querySelector('[data-k=build]')?.getBoundingClientRect(); if (r) coach.press({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, reduced()); return; }
+    const from = wordButton(w.key)?.querySelector('.g-chip')?.getBoundingClientRect(); if (!from) { coach.hide(); return; }
+    const to = target(placeOf(current, w.take));
+    coach.pull(w.take.text, { x: from.left + from.width / 2, y: from.top + from.height / 2 }, to, reduced());
+}
+function target(place: string) {
+    const h = place === DROP ? null : handlesLayer.querySelector<HTMLElement>(`.g-handle[data-slot="${place}"]`), r = h?.getBoundingClientRect();
+    return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : scene.dropPoint(q()!.id);
+}
+/** The place a word belongs to lights up while the word is in the air. */
+function lightUp(place: string | undefined, over = false) {
+    for (const h of Array.from(handlesLayer.querySelectorAll<HTMLElement>('.g-handle'))) { h.classList.toggle('want', !!place && h.dataset.slot === place); h.classList.toggle('over', over && h.dataset.slot === place); }
+    dropRing.hidden = place !== DROP; dropRing.classList.toggle('over', over);
+    if (place === DROP) { const at = scene.dropPoint(q()!.id); dropRing.style.left = `${at.x}px`; dropRing.style.top = `${at.y}px`; dropRing.textContent = label('here'); if (!dropRing.isConnected) document.body.append(dropRing); const half = dropRing.offsetWidth / 2 + 8; dropRing.style.left = `${Math.max(half, Math.min(innerWidth - half, at.x))}px`; }
+}
+const wordOf = (b: HTMLElement) => q() ? wordsOf(cardsOf(q()!)).find(w => w.key === b.dataset.take) : undefined;
+let held = '';
+const dropRing = el('span', 'g-drop'); dropRing.hidden = true; dropRing.setAttribute('aria-hidden', 'true');
+const coach = new Coach();
+const drag = bindWordDrag(ui, {
+    start: b => { const w = wordOf(b); if (!w || state.phase !== 'playing') return false; held = placeOf(q()!, w.take); coach.hide(); lightUp(held); document.documentElement.classList.add('g-dragging'); sound.play('take'); return true; },
+    move: over => lightUp(held, over),
+    drop: (b, from) => { const w = wordOf(b); if (w) take(w.take, w.card, from); },
+    end: () => { held = ''; lightUp(undefined); document.documentElement.classList.remove('g-dragging'); idle(); },
+    reduced: () => reduced(),
+});
+for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, () => idle(), { passive: true });
+/** A quest done: a seal with its name, a chime, and on. */
+function stamp(done: Quest) {
+    if (capture && !query.get('stamp')) return;
+    const s = el('div', 'g-stamp'), b = el('b', '', words(done.title)); s.setAttribute('role', 'status');
+    const n = quests(game).indexOf(done) + 1; s.append(ico('check'), b, el('small', '', `${label('done')} ${n}/${quests(game).length}`));
+    document.querySelector('.g-stamp')?.remove(); document.body.append(s); setTimeout(() => s.remove(), 1900); if (done.mech !== 'watch') sound.play('chime');
+}
+/** A tap in the picture on the very thing the quest names counts as taking its word. */
+function tapScene(x: number, y: number) {
+    const current = q(); if (!current || state.phase !== 'playing') return;
+    const thing = scene.thingAt(x, y, current.id, state.choice);
+    const w = thing && remaining(cardsOf(current), taken).find(v => v.take.value === thing.value);
+    if (w) { take(w.take, w.card, new DOMRect(x - 30, y - 16, 60, 32)); return; }
+    nameBeast(x, y);
+}
+/* Step B, 2026-12-27: the things in the picture can be carried, not only tapped. A finger set down on a pile of timber, of stone, of food or
+   of cedar lifts the word that names it, carries it under the finger — held high enough that the finger never covers it — and lets it down at
+   the place the quest wants, which lights up while it is held. Let go anywhere else and it goes back to the pile, and nothing is taken. The
+   same reducer intent as a tap or a key press does the work, so the keyboard way, the screen reader way and every check still hold. */
+function grabThing(x: number, y: number): Grab | undefined {
+    const current = q();
+    if (!current || state.phase !== 'playing' || teaching) return undefined;
+    const thing = scene.thingAt(x, y, current.id, state.choice);
+    const w = thing && remaining(cardsOf(current), taken).find(v => v.take.value === thing.value);
+    if (!w || !thing) return grabPart(current, x, y);
+    const chip = el('span', 'g-fly g-held', wordButton(w.key)?.querySelector('.g-chip')?.textContent ?? String(w.take.value));
+    let on = false, shown = false;
+    const place = placeOf(current, w.take);
+    const at = (px: number, py: number) => {
+        const r = chip.getBoundingClientRect();
+        chip.style.transform = `translate(${px - r.width / 2}px,${py - r.height / 2 - LIFT}px)`;
+    };
+    const home = () => { const p = scene.project(...thing.at); at(p.x, p.y); };
+    const start = () => {
+        if (shown) return; shown = true;
+        document.body.append(chip); document.documentElement.classList.add('g-dragging');
+        coach.hide(); lightUp(place); sound.play('take', 1.15);
+    };
+    const near = (px: number, py: number) => {
+        if (place !== DROP) return !!document.elementFromPoint(px, py)?.closest(`.g-handle[data-slot="${place}"]`);
+        const d = scene.dropPoint(current.id);
+        return Math.hypot(d.x - px, d.y - py) < 90;   // a generous reach: the site is a place, not a pin
+    };
+    const stop = () => { document.documentElement.classList.remove('g-dragging'); lightUp(undefined); chip.remove(); };
+    return {
+        move(px: number, py: number) { start(); at(px, py); on = near(px, py); chip.classList.toggle('over', on); lightUp(place, on); },
+        drop(px: number, py: number) {
+            if (!shown) { stop(); return; }
+            if (on || near(px, py)) { const r = chip.getBoundingClientRect(); stop(); take(w.take, w.card, r);
+                const g = scene.groundAt(px, py); if (g) scene.dustAt(g.x, 0, g.z);   // a little dust where it is set down
+                return; }
+            // the wrong place: it glides back to the pile it came from, and nothing is taken
+            chip.classList.remove('over'); chip.style.transition = 'transform .22s ease-out'; home();
+            setTimeout(stop, reduced() ? 0 : 240);
+        },
+        cancel() { if (!shown) { stop(); return; } chip.style.transition = 'transform .18s ease-out'; home(); setTimeout(stop, reduced() ? 0 : 200); },
+    };
+}
+/* Step B: what is being set in its place can be pushed about with a finger, and a group that must be turned can be turned by sweeping a hand
+   across it. Both do exactly what the buttons beside the verse do — the same choose intent, a whole cubit at a time, inside the same zone — so
+   the arrows, the keyboard and the screen reader stay the whole way of playing and the finger is only another way. Nothing here takes a word:
+   the words are tapped, as they always were. */
+/** Where a thing stands before the player has moved it: the quest's own starting place, else the middle of its zone. The picture draws it there
+ *  too, so a hand finds it where it is seen (Step B, 2026-12-27: the altar was drawn 56 cubits east of where the arrows thought it was). */
+function startPlace(current: Quest, zone: { rect: [number, number, number, number] }) {
+    const c = state.choice;
+    return { x: c.x ?? current.start?.x ?? (zone.rect[0] + zone.rect[2]) / 2, z: c.z ?? current.start?.z ?? (zone.rect[1] + zone.rect[3]) / 2, y: c.y ?? current.start?.y ?? 0 };
+}
+function grabPart(current: Quest, x: number, y: number): Grab | undefined {
+    const zone = current.expect.zone ? game.zones[current.expect.zone] : undefined;
+    if (current.mech === 'place' && zone) {
+        const c = state.choice, home: Choice = { ...c, ...startPlace(current, zone), rot: c.rot ?? 0 };
+        const at = scene.project(home.x!, home.y ?? 0, home.z!);
+        if (Math.hypot(at.x - x, at.y - y) > Math.max(54, 3 * scene.perCubit())) return undefined;
+        let moved = false;
+        const put = (px: number, py: number) => {
+            const g = scene.groundAt(px, py, home.y ?? 0); if (!g) return;
+            const nx = Math.round(Math.min(Math.max(g.x, zone.rect[0]), zone.rect[2])), nz = Math.round(Math.min(Math.max(g.z, zone.rect[1]), zone.rect[3]));
+            if (nx === state.choice.x && nz === state.choice.z) return;
+            moved = true; send({ type: 'choose', choice: { ...state.choice, ...home, x: nx, z: nz } });
+        };
+        return {
+            move: (px, py) => { document.documentElement.classList.add('g-dragging'); put(px, py); },
+            drop: (px, py) => { put(px, py); document.documentElement.classList.remove('g-dragging');
+                if (moved) { sound.play('knock'); const g = scene.groundAt(px, py, home.y ?? 0); if (g) scene.dustAt(g.x, home.y ?? 0, g.z); }
+                idle(); },
+            cancel: () => { document.documentElement.classList.remove('g-dragging'); if (moved) send({ type: 'choose', choice: home }); },
+        };
+    }
+    if (current.mech !== 'orient') return undefined;
+    const sides = groupSides(current);
+    if (!sides.length) {
+        // the two cherubim stand as one: a hand swept across them turns them a quarter, exactly as the turn button does
+        const sub = scene.subjectPoint(current.id);
+        if (!sub || Math.hypot(sub.x - x, sub.y - y) > 140) return undefined;
+        let done = false;
+        return {
+            move: (px, py) => { if (done || Math.hypot(px - x, py - y) < 50) return; done = true; sound.play('stone'); send({ type: 'choose', choice: { ...state.choice, facing: ((state.choice.facing ?? 0) + 90) % 360 } }); paint(); },
+            drop: () => idle(), cancel: () => { },
+        };
+    }
+    // a group of twelve oxen, or a pair of cherubim: the one the hand is laid on, turned by sweeping across it, exactly as its own button turns it
+    const points = scene.handlePoints(current.id, state.choice);
+    let side = '', least = Infinity;
+    for (const sd of sides) { const p = points[sd]; if (!p) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < least && d < 110) { least = d; side = sd; } }
+    if (!side) return undefined;
+    let turned = false;
+    return {
+        move: (px, py) => { if (turned || Math.hypot(px - x, py - y) < 50) return; turned = true; slot = side; turnGroup(current); paint(); },
+        drop: () => { if (!turned) { slot = side; paint(); } idle(); },
+        cancel: () => { },
+    };
+}
+/** A tap on a creature says what it is, where it stands, for a breath (Paul, 2026-12-27: one cannot tell what the animals are). */
+function nameBeast(x: number, y: number) {
+    const f = scene.figureAt(x, y); if (!f) return;
+    const name = beastName(f.kind); if (!name) return;
+    ui.querySelector('.g-name')?.remove();
+    const tag = el('div', 'g-name', name);
+    tag.style.left = `${Math.round(x)}px`; tag.style.top = `${Math.round(y - 34)}px`;
+    ui.append(tag); sound.play((SOUND_IDS as string[]).includes(f.kind) ? f.kind as SoundId : 'take', 1.1);   // its own voice where a recording exists, else the small tap
+    setTimeout(() => tag.remove(), 1800);
+}
+/** One step done for the player: a wrong measure put right, else the next word taken, else the whole answer set. */
+function helpStep() {
+    const current = q(); if (!current || state.phase !== 'playing') return;
+    const set = wrongSlots(current, state.choice), bad = set.find(k => state.choice.dims?.[k] !== undefined) ?? set[0];
+    if (bad) { putRight(bad); return; }
+    const next = remaining(cardsOf(current), taken)[0];
+    if (next && !solved(current)) { take(next.take, next.card, ui.querySelector<HTMLElement>(`[data-take="${next.key}"]`)?.getBoundingClientRect()); return; }
+    if (!solved(current)) send({ type: 'choose', choice: correctChoice(current, game) });
+}
+const solved = (current: Quest) => answer(current, state.choice, game);
+/** One tap on a label that is wrong puts it right: the verse's own words for that place fly to it. */
+function putRight(s: string) {
+    const current = q(); if (!current) return;
+    for (const [i, c] of cardsOf(current).entries()) for (const tk of c.takes) if (tk.slot === s && tk.value === current.expect.dims?.[s]) {
+        take(tk, i, ui.querySelector<HTMLElement>(`[data-take="${takeKey(i, tk)}"]`)?.getBoundingClientRect()); return;
+    }
+}
 /** A socket's value is the verse's own words, found among the card's takes. */
 function wordsFor(current: Quest, s: string): string {
     const v = state.choice.dims?.[s];
     if (v === undefined) return '';
-    const used = new Set<string>(), all = cardsOf(current).flatMap(c => c.takes);
-    for (const other of Object.keys(state.choice.dims ?? {})) { if (other === s) break; const hit = all.find(tk => tk.value === state.choice.dims![other] && !used.has(tk.text)); if (hit) used.add(hit.text); }
-    return all.find(tk => tk.value === v && typeof tk.value === 'number' && !used.has(tk.text))?.text ?? String(v);
+    return cardsOf(current).flatMap(c => c.takes).find(tk => tk.slot === s && tk.value === v)?.text ?? cubits(v);
 }
 
 /* ───────────────────────────────── UI ───────────────────────────────── */
@@ -435,10 +707,11 @@ async function openLearn() {
 }
 function openSettings() {
     const content = el('div');
+    if (quests(game).length && state.phase !== 'finished') { const how = el('button', 'g-set g-set--link'); how.type = 'button'; how.dataset.k = 'how'; how.append(el('span', '', label('how')), ico('next')); how.addEventListener('click', () => { sheet.close(); startLesson(); }); content.append(how); }
     for (const key of ['sound', 'assist', 'grid'] as const) {
         const row = el('div', 'g-set'), name = el('span', '', label(key)), sw = el('button', 'g-switch');
         sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(record.settings[key])); sw.setAttribute('aria-label', label(key));
-        sw.addEventListener('click', () => { record.settings[key] = !record.settings[key]; sw.setAttribute('aria-checked', String(record.settings[key])); sound.setEnabled(record.settings.sound); saveNow(); syncScene(); paint(); });
+        sw.addEventListener('click', () => { choose(key, !record.settings[key]); sw.setAttribute('aria-checked', String(record.settings[key])); sound.setEnabled(record.settings.sound); saveNow(); syncScene(); paint(); });
         row.append(name, sw); content.append(row);
     }
     // B4 P3-4: Motion and Theme are segmented controls in the plate style (the same in every browser); Language is a plain list row that opens the language sheet.
@@ -453,7 +726,7 @@ function openSettings() {
         }
         paintSeg(value); content.append(row);
     };
-    segmented(label('motion'), (['auto', 'reduced', 'full'] as const).map(k => [k, label(k)]), record.settings.motion, v => { record.settings.motion = v as Save['settings']['motion']; motionAttr(); clock(); saveNow(); scene.requestRender(); });
+    segmented(label('motion'), (['auto', 'reduced', 'full'] as const).map(k => [k, label(k)]), record.settings.motion, v => { choose('motion', v as Save['settings']['motion']); motionAttr(); clock(); saveNow(); scene.requestRender(); });
     segmented(label('theme'), (['auto', 'dark', 'light', 'paper'] as const).map(k => [k, label(k === 'auto' ? 'themeAuto' : k)]), readTheme(), v => { setReadTheme(v as ReadTheme); scene.requestRender(); });
     const LANGS: [string, string][] = [['en', 'English'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ru', 'Русский']];
     const lang = el('button', 'g-set g-set--link'); lang.type = 'button';
@@ -476,7 +749,7 @@ function openSettings() {
 }
 function openRestart() {
     const content = el('div', 'g-confirm');
-    content.append(gbtn('go', 'again', label('confirm'), () => { state = initial(game); record.games[id] = state.progress; lookAround = false; finalShown = false; sheet.close(); taken = new Set(); takenHistory = []; send({ type: 'start' }); saveNow(); syncScene(); frame(); }), gbtn('', '', label('cancel'), () => sheet.close()));
+    content.append(gbtn('go', 'again', label('confirm'), () => { state = initial(game, { ...emptyProgress(), run: Math.max(Date.now(), (state.progress.run ?? 0) + 1) }); lookAround = false; finalShown = false; sheet.close(); taken = new Set(); takenHistory = []; send({ type: 'start' }); saveNow(); syncScene(); frame(); }), gbtn('', '', label('cancel'), () => sheet.close()));
     sheet.open(label('again'), content);
 }
 
@@ -488,7 +761,7 @@ function socketRow(current: Quest) {
         const v = state.choice.dims?.[s], full = v !== undefined && !pending.has(s), name = slotName(s);
         const b = el('button', `g-socket${full ? ' full' : ''}`);
         b.type = 'button'; b.dataset.slot = s; b.dataset.k = `socket-${s}`;
-        b.setAttribute('aria-pressed', String(s === slot && !full));
+        b.setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-label', full ? `${name}, ${wordsFor(current, s)}` : `${name}, ${label('take')}`);
         b.append(el('small', '', name), el('span', '', full ? wordsFor(current, s) : '—'));
         b.addEventListener('click', () => { if (full) clearSlot(s); else { slot = s; paint(); } });
@@ -525,15 +798,25 @@ function handlePills(current: Quest | undefined) {
         handlesLayer.append(b);
     }
     if (!current || state.phase !== 'playing' || current.mech !== 'measure') return;
+    const aimed = nextWord()?.take.slot;
     for (const s of handleSlots(current)) {
         const v = state.choice.dims?.[s], full = v !== undefined && !pending.has(s);
-        const b = el('button', `g-handle${full ? ' full' : ''}${s === slot && !full ? ' aim' : ''}${landedSlot === s ? ' land' : ''}`);
+        const bad = wrong.has(s), b = el('button', `g-handle${full ? ' full' : ''}${bad ? ' wrong' : ''}${!full && s === aimed ? ' aim' : ''}${landedSlot === s ? ' land' : ''}`);
         b.type = 'button'; b.dataset.slot = s; b.dataset.k = `handle-${s}`;
-        b.textContent = `${slotName(s)} ${full ? v : '—'}`;
+        b.append(el('span', '', slotName(s)), el('b', '', full ? cubits(v!) : '—'));
         b.setAttribute('aria-label', full ? `${slotName(s)}, ${wordsFor(current, s)}` : `${slotName(s)}, ${label('take')}`);
-        b.addEventListener('click', () => { if (full) clearSlot(s); else { slot = s; paint(); } });
+        b.addEventListener('click', () => { if (bad) putRight(s); else if (full) clearSlot(s); else nudge(s); });
         handlesLayer.append(b);
     }
+}
+/** The line that never goes away: where we are, what to do now, how much is done. */
+function taskStrip(current: Quest) {
+    const all = wordsOf(cardsOf(current)), left = remaining(cardsOf(current), taken), step = stepOf(current, left, solved(current));
+    const line = el('div', `g-toast g-task${savedStatus && state.misses ? ' refused' : ''}`), text = el('span', '', savedStatus || taskLine(step, current, left[0]?.take.text ?? '', left.length, teaching));
+    text.setAttribute('role', 'status'); line.append(text);
+    if (all.length) { const n = el('b', step === 'build' ? 'full' : '', `${all.length - left.length}/${all.length}`); line.append(n); }
+    if (teaching && current.mech !== 'watch') { const skip = button(label('gotIt'), () => { endLesson(); paint(); }, 'g-got'); skip.dataset.k = 'gotit'; line.append(skip); }
+    return line;
 }
 function actionBar(current: Quest | undefined) {
     const bar = el('div', 'g-actions');
@@ -548,8 +831,12 @@ function actionBar(current: Quest | undefined) {
         const undo = gbtn('', 'undo', label('undo'), () => send({ type: 'undo' }), pulseUndo ? 'g-pulse' : '');
         undo.disabled = !state.undo.length; undo.dataset.k = 'undo';
         const items = [undo];
-        if (state.misses >= 2 && !state.hinted) items.push(gbtn('gold', 'show', label('show'), () => send({ type: 'hint' })));
-        const build = gbtn('go', 'build', label('build'), () => send({ type: 'check' })); build.dataset.k = 'build';
+        const left = remaining(cardsOf(current), taken).length, ready = !left || solved(current);
+        // the first press marks the words, every further press does one step, so nobody stays stuck
+        if (!ready || state.misses) { const hint = gbtn('gold', 'show', label(state.hinted ? 'step' : 'show'), () => state.hinted ? helpStep() : (send({ type: 'hint' }), nudge())); hint.dataset.k = 'hint'; items.push(hint); }
+        // grey until every word is there, with what is missing written on it; then green, and it swells once
+        const build = gbtn('go', 'build', label('build'), () => ready ? send({ type: 'check' }) : notYet(), ready && readyFor !== current.id ? 'g-ready' : ready ? '' : 'g-wait'); build.dataset.k = 'build';
+        if (ready) readyFor = current.id; else { if (readyFor === current.id) readyFor = ''; build.setAttribute('aria-disabled', 'true'); build.querySelector('span')!.append(el('small', '', missing(left))); }
         const learn = gbtn('wood', 'learn', label('learn'), openLearn); learn.dataset.k = 'learn';
         bar.append(...items, build, learn);
         bar.classList.add(items.length > 1 ? 'n4' : 'n3');
@@ -573,9 +860,19 @@ const momentCardShown = () => state.phase === 'reveal' && !momentOn && stillAt <
 function scrollCard(current: Quest) {
     const stage = stageOf(current)!, n = game.stages.indexOf(stage) + 1, list = cardsOf(current), shown = list.filter(c => c.ref.role !== 'chip'), chips = list.filter(c => c.ref.role === 'chip');
     const tapCards = shown.filter(c => c.takes.length), activeCard = tapCards.find(c => c.takes.some(tk => !taken.has(takeKey(list.indexOf(c), tk)) )) ?? tapCards.at(-1);
+    /* 2026-12-27: the verse card took half the phone and the picture had the rest, so what was being built stayed small whatever the camera did.
+       When every word of the quest is in, the card rolls itself up once, leaving the picture the screen; the player can open it again.
+       Two things it must never do, found in review before anyone played it: it does not roll over a card that also holds the quest's own
+       buttons (the arrows, the plus and minus, the ordering list), and it opens again the moment a word goes back to being untaken — after an
+       Undo, after a measure is cleared — or the line would ask for a word that is shut inside a closed card. */
+    const allIn = tapCards.length > 0 && !tapCards.some(c => c.takes.some(tk => !taken.has(takeKey(list.indexOf(c), tk))));
+    if (!allIn && autoRolled === current.id) { autoRolled = ''; rolled = false; }
+    const ownControls = controls(current);   // built once: the card below takes these very nodes
+    if (allIn && !ownControls.length && autoRolled !== current.id) { autoRolled = current.id; rolled = true; }
     /* B4R4 item 7: in the bow's quest the card opens short on a portrait phone, so the bow has 300 px of scene to stand in (game.css .g-card--short) */
     const card = el('section', `g-card${rolled ? ' rolled' : ''}${shown.some(c => c.takes.length) ? ' g-card--taps' : ''}${current.id === BOW_QUEST ? ' g-card--short' : ''}`);
-    card.append(el('span', 'g-stage', `${label('stage')} ${n} · ${words(stage.title)}`), el('h2', '', words(current.title)));
+    const title = el('h2'); title.append(el('i', 'g-no', String(quests(game).indexOf(current) + 1)), words(current.title));
+    card.append(el('span', 'g-stage', `${label('stage')} ${n} · ${words(stage.title)}`), title);
     const inner = el('div'), body = el('div', 'g-body');
     inner.append(el('p', 'g-prompt', words(current.prompt)));
     for (const [i, c] of shown.entries()) {
@@ -590,10 +887,8 @@ function scrollCard(current: Quest) {
     if (chips.length) { const more = el('details', 'g-more'); more.append(el('summary', '', label('also'))); for (const c of chips) more.append(refRow(c, edition()), verse(c, edition(), list.indexOf(c), new Set(), () => { }, false, true)); inner.append(more); }
     const sockets = socketRow(current);
     if (sockets) inner.append(sockets);
-    inner.append(...controls(current));
+    inner.append(...ownControls);
     for (const note of current.interp) inner.append(el('p', 'g-note', words(note)));
-    const status = el('p', 'g-status', savedStatus); status.setAttribute('role', 'status');
-    inner.append(status);
     body.append(inner);
     card.append(body);
     const roll = el('button', 'g-roll'); roll.type = 'button'; roll.dataset.k = 'roll'; roll.setAttribute('aria-label', label(rolled ? 'expand' : 'collapse')); roll.title = label(rolled ? 'expand' : 'collapse'); roll.setAttribute('aria-expanded', String(!rolled));
@@ -606,7 +901,9 @@ function scrollCard(current: Quest) {
 function controls(current: Quest): HTMLElement[] {
     const out: HTMLElement[] = [], c = state.choice, part = game.parts.find(p => p.id === current.part);
     if (current.mech === 'count' && record.settings.assist) { const pad = el('div', 'g-pad'); for (const d of [-1, 1]) pad.append(ibtn(d < 0 ? 'minus' : 'plus', label(d < 0 ? 'less' : 'more'), () => send({ type: 'choose', choice: { ...c, count: Math.max(1, Math.min(1000, (c.count ?? 1) + d)) } }))); out.push(pad); }
-    if (current.mech === 'orient') { const pad = el('div', 'g-pad'), groups = groupSides(current).length > 0; pad.append(gbtn('', 'rotr', label('turn'), () => groups ? turnGroup(current) : send({ type: 'choose', choice: { ...c, facing: ((c.facing ?? 0) + 90) % 360 } }))); out.push(pad); }
+    if (current.mech === 'orient') { const pad = el('div', 'g-pad'), groups = groupSides(current).length > 0;
+        const turn = gbtn('', 'rotr', label('turn'), () => groups ? turnGroup(current) : send({ type: 'choose', choice: { ...c, facing: ((c.facing ?? 0) + 90) % 360 } }));
+        turn.dataset.k = 'turn'; pad.append(turn); out.push(pad); }
     if (current.mech === 'place' && part?.rotations) { const pad = el('div', 'g-pad'); pad.append(gbtn('', 'rotr', label('turn'), () => send({ type: 'choose', choice: { ...c, rot: ((c.rot ?? 0) + 1) % part.rotations } }))); out.push(pad); }
     if (current.mech === 'order' && c.order?.length) {
         const list = el('div', 'g-items');
@@ -618,10 +915,13 @@ function controls(current: Quest): HTMLElement[] {
     }
     if (current.mech === 'place' && current.expect.zone) {
         const zone = game.zones[current.expect.zone]!, pad = el('div', 'g-pad'), wide = zone.rect[3] - zone.rect[1] > 1, tall = !!zone.y;
-        const move = (axis: 'x' | 'y' | 'z', d: number) => { const n: Choice = { ...c, x: c.x ?? (zone.rect[0] + zone.rect[2]) / 2, z: c.z ?? (zone.rect[1] + zone.rect[3]) / 2, y: c.y ?? 0, rot: c.rot ?? 0 }; n[axis] = (n[axis] ?? 0) + d; send({ type: 'choose', choice: n }); };
-        pad.append(ibtn('back', label('moveLeft'), () => move('x', -1)), ibtn('next', label('moveRight'), () => move('x', 1)));
-        if (wide) pad.append(ibtn('up', label('moveUp'), () => move('z', -1)), ibtn('down', label('moveDown'), () => move('z', 1)));
-        if (tall) pad.append(ibtn('plus', label('raise'), () => move('y', 1)), ibtn('minus', label('lower'), () => move('y', -1)));
+        const move = (axis: 'x' | 'y' | 'z', d: number) => { const n: Choice = { ...c, ...startPlace(current, zone), rot: c.rot ?? 0 }; n[axis] = (n[axis] ?? 0) + d; send({ type: 'choose', choice: n }); };
+        const arrow = (icon: string, text: string, axis: 'x' | 'y' | 'z', d: number, k: string) => { const b = ibtn(icon, text, () => move(axis, d)); b.dataset.k = k; return b; };
+        /* W17: each arrow says in a word under it what it does; the full name ("Move left") stays its accessible name */
+        const worded = (b: HTMLButtonElement, word: keyof typeof UI) => { b.classList.add('g-step-btn'); b.append(el('small', '', label(word))); return b; };
+        pad.append(worded(arrow('back', label('moveLeft'), 'x', -1, 'west'), 'toLeft'), worded(arrow('next', label('moveRight'), 'x', 1, 'east'), 'toRight'));
+        if (wide) pad.append(worded(arrow('up', label('moveUp'), 'z', -1, 'north'), 'toBack'), worded(arrow('down', label('moveDown'), 'z', 1, 'south'), 'toFront'));
+        if (tall) pad.append(worded(arrow('plus', label('raise'), 'y', 1, 'raise'), 'raise'), worded(arrow('minus', label('lower'), 'y', -1, 'lower'), 'lower'));
         out.push(pad);
     }
     return out;
@@ -703,35 +1003,30 @@ function startCard() {
     if (quests(game).length) card.append(el('p', 'g-startref', referenceLine()));
     if (!quests(game).length) { card.append(el('p', '', label('pending')), link(label('home'), '/')); return card; }
     const row = el('div', 'g-row');
-    row.append(gbtn('go', 'next', label(state.at ? 'continue' : 'start'), () => { send({ type: 'start' }); frame(); }, '', true));
+    row.append(gbtn('go', 'next', label(state.at ? 'continue' : 'start'), () => { if (!record.achievements[demoKey()]) teaching = true; send({ type: 'start' }); frame(); }, '', true));
     row.append(gbtn('quiet', 'look', watchLabel(), () => { watchMode = true; send({ type: 'start' }); frame(); }));
+    const how = gbtn('quiet', '', label('how'), startLesson); how.dataset.k = 'how'; row.append(how);
     if (state.at) row.append(gbtn('quiet', '', label('again'), openRestart));
     card.append(row);
     return card;
 }
 
-/** B4 P1-5: on a portrait phone the card keeps its stage label, title and prompt whenever the whole card fits in 42% of the
- *  viewport. Only a card that would otherwise be taller drops them (class tight), and then the prompt shows as the toast for
- *  6 s at quest start and again with every miss. */
+/** On a portrait phone a card taller than 42 % of the screen drops its stage label and the long prompt (class tight). The number and the title
+ *  stay, and the line above the buttons always says what to do (2026-12-26). */
 const FITS = .42;
 function fitCard(current: Quest | undefined) {
-    const card = ui.querySelector<HTMLElement>('.g-card--taps:not(.rolled)'), toast = ui.querySelector<HTMLElement>('.g-toast');
+    const card = ui.querySelector<HTMLElement>('.g-card--taps:not(.rolled)');
     if (!card || !current || !phoneMQ.matches || state.phase !== 'playing') return;
-    if (promptFor !== current.id) { promptFor = current.id; promptUntil = performance.now() + 6000; }
     const tight = card.getBoundingClientRect().height > innerHeight * FITS;
     card.classList.toggle('tight', tight);
     card.dataset.fits = tight ? 'no' : 'yes';
-    if (!toast || !tight) return;
-    const now = performance.now(), showPrompt = now < promptUntil || !!savedStatus;
-    if (showPrompt) toast.textContent = [savedStatus, words(current.prompt)].filter(Boolean).join(' · ');
-    clearTimeout(promptTimer);
-    if (now < promptUntil) promptTimer = setTimeout(() => { if (!savedStatus) { toast.textContent = ''; updateSafe(); } }, promptUntil - now + 20);
 }
 function paint() {
     if (!game || !state) return;
     finishShelf?.dispose(); finishShelf = undefined;
     const active = document.activeElement as HTMLElement | null, key = active?.dataset?.k ?? '';
-    const scroll = ui.querySelector<HTMLElement>('.g-verse')?.scrollTop ?? 0;
+    const SCROLLERS = ['.g-verse', '.g-body', '.g-body>div'], shownCard = () => `${state.at}|${state.phase}|${ui.querySelector<HTMLElement>('.g-card .take')?.dataset.card ?? ''}`;
+    const scrolls = SCROLLERS.map(sel => ui.querySelector<HTMLElement>(sel)?.scrollTop ?? 0);
     document.title = words(game.title);
     const finalOnly = finalShown && !timelapse, current = q(), parts: Node[] = finalOnly ? [finalTop()] : [top()];
     ui.classList.toggle('final-on', finalOnly);
@@ -759,22 +1054,31 @@ function paint() {
         } else parts.push(momentCard());
     } else if (current) {
         parts.push(scrollCard(current), questPanel());
-        const toast = el('div', 'g-toast', savedStatus); toast.setAttribute('role', 'status'); parts.push(toast);
+        parts.push(taskStrip(current));
         parts.push(actionBar(current));
     }
     if (showCamera && !momentOn) parts.push(camera());
-    parts.push(handlesLayer);
+    parts.push(handlesLayer, spotsLayer);
     ui.replaceChildren(...parts);
     fitCard(current);
     handlePills(current && state.phase === 'playing' ? current : undefined);
     const restored = key ? ui.querySelector<HTMLElement>(`[data-k="${key}"]`) : null;
     if (restored && !restored.hasAttribute('disabled') && key !== 'quests' && key !== 'settings') restored.focus({ preventScroll: true });
-    const verseEl = ui.querySelector<HTMLElement>('.g-verse');
-    if (verseEl) verseEl.scrollTop = scroll;
+    // the same verse stays exactly where it was; a new one begins at its first word to take
+    if (shownCard() === scrollFor) SCROLLERS.forEach((sel, i) => { const n = ui.querySelector<HTMLElement>(sel); if (n) n.scrollTop = scrolls[i]!; });
+    else { scrollFor = shownCard(); wordButton(nextWord()?.key)?.scrollIntoView({ block: 'nearest' }); }
+    /* 2026-12-27, Paul: what he must press has to be marked, not guessed. The word that is next breathes quietly all the while, so a player who
+       looks up after a moment finds it again without reading anything. (The quick double wink stays for a nudge, a refusal or the idle sign.)
+       Not in the quests that ask him to think which one: there every candidate stands in gold and none is pointed at, which is his own rule. */
+    for (const b of Array.from(ui.querySelectorAll('.take.now'))) b.classList.remove('now');
+    if (state.phase === 'playing' && !teaching && current && !THINK.has(current.id)) wordButton(nextWord()?.key)?.classList.add('now');
     if (pulseUndo) { pulseUndo = false; }
     placeHandles();
+    placeSpots();
+    if (held) lightUp(held);
     requestAnimationFrame(updateSafe);
     setTimeout(updateSafe, 80);
+    setTimeout(coachNow, 460);
     scheduleWatch();
 }
 function clock() {
@@ -789,8 +1093,9 @@ function clock() {
 }
 systemMotion.addEventListener('change', clock);
 onLocale(() => { applyStatic(); paint(); updateSafe(); });
-document.addEventListener('visibilitychange', () => { if (state) saveNow(); if (document.hidden) sound.stop(); else scene?.requestRender(); });
-window.addEventListener('pagehide', () => { clearTimeout(finaleTimer); if (state) saveNow(); });
+document.addEventListener('visibilitychange', () => { if (state && touched) saveNow(); else if (state && scene && !document.hidden && !capture) void reread().then(adopt); if (document.hidden) sound.stop(); else scene?.requestRender(); });
+window.addEventListener('pagehide', () => { clearTimeout(finaleTimer); if (state && touched) saveNow(); });
+window.addEventListener('storage', e => { if (e.key !== SAVE_KEY || !e.newValue || !state || !scene || capture) return; const saved = parsed(e.newValue); if (saved) adopt(saved); });
 /* B4R1 N-P2-6: a change of root text size (html style) re-fits the card like a resize does */
 new MutationObserver(() => { safeKey = ''; paint(); updateSafe(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 window.addEventListener('resize', () => { scene?.resize(innerWidth, innerHeight); safeKey = ''; paint(); updateSafe(); });
@@ -813,13 +1118,11 @@ async function boot() {
     try {
         const platform = await getPlatform();
         record = capture ? freshSave() : await load(platform.storage);
-        persist = writer(platform.storage);
+        persist = writer(platform.storage); reread = () => load(platform.storage);
     } catch { savedStatus = label('saveFailed'); }
     if (capture) record.settings = { sound: false, assist: false, motion: query.get('motion') === 'full' ? 'full' : 'reduced', grid: false };
     motionAttr();
-    state = record.games[id] ? replay(game, record.games[id]!) : initial(game);
-    // A save taken after the last quest still owes the final card and time-lapse.
-    if (game.final?.length && state.at === quests(game).length && !state.progress.finishedAt) { state.phase = 'reveal'; stillMoment = game.stages.at(-1)!.quests.at(-1)!.moment ?? 'stage'; }
+    restore(record.games[id]);
     if (capture) {
         const all = quests(game), atFinal = query.get('at') === 'final' && !!game.final?.length, noFinal = query.get('at') === 'final' && !game.final?.length, target = query.get('quest') === 'finish' || query.get('at') === 'final' ? all.length : all.findIndex(quest => quest.id === query.get('quest')) + (query.get('end') ? 1 : 0);
         state = initial(game);
@@ -842,19 +1145,23 @@ async function boot() {
         sound: (sid, rate) => audio.play(sid as SoundId, rate),
         onFrame: () => {
             placeHandles();
+            placeSpots();
+            coachNow();
             if (id === 'tabernacle' && momentOn && stillMoment === 'overflow' && !momentVerse && scene.momentProgress >= .5) {
                 momentVerse = cards['t1.2']![edition()].find(c => c.ref.c === 36 && c.ref.v[0] === 6);
                 paint(); updateSafe();
             }
         },
         onKey: key => {
-            if (key === 'enter') send({ type: 'check' });
+            if (key === 'enter') { const c = q(); if (c && c.mech !== 'watch' && state.phase === 'playing' && remaining(cardsOf(c), taken).length && !solved(c)) notYet(); else send({ type: 'check' }); }
             if (key === 'z') send({ type: 'undo' });
             if (key === 'h') send({ type: 'hint' });
             if (key === 'home') frame();
             if (key === 'r') { const cur = q(), part = game.parts.find(p => p.id === cur?.part); if (part?.rotations) send({ type: 'choose', choice: { ...state.choice, rot: ((state.choice.rot ?? 0) + 1) % part.rotations } }); }
             if (/^[1-9]$/.test(key)) ui.querySelectorAll<HTMLButtonElement>('.take')[Number(key) - 1]?.click();
         },
+        onTap: tapScene,
+        onGrab: grabThing,
     });
     scene.resize(innerWidth, innerHeight);
     sound.setEnabled(record.settings.sound);
@@ -868,9 +1175,13 @@ async function boot() {
     /* B4R1 N-P2-15 / 4.5: ?game=capture&quest=a4.3&moment=parade&t=.5 shows a moment frame in the real game (parade, flood, scale, ...) */
     if (capture && query.get('moment')) scene.applyLab(query.get('moment')!, Number(query.get('t') ?? .5));
     loadingStep();
+    if (capture && query.get('teach')) { teaching = true; paint(); }
+    idle();
     pageReady();
     document.body.dataset.gameReady = 'true';
     Object.defineProperty(window, '__gameMetrics', { configurable: true, get: () => ({ ...scene.metrics, quest: q()?.id ?? 'finished', phase: state.phase }) });
-    Object.assign(window, { __game: { scene, send: (i: Intent) => send(i), get state() { return state; }, ui } });
+    /* The checks read the quest and its zone to put a finger on the very thing the quest is about; `quest` and `zone` are added for them. */
+    Object.assign(window, { __game: { scene, send: (i: Intent) => send(i), get state() { return state; }, ui,
+        get quest() { return q(); }, get zone() { const z = q()?.expect.zone; return z ? game.zones[z] : undefined; }, get think() { return !!q() && THINK.has(q()!.id); } } });
 }
 void boot().catch(error => { console.error('Game boot failed', error); document.getElementById('loading')?.classList.add('failed'); document.getElementById('loading-retry')?.addEventListener('click', () => location.reload(), { once: true }); });

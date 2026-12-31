@@ -5,7 +5,9 @@ import { fullLocale, onLocale } from '../../locale.ts';
 import { CAPTURE } from '../capture.ts';
 import { PATROLS, type Patrol, type WalkerKind } from '../walkers-data.ts';
 import { angleDelta, blocked, headYaw, newVisit, patrolHits, turnToward, visitStep } from '../walker-state.ts';
+import { blink, CAST_FILE, castLevel, castShadows, dressCast, showLevel, standUp, type Dressed } from './cast.ts';
 import { conformModel, loadModel } from './life.ts';
+import { abroad, offDeck } from '../room-to-see.ts';
 import type { Stage } from './stage.ts';
 import './walkers.css';
 
@@ -22,11 +24,14 @@ interface Actor {
   headRest: THREE.Quaternion; headForward: THREE.Vector3; headTurn: number;
   visit: ReturnType<typeof newVisit>; next: number; pause: number; pauseAction: 'idle' | 'look'; untilPause: number;
   speed: number; clock: number; height: number;
+  /** a tailored person's parts and the form they are shown in */
+  dressed?: Dressed; level: number;
 }
 const HEIGHT: Record<WalkerKind, number> = { man: 1.72, priest: 1.72, woman: 1.63 };
 // Visual yaw (face vs. the actor's +Z heading) and walk-clip direction per kind.
 export const FACE_YAW: Record<WalkerKind, number> = { man: 0, priest: 0, woman: 0 };
 export const WALK_REVERSE: Record<WalkerKind, boolean> = { man: false, priest: false, woman: false };
+const modelOf = (s: Patrol, tier: Stage['tier']) => s.cast ? CAST_FILE[s.cast] + (tier === 'phone' ? '-s' : '') : s.kind;
 const markDynamic = (root: THREE.Object3D) => root.traverse(o => { o.userData.dynamic = true; });
 
 /** Derive pace from the planted foot's excursion, not a guessed walking speed.
@@ -94,36 +99,30 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
     if (!response.ok) throw Error(`Walker verses: HTTP ${response.status}`);
     lines = await response.json() as Lines;
     const specs = PATROLS[stage.walk]!;
-    const models = await Promise.all((['man', 'woman', 'priest'] as const).filter(k => specs.some(s => s.kind === k)).map(async k => [k, await loadModel(`/models/walkers/${k}.glb`)] as const));
+    const models = await Promise.all([...new Set(specs.map(s => modelOf(s, stage.tier)))].map(async k => [k, await loadModel(`/models/walkers/${k}.glb`)] as const));
     const sources = new Map(models);
     for (const [i, spec] of specs.entries()) {
-      const source = sources.get(spec.kind)!;
+      const source = sources.get(modelOf(spec, stage.tier))!;
       const model = clone(source.scene) as THREE.Group;
-      conformModel(model);
+      const dressed = spec.cast ? dressCast(model, spec.cast) : undefined;
+      if (dressed) castShadows(stage, dressed); else conformModel(model);
       const height = HEIGHT[spec.kind];
-      // SkeletonUtils copies matrixWorld from the source. Refresh all bones
-      // before SkinnedMesh caches its bounds, or the bind scale is counted
-      // twice and a nominal 1.72 m adult actually stands about 3 m tall.
-      model.updateMatrixWorld(true);
-      model.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).computeBoundingBox(); });
-      const box = new THREE.Box3().setFromObject(model);
-      model.scale.multiplyScalar(height / (box.max.y - box.min.y));
-      const scaled = new THREE.Box3().setFromObject(model), centre = scaled.getCenter(new THREE.Vector3());
-      model.position.set(-centre.x, -scaled.min.y, -centre.z);
+      standUp(model, height);
       // Keep centring below a pivot so the offset also rotates with the visual.
       const pivot = new THREE.Group(); pivot.rotation.y = FACE_YAW[spec.kind]; pivot.add(model);
       const actorRoot = new THREE.Group(); actorRoot.name = spec.id; actorRoot.add(pivot);
       const mixer = new THREE.AnimationMixer(model);
       const actions = Object.fromEntries(source.animations.map(c => [c.name, mixer.clipAction(c)]));
       for (const name of ['idle', 'walk', 'look', 'speak']) if (!actions[name]) throw Error(`${spec.kind}: missing ${name}`);
-      const speed = clipPace(model, mixer, actions.walk!.getClip(), height);
-      actions.walk!.timeScale = WALK_REVERSE[spec.kind] ? -1 : 1;
+      // the tailored people's walk was made for a procession: half a metre a second. A quarter faster is a stroll.
+      const haste = spec.cast ? 1.25 : 1, speed = clipPace(model, mixer, actions.walk!.getClip(), height) * haste;
+      actions.walk!.timeScale = WALK_REVERSE[spec.kind] ? -1 : haste;
       let head: THREE.Bone | undefined;
       model.traverse(o => { if ((o as THREE.Bone).isBone && /(?:^|:)Head$|mixamorigHead$/.test(o.name)) head = o as THREE.Bone; });
       if (!head) throw Error(`${spec.kind}: missing Head`);
       const a: Actor = { spec, root: actorRoot, model, mixer, actions, head, headRest: head.quaternion.clone(),
         headForward: new THREE.Vector3(), headTurn: 0, action: '', visit: newVisit(), next: 1, pause: 0, pauseAction: 'idle',
-        untilPause: 8 + i * 2.7, speed, clock: i * .67, height };
+        untilPause: 8 + i * 2.7, speed, clock: i * .67, height, dressed, level: 0 };
       const [x, z] = spec.loop[0]!, [nx, nz] = spec.loop[1]!;
       const c = options.cubit();
       actorRoot.position.set(x * c, spec.deck === undefined ? options.ground(x * c, z * c) : spec.deck * c, z * c);
@@ -131,7 +130,7 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       actorRoot.updateMatrixWorld(true);
       a.headForward.set(0,0,1).applyQuaternion(actorRoot.quaternion).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()).invert());
       play(a, 'idle'); mixer.setTime(i * .67);
-      markDynamic(actorRoot); root.add(actorRoot); actors.push(a);
+      markDynamic(actorRoot); root.add(actorRoot); actors.push(a); abroad.push(actorRoot);
       actorRoot.userData.moving = !frozen;
       // Register each position so cached cascades refresh near the person,
       // rather than testing the world-origin position of their container.
@@ -167,6 +166,12 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
     const ordered = [...actors].sort((a,b) => a.root.position.distanceToSquared(player) - b.root.position.distanceToSquared(player));
     for (const a of ordered) {
       const horizontal = Math.hypot(player.x - a.root.position.x, player.z - a.root.position.z);
+      if (a.spec.deck !== undefined) a.root.visible = !offDeck(player, a.root.position.y, 27 * options.cubit());
+      if (a.dressed) {
+        // a narrow lens brings a figure nearer: measure by the size it has on the screen
+        const level = castLevel(horizontal * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)) / .47, stage.tier === 'phone', a.level);
+        if (level !== a.level) { a.level = level; showLevel(a.dressed, level); }
+      }
       const sameFloor = Math.abs(player.y - a.root.position.y - 1.6) < 2;
       const canMeet = allowed && sameFloor && horizontal <= 5 && unobstructed(a, player);
       const state = visitStep(a.visit, sameFloor ? horizontal : Infinity, frozen ? 0 : dt, canMeet, active === null);
@@ -208,7 +213,7 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       if (horizontal <= 30 && frustum.intersectsSphere(sphere)) {
         // Restore before evaluating clips so a procedural offset never accumulates.
         a.head.quaternion.copy(a.headRest);
-        a.mixer.update(dt); a.headRest.copy(a.head.quaternion);
+        a.mixer.update(dt); if (a.dressed) a.dressed.lid.value = blink(a.clock, actors.indexOf(a)); a.headRest.copy(a.head.quaternion);
         if (state.stopped) {
           a.root.updateMatrixWorld(true);
           const world = a.head.getWorldQuaternion(new THREE.Quaternion());

@@ -152,9 +152,16 @@ async function use(c: RuntimeCache, url: string): Promise<Response | undefined> 
 }
 
 // ── strategies ──────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Which build a page says it belongs to. */
+const stampOf = (html: string) => /name=["']ydh-build["'] content=["']([^"']*)/.exec(html)?.[1];
+/** Files are held to the checksum the build wrote down. A PAGE is held to its build stamp instead: Netlify rewrites the links in
+ *  every page after the upload ("pretty URLs"), so no page ever matched its checksum, and the worker never installed on the live site
+ *  (found 2026-12-26). The stamp still keeps pages of two deploys apart, and a page's own scripts are held to their checksums. */
 async function fetchVerified(path: string, integrity: string): Promise<Response> {
-  const res = await fetch(new Request(path, { cache: 'reload', integrity }));
+  const page = path.endsWith('.html');
+  const res = await fetch(new Request(path, page ? { cache: 'reload' } : { cache: 'reload', integrity }));
   if (!res.ok) throw new Error(`precache ${path}: ${res.status}`);
+  if (page && stampOf(await res.clone().text()) !== BUILD) throw new Error(`precache ${path}: another build`);
   return clean(res);
 }
 
@@ -195,7 +202,7 @@ async function navigate(req: Request, e: Ext): Promise<Response> {
 async function healShell(shell: string, res: Response): Promise<void> {
   try {
     if (await (await caches.open(NAMES.shell)).match(shell)) return;
-    const built = /name="ydh-build" content="([^"]*)"/.exec(await res.text())?.[1];
+    const built = stampOf(await res.text());
     if (built === BUILD) await precacheAll(); else await sw.registration.update();
   } catch { /* the next page load tries again */ }
 }

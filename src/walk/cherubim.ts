@@ -13,6 +13,7 @@
 //
 // The modelled bodies share the original feather wings. The coded bodies remain the load fallback.
 import * as THREE from 'three';
+import { METAL } from './render/interior-env.ts';
 import { loadCherubMesh, loadOracleCherub, shoulderRoot, plateFillet, type CarvedCherub, type ModelledBody } from './cherub-mesh.ts';
 import { codedHead, kneelingLap, standingRobe, footFront, sleeve } from './cherub-sculpt.ts';
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -470,7 +471,7 @@ export function coverGold(chest: THREE.Object3D): THREE.Material {
   if (!m) throw Error('cherubim: the chest has no crown part');
   const finish = (m as THREE.MeshStandardMaterial).clone();
   finish.roughness = .52;
-  finish.envMapIntensity = 1;
+  finish.envMapIntensity = METAL.cover;
   finish.defines = {...(m as THREE.MeshStandardMaterial).defines, WALK_FEATHERS: '', WALK_FINISH_MIN: '.45', WALK_FINISH_MAX: '.58'};
   return finish;
 }

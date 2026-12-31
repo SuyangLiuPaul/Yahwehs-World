@@ -1,10 +1,12 @@
 import type { Box, Choice, ReplayEntry } from '../../core/contracts.ts';
 import type { Moment } from '../ark/world.ts';
 import type { SceneWorld, Subject } from '../tabernacle/world.ts';
-import { Dress, rng } from '../../engine/props.ts';
+import { Dress, rng, herdSpots } from '../../engine/props.ts';
+import { standClear } from '../../engine/motion.ts';
+import { surroundings } from '../../engine/surroundings.ts';
 import { templeSite } from './site.ts';
 import { ashlarWall, beamEnds, carving, cedarBoards, frame, type Opening } from './masonry.ts';
-import { templePart, transformPart, placedOx, oxPlace, seaShade, OX, SEA_BASE } from './parts.ts';
+import { templePart, transformPart, placedOx, oxPlace, seaShade, placedFurnishing, OX, SEA_BASE } from './parts.ts';
 import type { FurnishingKind } from '../tabernacle/world.ts';
 import { OUTLINE_GOLD, OUTLINE_MAX } from '../../engine/mesh.ts';
 
@@ -107,7 +109,7 @@ export function templeWorld(replay: ReplayEntry[], current?: { quest: string; ch
     const stage = at === 'finish' ? 7 : Number(at[1]), mo = moment ?? { kind: '', t: 0 };
     const exterior = at === 's6.3' && mo.kind !== 'procession' || mo.kind === 'procession' && mo.t >= .92;
     const w: TempleWorld = { at, stage, structure: [], near: [], props: [], figs: [], flames: [], flood: 0, lift: 0, hideAll: false,
-        forceCut: !exterior && (stage === 3 || stage === 6 || ['gold', 'offsets', 'procession'].includes(mo.kind)),
+        forceCut: !exterior && (stage === 3 || stage === 6 || ['gold', 'procession'].includes(mo.kind) || mo.kind === 'offsets' && mo.t < .99),
         length: 60, width: 20, height: 30, water: [], furnishings: [], places: [], oxFacings: [],
         counts: { storeys: 0, cherubim: 0, pillars: 0, pomegranates: 0, oxen: 0, lavers: 0, lampstands: 0, tables: 0 } };
     const S = w.structure, N = w.near;
@@ -220,7 +222,7 @@ export function templeWorld(replay: ReplayEntry[], current?: { quest: string; ch
         }
         put(hideSanctuary ? N : xSide(-1), -30 - (bearing - 10) - width, y, -bearing - width, width, 5, W + 2 * (bearing - 10 + width), 'ashlar@-1');
     }
-    if (widths && n(widths.width1, 15) && mo.kind !== 'offsets') {
+    if (widths && n(widths.width1, 15) && (mo.kind !== 'offsets' || mo.t >= .99)) {
         // the door of the middle storey is on the right side, and a winding stair climbs to it (1 Kgs 6:8)
         const stair = zSide(1);   // it stands against the south side
         for (let k = 0; k < 14; k++) put(stair, 2 + k * .9, k * .36, 18.05, .9, .36 + .02, 1.7, k % 2 ? 'ashlar@1' : 'ashlar');
@@ -338,16 +340,21 @@ export function templeWorld(replay: ReplayEntry[], current?: { quest: string; ch
             // B4R4 item 6: the bearers come up the clear way between the rows and stand before the gold altar; they went on to x = -8, through it
             const f = band(t, 0, .65), x = 47 - f * ARK_WAY;
             furnish('ark', S, x, 2.4, 0);
-            for (const dx of [-1.4, 1.4]) for (const z of [-1.4, 1.4]) w.figs.push({ kind: 'person', x: x + dx, z, role: 'walk', seed: 71 + dx + z, q: 1, robe: 'linen', opts: { carry: true, cloth: 'linen' } });
+            for (const dx of [-1.4, 1.4]) for (const z of [-1.4, 1.4]) w.figs.push({ kind: 'person', x: x + dx, z, role: 'walk', seed: 71 + dx + z, q: 1, robe: 'linen', opts: { carry: true, cloth: 'linen', load: 'none' } });   // they bear it by its poles; no beam of their own
         } else {
             furnish('ark', N, ark.x, .15, ark.z ?? 0);
-            // The room stays hidden; the visible pole ends locate the ark from the Holy Place.
+            // The room stays hidden; the visible pole ends locate the ark from the Holy Place. The priests come away from the east face of
+            // the inner wall, not out of the middle of it (2026-12-27: they walked through three cubits of cedar and stone).
             for (const z of [-.85, .85]) put(S, -10, 1.3, z, 1.8, .125, .125, 'gold');
-            if (t < .92) for (let i = 0; i < 4; i++) w.figs.push({ kind: 'person', x: -7 + band(t, .72, .92) * 52 + i % 2 * 2, z: (i < 2 ? -1 : 1) * 1.6, role: 'walk', seed: i + 80, robe: 'linen' });
+            if (t < .92) for (let i = 0; i < 4; i++) w.figs.push({ kind: 'person', x: -2 + band(t, .72, .92) * 47 + i % 2 * 2, z: (i < 2 ? -1 : 1) * 1.6, role: 'walk', seed: i + 80, robe: 'linen' });
         }
     }
     dress(w, by, mo);
     if (mo.kind === 'gold') { w.props = []; w.figs = []; }
+    /* The gold furniture is drawn as structure at render time, so it has to be named here or the procession would walk through the
+       tables and the lampstands. `solid` is what a body may not be inside; the scene draws from structure and props as before. */
+    w.solid = [...w.structure, ...w.props, ...w.furnishings.filter(f2 => !f2.hidden).flatMap(f2 => placedFurnishing(f2, 1))];
+    standClear(w.figs, w.solid);   // nobody stands inside the stone or the gold (2026-12-27)
     return w;
 }
 
@@ -379,13 +386,22 @@ function dress(w: TempleWorld, by: Record<string, Choice>, mo: Moment) {
         for (let i = 0; i < 2; i++) { put(49 + i * 9, 0, -32, 6, .6, 4, 'stone'); put(50 + i * 9, .6, -31, 4, .1, 2, 'bronze'); }
         for (let i = 0; i < 8; i++) put(55 + i % 4 * 2, Math.floor(i / 4) * .5, -17, 1.8, .4, 1, 'bronze');
     } else if (stage === 5) for (let i = 0; i < 12; i++) d.jar(35 + i % 4 * 4, -28 + Math.floor(i / 4) * 4);
-    const group = (count: number, x: number, z: number, robe?: string, work = false) => {
-        for (let i = 0; i < count; i++) w.figs.push({ kind: 'person', x: x + rand() * 16, z: z + rand() * 10, q: i % 4, seed: i + Math.floor(x + 100), robe: robe ?? ['robeBlue', 'robeOchre', 'robeGrey', 'robeRed', 'robeGreen'][i % 5], role: work ? 'work' : 'stand', opts: { cloth: 'linen', beard: i % 5 === 0 } });
+    /* `drawn` is how many of the group are standing there yet. The places of all of them are drawn from the stream either way, so the
+       ones already in the court keep their places when the rest come in (2026-12-27: at t .92 of the procession four more priests
+       appeared and the whole court re-scattered, because four more draws moved everybody). */
+    const group = (count: number, x: number, z: number, robe?: string, work = false, drawn = count) => {
+        for (let i = 0; i < count; i++) {
+            const px = x + rand() * 16, pz = z + rand() * 10;
+            if (i < drawn) w.figs.push({ kind: 'person', x: px, z: pz, q: i % 4, seed: i + Math.floor(x + 100), robe: robe ?? ['robeBlue', 'robeOchre', 'robeGrey', 'robeRed', 'robeGreen'][i % 5], role: work ? 'work' : 'stand', opts: { cloth: 'linen', beard: i % 5 === 0 } });
+        }
     };
     if (stage >= 6) {
-        group(mo.kind === 'procession' && mo.t < .92 ? 8 : 12, 45, 7, 'linen'); group(16, 59, -20);
-        if (by['s6.2']) for (let i = 0; i < 18; i++) w.figs.push({ kind: i < 12 ? 'sheep' : 'ox', x: 45 + rand() * 30, z: -32 + rand() * 12, role: 'graze', seed: i + 101, q: i % 4 });
+        group(12, 45, 7, 'linen', false, mo.kind === 'procession' && mo.t < .92 ? 8 : 12); group(16, 59, -20);
+        /* The flock and the herd brought up for the dedication (1 Kgs 8:5). Scattered at random they stood in one another — six oxen
+           are seven cubits long apiece — so they are spaced like every other herd, by the span of the biggest beast (2026-12-27). */
+        if (by['s6.2']) herdSpots(18, 60, -26, 15, 47, 5.2).forEach((sp, i) => w.figs.push({ kind: i < 12 ? 'sheep' : 'ox', x: sp.x, z: Math.max(-34, Math.min(-24, sp.z)), role: 'graze', seed: i + 101, q: sp.q }));
     }
     if (mo.kind === 'pillars') w.figs.push({ kind: 'person', x: 42 - band(mo.t, 0, .4) * 3, z: 8, role: mo.t < .4 ? 'walk' : 'stand', seed: 200, robe: 'robeOchre', opts: { beard: true, cloth: 'linen' } });
+    w.country = surroundings('temple');   // the city, the valleys and the hills beyond the court (2026-12-27)
     w.props = d.boxes;
 }

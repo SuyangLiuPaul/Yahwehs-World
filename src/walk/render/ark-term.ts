@@ -7,22 +7,20 @@
 // tests/gallery/walk-even-room.test.ts holds the GLSL and these mirrors to that, mutation-checked.
 import * as THREE from 'three';
 
-/** linear darkening of the floor's light at the chest's foot (reads 10-18 % in the frame once tone-mapped), and its reach: 0.5 cubit */
-export const ARK_CONTACT = 0.10, ARK_CONTACT_REACH = 0.22;
+/** linear darkening of the floor's light at the chest's foot, and its reach: 0.5 cubit. 0.10 until 12-31: the chest seemed to hover */
+export const ARK_CONTACT = 0.50, ARK_CONTACT_REACH = 0.22;
 /** linear darkening of a recessed panel's reflection at its frame (reads 10-18 % in the frame), and the band's width, metres */
 export const ARK_CAVITY = 0.30, ARK_CAVITY_BAND = 0.026;
-/** the floor that an object in the even room keeps of the horizon's level (F4: an upward face met the 0.22 ceiling and the mercy
- *  seat read as a brown wooden lid): never below this share, and form below it still shows at OBJECT_FLOOR_FORM of its depth.
- *  The review asked 0.72; through AgX that left the top 33 % under the sides (0.85 read 27 %, 0.95 reads 22 %; the band is 15-25 %). */
+/** a floor on a reflection for faces that look up, as a share of the horizon's level, and how much form shows under it. The inner rooms' own objects
+ *  used it until 12-31 (0.95 of the wall's level on every upward face: one flat tone); there the room itself is mirrored now, and the floor serves the
+ *  furniture of the lamp rooms alone (FURNITURE_UPFLOOR). */
 export const OBJECT_FLOOR = 0.95, OBJECT_FLOOR_FORM = 0.15;
 /** the floor applies by how far a face looks up (the world normal's y, eased between these): the temple's cherubim lost their wings' 18 % against the
  *  wall when every face took it */
 export const OBJECT_FLOOR_UP = [0.35, 0.85] as const;
 /** the same floor for the `furniture` finish's up-facing faces in the lamp rooms (round 6 A2c, F12; the review's starting value): a lampstand's base,
- *  a table's top. Under OBJECT_FLOOR and under 1: a floor on a reflection, never a gain. Inside the even box the OBJECT_FLOOR rule alone applies. */
+ *  a table's top. Under OBJECT_FLOOR and under 1: a floor on a reflection, never a gain. Never inside the even box. */
 export const FURNITURE_UPFLOOR = 0.80;
-/** the same for the room's own gold floor (WALK_GROUND): lower, so the oracle's floor stays in the hekhal floor's range (luma 82-104; F7) */
-export const GROUND_FLOOR = 0.60;
 
 export interface ArkTerm {
   /** the chest's footprint: centre x, z; half extents x, z (world axes: the chest stands square to the room in both sanctuaries) */
@@ -64,9 +62,8 @@ export function arkCavityFactor(p: THREE.Vector3, faceX: boolean, term: ArkTerm)
   return 1 - ARK_CAVITY * (1 - smooth(0, term.panel.w, d));
 }
 /** CPU mirror of the object floor (tests): the level an object's reflection is seen at, given what it sampled and the horizon's level. */
-export function objectFloor(level: number, horizon: number, normalY = 1, k: number = OBJECT_FLOOR, reflectionY = 0): number {
-  const reflected = normalY >= -.17 ? smooth(.10,.45,reflectionY) : 0;
-  const f = k * horizon, t = Math.max(.81*reflected, Math.min(Math.max(level / Math.max(f, 1e-6), 0), 1));
-  const up = Math.max(reflected, smooth(OBJECT_FLOOR_UP[0], OBJECT_FLOOR_UP[1], normalY));
+export function objectFloor(level: number, horizon: number, normalY = 1, k: number = OBJECT_FLOOR): number {
+  const f = k * horizon, t = Math.min(Math.max(level / Math.max(f, 1e-6), 0), 1);
+  const up = smooth(OBJECT_FLOOR_UP[0], OBJECT_FLOOR_UP[1], normalY);
   return level + (Math.max(level, f * (1 - OBJECT_FLOOR_FORM + OBJECT_FLOOR_FORM * t * t)) - level) * up;
 }

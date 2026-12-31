@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import './fixtures/walk-builders.ts';
 import * as THREE from 'three';
 import { ROOM_GOLD_GLSL, ROOM_GOLD_MAX, roomGoldLevel, type RoomGold } from '../../src/walk/render/room-gold.ts';
+import { METAL } from '../../src/walk/render/interior-env.ts';
+import { readFileSync } from 'node:fs';
+import { CARVE_SHADE, sanctuaryGold } from '../../src/walk/render/illumination.ts';
 
 // Owner's ruling 2026-12-22: the gold may read as metal, through its roughness and through reflections of the room itself. Still no emission, bloom, halo,
 // beam or blown-out highlight, above all at the ark and in the Most Holy Place. This is the half that needs no picture; the pictures are held by
@@ -43,6 +46,9 @@ test('the reflection holds no light: no lamp, sun, time, glow or place of the ar
   assert.ok(at > 0);
   assert.match(block, /walkIblR = getIBLRadiance\( walkRgHz, walkRgHz, material\.roughness \) \* max\( walkRoomGold\(/, 'a share of the level the room is seen at along the horizon');
   assert.doesNotMatch(block, /\+=|emissive|lamp|sunDir/);
+  // the inner rooms (12-31): the same reflection with more range, still a product of it and bounded, so no place can outshine the brightest wall
+  assert.match(ROOM_GOLD_GLSL, /return \d\.\d\d \* pow\( lv, \d\.\d\d \) \* deep \* mix\( vec3/);
+  assert.ok(METAL.innerLevel <= 1.7 && METAL.innerContrast >= 1 && METAL.innerContrast <= 2, `${METAL.innerLevel} ${METAL.innerContrast}`);
 });
 
 for (const { walk, build, box } of rooms) test(`${walk}: nothing in the Most Holy Place emits, glows or adds light`, () => {
@@ -74,4 +80,18 @@ test('the cherubim\'s own gold and the crown of the lid are not given the room r
   for (const f of ['leaf', 'carved', 'floor', 'furniture'] as const) assert.equal(sanctuaryGold('t', null, .28, THREE.FrontSide, f).defines!.WALK_ROOM_GOLD, '0.0', f);
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('../../src/walk/render/lightmap.ts', import.meta.url), 'utf8'), /WALK_\([A-Z_|]*ROOM_GOLD/, 'and the batched clones keep it');
+});
+
+// The carving's own shade (2026-12-27): a flank of the relief catches less of the room. It must be able to darken only.
+test('the carved gold\'s relief shade only takes away, and only the carved finish carries it', () => {
+  const src = readFileSync(new URL('../../src/walk/render/chunks.ts', import.meta.url), 'utf8');
+  const line = src.split('\n').find((l) => l.includes('walkIblR *= 1.0 - WALK_CARVE_SHADE'));
+  assert.ok(line, 'the relief shade is applied to the room-gold reflection');
+  assert.ok(/1\.0 - WALK_CARVE_SHADE \* smoothstep\( 0\.02, 0\.45, 1\.0 - max\( dot\( geometryNormal, nonPerturbedNormal \), 0\.0 \) \)/.test(line!),
+    'it is one minus a share of the flank, so the factor lies between 1 - CARVE_SHADE and 1');
+  assert.ok(CARVE_SHADE > 0 && CARVE_SHADE < 1, 'the share is a fraction');
+  for (const finish of ['leaf', 'furniture', 'floor', 'statue', 'ark'] as const) {
+    assert.equal(sanctuaryGold('t', null, .3, THREE.FrontSide, finish).defines!.WALK_CARVE_SHADE, undefined, `${finish} carries no relief shade`);
+  }
+  assert.equal(sanctuaryGold('t', null, .5, THREE.DoubleSide, 'carved').defines!.WALK_CARVE_SHADE, CARVE_SHADE.toFixed(3));
 });

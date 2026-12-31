@@ -58,6 +58,8 @@ html[data-surf=dark] .g-stage,html[data-surf=dark] .g-ref,html[data-surf=dark] .
 /* a take is ordinary text until it is taken: nothing marks it on first read (M1) */
 .take .g-edge{font:inherit;color:inherit}
 .take{position:relative;display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
+/* W16: a phrase as wide as the card stays inside it with its margins (the reach below stands 2 px out on each side: the card scrolls up and down only) */
+.take{max-width:calc(100% - .08em);overflow-wrap:break-word}
 .take::after{content:'';position:absolute;inset:-6px -2px}                 /* 44 pt reach without moving a glyph */
 .take[aria-pressed=true]{padding:.06em .34em;margin:0 .04em;border-radius:.38em;color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));
   box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 var(--gold-dim),0 1px 2px #2b211840;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
@@ -117,10 +119,10 @@ html[data-surf=dark] .g-eyebrow{color:var(--gold)}
 /* ── page, canvas, root ─────────────────────────────────────────────── */
 .game-page{overflow:hidden;margin:0;background:#0a1e36}
 .game-page .sitenav,.game-page .tabbar{display:none!important}
-.game-page #loading{z-index:2000}.game-page #loading-cancel{display:inline-flex}
+.game-page #loading{z-index:2000;transition:opacity .2s ease,visibility 0s linear .2s}.game-page #loading-cancel{display:inline-flex}
 .game-canvas{position:fixed;left:0;top:0;z-index:0;image-rendering:pixelated;touch-action:none}.game-canvas.smooth{image-rendering:auto}
 .g-ui{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);position:fixed;inset:0;z-index:10;pointer-events:none}
-.g-ui>*{pointer-events:auto}.g-ui>.g-top{pointer-events:none}.g-ui>.g-handles{pointer-events:none}
+.g-ui>*{pointer-events:auto}.g-ui>.g-top{pointer-events:none}.g-ui>.g-handles{pointer-events:none}.g-ui>.g-spots{pointer-events:none}
 .g-ui [hidden]{display:none!important}
 .g-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .g-ui button{font-family:inherit}
@@ -149,6 +151,7 @@ html[data-surf=dark] .g-more summary{color:var(--gold)}
 .g-note{margin-top:6px;font-size:13px;line-height:1.4;color:var(--g-ink-2)}
 .g-pad{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
 .g-pad .g-icon{background:var(--g-cream-hi);border:2px solid var(--g-line);border-radius:var(--g-r-sm)}
+.g-pad .g-step-btn{width:auto;min-width:52px;height:auto;min-height:48px;padding:4px 6px;gap:1px;align-content:center}.g-step-btn small{font:600 11.5px/1.2 var(--ui);white-space:nowrap}
 .g-items{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .g-item{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px 0 12px;font:600 14px/1 var(--display);background:var(--g-cream-hi);border:2px solid var(--g-line);border-radius:var(--g-r-sm);color:var(--g-ink)}
 .g-item .g-icon{width:36px;height:36px}
@@ -252,7 +255,7 @@ html[data-motion=reduced] .g-pulse,html[data-motion=reduced] .g-handle.land,html
 /* Reserve 88px within the 40% budget for the wooden ends, roll control, hit area and scene gap.
    The body already scrolls internally; every take remains reachable without hiding the scene. */
 .g-card{left:calc(var(--sal) + 12px);right:calc(var(--sar) + 12px);top:calc(var(--sat) + 66px);width:auto;max-height:min(calc(40dvh - 88px),310px);min-height:0;padding:14px 16px 12px}
-.g-card h2{font-size:19px}.g-verse{font-size:17.5px;line-height:1.6}.g-verse:lang(zh){font-size:18px;line-height:1.7}.g-prompt{font-size:13px}
+.g-card h2{font-size:19px}.g-verse{font-size:17.5px;line-height:2}.g-verse:lang(zh){font-size:18px;line-height:2.05}.g-prompt{font-size:13px}
 .g-sockets,.g-card .g-status{display:none}
 .g-toast{display:block;position:absolute;z-index:14;left:calc(var(--sal) + 12px);bottom:calc(var(--sab) + 92px);max-width:calc(100% - 84px);padding:7px 14px;border-radius:16px;font:500 13px/1.3 var(--ui);color:var(--g-ink);background:var(--g-cream);border:1px solid var(--g-line);box-shadow:var(--g-shadow)}
 .g-toast:empty{display:none}
@@ -300,7 +303,7 @@ button.g-q:disabled{cursor:default;opacity:1}
 button.g-q.now{background:var(--g-cream-hi);border-radius:8px}
 button.g-q b{font:600 15px/1.25 var(--display)}
 .g-sheet .g-q:first-of-type{border-top:0}
-.g-body>div{overflow-y:auto;overscroll-behavior:contain}
+.g-body>div{overflow:hidden auto;overscroll-behavior:contain}
 .g-verse{flex:0 0 auto;overflow:visible}
 .g-cam.top{bottom:auto;top:calc(var(--sat) + 76px)}
 @media(max-width:767px) and (orientation:portrait){.g-prog{padding:0 10px;gap:6px}.g-sign{padding-right:10px}.g-sign .ico{margin:0 7px 0 9px}.g-sign b{padding-left:8px}.g-top{gap:6px}}
@@ -320,7 +323,8 @@ button.g-q b{font:600 15px/1.25 var(--display)}
 @media(max-width:767px) and (orientation:portrait){
 .g-card--taps:not(.rolled){max-height:none}
 .g-card--taps.tight:not(.rolled){padding:6px 12px 20px}
-.g-card--taps.tight:not(.rolled) :is(.g-stage,h2,.g-prompt,.g-note,.g-more){display:none}
+.g-card--taps.tight:not(.rolled) :is(.g-stage,.g-prompt,.g-note,.g-more){display:none}
+.g-card--taps.tight:not(.rolled) h2{font-size:16.5px;margin:0 0 2px}
 .g-card--taps:not(.rolled) .g-body>div{overflow:visible}
 .g-card--taps:not(.rolled) .g-ref{margin-top:2px;padding-top:2px;min-height:44px}
 .g-card--taps:not(.rolled) .g-ref a{margin-block:0}
@@ -465,9 +469,10 @@ html[data-surf=dark] .g-btn[disabled]{opacity:.65}
 .g-actions.n4 .g-btn--gold{padding:0 6px}
 }
 .g-pad .g-btn{min-height:44px;padding:0 14px;font-size:14px}
-@media(max-height:480px) and (orientation:landscape){.g-card .g-note{display:none}.g-card .g-body{max-height:calc(100dvh - 150px);overflow:auto}}
+@media(max-height:480px) and (orientation:landscape){.g-card .g-note{display:none}.g-card .g-body{max-height:calc(100dvh - 150px);overflow:hidden auto}}
 /* N-P2-6: at a larger root text size the card never passes 60% of the screen; verse fragments stay inline and left-aligned */
 @media(max-width:767px) and (orientation:portrait){.g-card--taps .g-body{max-height:60dvh;overflow:auto}}
+.g-card--taps .g-body{overflow-x:hidden}
 .g-card .g-verse{text-align:left}
 /* B4R1 4.5: the final text card is text only and shows all of its verses (scrolls inside itself when long); no animation hides it */
 
@@ -556,3 +561,159 @@ background:repeating-linear-gradient(115deg,#0000 0 3px,#00000026 3px 4px),repea
    that 300 px of scene stay between it and the action bar (66 px to the card, 34 px under it, 12 px and the 90 px bar below: 502 px). The body
    scrolls inside the card as it does everywhere. */
 @media(max-width:767px) and (orientation:portrait){.g-card.g-card--short,.g-card--taps.g-card--short:not(.rolled){max-height:max(120px,min(30dvh,calc(100dvh - 502px)))}}
+
+/* 2026-12-26: a label says what it measures and how much, stands by its own part and is joined to it by a line; a refused one turns red-brown and shakes. */
+.g-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.g-lines path{fill:none;stroke-linecap:round}
+.g-lines .halo{stroke:#fff8e6d9;stroke-width:4.5}.g-lines .line{stroke:#7a5230;stroke-width:2}.g-lines .dot{stroke:#7a5230;stroke-width:8}
+.g-handle{min-height:32px;height:auto;padding:4px 11px;gap:6px}
+.g-handle span{color:var(--g-ink-2);font-weight:600}.g-handle.full span{color:inherit}.g-handle b{font-weight:700}
+.g-handle.wrong{color:#fff;background:linear-gradient(#b3563f,#97412c);border-color:#6f2c1c;box-shadow:0 2px 0 #6f2c1c;animation:g-shake .5s ease-in-out}
+.g-handle.wrong span{color:#fff}
+@keyframes g-shake{20%{transform:translate(calc(-50% - 5px),-50%)}40%{transform:translate(calc(-50% + 5px),-50%)}60%{transform:translate(calc(-50% - 3px),-50%)}80%{transform:translate(calc(-50% + 3px),-50%)}}
+.g-toast.refused{color:#fff;background:#97412c;border-color:#6f2c1c;font-weight:600;animation:g-pulse .24s ease-out 2}
+.g-card .g-status:not(:empty){font-weight:600}
+@media(prefers-reduced-motion:reduce){.g-handle.wrong,.g-toast.refused{animation:none}}
+html[data-motion=reduced] :is(.g-handle.wrong,.g-toast.refused){animation:none}
+
+/* ══ 2026-12-27, step A: the words of the verse are the game, so they must look and behave like it ══════════════════════
+   Paul (iPhone): "原来是可以玩了，是上面的那些字把它拽下来，或者点着". The idea stays; what was missing is that one can see it.
+   Three states at a glance — to be taken (gold outline, a little raised), taken (filled gold), plain verse — and the box is
+   the same in both button states, so not one glyph moves when a word is taken. */
+.take .g-chip{display:inline;padding:.1em .32em;margin:0 .06em;border-radius:.4em;border:2px solid transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .14s,color .14s}
+.take[aria-pressed=false] .g-chip{color:inherit;background:var(--g-cream-hi);border-color:var(--gold-dim);box-shadow:0 1.5px 0 var(--gold-dim),0 1px 3px #2b211826}
+.take[aria-pressed=true]{cursor:pointer}
+.take[aria-pressed=true] .g-chip{color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));border-color:var(--gold-dim);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 var(--gold-dim)}
+html[data-surf=dark] .take[aria-pressed=false] .g-chip{background:#ffffff14}
+/* the old gold fill was on the button itself and added padding only when taken: that was the line re-wrapping under Paul's finger */
+.take[aria-pressed=true]{padding:0;margin:0;border-radius:0;color:inherit;background:none;box-shadow:none}
+.take{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.take .g-chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.take::after{inset:-7px -3px}
+.take.lifted .g-chip{opacity:.35}
+.take.nudge .g-chip{animation:g-wave .62s ease-in-out 2}
+@keyframes g-wave{30%{transform:translateY(-3px)}60%{transform:translateY(0)}}
+.take.nudge{animation:none}
+/* a word held by the finger rides above it, never under it */
+.g-fly.g-held{z-index:120;transform-origin:50% 50%;transition:box-shadow .12s}
+.g-fly.g-held.over{box-shadow:inset 0 -2px 0 var(--gold-dim),0 14px 24px #2b211866;outline:3px solid var(--g-cream-hi)}
+html.g-dragging{touch-action:none}
+html.g-dragging .g-card{pointer-events:none}
+/* the place a word is going to: the measure it belongs to, or one ring on the ground of the scene */
+.g-handle.want{border-style:dashed;box-shadow:0 2px 0 var(--g-wood-lo),0 0 0 4px #e6ac3259}
+.g-handle.want.over{transform:translate(-50%,-50%) scale(1.06);background:var(--gold-bright);color:var(--g-on-gold)}
+.g-drop{position:fixed;z-index:14;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:92px;min-height:44px;padding:0 14px;border-radius:22px;
+  font:600 13px/1 var(--ui);color:var(--g-ink-2);background:#fffaf0cc;border:2px dashed var(--gold-dim);pointer-events:none}
+.g-drop.over{color:var(--g-on-gold);background:var(--gold-bright);border-style:solid}
+.g-drop[hidden],.g-coach[hidden]{display:none}
+/* the name of a creature, where the finger touched it */
+.g-name{position:absolute;z-index:40;transform:translate(-50%,-100%);padding:5px 10px;border-radius:12px;pointer-events:none;
+  font:600 13px/1.2 var(--ui);color:var(--g-ink);background:var(--g-cream);border:1px solid var(--g-line);box-shadow:var(--g-shadow);animation:g-rise .18s ease-out}
+html[data-motion=reduced] .g-name{animation:none}
+/* Подсказка is twice the length of Hint: on a narrow phone the gold button lets its word shrink rather than spill over the edge */
+@media(max-width:460px){.g-actions.n4 .g-btn--gold span{font-size:13px;letter-spacing:0}.g-actions.n4 .g-btn--gold{padding-inline:8px;gap:4px}}
+
+/* ── the line that is always there: step, what to do now, and how far ── */
+.g-task{display:flex;align-items:center;gap:10px;position:absolute;z-index:14;left:calc(var(--sal) + 12px);right:auto;bottom:calc(var(--sab) + 92px);max-width:min(560px,calc(100% - 24px));
+  padding:9px 14px;border-radius:18px;font:500 13.5px/1.35 var(--ui);color:var(--g-ink);background:var(--g-cream);border:1px solid var(--g-line);box-shadow:var(--g-shadow)}
+.g-task:empty{display:none}
+.g-task span{min-width:0}
+.g-task b{flex:none;font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--g-ink-2);padding:5px 8px;border-radius:9px;background:var(--g-cream-lo)}
+.g-task b.full{color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold))}
+.g-task.refused{color:#fff;background:#97412c;border-color:#6f2c1c;font-weight:600}
+.g-task.refused b{color:#fff;background:#ffffff2e}
+.g-task.g-look{animation:g-pulse .26s ease-out 2}
+.g-got{flex:none;min-height:34px;padding:0 12px;border-radius:10px;font:600 12.5px/1 var(--ui);color:var(--g-ink);background:var(--g-cream-lo);border:0;cursor:pointer}
+@media(min-width:768px){.g-task{left:calc(409px + (100% - 409px)/2);transform:translateX(-50%);bottom:calc(var(--sab) + 96px);font-size:14.5px}}
+@media(min-width:768px) and (max-width:1099px){.g-task{left:50%}}
+@media(max-height:540px) and (orientation:landscape){.g-task{left:calc(324px + 12px);transform:none;bottom:calc(var(--sab) + 70px);padding:6px 12px;font-size:12.5px}}
+@media(max-width:767px) and (orientation:portrait){.g-task{bottom:calc(var(--sab) + 84px);max-width:min(560px,calc(100% - 24px - 62px))}}
+
+/* ── Build waits until every word is in, and says how many are left ── */
+.g-btn--go.g-wait{background:var(--g-cream-lo);border-color:var(--g-line);color:var(--g-ink-3);box-shadow:inset 0 1px 0 #fff6,0 3px 0 var(--g-line)}
+.g-btn--go.g-wait .ico{color:var(--g-ink-3)}
+.g-btn--go.g-wait span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.g-btn--go.g-wait small{font:600 11px/1.2 var(--ui);color:var(--g-ink-3)}
+.g-btn--go.g-ready{animation:g-swell .5s ease-out}
+@keyframes g-swell{40%{transform:scale(1.05)}}
+/* the number of the quest, before its name */
+.g-no{font:700 12px/18px var(--ui);font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;vertical-align:2px;border-radius:50%;color:var(--g-on-wood);background:var(--g-wood)}
+.g-card--taps.tight:not(.rolled) .g-no{width:20px;height:20px;font-size:11.5px}
+
+/* ── the reward: a seal with the name of what was built ── */
+.g-stamp{position:fixed;z-index:130;left:50%;top:auto;bottom:calc(var(--sab,0px) + 164px);transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;
+  padding:14px 22px;border-radius:18px;color:var(--g-on-wood);background:var(--g-green);box-shadow:0 14px 30px #2b211859;animation:g-seal 1.9s ease-out forwards;pointer-events:none}
+.g-stamp .ico{grid-row:span 2;width:34px;height:34px}
+.g-stamp b{font:700 19px/1.2 var(--display)}
+.g-stamp small{font:600 12px/1 var(--ui);opacity:.86}
+@keyframes g-seal{0%{opacity:0;transform:translateX(-50%) scale(.82) rotate(-4deg)}14%{opacity:1;transform:translateX(-50%) scale(1) rotate(-2deg)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px) scale(1)}}
+
+/* ── the hand that shows how to play ── */
+.g-coach{position:fixed;inset:0;z-index:125;pointer-events:none}
+.g-coach-hand{position:absolute;left:0;top:0;width:48px;height:56px;filter:drop-shadow(0 4px 8px #2b211866)}
+.g-coach-word{position:absolute;left:0;top:0;transform:translate(-50%,-50%);opacity:0}
+.g-coach-ring{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:3px dashed var(--gold);background:#f8d66d2e;animation:g-ring 2.6s ease-out infinite}
+.g-coach-dots{position:absolute;left:0;top:0;height:4px;transform-origin:0 50%;background:repeating-linear-gradient(90deg,var(--gold-dim) 0 7px,#0000 7px 14px)}
+@keyframes g-ring{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.g-coach-ring,.g-stamp,.g-btn--go.g-ready,.take.nudge .g-chip,.g-task.g-look{animation:none}}
+html[data-motion=reduced] :is(.g-coach-ring,.g-stamp,.g-btn--go.g-ready,.take.nudge .g-chip,.g-task.g-look){animation:none}
+/* with motion reduced the word does not wave: it is ringed instead, for as long as the wave would have lasted */
+@media(prefers-reduced-motion:reduce){.take.nudge .g-chip{box-shadow:0 0 0 3px var(--gold),0 1.5px 0 var(--gold-dim)}}
+html[data-motion=reduced] .take.nudge .g-chip{box-shadow:0 0 0 3px var(--gold),0 1.5px 0 var(--gold-dim)}
+
+/* the hint says what it is: 提示 / Hint / Подсказка, never a bare bulb (Paul, 2026-12-26) */
+@media(max-width:767px) and (orientation:portrait){
+.g-actions.n4{grid-template-columns:52px 1.15fr 1.5fr 52px;gap:6px}
+.g-actions.n4 .g-btn--gold span,.g-actions.n4 .g-btn.g-btn--gold span{position:static;width:auto;height:auto;clip:auto;overflow:hidden;white-space:nowrap;font-size:15px}
+.g-actions.n4 .g-btn--gold{padding:0 4px;gap:4px}
+.g-actions.n4 .g-btn--gold .ico{width:20px;height:20px}
+.g-actions.n4 .g-btn--go{font-size:16px;padding:0 6px}
+}
+@media(max-height:540px) and (orientation:landscape){.g-actions.n4 .g-btn--gold span{position:static;width:auto;height:auto;clip:auto}}
+/* 2026-12-27 (Paul: everything I must press is framed): a ring on a thing in the picture whose word is still out. It breathes slowly so the eye
+   finds it, and it takes no taps of its own — the picture under it does. */
+.g-spots{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.g-spot{position:absolute;transform:translate(-50%,-50%);border:2px dashed var(--gold);border-radius:50%;box-shadow:0 0 0 2px rgb(0 0 0/.12) inset;opacity:.85;animation:g-spot-breathe 2.6s ease-in-out infinite}
+@keyframes g-spot-breathe{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.94)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.g-spot{animation:none;opacity:.8}}
+/* The word to press next (2026-12-27): a slow, quiet breath on its gold frame — enough for the eye to come back to it, not enough to hurry anyone. */
+.take.now .g-chip{animation:g-now 2.8s ease-in-out infinite}
+@keyframes g-now{0%,100%{box-shadow:0 0 0 1.5px var(--gold),0 1.5px 0 var(--gold-dim)}50%{box-shadow:0 0 0 3px var(--gold),0 1.5px 0 var(--gold-dim)}}
+@media (prefers-reduced-motion:reduce){.take.now .g-chip{animation:none;box-shadow:0 0 0 3px var(--gold),0 1.5px 0 var(--gold-dim)}}
+html[data-motion=reduced] .take.now .g-chip{animation:none;box-shadow:0 0 0 3px var(--gold),0 1.5px 0 var(--gold-dim)}
+
+/* ── the end-of-stage question, in the game's own parchment (the camp page keeps card.css's navy) ── */
+.game-page dialog.ck{color:var(--g-ink);background:linear-gradient(var(--g-parch) 0,var(--g-cream) 26px,var(--g-cream) calc(100% - 26px),var(--g-parch-lo));border:2px solid var(--g-wood);border-radius:var(--g-r);box-shadow:var(--g-shadow)}
+.game-page dialog.ck .ck-ask{color:var(--g-ink);font-family:var(--display)}
+.game-page dialog.ck button{color:var(--g-ink);background:linear-gradient(var(--g-cream-hi),var(--g-cream));border:2px solid var(--g-wood);box-shadow:0 3px 0 var(--g-line)}
+.game-page dialog.ck button:focus-visible{outline-color:var(--g-focus)}
+.game-page dialog.ck .ck-choice[aria-disabled=true]{opacity:.55}
+.game-page dialog.ck .ck-choice.right{opacity:1;color:#fff;background:var(--g-green);border-color:var(--g-green-lo);box-shadow:0 3px 0 var(--g-green-lo)}
+.game-page dialog.ck .ck-next{color:var(--g-on-gold);background:linear-gradient(var(--gold-bright),var(--gold));border-color:var(--gold-dim);box-shadow:0 3px 0 var(--gold-dim)}
+.game-page dialog.ck .ck-skip{color:var(--g-ink-2);background:none;border-color:transparent;box-shadow:none}
+.game-page dialog.ck .ck-line{color:var(--g-ink-2);font-weight:600}
+.game-page dialog.ck .ck-verse{color:var(--g-ink);background:var(--g-cream-hi);border:1px solid var(--g-line)}
+.game-page dialog.ck .ck-verse mark{color:var(--g-on-gold);background:var(--gold-bright);box-shadow:inset 0 -2px 0 var(--gold-dim);font-weight:700}
+
+/* A small upright phone (320 x 640, or an iPhone SE: 375 x 667, about 375 x 550 inside Safari): the building stays in sight under the verse card, the last row clear of the line above the buttons, no label
+   cut. Every size here holds from before the first take, so nothing moves when a word is taken (Paul, 2026-12-26). The card scrolls inside itself. */
+@media(orientation:portrait) and (max-width:380px) and (max-height:680px){
+.game-page .g-card:not(.rolled){top:calc(var(--sat) + 60px);padding:8px 10px 12px}
+.game-page .g-card:not(.rolled):not(.g-card--short){max-height:calc(100dvh - 330px)}
+.game-page .g-card:not(.rolled) :is(.g-stage,.g-prompt,.g-note,.g-more){display:none}
+.game-page .g-card:not(.rolled) h2{font-size:14px;line-height:1.25;margin:0}
+.game-page .g-card:not(.rolled) .g-no{width:19px;height:19px;font-size:11px}
+.game-page .g-card:not(.rolled) .g-body{min-height:0;overflow:hidden auto;overscroll-behavior:contain}
+.game-page .g-card:not(.rolled) .g-ref{min-height:32px;margin-top:0;padding-top:0}
+.game-page .g-card:not(.rolled) .g-verse{font-size:14.5px;line-height:1.9;margin-top:0}
+.game-page .g-card:not(.rolled) .g-verse:lang(zh){font-size:15px;line-height:1.95}
+.game-page .g-card:not(.rolled) .g-items{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.game-page .g-card:not(.rolled) .g-item{min-height:42px;padding:0 0 0 7px;justify-content:space-between;font-size:14px;line-height:1.1}
+.game-page .g-card:not(.rolled) .g-item .g-icon{flex:none;width:30px;height:40px}
+.game-page .g-task,.game-page .g-toast{bottom:calc(var(--sab) + 68px);max-width:calc(100% - 24px - 56px);padding:4px 9px;font-size:12px;line-height:1.2}
+.game-page .g-cam-fab.g-plate{bottom:calc(var(--sab) + 68px);width:44px;height:44px}
+.game-page .g-actions{bottom:calc(var(--sab) + 10px);gap:6px}
+.game-page .g-actions .g-btn{min-height:48px;padding:0 3px;gap:4px;font-size:13px}
+.game-page .g-actions .g-btn .ico{width:18px;height:18px}
+.game-page .g-actions .g-btn[data-k=hint] .ico{display:none}
+}

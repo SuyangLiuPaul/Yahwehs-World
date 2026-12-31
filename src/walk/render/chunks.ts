@@ -7,7 +7,7 @@
 //  · cascaded shadows: the sun is one lit DirectionalLight (cascade 0) plus shadow-only cascades of intensity 0. Each
 //    fragment takes the shadow of the first cascade whose box contains it, so it needs no split uniforms; the last
 //    cascade fades out over its outer 7.5 % so nothing pops at its edge.
-//  · height fog: exp(-(d·ρ)²) with density halving every `halfHeight` metres above the site, a low dust/mist layer,
+//  · height fog: Beer attenuation with density halving every `halfHeight` metres above the site, a low dust/mist layer,
 //    and a colour that leans from the cool horizon to the warm sun side by (view·sun)^4.
 //  · lightmaps (the Cycles bake): the IBL diffuse term is dropped where a lightmap exists (the bake already holds sky
 //    light and bounce), and the IBL specular is scaled by how much of the sky the bake says this point sees, so gold in
@@ -20,10 +20,12 @@
 // reference (three copies a plain-object uniform value by reference when it clones a material's uniforms), so writing
 // WALK_ENV.* updates every material at once.
 import * as THREE from 'three';
+import { DISTANCE } from './looks.ts';
+import { CONTACT } from '../quality.ts';
 import { LAMP_MAX, CONTACT_MAX, CONTACT_DARKEN, CONTACT_REACH, SCATTER_D0, SCATTER_WRAP, SCATTER_LOBE, ENV_SHADE, LAMP_KNEE, LAMP_NEAREST, UNDER_LAMP } from './lamp-term.ts';
-import { ENV_COLOR } from './interior-env.ts';
+import { ENV_COLOR, METAL } from './interior-env.ts';
 import { ROOM_GOLD_GLSL, ROOM_GOLD_DEFAULT } from './room-gold.ts';
-import { ARK_CONTACT, ARK_CONTACT_REACH, ARK_CAVITY, OBJECT_FLOOR, GROUND_FLOOR, OBJECT_FLOOR_FORM, OBJECT_FLOOR_UP } from './ark-term.ts';
+import { ARK_CONTACT, ARK_CONTACT_REACH, ARK_CAVITY, OBJECT_FLOOR_FORM, OBJECT_FLOOR_UP } from './ark-term.ts';
 
 /** the hammer octaves' tilt amplitudes where a finish names none (chunks' own defaults: A2b's values; illumination.ts FINISH sets them per finish) */
 export const HAM_DEFAULT = { coarse: 0.15, fine: 0.05, mid: 0, swell: 0.06 } as const;
@@ -204,7 +206,7 @@ if ( walkEnv.arkFoot.z > 0.0 && vWalkWorld.y < walkEnv.contactY ) {
             vec2 delta = vWalkWorld.xz - foot.xy;
             float radius = length(delta / foot.zw);
             float distanceFromHem = length(delta) * max(0.0, 1.0 - 1.0 / max(radius, .0001));
-            walkContact *= 1.0 - .22 * (1.0 - smoothstep(0.0, walkEnv.figureReach, distanceFromHem));
+            walkContact *= 1.0 - .5 * pow(1.0 - smoothstep(0.0, walkEnv.figureReach, distanceFromHem), 1.5);
         }
         #endif
         vec2 arkQ = max( abs( vWalkWorld.xz - walkEnv.arkFoot.xy ) - walkEnv.arkFoot.zw, 0.0 );
@@ -382,7 +384,7 @@ float walkNoise3( vec3 x ) {
         #endif
 		vec2 hamD = vec2( dFdx( hamH ), dFdy( hamH ) );
 		#ifdef WALK_SHEET_TILT
-		float sheetH = walkHash3( vec3( floor( leafC ) + 17.0, floor( dot( leafN, vec3( 1.0, 2.0, 3.0 ) ) ) ) );
+		float sheetH = walkHash3( vec3( floor( leafC ) + 17.0, floor( dot( leafN, vec3( 1.0, 2.0, 3.0 ) ) + 0.5 ) ) );
 		vec3 sheetT = WALK_SHEET_TILT * ${SHEET_TILT.toFixed(4)} * ( vec3( 0.5 * fract( sheetH * 7.31 ), sheetH, 0.5 * fract( sheetH * 13.7 ) ) * 2.0 - vec3( 0.5, 1.0, 0.5 ) );
 		vec2 sheetD = vec2( dot( dFdx( vWalkWorld ), sheetT ), dot( dFdy( vWalkWorld ), sheetT ) );
 		hamD += sheetD;
@@ -419,6 +421,24 @@ float walkNoise3( vec3 x ) {
 #endif
 `;
   C.fog_pars_fragment = /* glsl */`
+// Mean density along a segment. Air is constant below the site's datum and
+// exponential above. Dust falls linearly to zero at the top of its layer.
+// Split at both boundaries: clamping just the endpoints overcounts dust
+// when looking down from high above the plain.
+vec2 walkAir( float a, float b, float halfHeight, float top ) {
+  float lo = min(a,b), hi = max(a,b), span = hi - lo;
+  float k = .69314718 / max(halfHeight, 1.);
+  top = max(top, .1);
+  float x = max(lo, 0.), y = max(hi, 0.);
+  float above = (y - x) / max(span, .0001);
+  float u = k * (y - x);
+  float meanAir = u < .001 ? exp(-.5 * k * (x+y)) : (exp(-k*x) - exp(-k*y)) / u;
+  float l = min(x,top), h = min(y,top);
+  float meanDust = (1. - .5 * (l+h) / top) * (h-l) / max(y-x, .0001);
+  if (span < .0001) return vec2(meanAir, 1. - .5 * (l+h) / top);
+  return mix(vec2(1.), vec2(meanAir,meanDust), above);
+}
+
 // Gopher-wood planking, in world space (round 6 P1-7, P1-8; Gen 6:14): boards one cubit (0.445 m) wide, each with its own value and
 // a restrained lean, random butt joints, pitch-dark seams. along runs with the grain, across over the boards. Every fine
 // term is faded out once a pixel is wider than half its period (the 0.24 m rows and 38 /m grain of round 5 beat against the pixel
@@ -480,15 +500,10 @@ vec4 walkTri( sampler2D t, vec3 p, vec3 w ) {
 		if ( walkEnv.enabled > 0.5 ) {
 			vec3 rd = vFogWorld - cameraPosition;
 			float d = max( length( rd ), 1e-4 );
-			float k = 0.6931 / max( walkEnv.halfHeight, 1.0 );
-			float h0 = max( cameraPosition.y - walkEnv.baseY, 0.0 );
-			float h1 = max( vFogWorld.y - walkEnv.baseY, 0.0 );
-			float dh = h1 - h0;
-			float avg = abs( dh ) > 0.05 ? ( exp( - k * h0 ) - exp( - k * h1 ) ) / ( k * dh ) : exp( - k * h0 );
-			float od = d * fogDensity * sqrt( max( avg, 0.0 ) );
-			float b0 = clamp( 1.0 - h0 / max( walkEnv.dustTop, 0.1 ), 0.0, 1.0 );
-			float b1 = clamp( 1.0 - h1 / max( walkEnv.dustTop, 0.1 ), 0.0, 1.0 );
-			float dustDensity = walkEnv.dust * .5 * (b0+b1);
+			vec2 air = walkAir(cameraPosition.y - walkEnv.baseY, vFogWorld.y - walkEnv.baseY,
+				walkEnv.halfHeight, walkEnv.dustTop);
+			float od = d * fogDensity * air.x;
+			float dustDensity = walkEnv.dust * air.y;
             if (walkEnv.roomHaze > .5) {
               // Closest point on the view segment to the incense altar.
               vec3 safeRay = mix(vec3(-1.0),vec3(1.0),step(vec3(0.0),rd))*max(abs(rd),vec3(1e-6));
@@ -502,7 +517,13 @@ vec4 walkTri( sampler2D t, vec3 p, vec3 w ) {
               if(vFogWorld.x <= walkEnv.keepMax.x) dustDensity=0.0;
             }
             od += d * walkEnv.hazeScale * dustDensity;
-			fogFactor = 1.0 - exp( - od * od );
+			// Preserve the bounded incense volume's response in the lamp room.
+			fogFactor = 1.0 - exp( walkEnv.roomHaze > .5 ? -od * od : -od );
+			#if defined(WALK_RIDGE) && defined(USE_MAP)
+				// Only the cut itself vanishes into air. A fixed view angle
+				// painted a level stripe through slopes below a high camera.
+				if (fogDensity > 0.) fogFactor = mix(1., fogFactor, smoothstep(.08, ${DISTANCE.ridgeFoot.toFixed(3)}, vMapUv.y));
+			#endif
 			float s = pow( max( dot( rd / d, walkEnv.sunDir ), 0.0 ), 4.0 );
 			walkFogColor = walkEnv.roomHaze > .5 ? vec3(.30,.24,.16) : mix( fogColor, walkEnv.warm, s );
 		} else {
@@ -748,42 +769,61 @@ float walkSkyVisibility = 1.0;
 			}
 		}
 		#endif
-		#ifndef WALK_EVEN_PLANE
-		// Round 6 A2b (F4): an object in the even room keeps a floor of the horizon's level (ark-term.ts OBJECT_FLOOR): an upward face met
-		// the ceiling's 0.22 and the mercy seat (pure gold, Ex 25:17) read as a brown wooden lid. A floor on a reflection, not a light:
-		// nothing is taken above the level the wall itself is seen at.
-		bool walkObEven = false;
-        #ifdef WALK_OBJ_CEIL
-        vec3 walkEvenLevel = vec3( 0.0 );
-        #endif
+		bool walkInner = false;
 		if ( walkEnv.evenRoom > 0.0 && walkEnv.probeOn > 0.5 ) {
-			vec3 walkObIn = step( walkEnv.probeMin - 0.3, vWalkWorld ) * step( vWalkWorld, walkEnv.probeMax + 0.3 );
-			if ( walkObIn.x * walkObIn.y * walkObIn.z > 0.5 ) {
-				walkObEven = true;
-				vec3 walkHzO = normalize( ( viewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz );
-				#ifdef WALK_LID_FLOOR
-                float walkObK = WALK_LID_FLOOR;
-                #elif defined(WALK_GROUND)
-				float walkObK = ${GROUND_FLOOR.toFixed(4)};
+			vec3 walkInIn = step( walkEnv.probeMin - 0.3, vWalkWorld ) * step( vWalkWorld, walkEnv.probeMax + 0.3 );
+			if ( walkInIn.x * walkInIn.y * walkInIn.z > 0.5 ) {
+				walkInner = true;
+				vec3 walkInHz = normalize( ( viewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz );
+				vec3 walkInN = geometryNormal;
+				#if defined( WALK_CAVITY ) || defined( WALK_LID_FLOOR )
+				// a chest's plate is mirrored off the plate, not off the hammer's fine grain on it: that drew blocks and streaks across the front
+				walkInN = normalize( mix( geometryNormal, nonPerturbedNormal, 1.0 ) );
+				#endif
+				vec3 walkInR = normalize( mix( reflect( - geometryViewDir, walkInN ), walkInN, material.roughness * material.roughness ) );
+				// the level is read at one roughness: read at the sheet's own it stepped wherever the grain crossed from one stored blur to the next, and looked like grit
+				vec3 walkInW = inverseTransformDirection( walkInR, viewMatrix );
+				#if defined( WALK_CAVITY ) || defined( WALK_LID_FLOOR )
+				// a plate beaten by hand is never quite flat: what it mirrors swims over it, in long soft waves with no edge to them
+				vec3 walkInQ = vWalkWorld * 5.2;
+				walkInW = normalize( walkInW + 0.14 * vec3( sin( walkInQ.x * 1.3 + 1.7 * sin( walkInQ.y + 0.6 ) ), sin( walkInQ.y * 1.7 + walkInQ.z * 1.1 + 1.3 * sin( walkInQ.x * 0.9 ) ), sin( walkInQ.z * 1.4 + 1.5 * sin( walkInQ.y * 1.2 + 2.0 ) ) ) );
+				#endif
+				#if defined( WALK_CAVITY )
+				float walkInQr = 0.36;   // the panel's roughness is one value: the grain in it drew faint lines across the front, like wood
 				#else
-				float walkObK = ${OBJECT_FLOOR.toFixed(4)};
+				float walkInQr = material.roughness;
+				#endif
+				walkIblR = getIBLRadiance( walkInHz, walkInHz, 0.35 ) * walkInnerGold( vWalkWorld, walkInW, walkInQr );
+				#ifdef WALK_LID_FLOOR
+				// the broad cover is a beaten sheet: long shallow swells, each a little deeper in tone where it leans away (never above the level it had)
+				walkIblR *= 0.90 - 0.10 * sin( vWalkWorld.x * 9.0 + 2.1 * sin( vWalkWorld.z * 7.0 + 0.8 ) ) * sin( vWalkWorld.z * 11.0 + 1.6 * sin( vWalkWorld.x * 6.0 ) );
 				#endif
 				#ifdef WALK_OBJ_CEIL
-                walkEvenLevel = material.specularColorBlended * getIBLRadiance( walkHzO, walkHzO, material.roughness );
-                #endif
-                vec3 walkObF = walkObK * getIBLRadiance( walkHzO, walkHzO, material.roughness );
-				float walkObT = clamp( dot( walkIblR, vec3( 0.2126, 0.7152, 0.0722 ) ) / max( dot( walkObF, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), 0.0, 1.0 );
-				// only where a face looks up (the lid, a shoulder, the floor): a wing's underside and a robe's fall keep the whole gradient, and so their form
-				float walkObUp = smoothstep( ${OBJECT_FLOOR_UP[0].toFixed(2)}, ${OBJECT_FLOOR_UP[1].toFixed(2)}, normalize( ( vec4( geometryNormal, 0.0 ) * viewMatrix ).xyz ).y );
-                #ifdef WALK_OBJ_CEIL
-                vec3 reflectedWorld = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-                float walkObRefl = smoothstep(.10, .45, reflectedWorld.y) * step(-.17, inverseTransformDirection(geometryNormal, viewMatrix).y);
-                walkObUp = max(walkObUp, walkObRefl);
-                // In the ceiling reflection retain shallow curvature inside the .90-.95 horizon band.
-                walkObT = max(walkObT, .81 * walkObRefl);
-                #endif
-				walkIblR = mix( walkIblR, max( walkIblR, walkObF * ( 1.0 - ${OBJECT_FLOOR_FORM.toFixed(2)} + ${OBJECT_FLOOR_FORM.toFixed(2)} * walkObT * walkObT ) ), walkObUp );
+				walkIblR /= max( envMapIntensity, 0.1 );   // the chest's parts were each held down against the old gradient: here they mirror the room as the walls do
+				#endif
 			}
+		}
+		#ifdef WALK_CARVE_SHADE
+		// The carving in the gold (1 Kgs 6:29: cherubim, palm trees and open flowers, carved and then overlaid): where the sheet is beaten
+		// into a flank the surface turns away from the room, and a face that is turned away catches less of it. Without this the carving
+		// was read only by the direction the room was mirrored in, and in a room whose six faces now give back nearly the same level it had
+		// almost nothing left to read by (2026-12-27). A shade on a reflection and nothing else: it can only take away, never add, so it
+		// cannot make a bright place anywhere; and it knows nothing but the wall's own relief.
+		walkIblR *= 1.0 - WALK_CARVE_SHADE * smoothstep( 0.02, 0.45, 1.0 - max( dot( geometryNormal, nonPerturbedNormal ), 0.0 ) );
+		#endif
+		#ifndef WALK_EVEN_PLANE
+		// The level of the room's horizon, for the cap in lights_fragment_end. (Until 12-31 every upward face was lifted to 0.95 of it as well: that floor
+		// is what made the cover one flat tone. What it was for, a cover that mirrored a brown ceiling, the room's own reflection above now settles.)
+		bool walkObEven = false;
+		#ifdef WALK_OBJ_CEIL
+		vec3 walkEvenLevel = vec3( 0.0 );
+		#endif
+		if ( walkInner ) {
+			walkObEven = true;
+			#ifdef WALK_OBJ_CEIL
+			vec3 walkHzO = normalize( ( viewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz );
+			walkEvenLevel = ${METAL.innerLevel.toFixed(2)} * material.specularColorBlended * getIBLRadiance( walkHzO, walkHzO, 0.35 ) / max( envMapIntensity, 0.1 );
+			#endif
 		}
 		#ifdef WALK_UPFLOOR
 		// Round 6 A2c (F12): the furniture finish keeps the same floor on its up-facing faces in the lamp rooms, at a lower value (ark-term.ts
@@ -812,6 +852,24 @@ float walkSkyVisibility = 1.0;
 			}
 		}
 		#endif
+		#endif
+		#ifdef WALK_EVEN_PLANE
+		// The oracle's outer wing tips touch the side walls (1 Kgs 6:27). Mirrored gold gave no sign of it: the wall is darker where each one rests.
+		if ( walkInner && walkEnv.contacts[ ${CONTACT_MAX - 1} ].z > 0.0 && inverseTransformDirection( geometryNormal, viewMatrix ).y < 0.3 ) {
+			float tipC = ( walkEnv.probeMax.z - walkEnv.probeMin.z ) / 20.0;
+			vec3 tipD = ( vWalkWorld - vec3( walkEnv.probeMin.x + 7.65 * tipC, 8.1 * tipC, 0.0 ) ) / tipC;
+			float tipWall = smoothstep( 9.5, 9.9, abs( tipD.z ) );
+			walkIblR *= 1.0 - 0.5 * tipWall * exp( - tipD.x * tipD.x * 2.2 - tipD.y * tipD.y * 0.9 );
+		}
+		#endif
+		#ifdef WALK_LID_FLOOR
+		// The two cherubim stand on the cover's ends (Ex 25:18-19): the cover is darker where each one meets it, and nowhere brighter.
+		if ( walkInner && walkEnv.arkFoot.z > 0.0 && inverseTransformDirection( geometryNormal, viewMatrix ).y > 0.7 ) {
+			vec2 lidP = vWalkWorld.xz - walkEnv.arkFoot.xy; float lidHalf = walkEnv.arkFoot.z;
+			if ( walkEnv.arkFoot.w > walkEnv.arkFoot.z ) { lidP = lidP.yx; lidHalf = walkEnv.arkFoot.w; }
+			float lidD = length( vec2( ( abs( lidP.x ) - lidHalf * 0.80 ) / 0.085, lidP.y / 0.13 ) );
+			walkIblR *= 1.0 - 0.55 * pow( 1.0 - smoothstep( 0.7, 2.6, lidD ), 1.5 );
+		}
 		#endif
 		radiance += walkSkyVisibility * walkIblR * walkContact * walkShade;
 	#endif
@@ -874,6 +932,44 @@ float walkSkyVisibility = 1.0;
 		#endif
 		reflectedLight.indirectSpecular *= walkHorizon;`);
 
+  // Skinning and snapshotting move the same bind-space occlusion. Keep
+  // direct sun, point lights, the cloth dye and the material itself intact.
+  C.uv_pars_vertex += '\n#ifdef WALK_SELF\nattribute float walkCavity; varying float vWalkCavity;\n#endif\n';
+  C.begin_vertex += '\n#ifdef WALK_SELF\nvWalkCavity = walkCavity;\n#endif\n';
+  C.uv_pars_fragment += '\n#ifdef WALK_SELF\nvarying float vWalkCavity;\n#endif\n';
+  C.aomap_fragment += /* glsl */`
+#ifdef WALK_SELF
+  float walkVisibility = 1.0 - WALK_SELF * vWalkCavity;
+  reflectedLight.indirectDiffuse *= walkVisibility;
+  reflectedLight.indirectSpecular *= walkVisibility;
+#endif
+`;
+
+  // In the opaque HDR target alpha is spare (FinalPass always outputs 1). Zero
+  // masks the hanging panels, including the unnamed embroidered screens with
+  // sheen. The reserved low eighth keeps even a sunlit caster in the depth map.
+  // Translucent particles and sky already have depthWrite:false.
+  if (CONTACT.screen) C.opaque_fragment += /* glsl */`
+#if defined( OPAQUE ) && !defined( STANDARD )
+  // This includes the solid MeshBasic oil wicks and flame tips.
+  gl_FragColor.a = 0.0;
+#elif defined( STANDARD ) && defined( OPAQUE ) && !defined( USE_TRANSMISSION )
+  #if defined( USE_SWAY ) || defined( USE_SHEEN ) || defined( WALK_CLOTH )
+    gl_FragColor.a = 0.0;
+  #else
+    vec3 walkLum = vec3(0.2126, 0.7152, 0.0722);
+    float walkIndirect = dot(reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular, walkLum);
+    float walkShare = clamp(walkIndirect / max(dot(outgoingLight, walkLum), 1e-5), 0.0, 1.0);
+    #ifdef USE_AOMAP
+      walkShare *= saturate(ambientOcclusion);
+    #endif
+    gl_FragColor.a = 0.125 + 0.875 * walkShare;
+    if (walkEnv.lampN > 0.5 && all(greaterThanEqual(vWalkWorld, walkEnv.keepMin))
+        && all(lessThanEqual(vWalkWorld, walkEnv.keepMax))) gl_FragColor.a = 0.0;
+  #endif
+#endif
+`;
+
   // ── cloth sway (USE_SWAY + attribute aSway): 0.3 Hz, a wave travelling along the run ──
   C.begin_vertex += /* glsl */`
 #ifdef USE_SWAY
@@ -929,14 +1025,14 @@ float walkSkyVisibility = 1.0;
 	vec3 leafN = abs( normalize( cross( dFdx( vWalkWorld ), dFdy( vWalkWorld ) ) ) );
 	vec2 leafP = leafN.y > max( leafN.x, leafN.z ) ? vWalkWorld.xz : ( leafN.x > leafN.z ? vWalkWorld.zy : vWalkWorld.xy );
 	vec2 leafC = leafP / 0.52;
-	float leafSh = walkHash3( vec3( floor( leafC ), floor( dot( leafN, vec3( 1.0, 2.0, 3.0 ) ) ) ) );
+	// (+ 0.5: a wall's own number is whole, and floor alone let it fall to either side from pixel to pixel: white grit on every gold wall)
+	float leafSh = walkHash3( vec3( floor( leafC ), floor( dot( leafN, vec3( 1.0, 2.0, 3.0 ) ) + 0.5 ) ) );
 	vec2 leafF = abs( fract( leafC ) - 0.5 );
 	float leafFp = max( length( fwidth( vWalkWorld ) ), 1e-4 );
 	// the seam is 1.5 mm; seen from further than a pixel's worth it widens to the pixel and keeps its mean darkening
 	float leafSeamW = max( 0.003, 0.6 * leafFp );
 	float leafSeam = ( 1.0 - smoothstep( 0.0, leafSeamW, ( 0.5 - max( leafF.x, leafF.y ) ) * 0.52 ) ) * min( 1.0, 0.003 / leafSeamW );
-	// Round 6 A2c (F15): a piece made of one piece of gold (the mercy seat and its cherubim, Ex 25:17-19) shows no sheets: no seam line and no
-	// per-sheet tone or roughness (WALK_ONE_PIECE; the chest below it is overlaid, Ex 25:11, and keeps its sheets)
+	// Continuous gold surfaces keep the hammering but show no seam, sheet tone or sheet roughness.
 	#ifdef WALK_ONE_PIECE
 	leafSeam = 0.0; leafSh = 0.5;
 	#endif
@@ -956,6 +1052,9 @@ float walkSkyVisibility = 1.0;
     // Long fine strokes break across a burnished sheet. Fade subpixel spacing before minification.
     float strokeNoise = walkNoise3(vec3(leafP.x*7.0,leafP.y*185.0,leafSh*9.0));
     float scratch = smoothstep(.54,.84,strokeNoise)*(1.0-smoothstep(.002,.007,leafFp));
+    #if defined( WALK_CAVITY ) || defined( WALK_LID_FLOOR )
+    scratch = 0.0;   // on the chest's broad plates the strokes looked like the grain of wood
+    #endif
     float leafDust = 0.0;
     #ifdef WALK_WALL_WEAR
     leafDust = (1.0-smoothstep(.0,.1335,vWalkWorld.y))* (1.0-leafN.y);
@@ -1052,7 +1151,7 @@ float walkSkyVisibility = 1.0;
 	#ifndef WALK_SHEET_ROUGH
 		#define WALK_SHEET_ROUGH 0.12
 	#endif
-	roughnessFactor = clamp( roughnessFactor + 0.14 * ( leafHam - 0.5 ) + WALK_SHEET_ROUGH * ( leafSh - 0.5 ) + 0.2 * leafSeam, 0.14, 0.9 );
+	roughnessFactor = clamp( roughnessFactor + ( walkEnv.evenRoom > 0.0 ? 0.03 : 0.14 ) * ( leafHam - 0.5 ) + WALK_SHEET_ROUGH * ( leafSh - 0.5 ) + 0.2 * leafSeam, 0.14, 0.9 );
 	roughnessFactor = mix( roughnessFactor, 0.16, leafWear );
     #ifdef WALK_FINISH_MIN
     roughnessFactor = clamp(roughnessFactor - .045*scratch, WALK_FINISH_MIN, WALK_FINISH_MAX);

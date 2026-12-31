@@ -109,7 +109,7 @@ function flicker(stage: Stage, seedName: string) {
   return (t: number) => 1 + 0.05 * Math.sin(t * 7 * 6.28 + a) + 0.03 * Math.sin(t * 11 * 6.28 + b);
 }
 
-export interface FireOptions { position: THREE.Vector3; size?: number; light?: boolean; intensity?: number; distance?: number; embers?: boolean; name?: string }
+export interface FireOptions { position: THREE.Vector3; size?: number; light?: boolean; intensity?: number; distance?: number; onLogs?: boolean; embers?: boolean; name?: string }
 
 /** A real fire: emissive flame cards above the bloom threshold, one flickering shadowless point light, embers. */
 export function addFire(stage: Stage, o: FireOptions): THREE.Group {
@@ -117,14 +117,17 @@ export function addFire(stage: Stage, o: FireOptions): THREE.Group {
   const size = o.size ?? 0.6;
   const r = stage.rng(g.name + o.position.x.toFixed(2));
   const cards: { m: THREE.Mesh; ph: number; s: number }[] = [];
-  const coalMat = new THREE.MeshStandardMaterial({ color: '#423027', roughness: 0.9, emissive: '#c44312', emissiveIntensity: 0.4 });
-  for (let i = 0; i < 22; i++) {
-    const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(size * (0.07 + r() * 0.05)), coalMat);
-    coal.position.set((r() - 0.5) * size, 0.02, (r() - 0.5) * size);
-    coal.scale.set(1.3, 0.5, 1); g.add(coal);
+  if (!o.onLogs) {
+    const coalMat = new THREE.MeshStandardMaterial({ color: '#423027', roughness: 0.9, emissive: '#c44312', emissiveIntensity: 0.4 });
+    for (let i = 0; i < 22; i++) {
+      const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(size * (0.07 + r() * 0.05)), coalMat);
+      coal.position.set((r() - 0.5) * size, 0.02, (r() - 0.5) * size);
+      coal.scale.set(1.3, 0.5, 1); g.add(coal);
+    }
   }
   // Flames are camera-facing tongues drawn by a small flame shader (a teardrop that narrows and breaks up toward its tip,
   // scrolling fbm, white-yellow core to orange to a dark red tip): real fire shapes, not cones. Alpha-blended (never additive: stacked additive flares washed out).
+  const spread = size * (o.onLogs ? .42 : .7);   // keep the feet of the tongues on the top course of wood
   const flameGeo = new THREE.PlaneGeometry(1, 1); flameGeo.translate(0, 0.5, 0);
   for (let i = 0; i < 9; i++) {
     const centre = i < 2, h = size * (centre ? 0.95 + r() * 0.35 : 0.45 + r() * 0.5);
@@ -164,7 +167,7 @@ export function addFire(stage: Stage, o: FireOptions): THREE.Group {
         }`,
     });
     const tongue = new THREE.Mesh(flameGeo, mat);
-    tongue.position.set((r() - 0.5) * size * 0.7, 0.02, (r() - 0.5) * size * 0.7);
+    tongue.position.set((r() - 0.5) * spread, 0.02, (r() - 0.5) * spread);
     tongue.scale.set(h * 1.1, h, 1);
     tongue.renderOrder = 4; tongue.frustumCulled = false;
     tongue.userData.noCast = true; tongue.userData.dynamic = true;

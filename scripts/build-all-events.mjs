@@ -35,6 +35,12 @@ const bundle = JSON.parse(readFileSync('public/data/places.json', 'utf8'));
 // against the passage itself; the rewrites live here so a regeneration keeps
 // them instead of reverting to the blurb.
 const overrides = JSON.parse(readFileSync('data/events/summary-overrides.json', 'utf8')).summaries;
+// One inherited section held two different days of creation, so it could carry
+// only one title and one picture for both. data/events/event-splits.json adds
+// the boundary the text itself has; it is pushed into the book's section starts
+// below, so both halves get their end verse, dates, places and parallels from
+// the same code as everything else. The file says why, per split.
+const splits = JSON.parse(readFileSync('data/events/event-splits.json', 'utf8')).splits;
 // Inherited prose is normalised to the edition's spellings (D16) and divine name.
 const prose = makeProseNormaliser();
 const { prose: enProse } = makeEnNormaliser();
@@ -242,12 +248,18 @@ for (let bi = 0; bi < BOOKS.length; bi++) {
   for (const [ch, list] of Object.entries(zhChapters)) {
     for (const s of list) starts.push({ c: +ch, v: s.verse, title: s.title, context: s.context });
   }
+  for (const sp of splits) {
+    if (sp.book !== meta.en && sp.book !== nameForSet) continue;
+    if (starts.some((s2) => s2.c === sp.at.c && s2.v === sp.at.v)) continue;
+    starts.push({ c: sp.at.c, v: sp.at.v, title: sp.zh, context: sp.context, splitEn: sp.en });
+  }
   starts.sort((a, b) => a.c - b.c || a.v - b.v);
 
   const enIndex = new Map();
   for (const [ch, list] of Object.entries(enChapters)) {
     for (const s of list) enIndex.set(`${ch}:${s.verse}`, s.title);
   }
+  for (const s of starts) if (s.splitEn) enIndex.set(`${s.c}:${s.v}`, s.splitEn);
 
   const maxCh = lastChapter.get(book);
   const events = starts.map((s, i) => {

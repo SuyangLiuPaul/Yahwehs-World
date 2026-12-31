@@ -92,9 +92,9 @@ export const channelOf = (env: Env): Channel => {
   return env.VITE_SHELL_CHANNEL === 'store' ? 'store' : 'direct';
 };
 
-/** Where full-size pictures come from. Shell: always the site (the bundle carries thumbnails only). Web: this site's own /pictures/
- *  unless VITE_SCENES_HOST overrides it. Thumbnails are never remote in the shell, so they have no host here. */
-export const fullPictureHost = (env: Env): string => (targetOf(env) === 'shell' ? SITE_HOST : env.VITE_SCENES_HOST ?? '');
+/** Where full-size pictures come from. Shell: this origin (the app carries every one, so opening a picture never touches the
+ *  network). Web: this site's own /pictures/ unless VITE_SCENES_HOST overrides it. */
+export const fullPictureHost = (env: Env): string => (targetOf(env) === 'shell' ? '' : env.VITE_SCENES_HOST ?? '');
 
 /** Thumbnails: this origin, except when VITE_SCENES_HOST points the web build somewhere else. */
 export const thumbPictureHost = (env: Env): string => (targetOf(env) === 'shell' ? '' : env.VITE_SCENES_HOST ?? '');

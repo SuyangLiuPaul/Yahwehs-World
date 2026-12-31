@@ -1,0 +1,25 @@
+dialog.ck { box-sizing: border-box; width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 16px; border: 1px solid #f0be4966; border-radius: 14px; background: #0c1726; color: #f4ecda; font: 16px/1.45 var(--ui); text-align: center; }
+dialog.ck[open] { display: flex; flex-direction: column; gap: 8px; }
+dialog.ck::backdrop { background: rgba(5, 8, 14, .62); }
+dialog.ck > * { flex: none; }
+dialog.ck .ck-ask { margin: 0 0 2px; font: 600 19px/1.35 var(--display); color: #f4ecda; }
+dialog.ck .ck-choices { display: grid; gap: 8px; }
+dialog.ck button { min-height: 48px; padding: 8px 14px; border: 1px solid #f0be4966; border-radius: 10px; background: #123052; color: #f4ecda; font: inherit; font-weight: 600; cursor: pointer; }
+dialog.ck button:focus-visible { outline: 3px solid #f8d66d; outline-offset: 2px; }
+dialog.ck .ck-choice[aria-disabled="true"] { opacity: .5; cursor: default; }
+dialog.ck .ck-choice.right { opacity: 1; background: #2f7d57; border-color: #8fe0b4; }
+dialog.ck .ck-line { margin: 4px 0 0; color: #ffd98a; }
+dialog.ck .ck-verse { margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: #f4efe4; color: #2b2015; text-align: left; font-size: 16px; line-height: 1.6; }
+dialog.ck .ck-verse mark { background: #f6d476; color: inherit; border-radius: 3px; padding: 0 1px; }
+dialog.ck .ck-next { background: #f3d58a; border-color: #f3d58a; color: #0e1c2c; }
+dialog.ck .ck-skip { align-self: center; min-height: 44px; min-width: 88px; border-color: transparent; background: none; color: #bfd0e6; font-weight: 400; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+dialog.ck [hidden] { display: none; }
+/* a small phone: the card with its longest verse open still shows Skip without scrolling */
+@media (max-height: 700px) {
+  dialog.ck { padding: 10px 12px; font-size: 14px; }
+  dialog.ck[open] { gap: 4px; }
+  dialog.ck .ck-ask { font-size: 16px; }
+  dialog.ck .ck-choices { gap: 6px; }
+  dialog.ck button { min-height: 44px; padding: 4px 10px; }
+  dialog.ck .ck-verse { font-size: 14px; line-height: 1.45; padding: 8px 10px; }
+}

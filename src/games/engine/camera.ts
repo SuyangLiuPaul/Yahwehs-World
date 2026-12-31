@@ -2,6 +2,10 @@ import { OrthographicCamera, Vector3 } from 'three';
 import type { Rect } from '../core/contracts.ts';
 /** LOOK-SPEC §4.1: texels per cubit. */
 export const ZOOMS = [.5, .75, 1, 1.25, 1.5, 2, 3, 4, 6, 8] as const;
+/** How far out the player may pinch. The country round each site is laid out to fill the view (engine/surroundings.ts), and at half
+ *  size it no longer does: the site shrinks into the middle and bare ground opens round the edges. A framing the game chooses itself
+ *  may still use the half step, where it is composed for that one picture. 2026-12-27, Paul: zoom out 外面就是一片地了. */
+export const USER_MIN_ZOOM = .75;
 export const nearestZoom = (z: number) => ZOOMS.reduce((best, v, j) => Math.abs(v - z) < Math.abs(ZOOMS[best]! - z) ? j : best, 0);
 /** floor keeps remainder [0,1), including negative targets. Slide is quantised to device pixels. */
 export function snapAxis(value: number, texels: number, k: number, dpr: number) {
@@ -32,8 +36,9 @@ export class CameraRig {
         this.target.z = Math.max(this.bounds[1] - m, Math.min(this.bounds[3] + m, this.target.z - dx * Math.sin(this.yaw) + dy * Math.cos(this.yaw) * 2));
     }
     stepZoom(delta: number) {
-        if (delta > 0 && this.zoom >= ZOOMS.at(-1)! || delta < 0 && this.zoom <= ZOOMS[0]) return;
-        const i = nearestZoom(this.zoom); this.zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + Math.sign(delta)))]!;
+        if (delta > 0 && this.zoom >= ZOOMS.at(-1)! || delta < 0 && this.zoom <= USER_MIN_ZOOM) return;
+        const i = nearestZoom(this.zoom), j = Math.max(0, Math.min(ZOOMS.length - 1, i + Math.sign(delta)));
+        this.zoom = Math.max(USER_MIN_ZOOM, ZOOMS[j]!);
     }
     update(w: number, h: number, k: number, dpr: number) {
         const right = this.right(), up = this.up();

@@ -496,6 +496,13 @@ export function nehemiahPlan(): NehemiahPlan {
       new THREE.Vector3(Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1)),
     );
 
+  // A step of a flight that is open at its sides: it carries the walker, and its masonry goes down to the ground, so nobody walks into the stair from beside it.
+  // It stays climbable: a top no more than a step above the feet is stepped onto (controls.ts). The wall stairs need none: the wall and a balustrade close them.
+  const pushStep = (b: THREE.Box3, foot: number): void => {
+    platforms.push(b);
+    colliders.push(new THREE.Box3(b.min.clone().setY(foot), b.max.clone()));
+  };
+
   const stripBox = (s0: number, s1: number, v0: number, v1: number, y0: number, y1: number): THREE.Box3 => {
     const a = ringPoint(s0);
     const seg = a.seg;
@@ -731,7 +738,7 @@ export function nehemiahPlan(): NehemiahPlan {
       const zA = cs.z0 + i * dz - 0.08;
       const zB = cs.z0 + (i + 1) * dz + 0.12;
       const yTop = cs.y0 + (i + 1) * dy;
-      platforms.push(mkBox(cs.x0, yTop - 0.8, zA, cs.x1, yTop, zB));
+      pushStep(mkBox(cs.x0, yTop - 0.8, zA, cs.x1, yTop, zB), cs.y0 - 2);
     }
     // Low cheek curbs flanking the stepped street
     colliders.push(mkBox(cs.x0 - 1.0, cs.y0 - 2, cs.z0 + 2, cs.x0, cs.y1 + 1.6, cs.z1 - 1));
@@ -769,7 +776,7 @@ export function nehemiahPlan(): NehemiahPlan {
       const xA = pd.x0 - (nS - i) * 0.85;
       const xB = pd.x0 - (nS - i - 1) * 0.85 + 0.1;
       const yS = L + ((i + 1) * pd.h) / nS;
-      platforms.push(mkBox(xA, yS - 0.7, pd.z0 + 1.8, xB, yS, pd.z1 - 1.8));
+      pushStep(mkBox(xA, yS - 0.7, pd.z0 + 1.8, xB, yS, pd.z1 - 1.8), L - 1);
     }
   }
 
@@ -785,7 +792,7 @@ export function nehemiahPlan(): NehemiahPlan {
       const xA = temple.x1 + 2 + (9 - i) * 0.85 - 0.08;
       const xB = temple.x1 + 2 + (10 - i) * 0.85 + 0.08;
       const yS = L + ((i + 1) * temple.podium) / 10;
-      platforms.push(mkBox(xA, yS - 0.8, 240, xB, yS, 260));
+      pushStep(mkBox(xA, yS - 0.8, 240, xB, yS, 260), L - 3);
     }
     // North & South 20c side-chamber wings (Z = 220..240 and 260..280) + West Most Holy / rear block (X = 82..105)
     colliders.push(mkBox(temple.x0, podTop, temple.z0, temple.x1, podTop + temple.sideH, 240));

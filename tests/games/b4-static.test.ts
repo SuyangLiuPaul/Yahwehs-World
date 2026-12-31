@@ -64,7 +64,7 @@ test('P1-5: the phone card measures itself against 42% of the height and only th
     const main = read('src/games/main.ts');
     assert.match(main, /const FITS = \.42;/);
     assert.match(main, /card\.classList\.toggle\('tight', tight\)/);
-    assert.match(css, /\.g-card--taps\.tight:not\(\.rolled\) :is\(\.g-stage,h2,\.g-prompt/);
+    assert.match(css, /\.g-card--taps\.tight:not\(\.rolled\) :is\(\.g-stage,\.g-prompt/);
     assert.doesNotMatch(css, /\.g-card--taps:not\(\.rolled\) :is\(\.g-stage/);
 });
 
@@ -173,7 +173,10 @@ test('P2-3: the dark plain is the light plain x (.34,.42,.62) per game; sand and
     for (const g of ['ark', 'tabernacle', 'temple']) assert.deepEqual(LOOKS[g]!.plainN, darkPlain(LOOKS[g]!.plain), g);
     assert.deepEqual(NIGHT_WARM_GROUND, [.38, .48, .82]);
     const px = read('src/games/engine/pixel.ts');
-    assert.match(px, /\(c==1\.&&matType>\.5\)\?vec3\(\.38,\.48,\.82\):NIGHT/);
+    /* The sand and paving keep their warm night multiply; living things take a lighter one of their own since 2026-12-27, so that people and
+       animals can still be made out in the dark theme (Paul: in dark everything went muddy). */
+    assert.match(px, /\(c==1\.&&matType>\.5\)\?vec3\(\.38,\.48,\.82\):\(c==3\.\?NIGHTFIG:NIGHT\)/);
+    assert.match(px, /NIGHTFIG=vec3\(\.70,\.74,\.92\)/);
     assert.doesNotMatch(px, /if\(night>\.5\)c\*=vec3\(\.74,\.81,\.79\)/); /* B4R1 step 16 replaced this with the plain's own multiply */
 });
 

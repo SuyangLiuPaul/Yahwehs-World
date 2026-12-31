@@ -3,7 +3,8 @@ import { bevelBox, batchStatic } from './craft.ts';
 import { riverPlain } from './terrain/riverplain.ts';
 import { libraryMaterial } from './library/materials.ts';
 import { loadFigure, place } from './figures.ts';
-import { buildArkAnimals, loadAnimalPack, DRAW_M, DRAW_M_PHONE, type ArkAnimals, type ArkSpaces, type PenSlot } from './ark-animals.ts';
+import type { Standing } from './stop-people.ts';
+import { aisleBoxes, animalMaterial, buildArkAnimals, loadAnimalPack, DRAW_M, DRAW_M_PHONE, type ArkAnimals, type ArkSpaces, type PenSlot } from './ark-animals.ts';
 import { animalTally } from './ark-animals-data.ts';
 import { PHONE } from './quality.ts';
 
@@ -56,6 +57,11 @@ export const ABOARD = [
 export interface Ark {
   group: THREE.Group;
   colliders: THREE.Box3[];
+  /** What stands about on the decks and in the yard: pillars, stall fronts, rails, ramps, beasts, people. Solid for the walker alone: the tour's cameras and the
+   *  patrols are laid out round these things by their own numbers. The beasts' boxes are there once `ready` has resolved. */
+  furniture: THREE.Box3[];
+  /** the four of the eight who stand and talk (stop-people.ts gives them their bodies); the other four walk about (render/walkers.ts) */
+  family: Standing[];
   platforms: THREE.Box3[];
   floorY: (x: number, z: number) => number;
   counts: ArkCounts;
@@ -361,7 +367,10 @@ export function buildArk(cubit: number): Ark {
   const g = new THREE.Group();
   const colliders: THREE.Box3[] = [];
   const platforms: THREE.Box3[] = [];
+  const furniture: THREE.Box3[] = [], family: Standing[] = [];
   const C = (n: number) => n * cubit;
+  const solid = (x0: number, x1: number, y0: number, y1: number, za: number, zb: number) =>
+    furniture.push(new THREE.Box3(new THREE.Vector3(x0, y0, Math.min(za, zb)), new THREE.Vector3(x1, y1, Math.max(za, zb))));
 
   const counts: ArkCounts = {
     lengthCubits: 300,
@@ -439,11 +448,8 @@ export function buildArk(cubit: number): Ark {
   });
   strawMat.color.set('#c2a265');   // golden straw, not cream
 
-  const jarMat = new THREE.MeshStandardMaterial({
-    name: 'Earthenware jar',
-    color: 0xb76f4b,
-    roughness: 0.82,
-  });
+  // thrown clay as the stores in the stalls have it: turning marks, a darker foot, a tone of its own for each jar. One flat terracotta read as salmon card (12-31)
+  const jarMat = animalMaterial(true); jarMat.name = 'Earthenware jar';
 
 
 
@@ -817,6 +823,7 @@ export function buildArk(cubit: number): Ark {
           dummy.scale.set(1, scaleY, 1);
           dummy.updateMatrix();
           pInst.setMatrixAt(pn++, dummy.matrix);
+          solid(x - C(0.44), x + C(0.44), y + deckT, y + deckT + topH, pz - C(0.44), pz + C(0.44));
 
           // Corner knee braces framing the upper beam above eye height
           for (const dir of [-1, 1]) {
@@ -849,6 +856,13 @@ export function buildArk(cubit: number): Ark {
       for (const sz of [-1, 1]) {
         const backZ = sz * (halfW - hull);
         const frontZ = sz * (halfW - hull - PEN_DEEP); // +/-8C
+        // A row of stalls is closed to the walker along its front and at both its ends, 1.1 m high (the rail's height, too high to jump): what is in it is behind that.
+        const closeRow = (ax: number, bx: number) => {
+          const top = y + deckT + 1.1;
+          solid(ax, bx, y + deckT, top, frontZ - 0.06, frontZ + 0.06);
+          for (const ex of [ax, bx]) solid(ex - 0.12, ex + 0.12, y + deckT, top, frontZ, backZ); // wider than the low board there, which is a step up
+        };
+        let rowFrom = NaN, rowTo = NaN;
 
         for (let x = -halfL + hull; x < halfL - hull - PEN; x += PEN) {
           if (holeAbove && x + PEN > holeAbove[0] - C(1) && x < holeAbove[1] + C(1)) continue;
@@ -856,6 +870,9 @@ export function buildArk(cubit: number): Ark {
           // Leave central cross-aisle (|x| < 5.5C) completely open on Lower Deck
           // so entering at the side door opens straight to the north wall (38 m clear).
           if (di === 0 && x + PEN > -C(5.5) && x < C(5.5)) continue;
+
+          if (!(Math.abs(x - rowTo) < 0.01)) { if (rowTo > rowFrom) closeRow(rowFrom, rowTo); rowFrom = x; }
+          rowTo = x + PEN;
 
           // Partition between stalls, open above a low board so the nave can see into every stall: a 0.6 m board (0.9 m on the lower
           // deck's livestock stalls, where the large beasts stand) with rails above, 1.1 m in all.
@@ -934,6 +951,8 @@ export function buildArk(cubit: number): Ark {
           counts.rooms++;
         }
 
+        closeRow(rowFrom, rowTo);
+
         // Low kerb along stall fronts, cleanly split across central nave and stairwells
         const addKerbSpan = (ax: number, bx: number) => {
           if (bx - ax < C(1)) return;
@@ -986,16 +1005,11 @@ export function buildArk(cubit: number): Ark {
 
     // Lathe-turned earthenware provision jars (Gen 6:21)
     if (jarPlaces.length) {
-      const pts = [
-        new THREE.Vector2(0.01, 0),
-        new THREE.Vector2(C(0.55), 0),
-        new THREE.Vector2(C(0.95), C(0.95)),
-        new THREE.Vector2(C(0.92), C(1.75)),
-        new THREE.Vector2(C(0.48), C(2.3)),
-        new THREE.Vector2(C(0.6), C(2.55)),
-        new THREE.Vector2(C(0.46), C(2.58)),
-      ];
-      const jarGeo = new THREE.LatheGeometry(pts, 14);
+      const pts = ([[.01, 0], [.40, 0], [.56, .12], [.76, .45], [.92, .85], [.98, 1.20], [.95, 1.55], [.82, 1.88], [.60, 2.14], [.47, 2.28], [.45, 2.40], [.54, 2.48], [.61, 2.54], [.58, 2.59], [.44, 2.58], [.40, 2.35], [.01, 2.30]] as const).filter((_, i) => !PHONE || ![1, 4, 6, 9, 11, 13, 15].includes(i)).map(([r, y]) => new THREE.Vector2(C(r), C(y)));
+      const jarGeo = new THREE.LatheGeometry(pts, PHONE ? 13 : 20), jarN = jarGeo.getAttribute('position').count;
+      jarGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(jarN * 3).fill(1), 3));
+      jarGeo.setAttribute('grain', new THREE.Float32BufferAttribute(new Float32Array(jarN).fill(3), 1));
+      const CLAY = [0x8b6e54, 0x7b5f49, 0x937a5e, 0x84684f, 0x6f5a48].map((c) => new THREE.Color(c));
       const jInst = new THREE.InstancedMesh(jarGeo, jarMat, jarPlaces.length);
       const dummy = new THREE.Object3D();
       jarPlaces.forEach(([px, py, pz, s], idx) => {
@@ -1003,8 +1017,9 @@ export function buildArk(cubit: number): Ark {
         dummy.rotation.set(0, idx * 0.7, 0);
         dummy.scale.setScalar(s);
         dummy.updateMatrix();
-        jInst.setMatrixAt(idx, dummy.matrix);
+        jInst.setMatrixAt(idx, dummy.matrix); jInst.setColorAt(idx, CLAY[(idx * 3 + 1) % CLAY.length]!);
       });
+      jInst.userData.dynamic = true; jInst.castShadow = jInst.receiveShadow = true;
       g.add(jInst);
     }
 
@@ -1034,8 +1049,10 @@ export function buildArk(cubit: number): Ark {
       const baleW = C(1.9), baleH = C(0.92), baleD = C(1.25);
       const baleGeo = bevelBox(baleW, baleH, baleD, strawMat, C(0.1)).geometry;
       const strapGeo = (() => { const gs: THREE.BufferGeometry[] = []; for (const x of [-0.55, 0.0, 0.55]) gs.push(strapOf(C(0.07), baleH + C(0.03), baleD + C(0.03), x * baleW * 0.62, 0, 0)); return gs; })();
-      const sackMat = new THREE.MeshStandardMaterial({ name: 'Grain sack', color: 0xffffff, roughness: 0.96, map: strawSet.map, normalMap: strawSet.normalMap, normalScale: new THREE.Vector2(0.8, 0.8) });
-      sackMat.color.set('#c9b48a');
+      const sackMat = animalMaterial(true); sackMat.name = 'Grain sack';   // sackcloth, not the straw's picture stretched over it
+      { const n = sackParts.body.getAttribute('position').count;
+        sackParts.body.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)); sackParts.body.setAttribute('grain', new THREE.Float32BufferAttribute(new Float32Array(n).fill(2), 1)); }
+      const SACK = [0xa8966f, 0x978561, 0xb09d75, 0x8f7f62].map((c) => new THREE.Color(c));
       const ropeMat = new THREE.MeshStandardMaterial({ name: 'Hemp lashing', color: '#6d5a3c', roughness: 0.95 });
       type Spot = [number, number, number, number];
       const sackSpots: { at: Spot; dx: number; dz: number; s: number }[] = [];
@@ -1058,7 +1075,7 @@ export function buildArk(cubit: number): Ark {
         const tieInst = new THREE.InstancedMesh(sackParts.tie, ropeMat, sackSpots.length);
         sackSpots.forEach((sp, idx) => {
           dummy.position.set(sp.at[0], sp.at[1], sp.at[2]); dummy.rotation.set(0, sp.at[3], 0); dummy.scale.setScalar(sp.s); dummy.updateMatrix();
-          bodyInst.setMatrixAt(idx, dummy.matrix); tieInst.setMatrixAt(idx, dummy.matrix);
+          bodyInst.setMatrixAt(idx, dummy.matrix); bodyInst.setColorAt(idx, SACK[(idx * 3) % SACK.length]!); tieInst.setMatrixAt(idx, dummy.matrix);
         });
         for (const m of [bodyInst, tieInst]) { m.userData.dynamic = true; m.castShadow = m.receiveShadow = true; }
         g.add(bodyInst, tieInst);
@@ -1180,6 +1197,14 @@ export function buildArk(cubit: number): Ark {
     }
 
     rampTreads(0, foot, 0, head, -LIFT, top, doorW / 2, 24);
+    // The gangway is entered at its foot. The treads and the deck only carry a walker, they never block one: from beside the ramp you walked in under it and on
+    // under the hull, head and shoulders up through the lower deck. So the line of the rails is closed from the ground to the hand rail, and the ground under the sill.
+    const box = (x0: number, x1: number, y1: number, z0: number, z1: number) => colliders.push(new THREE.Box3(new THREE.Vector3(x0, -LIFT, z0), new THREE.Vector3(x1, y1, z1)));
+    for (let k = 0; k < 8; k++) for (const sx of [-1, 1]) {
+      const x = sx * (doorW / 2 + C(0.22)), w = C(0.16);
+      box(x - w, x + w, -LIFT + rise * (k + 1) / 8 + C(2.26), foot + run * k / 8, foot + run * (k + 1) / 8 + (k === 7 ? C(0.5) : 0));
+    }
+    box(-doorW / 2 - C(0.95), doorW / 2 + C(0.95), 0, head, doorZ + hull / 2);
     for (let i = 1; i <= 2; i++) {
       const frac = i / 3;
       const z = head - run * frac;
@@ -1221,6 +1246,7 @@ export function buildArk(cubit: number): Ark {
       const topRail = bevelBox(hx1 - hx0 + C(2.8), C(0.24), C(0.28), beamMat, 0.006);
       topRail.position.set((hx0 + hx1) / 2, upperY + C(2.1), sz * (RAMP_HALF + C(0.2)));
       g.add(topRail);
+      solid(hx0 - C(1.4), hx1 + C(1.4), upperY, upperY + 1.1, sz * (RAMP_HALF + C(0.04)), sz * (RAMP_HALF + C(0.36)));
       for (const px of [hx0, (hx0 + hx1) / 2, hx1]) {
         const post = bevelBox(C(0.32), C(2.2), C(0.32), beamMat, 0.006);
         post.position.set(px, upperY + C(1.1), sz * (RAMP_HALF + C(0.2)));
@@ -1228,7 +1254,10 @@ export function buildArk(cubit: number): Ark {
       }
     }
 
+    const firstTread = platforms.length;
     rampTreads(x1, z, x0, z, y + DECK_H + deckT, y + deckT, C(3.2), 36);
+    // the ramp's planks are planks from below and beside too: climbed from the foot, walked under where there is headroom, not walked through
+    furniture.push(...platforms.slice(firstTread).map((b) => b.clone()));
   }
 
   // ── Interior Hanging Oil Lanterns, Glow Sprites & Dust-Filtered Sunbeams ───
@@ -1311,7 +1340,7 @@ export function buildArk(cubit: number): Ark {
   const ready = (async () => {
     const templates = new Map<string, THREE.Group>();
     let allGlb = true;
-    await Promise.all(ABOARD.map(async (a) => {
+    await Promise.all(ABOARD.filter((a) => a.kind !== 'man' && a.kind !== 'woman').map(async (a) => {
       try {
         templates.set(a.file, await loadFigure(`/models/${a.file}.glb`, a.height));
       } catch {
@@ -1324,8 +1353,8 @@ export function buildArk(cubit: number): Ark {
     const camel = templates.get('camel')!;
     const dove = templates.get('dove')!;
     const raven = templates.get('raven')!;
-    const man = templates.get('man')!;
-    const woman = templates.get('woman')!;
+    /** a figure that stands where people walk: in the scene, and solid */
+    const stand = (o: THREE.Object3D) => { g.add(o); o.updateWorldMatrix(true, true); furniture.push(new THREE.Box3().setFromObject(o)); };
 
     // 14 of a clean kind (Gen 7:2): 7 bulls north, 7 cows south, each seven a herd in four stalls (rooms 8..11), two to a stall in
     // two rows and four in the last, turned a little each, not seven stalls of one beast in a line
@@ -1340,7 +1369,7 @@ export function buildArk(cubit: number): Ark {
       const z = (ROWS[row] ?? ROWS[0]!) + (j === 6 ? C(3) : 0);
       const yaw = (male ? -Math.PI / 2 : Math.PI / 2) + OX_TURN[(j + (male ? 0 : 3)) % OX_TURN.length]!;
       // the seventh bull and the seventh cow are still outside, last in the line at the gangway's foot (Gen 7:8-9): the fullest model stands nearest the eye there
-      if (j === 6) { g.add(place(ox, C(male ? -3.6 : 6.4), -LIFT, C(male ? -46.5 : -47.6), Math.PI / 2 + (male ? -0.22 : 0.13), i)); counts.clean++; continue; }
+      if (j === 6) { stand(place(ox, C(male ? -3.6 : 6.4), -LIFT, C(male ? -46.5 : -47.6), Math.PI / 2 + (male ? -0.22 : 0.13), i)); counts.clean++; continue; }
       g.add(place(ox, room(n), deckT, male ? z : -z, yaw, i));
       counts.clean++;
     }
@@ -1363,6 +1392,7 @@ export function buildArk(cubit: number): Ark {
       const phone = PHONE;
       animals = buildArkAnimals(pack, { cubit, pens, occupied: penTaken, gangway }, { phone, drawM: PHONE ? DRAW_M_PHONE : DRAW_M });
       g.add(animals.group);
+      furniture.push(...aisleBoxes(animals.group, { cubit, pens, occupied: penTaken, gangway }));
       for (const l of animals.legacy) {
         g.add(place(l.id === 'dove' ? dove : raven, l.x, l.y, l.z, l.yaw, l.n));
         if (l.id === 'dove') counts.birds++;
@@ -1397,9 +1427,9 @@ export function buildArk(cubit: number): Ark {
       // four face their companions across the centre aisle. Counts stay eight.
       if (![0, 1, 4, 5].includes(i)) {
         const yaw = Math.atan2(0, -z) + (i < 4 ? -Math.PI / 2 : Math.PI / 2);
-        const person = place(i < 4 ? man : woman, C(x + FWD), DECK_H + deckT, C(z), yaw, i);
-        person.rotation.y = yaw;
-        g.add(person);
+        const at = new THREE.Vector3(C(x + FWD), DECK_H + deckT, C(z));
+        family.push({ x: at.x, y: at.y, z: at.z, yaw, name: i === 2 ? 'mason' : i === 3 ? 'smith' : i === 6 ? 'woman' : 'maid' });
+        furniture.push(new THREE.Box3(at.clone().add(new THREE.Vector3(-.3, 0, -.3)), at.clone().add(new THREE.Vector3(.3, 1.7, .3))));
       }
       counts.people++;
     });
@@ -1454,6 +1484,7 @@ export function buildArk(cubit: number): Ark {
   const arkObj: Ark = {
     group: g,
     colliders,
+    furniture, family,
     platforms,
     floorY,
     counts,

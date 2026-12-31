@@ -98,6 +98,7 @@ export function shellPage(pathname: string): string | null {
   if (p === '/' || p === '/index.html') return '/index.html';
   if (p === '/scenes' || p === '/scenes.html' || p === '/gallery' || p === '/pictures') return '/scenes.html';
   if (p === '/bible' || p === '/bible.html') return '/bible.html';
+  if (p === '/camp' || p === '/camp.html') return '/camp.html';
   return null;
 }
 

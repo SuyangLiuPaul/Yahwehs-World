@@ -40,7 +40,7 @@ for (const [name, build] of [['tabernacle', buildTabernacle], ['temple', buildTe
 
 // Round 6 A2c (F15): the mercy seat is one piece of pure gold with its cherubim (Ex 25:17-19): no sheet seam on it. The chest is overlaid (25:11).
 for (const [name, build] of [['tabernacle', buildTabernacle], ['temple', buildTemple]] as const) {
-  test(`${name}: the cover, its bead and both cherubim carry the no-seam define; the chest's panels keep their sheets`, async () => {
+  test(`${name}: the cover, its bead, both cherubim and the panels carry the no-seam define; the poles keep their sheets`, async () => {
     const walk = build(.445);
     const chests: THREE.Object3D[] = [];
     walk.group.traverse(o => { if (o.children.filter(c => c.userData.shimmer).length === 2) chests.push(o); });
@@ -59,7 +59,7 @@ for (const [name, build] of [['tabernacle', buildTabernacle], ['temple', buildTe
         assert.equal(o.material.metalness,1);
         assert.equal(o.material.roughness,.25);
         assert.equal(+d.WALK_LID_FLOOR,.70); }
-      if (o.userData.arkPart === 'recess') { panels++; assert.ok(!one, 'the overlaid chest keeps its sheets'); }
+      if (o.userData.arkPart === 'recess') { panels++; assert.ok(one, 'no sheet grid across the gold overlay'); }
       if (o.userData.arkPart === 'pole') assert.ok(!one, 'the poles are overlaid wood (Ex 25:13)');
     });
     assert.equal(lid, 1, 'exactly one plate is the cover'); assert.ok(cherub > 40 && panels >= 1);

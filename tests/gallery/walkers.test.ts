@@ -104,7 +104,7 @@ test('real mixers: proximity, reduced motion, capture freeze, dynamic flags, and
   const { registerHooks } = await import('node:module');
   const THREE=await import('three');
   const { walkerModel } = await import('./fixtures/walker-models.ts');
-  const sources=Object.fromEntries(await Promise.all(['man','woman','priest'].map(async k=>[k,await walkerModel(k)])));
+  const sources=Object.fromEntries(await Promise.all(['man','woman','priest','cast-young','cast-elder','cast-woman'].map(async k=>[k,await walkerModel(k)])));
   const globals=globalThis as any;
   globals.__walkerSources=sources;
   let reduced=false;
@@ -179,4 +179,12 @@ test('real mixers: proximity, reduced motion, capture freeze, dynamic flags, and
     assert.ok(actor.speed>.6 && actor.speed<.9,`clip-derived pace ${actor.speed}`);
   }
   console.log('derived paces (m/s)',JSON.stringify(Object.fromEntries(walkers.actors.map((a:any)=>[a.spec.kind,+a.speed.toFixed(4)]))));
+});
+
+test('people blink: shut for a fifth of a second, open nearly always', async () => {
+  const { blink } = await import('../../src/walk/render/cast.ts');
+  for (const who of [0, 1, 5]) {
+    let shut = 0, most = 0; for (let i = 0; i < 6000; i++) { const v = blink(i / 100, who); assert.ok(v >= 0 && v <= 1); most = Math.max(most, v); if (v > .5) shut++; }
+    assert.ok(most > .9 && shut > 60 && shut < 400, `${who}: ${most} ${shut}`);
+  }
 });

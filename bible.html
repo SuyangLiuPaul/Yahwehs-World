@@ -154,7 +154,8 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
     // Modal dialogs live above z-index and make the rest of the document inert. Keep the SAME Home link in the
     // active dialog's top layer, returning its labelled nav just after the site nav when it closes.
     const keepReachable = () => {
-      const dialogs = [...document.querySelectorAll('dialog[open]')];
+      // only the two dialogs that keep a row for it: on any other it would sit on what the dialog holds
+      const dialogs = [...document.querySelectorAll('#measures-panel[open], #assumptions[open]')];
       const dialog = dialogs[dialogs.length - 1];
       // On a game page the sign lives in the game's own top bar (.g-top) and is never re-parented.
       if (!homeNav) return;
@@ -162,10 +163,17 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
       if (dialog) { if (homeNav.parentNode !== dialog) dialog.append(homeNav); }
       else if (siteNav) { if (homeNav.previousElementSibling !== siteNav) siteNav.after(homeNav); }
       else if (homeNav.parentNode !== document.body) document.body.prepend(homeNav);
+      // Where a header with a Home link of its own shows, a second Home floating over it is one too many.
+      const header = !dialog && [...document.querySelectorAll('.sitenav a[href="/"], .tabbar a[href="/"]')]
+        .some((a) => a.getBoundingClientRect().width > 0 && getComputedStyle(a).visibility !== 'hidden');
+      if (homeNav.hidden !== header) homeNav.hidden = header;
     };
     // The first-paint script runs before the parser reaches .sitenav; childList observes its arrival too.
     new MutationObserver(keepReachable).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
     keepReachable();
+    window.addEventListener('resize', keepReachable);
+    window.addEventListener('load', keepReachable);
+    new MutationObserver(keepReachable).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('pagehide', forget);
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented || !loading || loading.classList.contains('done') || document.querySelector('dialog[open]')) return;
@@ -362,6 +370,6 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
   </dialog>
 
   <script type="module" src="/src/bible-book.ts"></script>
-  <footer class="source-credit"><p><span data-en="Scripture: Chinese Union Version — Yahweh Edition (和合本雅伟版) & Berean Standard Bible — Yahweh Edition" data-zh="经文底本：和合本雅伟版（简体/繁體）与 Berean Standard Bible (Yahweh Edition)">Scripture: Chinese Union Version — Yahweh Edition (和合本雅伟版)</span> · <span data-en="1,443 Canonical Event Illustrations" data-zh="1,443 幅正典事件画卷">1,443 Canonical Event Illustrations</span> · <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> CC BY 4.0</p></footer>
+  <footer class="source-credit"><p><span data-en="Scripture: Chinese Union Version — Yahweh Edition (和合本雅伟版) & Berean Standard Bible — Yahweh Edition" data-zh="经文底本：和合本雅伟版（简体/繁體）与 Berean Standard Bible (Yahweh Edition)">Scripture: Chinese Union Version — Yahweh Edition (和合本雅伟版)</span> · <span data-en="1,444 Canonical Event Illustrations" data-zh="1,444 幅正典事件画卷">1,444 Canonical Event Illustrations</span> · <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener">OpenBible.info</a> CC BY 4.0</p></footer>
 </body>
 </html>

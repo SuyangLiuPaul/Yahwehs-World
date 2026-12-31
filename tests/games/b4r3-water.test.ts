@@ -68,7 +68,9 @@ test('B4R3 item 8: the shader runs the same pattern from the same numbers, and d
     // waterline: water texels within 2 texels under or beside an architecture texel (the hull, a tree) take the darker tone times WATERLINE
     assert.match(pixel, /for\(int k=1;k<=2;k\+\+\)\{float fk=float\(k\);if\(cls\(classes,p\+vec2\(0\.,fk\*pp\.y\)\)==2\.\|\|cls\(classes,p\+vec2\(fk\*pp\.x,0\.\)\)==2\.\|\|cls\(classes,p-vec2\(fk\*pp\.x,0\.\)\)==2\.\)\{rgb=waterTones\[0\]\*vec3\(\$\{WATERLINE\.join\(','\)\}\);break;\}\}/);
     assert.ok(WATERLINE.every(n => n > .6 && n < .85));
-    // rain reaches every exit of the pass: sky and plain, the dissolving coast, and the scene
-    assert.equal(pixel.split('rainOn(backdrop(px),px)').length - 1, 2); assert.match(pixel, /rgb=rainOn\(rgb,px\);\nif\(hasOverlay>\.5\)/);
+    /* Rain reaches every exit of the pass: sky and plain, the dissolving coast, the far country where it gives way to the backdrop
+       above the horizon row (2026-12-27), and the scene. The count rises with the exits; what the check is for — that no exit is left
+       without rain — is unchanged. */
+    assert.equal(pixel.split('rainOn(backdrop(px),px)').length - 1, 3); assert.match(pixel, /rgb=rainOn\(rgb,px\);\nif\(hasOverlay>\.5\)/);
     assert.match(pixel, /uniform float rain;/); assert.match(pixel, /rain: U\(0\)/);
 });

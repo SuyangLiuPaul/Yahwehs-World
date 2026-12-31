@@ -12,7 +12,7 @@
 //                                              picture page or the first search
 //
 // index.json is an array of arrays, not objects: 1,443 repeated key names were a third of the file.
-//   ev[i] = [id, book 1..66, startVerse, endVerse, zh title, en title, lqip, served(1|0), ru title]
+//   ev[i] = [id, book 1..66, startVerse, endVerse, zh title, en title, lqip, served(1|0), ru title, picture version]
 //   verse numbers are the canonical key bbbcccvvv (book * 1e6 + chapter * 1e3 + verse)
 // The reference text ("Genesis 15:1–21") is NOT stored: src/gallery/data.ts builds it from the numbers and
 // the book names, in the reader's language and script, which also removes the repeated-chapter form
@@ -53,10 +53,14 @@ for (const e of events) {
 for (const e of events) {
   const o = overrides[e.id];
   if (o) { e.sum = o.sum ?? e.sum; e.sumEn = o.sumEn ?? e.sumEn; e.zh = o.zh ?? e.zh; e.en = o.en ?? e.en; }
+  // ru / sumRu: the Russian title and line, where a correction has to reach the fourth language too
+  if (o?.ru || o?.sumRu) ru[e.id] = { ...(ru[e.id] ?? {}), ...(o.ru ? { t: o.ru } : {}), ...(o.sumRu ? { s: o.sumRu } : {}) };
 }
 const ev = events.map((e) => {
   const p = pics.p?.[e.id];
-  return [e.id, e.b, e.s, e.e, e.zh, e.en, p?.q ?? '', p?.state === 'pass' ? 1 : 0, ru[e.id]?.t ?? ''];
+  // [9] the picture's version: the first eight characters of its file's SHA-256, which goes into the
+  // picture's address so a re-drawn square reaches a browser that already has the old one (src/picture-version.ts).
+  return [e.id, e.b, e.s, e.e, e.zh, e.en, p?.q ?? '', p?.state === 'pass' ? 1 : 0, ru[e.id]?.t ?? '', (p?.h ?? '').slice(0, 8)];
 });
 const perBook = Array.from({ length: 66 }, () => 0);
 for (const e of events) perBook[e.b - 1]++;

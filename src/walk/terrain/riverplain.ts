@@ -2,6 +2,7 @@
 // off catching the sky, low wooded rises, soft distant hills (far cards, not spikes), and a trampled, rutted
 // construction yard 40 m round the hull — bare earth grading through patchy grass to full meadow by 60 m.
 // Illustrative: the pre-flood landscape is not described anywhere in the text.
+import { DISTANCE } from '../render/looks.ts';
 import * as THREE from 'three';
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 
@@ -51,6 +52,8 @@ export function riverPlain(base: number, halfL: number, halfW: number): RiverPla
 export function riverHills(x: number, z: number, base: number): number {
   const d = Math.hypot(x, z);
   const f = (a: number, s: number) => 0.5 + 0.5 * N(x * a, z * a, s);
-  const hills = 70 * f(0.0011, 11) ** 1.6 + 25 * f(0.0035, 13);
-  return base + hills * ss(d, 520, 1400) + 160 * ss(d, 2200, 4200) * f(0.0006, 17);
+  // Broader shoulders at the 217 m scale, with the mean height held fixed.
+  const hills = 83 * f(.0015, 11) ** 1.6 + 52 * f(.0046, 13) - 8 + 16 * f(.011, 21) + 6 * f(.027, 24);
+  const upland = ss(d, 1650, 3800) * (195 * f(.0009, 17) + 43 * f(.004, 18));
+  return base + DISTANCE.hills.meadow * (hills * ss(d, 520, 1460) + upland);
 }

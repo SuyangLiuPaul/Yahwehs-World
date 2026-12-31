@@ -1,12 +1,25 @@
 import type { CameraRig } from './camera.ts';
 /** Gestures are camera shortcuts. Every build operation also has a DOM/keyboard path. */
-export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate: () => void, action: (key: string) => void) {
+/** Something in the picture taken hold of by a finger: a pile of timber, a stone, a pillar. The camera does not move while it is held. */
+export interface Grab { move(x: number, y: number): void; drop(x: number, y: number): void; cancel(): void }
+export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate: () => void, action: (key: string) => void, tap?: (x: number, y: number) => void,
+    grab?: (x: number, y: number) => Grab | undefined) {
     const points = new Map<number, {
         x: number;
         y: number;
     }>();
     let distance = 0, angle = 0;
-    const down = (e: PointerEvent) => { canvas.setPointerCapture(e.pointerId); points.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (points.size === 2) {
+    /* Step B, 2026-12-27: a thing under the finger is taken hold of and the camera stays where it is; bare ground still moves the camera, and a
+       second finger always belongs to the camera, so the held thing goes back to where it came from. The finger must travel the same few pixels
+       as a word of the verse does before anything lifts, so a tap on a thing is still a tap. */
+    let held: { id: number; g: Grab; x: number; y: number; live: boolean } | undefined;
+    /** A tap is one finger down and up within 9 px and half a second; anything else is the camera's. */
+    let press: { id: number; x: number; y: number; t: number } | undefined;
+    const letGo = () => { held?.g.cancel(); held = undefined; };
+    const down = (e: PointerEvent) => { canvas.setPointerCapture(e.pointerId); points.set(e.pointerId, { x: e.clientX, y: e.clientY }); press = points.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : undefined;
+    if (points.size === 1 && e.button <= 0 && grab) { const g = grab(e.clientX, e.clientY); if (g) held = { id: e.pointerId, g, x: e.clientX, y: e.clientY, live: false }; }
+    else if (points.size > 1) letGo();
+    if (points.size === 2) {
         const [a, b] = [...points.values()];
         distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
         angle = Math.atan2(a!.y - b!.y, a!.x - b!.x);
@@ -15,6 +28,14 @@ export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate:
         const p = points.get(e.pointerId);
         if (!p)
             return;
+        if (held && held.id === e.pointerId) {
+            points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (!held.live && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 7) return;   // the same few pixels a word of the verse travels before it lifts
+            held.live = true; press = undefined;
+            held.g.move(e.clientX, e.clientY);
+            return;
+        }
+        if (press && press.id === e.pointerId) { if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 9) return; press = undefined; }   // a trembling finger does not move the camera
         const dx = e.clientX - p.x, dy = e.clientY - p.y;
         points.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (points.size === 2) {
@@ -23,8 +44,10 @@ export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate:
                 rig.stepZoom(d > distance ? 1 : -1);
                 distance = d;
             }
-            if (Math.abs(ang - angle) > Math.PI / 6) {
-                rig.yaw += Math.sign(ang - angle) * Math.PI / 2;
+            /* the turn since the last step, the short way round: two fingers side by side stand at the seam of atan2, where one pixel is +pi to -pi */
+            const turn = Math.atan2(Math.sin(ang - angle), Math.cos(ang - angle));
+            if (Math.abs(turn) > Math.PI / 6) {
+                rig.yaw += Math.sign(turn) * Math.PI / 2;
                 angle = ang;
             }
         }
@@ -36,7 +59,12 @@ export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate:
             rig.pan(-dx / rig.zoom, dy / rig.zoom);
         invalidate();
     };
-    const up = (e: PointerEvent) => points.delete(e.pointerId);
+    const up = (e: PointerEvent) => {
+        points.delete(e.pointerId);
+        if (held?.id === e.pointerId) { const h = held; held = undefined; if (h.live && e.type === 'pointerup') h.g.drop(e.clientX, e.clientY); else h.g.cancel(); }
+        if (e.type === 'pointerup' && press?.id === e.pointerId && performance.now() - press.t < 500 && e.button <= 0) tap?.(e.clientX, e.clientY);
+        press = undefined;
+    };
     const wheel = (e: WheelEvent) => { e.preventDefault(); rig.stepZoom(e.deltaY < 0 ? 1 : -1); invalidate(); };
     const key = (e: KeyboardEvent) => {
         if ((e.target as HTMLElement)?.closest('input,select,textarea,button,dialog'))

@@ -1,7 +1,7 @@
 // The native shells' build target: `VITE_TARGET=shell` (with VITE_SURFACE=gallery). One flag, three differences from the website build:
 //
-//   PICTURES   public/pictures/full (204 MiB) is not copied into the bundle. The shells carry the thumbnails, the pages and the Bible
-//              data; every full picture is fetched from SITE_HOST (src/config/site.ts) or read from the offline pack.
+//   PICTURES   the shells carry every picture, thumbnails and full size (public/pictures, about 250 MiB), so opening one never
+//              touches the network (owner, 2026-12-28: size is not a concern, the app should be faster than the web).
 //   BOOT       src/shell/boot.ts is added to the three pages: platform detection, deep links, the offline-pack entry, the update check
 //              of a direct-download build.
 //   FONTS      the website loads its web-font stylesheet with an inline onload handler; the app's content-security policy forbids
@@ -14,7 +14,7 @@ export const TARGET = process.env.VITE_TARGET === 'shell' ? 'shell' : 'web';
 export const OUT_DIR = process.env.VITE_OUT_DIR || 'dist';
 
 /** Relative paths inside public/ that the shell bundle does not carry (a name matches itself and everything below it). */
-export const SHELL_EXCLUDE = ['pictures/full'];
+export const SHELL_EXCLUDE = [];
 export const isShellExcluded = (rel) => TARGET === 'shell' && SHELL_EXCLUDE.some((x) => rel === x || rel.startsWith(`${x}/`));
 
 /** ...and what the website leaves out: nothing since 2026-12-26. From 2026-11-22 the walks' textures, models, baked light, sound and people were
@@ -26,7 +26,14 @@ export const TEST_SITE = process.env.WORLD_TEST_SITE === '1';
 
 export const FONT_ONLOAD = `onload="this.media='all'"`;
 
+/** An app is not a web page: no pinch or double-tap zoom, no sideways drag (owner, 2026-12-28). The full-screen picture viewer
+ *  lifts the zoom lock while it is open (src/shell/boot.ts). */
+export const SHELL_VIEWPORT_LOCK = ', maximum-scale=1, user-scalable=no';
+const SHELL_STYLE = '<style data-shell-style>html{touch-action:manipulation;overscroll-behavior:none}body{overflow-x:clip}</style>';
+
 export function shellHtml(html) {
+  html = html.replace(/(<meta name="viewport" content="[^"]*)"/, (m, a) => (a.includes(SHELL_VIEWPORT_LOCK) ? m : `${a}${SHELL_VIEWPORT_LOCK}"`));
+  if (!html.includes('data-shell-style')) html = html.replace('</head>', `${SHELL_STYLE}</head>`);
   html = html.replaceAll(FONT_ONLOAD, 'data-late-font');
   // the <noscript> twin of the font link: the app always has scripts
   html = html.replace(/\s*<noscript><link href="https:\/\/fonts\.googleapis\.com[^>]*><\/noscript>/g, '');

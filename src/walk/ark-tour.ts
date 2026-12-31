@@ -122,7 +122,8 @@ export const ARK_TOUR: Stop[] = [
     ref: '创 6:16、7:3、8:7–8 · Gen 6:16, 7:3, 8:7–8',
   },
   {
-    x: -20, z: -1.5, y: 20.5 + EYE, at: { x: 40, z: -10 }, atY: 26.0, travel: 3.8, dwell: 3.5,
+    // near enough to look up into the open hatch: from amidships it was one more dark square in the roof (playtest 12-31)
+    x: 31, z: 1, y: 20.5 + EYE, at: { x: 40, z: -9.2 }, atY: 27.3, travel: 3.8, dwell: 3.5,
     zh: '方舟的窗户 — 挪亚所开的窗',
     en: 'The window — the one Noah opened',
     ru: 'Окно ковчега — то, которое открыл Ной',
@@ -130,9 +131,9 @@ export const ARK_TOUR: Stop[] = [
   },
   {
     x: -165, z: -125, y: 74, at: { x: 40, z: 0 }, atY: 24, travel: 5, dwell: 4.5, cut: true,
-    zh: '从上面看 — 方舟的盖，挪亚后来撤去',
-    en: 'From above — the covering Noah removed',
-    ru: 'Сверху — кровля ковчега, которую открыл Ной',
+    zh: '从上面看 — 方舟的盖还在，挪亚后来才撤去',
+    en: 'From above — the covering, still on; Noah later removed it',
+    ru: 'Сверху — кровля ковчега ещё на месте; позже Ной открыл её',
     ref: '创 6:16、8:13 · Gen 6:16, 8:13',
   },
 ];

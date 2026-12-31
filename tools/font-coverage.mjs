@@ -375,6 +375,7 @@ function collect() {
   }
   const sum = readJson(P('public/data/gallery/summaries.json'));
   if (sum) walkJson(sum, 'both', 'public/data/gallery/summaries.json');  // keys zh/en/ru re-tag
+  sourceJson(P('public/data/gallery/lessons.json'), 'both');            // keys en/zh-Hans/zh-Hant/ru re-tag
 
   // 4. zh-Hant conversion table. Keys are what Simplified sources contain;
   //    values are what a Traditional reader actually sees. Both halves count,
@@ -402,7 +403,9 @@ function collect() {
   //    attributes and visible text are what we are after and both are cheap to
   //    over-collect.
   eachFile(P('src'), (p) => {
-    if (/\.(ts|tsx|js|mjs|css|json)$/.test(p)) eat(readFileSync(p, 'utf8'), 'both', rel(p));
+    // the check questions carry all four languages under their own keys: read by key, so Traditional text is not counted as Simplified
+    if (rel(p) === 'src/checks/checks.json') sourceJson(p, 'both');
+    else if (/\.(ts|tsx|js|mjs|css|json)$/.test(p)) eat(readFileSync(p, 'utf8'), 'both', rel(p));
   });
   for (const name of readdirSync(ROOT)) {
     if (name.endsWith('.html')) eat(readFileSync(P(name), 'utf8'), 'both', name);

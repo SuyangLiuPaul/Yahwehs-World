@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { build, LANGS } from '../../scripts/build-checks.mjs';
+const data = JSON.parse(readFileSync(new URL('../../src/checks/checks.json', import.meta.url), 'utf8'));
+const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.toLowerCase());
+
+test('one question for every stage of the four games', () => {
+  const stages = ['ark', 'tabernacle', 'temple'].flatMap((id) => JSON.parse(readFileSync(new URL(`../../src/games/data/${id}.json`, import.meta.url), 'utf8')).stages.map((s: { id: string }) => `${id}.${s.id}`));
+  assert.deepEqual(data.map((q: any) => q.id), [...stages, 'camp.tribes', 'camp.houses', 'camp.march']);
+});
+
+test('in every edition the right answer is in the verse and neither wrong one is', () => {
+  for (const q of data) for (const [l] of LANGS) {
+    for (const m of q.mark[l]) assert.ok(has(q.verse[l], m), `${q.id} ${l}: "${m}" is not in the verse`);
+    for (const c of q.choices.slice(1)) assert.ok(!has(q.verse[l], c[l]), `${q.id} ${l}: wrong answer "${c[l]}" is in the verse`);
+    assert.equal(new Set(q.choices.map((c: any) => c[l])).size, 3, `${q.id} ${l}: three different choices`);
+    for (const s of [q.ask[l], q.ref[l], ...q.choices.map((c: any) => c[l])]) assert.ok(s && !/耶和华|耶和華|Jehovah|Иегов/.test(s), `${q.id} ${l}`);
+  }
+});
+
+test('the committed questions match their source and the edition text', { skip: !existsSync(new URL('../../public/data/reader/text/rst-yhwh/11.json', import.meta.url)) }, () => {
+  assert.deepEqual(data, build());
+});

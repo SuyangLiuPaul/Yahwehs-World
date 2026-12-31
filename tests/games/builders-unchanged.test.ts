@@ -7,11 +7,44 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Re-pinned 2026-12-22 to the merge c6a4023 (was the RC base e21955f). Checked before moving it: in these paths the merge equals the walks branch
 // ce72307 except for four files: the capture-stop validation of the red-team pass (src/walk/capture.ts) and Chinese label text (所罗门的圣殿) in
 // src/structures/specs.ts, specs-lite.ts and visions-and-temples.ts. The games branch itself touched none of them. Move it again only after the same check.
-const PIN = 'c6a4023';
-test(`M4 protected paths are byte-unchanged against the pinned merge ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', PIN, '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
+//
+// Re-pinned again 2026-12-27 to f9bd56d, the base this round of games work starts from. Between c6a4023 and f9bd56d fifty files under these paths
+// were changed by the walks' and the world's own commits on the main line (b62d8b9 phone triangle budget and temple gold, a12a1da the carved
+// cherubim, 626710e the house door, and a510cc7, which while dressing the games' closing card also moved the Measures panel in src/structures);
+// the three bake manifests are byte-identical across the move, which the next test still proves.
+// What this check is for is unchanged: work on the games may not alter the walks' builders.
+//
+// 2026-12-28: the pin is now read through the merge base, not straight. The walks agent merged this branch into world/open-3d and its own walk
+// commits then tripped this check on that branch — it was reporting their work, not ours, and the pin cannot name a commit on both branches at
+// once. `git merge-base HEAD PIN` is the last point the two lines agreed on. On this branch that is 48c9a6b0, the commit they merged, so the
+// guard now covers this branch's work since then rather than since f9bd56d; the earlier stretch was checked by hand before the pin moved and by
+// the walks agent after it — between c3a6a7c and 48c9a6b0 the diff over the four paths is empty and the three manifests are byte-identical. On a
+// branch that carries the walks' work as well the base is their merge, so the check speaks for the commits made since, and only for those: when
+// they merge this branch again, the base moves with it. If their next walk commit lands before such a merge the check will speak for it too and
+// go red on their branch; the answer then is another merge, or a base of `git merge-base HEAD world/open-3d`, not a weaker check.
+//
+// Re-pinned 2026-12-29 to 37cdbe97, on world/open-3d: the Duet batch22 walk fixes and phone performance patches changed src/walk and added
+// public/walks/assets/lods.bin and phone-lod.bin on purpose, with the fix for the veil left black by Next or Back. Checked before moving it:
+// base 93d80e3f to 577298f2 (the branch before those patches) is empty over the four paths, every commit after that is one of them, and the
+// three bake manifests are byte-identical.
+//
+// Re-pinned 2026-12-31 to 9f8989db, on world/dec31. Read before moving it, 37cdbe97 to 9f8989db over the four paths: the merge b01e5d86
+// (Astra's ground, skies, far land, metal light and foot contacts, with public/walks/far/*.bin.gz regenerated for the new radial grid), and
+// the walk work of 31 Dec (tap to ask, ending card, tap pauses the tour, wall standoff, passage over the walk, Russian tables on demand).
+// src/structures, scripts/bake-walk.mjs and public/walks/bake are unchanged. This pin says what was there, not that its look was approved.
+// Moved the same day to 59554a2b: one more line in src/walk/style.css (the look-around hint hides while a thing's card is open).
+//
+// Moved the same day to a1df7c97, the last commit of world/polish-1231. Read before moving it, 59554a2b to a1df7c97 over the four paths: the twelve
+// commits of the look round and nothing else (people, hearths, far land, gold of the inner rooms, palace shields, curtains, views, ark animals and
+// jars). In src/structures only ark-chest.ts changed (chased border in place of the boss); scripts/bake-walk.mjs and public/walks/bake are
+// unchanged. Merge the branch, do not squash or rebase it, or this name is lost and the pin has to be moved again.
+const PIN = 'a1df7c97';
+/** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
+const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
+test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
 test('all three shipped bake manifests match the pinned merge byte for byte', () => { for (const id of ['ark', 'tabernacle', 'temple']) {
     const path = `public/walks/bake/${id}/manifest.json`;
-    assert.ok(execFileSync('git', ['show', `${PIN}:${path}`], { maxBuffer: 4 * 1024 * 1024 }).equals(readFileSync(path)));
+    assert.ok(execFileSync('git', ['show', `${base()}:${path}`], { maxBuffer: 4 * 1024 * 1024 }).equals(readFileSync(path)));
     const m = JSON.parse(readFileSync(path, 'utf8'));
     assert.ok(m.meshes.length > 0);
     assert.ok(m.meshes.every((v: any) => v.hash && v.vertices > 0));

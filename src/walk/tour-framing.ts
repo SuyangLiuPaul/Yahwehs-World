@@ -22,7 +22,7 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
     [22,3,0,24,5,14], [-60,3,0,40,5,14], [-94,2.5,13,16,4,10], [-34,3,-13,14,5,10],
     [90,13,-8,24,5,14], [85,13,0,35,5,14], [4,13,4,16,5,12],
     [-90,13,-8,24,5,14], [-85,23,0,35,5,14], [-34,24,-8,14,6,1],
-    [40,25.5,-10,12,7,6], [0,15,0,300,30,50],
+    [40,27.3,-9.2,6,5,5], [0,15,0,300,30,50],
   ],
   palace: [
     [0,15,0,180,30,250], [0,6,-120,24,12,2], [0,15,-95,100,30,2],
@@ -40,8 +40,8 @@ export const SUBJECTS: Record<WalkName, readonly Envelope[]> = {
     [55,34,-15,22,22,70], [62,34,32,20,10,28], [189.5,53,318,12,16,30], [129,82,250,98,64,70],
   ],
 };
-export function subjectBox(walk: WalkName, index: number, _stop: Stop): THREE.Box3 {
-  const e = SUBJECTS[walk][index];
+export function subjectBox(walk: WalkName, index: number, _stop: Stop, aspect = 1): THREE.Box3 {
+  const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk][index];
   if (!e) throw Error(`No subject envelope: ${walk} ${index}`);
   const [x,y,z,w,h,d] = e;
   return new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,y,z), new THREE.Vector3(w,h,d));
@@ -49,8 +49,36 @@ export function subjectBox(walk: WalkName, index: number, _stop: Stop): THREE.Bo
 export function corners(box: THREE.Box3): THREE.Vector3[] {
   return [0,1,2,3,4,5,6,7].map(i => new THREE.Vector3(i&1 ? box.max.x : box.min.x, i&2 ? box.max.y : box.min.y, i&4 ? box.max.z : box.min.z));
 }
+// W11, W12: a phone's narrow frame showed eight stops without the thing their title names: no ramp, no window, no gate (the camera stood
+// on the gate). Here a phone has a camera of its own: where it stands, what it looks at (box, whose centre is the middle of the frame, so
+// it reaches down over the ground before the subject: the panel covers that part) and its field of view at 380 x 714. Tablets (aspect .7
+// and up) and desktops keep theirs.
+const PHONE_ASPECT = 0.7;
+interface PhoneStop { x:number; y:number; z:number; fov:number; box:Envelope }
+const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
+  ark: {
+    2:{x:7,y:1.1,z:-66,fov:48,box:[0,.2,-26,8,18,8]},                       // from the yard: the door, its leaf and the whole gangway
+    7:{x:147.5,y:14.4,z:4,fov:72,box:[126,7,-1,8,14,6.4]},                  // the landing, at the end of the rail: down onto the ramp
+    8:{x:145.6,y:14.2,z:-1.5,fov:74,box:[122,7,0,8,16,6.4]},                // the head of the stairwell: the ramp, and the deck it comes up to
+    10:{x:-147,y:14.4,z:-7.5,fov:72,box:[-126,14.6,.2,8,14,6.4]},           // beside the foot of the aft ramp
+    13:{x:38,y:24.2,z:0,fov:62,box:[40,27.5,-9,4,5,4.5]},                   // up into the open hatch in the roof
+  },
+  nehemiah: {
+    6:{x:-262,y:14,z:-22,fov:60,box:[-210,22,0,16,30,24]},                  // on the ground outside the Valley Gate
+    8:{x:-66,y:8.5,z:-366,fov:60,box:[-45,10,-325,24,22,10]},              // on the ground outside the Dung Gate
+    12:{x:240,y:62,z:-40,fov:60,box:[166,40,150,80,90,100]},                // over the Kidron, the one side both gates are seen from
+  },
+};
+/** Stops a phone comes to by a cut: from outside the Valley Gate up onto the wall, and from the wall out before the Dung Gate, the way leads
+ *  through the wall. */
+const PHONE_CUT: Partial<Record<WalkName, readonly number[]>> = { nehemiah: [7, 8] };
+function phoneStop(walk: WalkName, index: number, aspect: number): PhoneStop | undefined { return aspect<PHONE_ASPECT ? PHONE[walk]?.[index] : undefined; }
+/** A phone narrower than 380 x 714 widens the field of view until the same width is in the frame. */
+function phoneFov(fov: number, aspect: number) { return Math.min(78, THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(fov/2))*Math.max(1,380/714/aspect)))); }
 export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's 0.22 m parallax and breathing.
 export function tourFov(aspect: number, walk: WalkName, index: number) {
+  const phone = phoneStop(walk, index, aspect);
+  if (phone) return phoneFov(phone.fov, aspect);
   const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : false;
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
   if (aspect<1 && walk==='tabernacle' && index===10) return 80;
@@ -62,7 +90,7 @@ export function tourFov(aspect: number, walk: WalkName, index: number) {
 // REVIEW3 new 12: the portrait fit used to look along the long axis of wide subjects and crop them. These stops view their
 // subject on the diagonal, or from the end, so its length runs into the depth of the frame rather than across it.
 const PORTRAIT: Partial<Record<WalkName,Record<number,{x:number;z:number;y?:number;maxFov?:number}>>> = {
-  tabernacle: { 7:{x:-8.5,z:3.2,y:2.1}, 8:{x:-10,z:1.2,y:2.2}, 10:{x:-7.5,z:0,y:2.3}, 0:{x:105,z:-72,y:32}, 1:{x:33,z:-27,y:18}, 2:{x:90,z:-4,y:3.4} },
+  tabernacle: { 7:{x:-8.5,z:3.2,y:2.1}, 8:{x:-10,z:1.2,y:2.2}, 10:{x:-7.5,z:0,y:2.3}, 0:{x:105,z:-72,y:32}, 1:{x:33,z:-27,y:18}, 2:{x:90,z:0,y:3.4} },   // 2: on the gate's axis: from beside it the curtain cut the altar's fire off (playtest 12-31)
   // palace 10: from far enough back, and off the middle, that all twelve lions stand in a phone's frame (1 Kgs 10:20)
   palace: { 0:{x:-215,z:-250,y:72}, 10:{x:-2.5,z:4,y:8.4},
     // palace 11: far enough back to see over the court wall and through the gate; beside it, a phone's frame was one wall (GAPS P2-12)
@@ -72,10 +100,11 @@ const PORTRAIT: Partial<Record<WalkName,Record<number,{x:number;z:number;y?:numb
   temple: {5:{x:47,z:-13,y:5.5}, 10:{x:-11.1,z:9.1,y:4.5,maxFov:96}},
   // ark 0 looked east from the stern, straight into the dawn sun: a phone opened on a white-out. Now from the other end with the sun behind it, the door's side in view.
   ark: { 0:{x:345,z:-140,y:46}, 14:{x:390,z:30,y:72}, 5:{x:-140,z:0,y:4.2}, 6:{x:-74,z:0,y:4.2},
-    7:{x:140,z:-6,y:14.2}, 9:{x:-30,z:-2,y:14.2}, 10:{x:-140,z:-6,y:14.2},
-    13:{x:-20,z:-1.5,y:24.2} },
+    7:{x:140,z:-6,y:14.2}, 9:{x:-30,z:-2,y:14.2}, 10:{x:-140,z:-6,y:14.2} },
 };
 export function framedStop(walk: WalkName,index:number,stop:Stop,aspect:number):Stop {
+  const phone = phoneStop(walk,index,aspect);
+  if (phone) { const {box:_box,fov,...pose} = phone; return {...stop,...pose,maxFov:phoneFov(fov,aspect)}; }
   return aspect<1 ? {...stop,...stop.portrait,...PORTRAIT[walk]?.[index]} : stop;
 }
 // Camera clearance includes the near plane and the tour's small handheld motion.
@@ -143,7 +172,7 @@ export function frameCamera(stop: Stop, box: THREE.Box3, cubit: number, aspect: 
 /** The camera a stop settles to at `aspect`: the one pose and field of view the tour, the capture and the figure-mask script all use.
  *  Round 6 B5 K5: scripts/walk-figure-mask.mjs rebuilt this inline and the phone page then drifted from it (see capture.ts, `hold`). */
 export function settledCamera(walk: WalkName, index: number, stop: Stop, aspect: number, cubit: number, solids: readonly THREE.Box3[] = []): THREE.PerspectiveCamera {
-  return frameCamera(framedStop(walk,index,stop,aspect),subjectBox(walk,index,stop),cubit,aspect,tourFov(aspect,walk,index),solids);
+  return frameCamera(framedStop(walk,index,stop,aspect),subjectBox(walk,index,stop,aspect),cubit,aspect,tourFov(aspect,walk,index),solids);
 }
 /** The opening screen on a phone: a panel covers the lower part, so the walk's first stop is framed in the band that stays clear above it
  *  (stage.ts). Eye-level at the spawn point filled that band with sky or a bare wall. */
@@ -151,6 +180,7 @@ export const OPENING: { frame: ((aspect: number) => THREE.PerspectiveCamera) | n
 export function installTourFraming(tour: Tour, camera: THREE.PerspectiveCamera, walk: WalkName, stops: readonly Stop[], cubit: () => number, solids: () => readonly THREE.Box3[] = () => []) {
   OPENING.frame = aspect => settledCamera(walk,0,stops[0]!,aspect,cubit(),solids());
   const cache = new WeakMap<Stop,{key:string;pose:{x:number;y:number;z:number;yaw:number;pitch:number};fov:number}>();
+  tour.leg = stop => camera.aspect < PHONE_ASPECT && PHONE_CUT[walk]?.includes(stops.indexOf(stop)) ? { cut: true, travel: 2.2 } : stop;
   tour.frame = stop => {
     const index = stops.indexOf(stop);
     if (index < 0) return null;

@@ -1,10 +1,10 @@
 import { publicUrl } from '../config/site.ts';
 import './scenes-page.css';
-import { applyStatic, brand, bindSwitch, onLocale, t } from '../locale.ts';
+import { applyStatic, brand, bindSwitch, fullLocale, onLocale, t } from '../locale.ts';
 import { loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
 import {
-  bookTitle, isOldTestament, loadIndex, loadSummaries, neighbour, refText, sceneSummary, sceneTitle,
-  type GalleryIndex, type Scene, type Summaries,
+  bookTitle, isOldTestament, loadIndex, loadLessons, loadSummaries, neighbour, refText, sceneSummary, sceneTitle, typo,
+  type GalleryIndex, type Lessons, type Scene, type Summaries,
 } from './data.ts';
 import { plate, fullOverThumb, fullUrl } from './media.ts';
 import { mountScenePassage } from './passage.ts';
@@ -26,6 +26,7 @@ interface Route { p: string | null; b: number; scope: Scope }
 
 let ix: GalleryIndex | null = null;
 let sums: Summaries | null = null;
+let lessons: Lessons | null = null;
 let limit = BATCH;
 
 // ── the address: the hash holds the view, so back, forward and sharing all work ────────────────
@@ -209,7 +210,7 @@ function paintPicture(sc: Scene) {
   $('pc-plate').replaceChildren(pl);
   document.title = `${sceneTitle(sc)} · ${brand()}`;
   // the next picture is wanted next
-  for (const n of (import.meta.env.VITE_TARGET === 'shell' ? [] : [next, prev])) if (n?.ok) { const i = new Image(); i.decoding = 'async'; i.src = fullUrl(n.id); }
+  for (const n of [next, prev]) if (n?.ok) { const i = new Image(); i.decoding = 'async'; i.src = fullUrl(n.id); }
 }
 
 // A summary that is only a fragment of the title or of the passage's first heading ("Covenant with Abram" under "God's Covenant with Abram")
@@ -223,7 +224,28 @@ function syncSummary() {
   const head = norm(document.querySelector('#pc-passage .yr-body > .yr-hd:first-child .yr-h')?.textContent ?? '');
   el.hidden = !!sum && (norm($('pc-title').textContent ?? '').includes(sum) || (!!head && head.includes(sum)) || wordsIn(el.textContent ?? '', `${$('pc-title').textContent} ${document.querySelector('#pc-passage .yr-body > .yr-hd:first-child .yr-h')?.textContent ?? ''}`));
 }
-new MutationObserver(() => syncSummary()).observe($('pc-passage'), { childList: true, subtree: true });
+// ── the one-line lesson ─────────────────────────────────────────────────
+// It stands inside the reader's passage, between the verses and the passage's foot, so it wears the reading theme
+// (dark, light, paper) and the reading size. The reader builds its host once and afterwards repaints only its own parts.
+const lessonEl = document.createElement('aside');
+lessonEl.className = 'pc-lesson';
+lessonEl.innerHTML = '<h3></h3><p></p>';
+
+function syncLesson() {
+  const host = $('pc-passage'), body = host.querySelector(':scope > .yr-body'), foot = host.querySelector(':scope > .yr-foot');
+  const loc = fullLocale();
+  const line = scene ? lessons?.[scene.id]?.[loc] : undefined;
+  // only under verses that are on screen: not over the skeleton, not under "the text did not load"
+  if (!line || !foot || !body?.childElementCount || body.querySelector('.yr-state, [class*="skel"]')) { lessonEl.remove(); return; }
+  const h = lessonEl.firstElementChild as HTMLElement, p = lessonEl.lastElementChild as HTMLElement;
+  const head = t('In one line', '小结', 'Одной строкой'), text = typo(line);
+  // written only when it changes: this runs from the observer of the very node it writes into
+  if (lessonEl.lang !== loc) lessonEl.lang = loc;
+  if (h.textContent !== head) h.textContent = head;
+  if (p.textContent !== text) p.textContent = text;
+  if (lessonEl.nextElementSibling !== foot) host.insertBefore(lessonEl, foot);
+}
+new MutationObserver(() => { syncSummary(); syncLesson(); }).observe($('pc-passage'), { childList: true, subtree: true });
 
 function passageSkeleton() {
   return `<div class="pc-skel" aria-hidden="true"><span class="gx-sk line w55"></span><span class="gx-sk line w92"></span><span class="gx-sk line w80"></span><span class="gx-sk line w92"></span><span class="gx-sk line w55"></span></div>`;
@@ -308,6 +330,9 @@ async function route(restore = false) {
     window.scrollTo(0, 0);
     paintPicture(sc);
     void paintPassage(sc);
+    syncLesson(); // the last picture's line goes at once
+    // its own file too, asked for on the first picture (the grid never needs it); without it the page is as before
+    if (!lessons) void loadLessons().then((l) => { lessons = l; syncLesson(); }).catch(() => {});
     // the summary is its own file: the picture and verses do not wait for it
     if (!sums) void loadSummaries().then((s) => { sums = s; if (scene === sc) paintPicture(sc); }).catch(() => {});
     return;
@@ -342,6 +367,6 @@ onLocale(() => {
   if (!ix) return;
   const r = parse();
   // the passage follows the language by itself (it shares the reader's session)
-  if (scene) paintPicture(scene); else { listNow = inScope(r); paintBrowseHead(r, listNow.length); paintGrid(true); }
+  if (scene) { paintPicture(scene); syncLesson(); } else { listNow = inScope(r); paintBrowseHead(r, listNow.length); paintGrid(true); }
 });
 void start();

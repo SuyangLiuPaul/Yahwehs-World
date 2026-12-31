@@ -1,6 +1,6 @@
 // The walk's sky: a physical (Preetham) sky for the walk's sun, used three ways (walks spec §2.1; owner's addendum #2).
 //
-//  1. the visible dome, drawn every frame by the analytic shader (no texture, no banding source, zero bytes);
+//  1. the visible dome, drawn every frame by the analytic shader and a small procedural weather map;
 //  2. the image-based light: the same sky rendered once into a small cube with the sun disc left out (so the sun is not
 //     counted twice) and the lower hemisphere filled with the radiance of the walk's own sunlit ground, prefiltered;
 //  3. the Blender bake's world: the same lighting copy written out as an equirectangular .hdr (exportSkyHdr), so the
@@ -11,7 +11,7 @@
 // Fog colours are read off the same sky, at the horizon, toward and across the sun (§2.4).
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { type Look, sunVector } from './looks.ts';
+import { DISTANCE, type Look, sunVector } from './looks.ts';
 
 export interface SkyResult {
   dome: Sky;
@@ -24,6 +24,7 @@ export interface SkyResult {
   /** the lighting copy as float RGB equirect (Blender convention), for the bake */
   equirect: { width: number; height: number; data: Float32Array };
   scale: number;
+  updateWeather(t: number): void;
   dispose(): void;
 }
 
@@ -143,6 +144,119 @@ function horizon(data: Float32Array, toward: THREE.Vector3, scale: number): THRE
   return n ? out.multiplyScalar(scale / n) : out;
 }
 
+/** Visible weather on a shallow dome. One small linear RGBA8 map stores low cloud
+ * opacity, sun-facing relief and high wisps. The sky shader advects it between
+ * updates, so panning and wind stay smooth even at one weather update per second.
+ * Only called AFTER the lighting copy and equirectangular export are complete. */
+function weatherMap(renderer: THREE.WebGLRenderer, dome: Sky, look: Look, sun: THREE.Vector3,
+  cool: THREE.Color, warm: THREE.Color, phone: boolean) {
+  const size = phone ? DISTANCE.phoneCloudWidth : DISTANCE.cloudWidth;
+  const target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false });
+  const scene = new THREE.Scene(), camera = new THREE.Camera();
+  const { seed, heaps, cirrus } = look.weather;
+  const span = 8.4, high = phone ? 0 : DISTANCE.cirrusSpeed;
+  const wind = new THREE.Vector4(1, .38, high, .38 * high).multiplyScalar(DISTANCE.wind / span);
+  const drift = new THREE.Vector4(), travel = new THREE.Vector4(), next = new THREE.Vector4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      offset: { value: travel }, facing: { value: new THREE.Vector2(sun.x, sun.z).normalize() },
+      coverage: { value: heaps }, seed: { value: seed },
+    },
+    defines: phone ? { LOW_ONLY: 1 } : {},
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      uniform vec4 offset;
+      uniform vec2 facing;
+      uniform float seed, coverage;
+      float grain(vec2 p) {
+        vec3 h = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+        h += dot(h,h.yzx + 33.33);
+        return fract((h.x + h.y) * h.z);
+      }
+      float field(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),
+                   mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y);
+      }
+      float mass(vec2 p) {
+        return .60 * field(p) + .27 * field(2.24*p + 13.) + .13 * field(5.13*p - 17.);
+      }
+      void main() {
+        vec2 origin = vec2(9.4,3.7) * seed;
+        vec2 p = ((vUv - .5 - offset.xy) * ${span} + origin) * 3.75;
+        float body = mass(p), sunward = mass(p + .29 * facing);
+        float edge = .77 - .61 * coverage;
+        float opacity = smoothstep(edge - .06, edge + .115, body);
+        float light = clamp(.49 + 2.7*(body - sunward) - .65*(body - edge), 0., 1.);
+        float veil = 0.;
+        #ifndef LOW_ONLY
+          vec2 q = (vUv - .5 - offset.zw) * ${span} + origin;
+          q.y += .31*q.x + .15*field(q*1.9);
+          veil = smoothstep(.39, .83, mass(q * vec2(1.8,11.)));
+        #endif
+        gl_FragColor = vec4(opacity, light, veil, 1.);
+      }`,
+    depthTest: false, depthWrite: false, toneMapped: false,
+  });
+  const plane = new THREE.PlaneGeometry(2, 2);
+  const quad = new THREE.Mesh(plane, mat);
+  quad.frustumCulled = false;
+  scene.add(quad);
+  const m = dome.material as THREE.ShaderMaterial;
+  Object.assign(m.uniforms, {
+    uWeather: { value: target.texture }, uDrift: { value: drift }, uHigh: { value: cirrus },
+    uCool: { value: cool }, uWarm: { value: warm }, uSunTint: { value: new THREE.Color(look.sun.color) },
+  });
+  // The physical shader's stock clouds are static. Keep them in the two lighting passes only.
+  m.uniforms.cloudCoverage!.value = 0;
+  m.fragmentShader = m.fragmentShader
+    .replace('uniform float uScale;', `uniform float uScale, uHigh;
+      uniform sampler2D uWeather; uniform vec4 uDrift; uniform vec3 uCool, uWarm, uSunTint;`)
+    .replace('skyC += sundisc * uDisc', `
+      // Compress radiance before bloom, keeping RGB ratios and the physical disc separate.
+      float Y = dot(skyC, vec3(.2126,.7152,.0722));
+      float extra = max(Y - ${DISTANCE.skyKnee}, 0.);
+      skyC *= 1. - extra * (extra / (${DISTANCE.skyCeiling - DISTANCE.skyKnee} + extra)) / max(Y, .00001);
+      vec3 air = mix(uCool, uWarm, pow(max(cosTheta, 0.), 4.));
+      skyC = mix(air, skyC, smoothstep(.0, .21, direction.y));
+      vec2 uvAir = .5 + direction.xz / ((.25 + max(direction.y,0.)) * ${span});
+      vec2 cloud = texture2D(uWeather, uvAir - uDrift.xy).rg;
+      float above = smoothstep(.035,.24,direction.y);
+      vec3 lit = mix(air, uSunTint * 1.55, .80 * uSunOn);
+      vec3 shade = mix(uCool, skyC, .30) * .73;
+      ${phone ? '' : 'skyC = mix(skyC, lit, texture2D(uWeather, uvAir - uDrift.zw).b * uHigh * above);'}
+      float cover = cloud.r * above;
+      skyC = mix(skyC, mix(shade, lit, cloud.g), cover * .88);
+      skyC += uSunTint * (${DISTANCE.glare} * uSunOn * exp(-1250. * max(0., 1.-cosTheta))) * (1. - cover);
+      skyC += sundisc * (1. - .95 * cover) * uDisc`)
+    .replace('skyC = mix( skyC, uGround, ( 1.0 - smoothstep( -0.06, 0.0, direction.y ) ) );', '');
+  m.needsUpdate = true;
+  let last = -Infinity;
+  function update(t: number) {
+    const interval = DISTANCE.cloudSeconds;
+    const tick = Math.floor(t / interval) * interval;
+    // Shift the map by whole texels only. Between updates each layer keeps
+    // its own fractional wind displacement, including across a shotAt seek.
+    drift.copy(wind).multiplyScalar(t);
+    if (last === tick) { drift.sub(travel); return; }
+    next.copy(wind).multiplyScalar(tick * size).round().divideScalar(size);
+    drift.sub(next);
+    if (Number.isFinite(last) && next.equals(travel)) { last = tick; return; }
+    travel.copy(next);
+    const previous = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      last = tick;
+    } finally {
+      renderer.setRenderTarget(previous);
+    }
+  }
+  update(0);
+  return { update, dispose() { target.dispose(); mat.dispose(); plane.dispose(); } };
+}
+
 export function buildSky(renderer: THREE.WebGLRenderer, look: Look, envSize: number): SkyResult {
   const sun = sunVector(look);
   const sunOn = look.sun.on !== false;
@@ -192,24 +306,27 @@ export function buildSky(renderer: THREE.WebGLRenderer, look: Look, envSize: num
   second.cube.dispose();
 
   // the visible dome: disc in, bright enough to cross the bloom threshold but not a flashlight
-  u.showSunDisc!.value = 1; u.uDisc!.value = sunOn ? 4 : 0;
+  u.showSunDisc!.value = 1; u.uDisc!.value = sunOn ? DISTANCE.disc : 0;
   // (the disc above crosses the bloom threshold without filling the frame)
   u.uDesat!.value = look.sky.desat ?? 0;   // the dome: per look (the review found the temple and Nehemiah skies ultramarine)
 
   const across = new THREE.Vector3(-sun.z, 0, sun.x);
   const horizonCool = horizon(sky1, across, s);
   const horizonWarm = sunOn ? horizon(sky1, sun, s) : horizonCool.clone();
-  // below the horizon the visible dome shows haze, not sand: where the terrain and its far cards stop, a band of sand-coloured
-  // ground read as a hard brown stripe on the horizon (REVIEW3 sky stripes)
-  u.uGround!.value.lerp(horizonCool, 0.8);
-  // haze toward a low sun is brighter, but not a lamp: cap it at 1.5× the cool side's luminance (2.2× washed the ark's
-  // aerial stops and the tabernacle's look along the fence into the morning sun, review 11-23)
-  const cap = 1.5 * lum(horizonCool) / Math.max(lum(horizonWarm), 1e-6);
-  if (cap < 1) horizonWarm.multiplyScalar(cap);
+  // One directional horizon for the visible dome and all fogged surfaces.
+  // A low-sun Preetham sample can be many times brighter than the land.
+  horizonCool.multiplyScalar(Math.min(1, DISTANCE.horizon / Math.max(lum(horizonCool), 1e-6)));
+  if (sunOn) {
+    horizonCool.multiply(new THREE.Color(.92, .98, 1.05));
+    horizonWarm.multiply(new THREE.Color(1.08, .97, .83));
+    horizonWarm.multiplyScalar(Math.min(1, DISTANCE.warmRatio * lum(horizonCool) / Math.max(lum(horizonWarm), 1e-6)));
+  } else horizonWarm.copy(horizonCool);
+  const weather = weatherMap(renderer, dome, look, sun, horizonCool, horizonWarm, envSize <= 64);
   return {
+    updateWeather: weather.update,
     dome, env, horizonCool, horizonWarm, scale: s, solve: { A1, B1, E1, I, el },
     equirect: { width: EQ_W, height: EQ_H, data: second.data },
-    dispose() { env.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); },
+    dispose() { weather.dispose(); env.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); },
   };
 }
 

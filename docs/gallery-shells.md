@@ -7,13 +7,17 @@ Plan: `handoff/fable-gallery-all-platforms-2026-11-03.md` §10 to §12. This pag
 
 One Tauri 2 project (`src-tauri/`) wraps one static build (`dist-shell/`), made by `npm run app:dist`:
 
-| | bundled in the app | fetched from the site |
-|---|---|---|
-| pages and code | 2.2 MiB | |
-| thumbnails | 48.9 MiB (1,443) | |
-| Bible data (8 editions, headings) | 36.7 MiB | |
-| **app content total** | **87.8 MiB** (budget 100) | |
-| full pictures | | 204.1 MiB (1,443), one at a time, or all at once through "Offline pictures" |
+Since 2026-12-28 the app carries everything a picture page needs, full-size pictures included, and never fetches a picture.
+
+| | bundled in the app |
+|---|---|
+| full pictures | about 204 MiB (1,444) |
+| thumbnails | about 49 MiB (1,444) |
+| Bible data, pages, code, walk assets | the rest |
+| **app content total** | about 350 MiB (budget 380, `scripts/shell-dist.mjs`) |
+
+Android: Tauri embeds the content in each ABI's native library, so the AAB holds it once per ABI; a device downloads one. Play's limit
+for the base module is 500 MB compressed (checked 2026-12-28, support.google.com/googleplay/android-developer/answer/9859372).
 
 The host is **one constant**: `SITE_HOST` in `src/config/site.ts` (today `https://world.yahwehword.com`). `npm run verify:shell` fails if the CSP, the HTTP permission or the deep-link host in `src-tauri/` disagree with it. Changing the host = edit that line, then the same host in `src-tauri/tauri.conf.json` (CSP, `plugins.deep-link`) and `src-tauri/capabilities/default.json`; the check lists every place still on the old one.
 

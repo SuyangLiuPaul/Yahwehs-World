@@ -22,10 +22,25 @@ test('only camera-facing faces are emitted, the sun-facing side takes ramp step 
     const flags = [0, 6, 12].map(i => a.aux[i * 2]);
     assert.deepEqual(flags.sort(), [0, 1, 2]);
 });
-test('person is 4 cubits at near LOD, two boxes far; all animal kinds are boxes with palette keys', () => {
-    assert.equal(Math.max(...personBoxes('robeBlue', {}, 3).map(b => b[1] + b[4])), 4);
-    assert.equal(personBoxes('robeBlue', {}, 1).length, 2);
-    for (const k of ANIMAL_KINDS) { const b = animalBoxes(k, 3); assert.ok(b.length >= 2 && b.every(x => x[6] in PALETTE), k); assert.equal(animalBoxes(k, 0, true).length <= 2, true); }
+test('person is 4 cubits near and far, and still reads as a person far off; all animal kinds are boxes with palette keys', () => {
+    /* personBoxes takes the figure's height on the screen in CSS pixels since 2026-12-28, not the zoom: 90 is the close model with its
+       face, 30 the middle one, 12 the far seven boxes. Every one of them is four cubits to the crown. */
+    for (const px of [12, 30, 90]) assert.equal(Math.max(...personBoxes('robeBlue', {}, px).map(b => b[1] + b[4])), 4, `at ${px} px`);
+    const near = personBoxes('robeBlue', { beard: true }, 90);
+    assert.ok(near.filter(b => b[6] === 'charcoal' && b[1] > 3).length === 2, 'two eyes close to');
+    assert.ok(near.some(b => b[6] === 'skin' && b[1] > 2.6 && b[4] < .4), 'a neck between the head and the shoulders');
+    /* 2026-12-27 (Paul, on a phone: the little people cannot be made out): the far person was two boxes, a post with a pale cap. It is seven now
+       and the same four cubits tall, with two legs apart, arms clear of the body and a cloth over the head. */
+    const far = personBoxes('robeBlue', {}, 12);
+    assert.equal(far.length, 7);
+    assert.ok(Math.max(...far.map(b => b[1] + b[4])) >= 3.9, 'still four cubits tall');
+    const legs = far.filter(b => b[1] === 0);
+    assert.equal(legs.length, 2); assert.ok(legs[1]![0]! > legs[0]![0]! + legs[0]![3]!, 'daylight between the legs');
+    assert.ok(far.some(b => b[6] === 'skin' && b[1]! > 2.5), 'a face lighter than the cloth above it');
+    /* A step of a palette ramp (`key@n`) is that palette colour, lit or shaded, which is how every other part of the game shades a
+       flat face; the elephant's back and belly use it so that seven cubits of grey are not one flat grey (2026-12-27). The rule the
+       check is here for — no colour from outside the palette — is unchanged. */
+    for (const k of ANIMAL_KINDS) { const b = animalBoxes(k, 3); assert.ok(b.length >= 2 && b.every(x => x[6].split('@')[0]! in PALETTE), k); assert.equal(animalBoxes(k, 0, true).length <= 2, true); }
     assert.equal(turn([[0, 0, 0, 1, 1, 2, 'wool']], 1)[0]![3], 2);
 });
 test('ambient clock requests exactly 8 Hz and stops on reduced motion, visibility and dispose', () => {

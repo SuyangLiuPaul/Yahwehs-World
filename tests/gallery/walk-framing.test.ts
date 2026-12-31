@@ -15,7 +15,7 @@ for(const [walk,stops] of Object.entries(tours)) test(`${walk}: subjects fill at
   assert.equal(SUBJECTS[walk].length,stops.length);
   for(const [width,height] of viewports) for(const cubit of [.4,.445,.6]) for(const [i,stop] of stops.entries()) {
     const solids=walks[walk].colliders.map(b=>new THREE.Box3(b.min.clone().multiplyScalar(cubit/.445),b.max.clone().multiplyScalar(cubit/.445)));
-    const bounds=subjectBox(walk,i,stop),camera=new THREE.PerspectiveCamera(50,width/height,.04,10000), tour=new Tour(cubit,stops);
+    const bounds=subjectBox(walk,i,stop,width/height),camera=new THREE.PerspectiveCamera(50,width/height,.04,10000), tour=new Tour(cubit,stops);
     installTourFraming(tour,camera,walk,stops,()=>cubit,()=>solids);
     const pose=tour.goTo(i);camera.position.set(pose.x,pose.y,pose.z);camera.quaternion.setFromEuler(new THREE.Euler(pose.pitch,pose.yaw,0,'YXZ'));camera.updateMatrixWorld(true);
     const projected=corners(bounds).map(c=>c.multiplyScalar(cubit).project(camera)),ys=projected.map(p=>p.y);

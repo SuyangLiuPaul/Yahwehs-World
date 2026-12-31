@@ -146,6 +146,10 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .passage .yr-foot .yr-more { display: flex; inline-size: 100%; align-items: center; justify-content: space-between; gap: var(--sp-3); border-radius: var(--r-2); border-color: var(--yr-line); margin-block-end: var(--sp-2); }
 .passage .yr-foot .yr-more::after { content: ""; flex: none; inline-size: 7px; block-size: 7px; margin-inline-end: 3px; border-inline-end: 1.5px solid currentColor; border-block-end: 1.5px solid currentColor; rotate: 45deg; translate: 0 -2px; }
 .passage .yr-foot .yr-more[data-act="collapse"]::after { rotate: -135deg; translate: 0 2px; }
+/* The one-line lesson: after the verses, quiet. A short rule and a small heading, the line in the reading face. */
+.pc-lesson { margin: var(--sp-2) 0 var(--sp-4); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--yr-line); }
+.pc-lesson h3 { margin: 0 0 4px; font: 600 calc(.8125rem * var(--yr-scale)) / 1.3 var(--yr-ui); letter-spacing: .06em; color: var(--yr-gold-text); }
+.pc-lesson p { margin: 0; font: 500 calc(1.0625rem * var(--yr-scale)) / 1.6 var(--yr-read); color: var(--yr-ink-2); text-wrap: pretty; }
 .pc-skel { display: grid; gap: 12px; padding: var(--sp-2) 0; }
 
 /* Two columns from 768, the same width the chrome and the home hero change at: on an iPad in portrait the picture

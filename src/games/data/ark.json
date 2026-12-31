@@ -1865,6 +1865,10 @@
           "expect": {
             "zone": "ground"
           },
+          "start": {
+            "x": 56,
+            "z": 36
+          },
           "interp": [
             {
               "en": "Your choice — the text does not say where the altar stood or what it looked like.",
