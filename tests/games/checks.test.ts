@@ -5,9 +5,9 @@ import { build, LANGS } from '../../scripts/build-checks.mjs';
 const data = JSON.parse(readFileSync(new URL('../../src/checks/checks.json', import.meta.url), 'utf8'));
 const has = (hay: string, needle: string) => hay.toLowerCase().includes(needle.toLowerCase());
 
-test('one question for every stage of the four games', () => {
+test('one question for every stage of the games', () => {
   const stages = ['ark', 'tabernacle', 'temple'].flatMap((id) => JSON.parse(readFileSync(new URL(`../../src/games/data/${id}.json`, import.meta.url), 'utf8')).stages.map((s: { id: string }) => `${id}.${s.id}`));
-  assert.deepEqual(data.map((q: any) => q.id), [...stages, 'camp.tribes', 'camp.houses', 'camp.march']);
+  assert.deepEqual(data.map((q: any) => q.id), [...stages, ...['joseph.j', 'ruth.r'].flatMap((id) => [1, 2, 3, 4, 5].map((n) => id + n)), 'camp.tribes', 'camp.houses', 'camp.march']);
 });
 
 test('in every edition the right answer is in the verse and neither wrong one is', () => {

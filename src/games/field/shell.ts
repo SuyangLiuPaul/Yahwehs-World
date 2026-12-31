@@ -1,0 +1,301 @@
+import '../game.css';
+import './field.css';
+import { applyStatic, bindSwitch, fullLocale, onLocale, setLocale, t } from '../../locale.ts';
+import { loadingSteps, loadingStep, pageReady } from '../../site-shell.ts';
+import { getPlatform } from '../../platform/index.ts';
+import { readTheme, setReadTheme, type ReadTheme } from '../../gallery/chrome.ts';
+import { refText } from '../../gallery/data.ts';
+import { askCheck } from '../../checks/card.ts';
+import type { Card, Edition, Words } from '../core/contracts.ts';
+import { parsed, SAVE_KEY, type Storage } from '../core/save.ts';
+import { createSound } from '../engine/audio.ts';
+import { el, gbtn, ibtn, ico, link } from '../ui/dom.ts';
+import { verse } from '../ui/card.ts';
+import { Coach } from '../ui/coach.ts';
+import { Sheet } from '../ui/sheet.ts';
+import { label } from '../ui/strings.ts';
+import type { GameSpec, Kit, Piece, Ref, Run, Target } from './kit.ts';
+import { FieldScene, type P3 } from './scene.ts';
+import { bindTouch } from './touch.ts';
+import { decode, encode, fieldKey, fresh, type FieldSave } from './save.ts';
+import { F } from './strings.ts';
+
+/** The frame round a hands-on game: the site's header, the verse, one line that says what to do, the hand that shows it, the question at the end
+ *  of a stage, saving. A game gives its stages (kit.ts Run); everything here is the same for all of them. */
+export function play(spec: GameSpec) {
+    const query = new URLSearchParams(location.search), capture = import.meta.env.DEV && query.get('game') === 'capture';
+    const words = (w: Words) => t(w.en, w.zh, w.ru), audio = createSound();
+    const key = fieldKey(spec.id);
+    let save: FieldSave = fresh(), storage: Storage | undefined, writing: Promise<unknown> = Promise.resolve();
+    let mode: 'title' | 'play' | 'between' | 'finish' = 'title', run: Run | undefined, serial = 0, scene: FieldScene;
+    let cards: Record<string, Record<Edition, string>> = {}, chosen = '', held: { id: string; to?: string } | undefined, said: { w: Words; kind: string } | undefined, sayTimer: ReturnType<typeof setTimeout> | undefined, idleTimer: ReturnType<typeof setTimeout> | undefined, coaching = false;
+    const system = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = () => save.settings.motion === 'reduced' || save.settings.motion === 'auto' && system.matches;
+    const edition = (): Edition => ({ 'zh-Hans': 'cuvs-yhwh', 'zh-Hant': 'cuvs-yhwh-tr', ru: 'rst-yhwh', en: 'bsb-yhwh' } as Record<string, Edition>)[fullLocale()] ?? 'bsb-yhwh';
+    const home = document.getElementById('game-home') as HTMLAnchorElement | null ?? link('', '/'); home.id = 'game-home';
+    const canvas = el('canvas', 'game-canvas'), ui = el('div', 'g-ui f-ui'), pins = el('div', 'f-pins'), keys = el('div', 'f-keys'), sheet = new Sheet(), coach = new Coach();
+    canvas.setAttribute('role', 'img');
+    pins.setAttribute('aria-hidden', 'true');
+    document.body.prepend(ui); document.body.append(canvas);
+    const motionAttr = () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; };
+    const cardOf = (r: Ref): Card => ({ ref: { b: r.b, c: r.c, v: [r.v, r.v], role: 'card' }, text: cards[`${r.b}.${r.c}.${r.v}`]?.[edition()] ?? '', takes: [] } as unknown as Card);
+    const refName = (r: Ref) => { const s = r.b * 1e6 + r.c * 1000 + r.v; return refText({ b: r.b, s, e: s }) || `${r.c}:${r.v}`; };
+    const readHref = (r: Ref) => `/bible.html#ref=${encodeURIComponent(`${spec.book} ${r.c}:${r.v}`)}`;
+    const stage = () => spec.stages[save.at];
+    const store = () => { if (capture || !storage) return; const raw = encode(save); writing = writing.catch(() => {}).then(() => storage!.set(key, raw)).catch(() => {}); };
+
+    // ── the picture's pins: plaques, rings, and the same things for the keyboard ─────────
+    const pinned = new Map<string, HTMLElement>();
+    function drawPins() {
+        if (!run || mode !== 'play') { pins.replaceChildren(); pinned.clear(); keys.replaceChildren(); return; }
+        const want = new Set<string>(), put = (id: string, cls: string, at: P3, fill: (n: HTMLElement) => void, r = 0) => {
+            want.add(id); let n = pinned.get(id); if (!n) { n = el('span'); pinned.set(id, n); pins.append(n); }
+            if (n.className !== cls) n.className = cls; fill(n);
+            const p = scene.project(at), half = r ? 0 : Number(n.dataset.w ?? 0) / 2 + 6, x = r ? p.x : Math.max(half, Math.min(innerWidth - half, p.x)); n.style.left = `${x.toFixed(1)}px`; n.style.top = `${p.y.toFixed(1)}px`; if (r) n.style.width = n.style.height = `${r * 2}px`;
+        };
+        for (const g of run.tags()) put(`tag-${g.id}`, `f-tag${g.strong ? ' f-tag--strong' : ''}`, g.at, n => { if (n.dataset.t !== g.text) { n.dataset.t = g.text; n.textContent = g.text; n.dataset.w = String(n.offsetWidth); } if (g.colour) n.style.setProperty('--dot', g.colour); n.classList.toggle('f-tag--dot', !!g.colour); });
+        const inHand = held?.id ?? chosen;
+        if (inHand) for (const g of run.targets(inHand)) put(`ring-${g.id}`, `f-ring${held?.to === g.id ? ' on' : ''}`, g.at, () => {}, reach(g));
+        const goal = !inHand && marked(); if (goal) put('mark', 'f-ring', goal.g.at, () => {}, reach(goal.g));
+        if (chosen) { const p = run.pieces().find(x => x.id === chosen); if (p) put('chosen', 'f-ring f-ring--piece', p.at, () => {}, 26); }
+        for (const [id, n] of pinned) if (!want.has(id)) { n.remove(); pinned.delete(id); }
+        placeKeys();
+    }
+    /** Every thing in the picture has a button of its own for the keyboard and for a screen reader; a finger goes through it to the picture. */
+    function placeKeys() {
+        if (!run) return;
+        const inHand = chosen, list = inHand ? run.targets(inHand).map(g => ({ g, act: () => put(inHand, g.id) })) : run.pieces().map(g => ({ g, act: () => press(g as Piece) }));
+        const sig = list.map(x => x.g.id).join();
+        if (keys.dataset.sig !== sig) { const had = keys.contains(document.activeElement); keys.dataset.sig = sig; keys.replaceChildren(...list.map(({ g }) => { const b = el('button', 'f-key'); b.type = 'button'; b.dataset.id = g.id; return b; })); if (had) (keys.firstElementChild as HTMLElement | null)?.focus(); }
+        list.forEach(({ g, act }, i) => { const b = keys.children[i] as HTMLButtonElement, p = scene.project(g.at); b.setAttribute('aria-label', words(g.name)); b.onclick = act; b.style.left = `${p.x}px`; b.style.top = `${p.y}px`; });
+    }
+    /** The ringed goal while nothing is in hand. */
+    function marked() { const m = run?.mark?.(), g = m && run!.targets(m.piece).find(x => x.id === m.target); return m && g ? { piece: m.piece, g } : undefined; }
+    const reach = (g: { r: number }) => Math.max(24, g.r * scene.perCubit());
+
+    // ── hands ────────────────────────────────────────────────────────────
+    const dist = (a: { x: number; y: number }, x: number, y: number) => Math.hypot(a.x - x, a.y - y);
+    function pieceAt(x: number, y: number): Piece | undefined {
+        if (!run || mode !== 'play') return undefined;
+        let best: Piece | undefined, d0 = 1e9;
+        for (const p of run.pieces()) { const d = dist(scene.project(p.at), x, y) / reach(p); if (d < 1.15 && d < d0) { best = p; d0 = d; } }
+        return best;
+    }
+    function targetAt(id: string, x: number, y: number, y2 = y): Target | undefined {
+        let best: Target | undefined, d0 = 1e9;
+        for (const g of run?.targets(id) ?? []) { const c = scene.project(g.at), d = Math.min(dist(c, x, y), dist(c, x, y2)) / reach(g); if (d < 1.1 && d < d0) { best = g; d0 = d; } }
+        return best;
+    }
+    function put(id: string, target: string) { chosen = ''; held = undefined; run?.drop(id, target); drawPins(); idle(); }
+    function press(p: Piece) {
+        coach.hide(); coaching = false;
+        const no = run?.refuse?.(p.id); if (no) { say(no, 'no'); audio.play('knock', .8); return; }
+        if (p.tap) { run?.tap?.(p.id); idle(); return; }
+        const only = run!.targets(p.id);
+        chosen = chosen === p.id ? '' : p.id; if (chosen) { audio.play('take'); if (only.length > 1 || only.length === 1) say(F.picked); }
+        drawPins(); idle();
+    }
+    function tap(x: number, y: number) {
+        if (mode !== 'play' || !run) return;
+        if (chosen) { const g = targetAt(chosen, x, y); if (g) { put(chosen, g.id); return; } }
+        const p = pieceAt(x, y); if (p) { press(p); return; } if (chosen) { chosen = ''; drawPins(); return; }
+        const goal = marked(); if (goal && dist(scene.project(goal.g.at), x, y) <= reach(goal.g)) { coach.hide(); coaching = false; put(goal.piece, goal.g.id); }
+    }
+    function grab(x: number, y: number, touch: boolean) {
+        const p = pieceAt(x, y); if (!p || p.tap) return undefined;
+        const raise = touch ? 34 : 0, from = scene.at(p.id);
+        return {
+            move(px: number, py: number) {
+                if (!held) {
+                    const no = run?.refuse?.(p.id); if (no) { say(no, 'no'); audio.play('knock', .8); return false; }
+                    coach.hide(); coaching = false; chosen = ''; held = { id: p.id }; run?.lift?.(p.id); audio.play('take');
+                }
+                const [gx, gz] = scene.ground2(px, py - raise + 14); scene.move(p.id, [gx, 0, gz], 24);
+                held.to = targetAt(p.id, px, py - raise, py)?.id; drawPins(); return true;
+            },
+            drop(px: number, py: number) { const g = targetAt(p.id, px, py - raise, py); held = undefined; if (g) put(p.id, g.id); else { this.cancel(); say(F.missed); } },
+            cancel() { held = undefined; if (from) { const now = scene.at(p.id); if (now) { scene.move(p.id, now, 0); void scene.fly(p.id, from, 260, .6); } } run?.back?.(p.id); drawPins(); idle(); },
+        };
+    }
+
+    // ── saying, showing ──────────────────────────────────────────────────
+    function say(w: Words, kind = '') { said = { w, kind }; clearTimeout(sayTimer); sayTimer = setTimeout(() => { said = undefined; line(); }, 4200); line(); }
+    function line() {
+        const strip = ui.querySelector<HTMLElement>('.f-task'); if (!strip || !run) return;
+        const text = words(said?.w ?? run.task()), n = strip.querySelector('.f-line')!, c = run.count();
+        strip.dataset.kind = said?.kind ?? ''; if (n.textContent !== text) n.textContent = text;
+        const count = strip.querySelector('.f-count')!; count.textContent = c.of ? `${c.n} / ${c.of}` : ''; count.setAttribute('aria-label', `${c.n} / ${c.of}`);
+        const bar = ui.querySelector<HTMLElement>('.f-bar i'); if (bar) bar.style.width = `${c.of ? c.n / c.of * 100 : 0}%`;
+    }
+    const middle = (p: P3) => scene.project(p);
+    /** The hand shows the next thing to do, on the very things in the picture. */
+    function show() {
+        if (!run || mode !== 'play' || sheet.isOpen || document.querySelector('dialog[open]')) return;
+        const h = run.hint(); if (!h) { coach.hide(); return; }
+        coaching = true;
+        if (h.press) { coach.press(middle(h.press), reduced()); return; }
+        const p = run.pieces().find(x => x.id === h.piece), g = p && run.targets(p.id).find(x => x.id === h.target); if (!p) return;
+        if (p.tap || !g) coach.press(middle(p.at), reduced()); else coach.pull(words(p.name), middle(p.at), middle(g.at), reduced());
+    }
+    function idle() { clearTimeout(idleTimer); if (capture && !query.get('teach')) return; idleTimer = setTimeout(show, 9000); }
+
+    // ── the page ─────────────────────────────────────────────────────────
+    function header() {
+        const top = el('header', 'g-top'); home.className = 'g-sign game-home'; home.setAttribute('aria-label', label('home')); home.replaceChildren(ico('home'), el('b', '', words(spec.title)));
+        const prog = el('button', 'g-plate g-prog'); prog.type = 'button'; prog.dataset.k = 'stages'; const pips = el('span', 'g-pips');
+        spec.stages.forEach((_, i) => { const p = el('i', i < save.at || mode === 'finish' ? 'done' : i === save.at ? 'now' : ''); pips.append(p); });
+        prog.append(pips, el('span', 'f-at', `${mode === 'finish' ? spec.stages.length : save.at + 1} / ${spec.stages.length}`)); prog.setAttribute('aria-label', `${words(F.stages)}: ${Math.min(save.at + 1, spec.stages.length)} / ${spec.stages.length}`); prog.addEventListener('click', openStages);
+        const set = ibtn('settings', label('settings'), () => openSettings(), 'g-plate g-settings'); set.dataset.k = 'settings';
+        top.append(home, el('span', 'sp'), prog, set); return top;
+    }
+    const refRow = (r: Ref, notes: boolean) => {
+        const row = el('div', 'g-ref'), read = link('', readHref(r)); read.append(label('read'), ico('next')); read.setAttribute('aria-label', `${label('read')}: ${refName(r)}`);
+        row.append(el('span', 'f-refname', refName(r)));
+        if (notes) { const b = el('button', 'f-notes', words(F.notes)); b.type = 'button'; b.dataset.k = 'notes'; b.addEventListener('click', openNotes); row.append(b); }
+        row.append(read); return row;
+    };
+    const verseOf = (r: Ref) => verse(cardOf(r), edition(), 0, new Set(), () => {}, false, true, true);
+    const stageName = (i: number) => t(`Stage ${i + 1}`, `第 ${i + 1} 关`, `Этап ${i + 1}`);
+    function paint() {
+        const parts: HTMLElement[] = [header()];
+        ui.dataset.mode = mode;
+        if (mode === 'title') {
+            const c = el('section', 'g-plate g-start'); c.setAttribute('aria-label', words(spec.title));
+            c.append(el('div', 'g-eyebrow', words(spec.chapter)), el('h2', '', words(spec.title)), el('p', '', words(spec.intro)));
+            const row = el('div', 'g-row'), begun = save.at > 0 || !!save.run;
+            const go = gbtn('go', 'next', words(begun && !save.finished ? F.goOn : F.start), () => { if (save.finished) { save.at = 0; save.run = undefined; save.finished = false; } open(save.run !== undefined && save.run !== null); }, '', true); go.dataset.k = 'start'; row.append(go);
+            if (begun && !save.finished) { const a = gbtn('', 'again', words(F.afresh), () => { save.at = 0; save.run = undefined; open(false); }); a.dataset.k = 'afresh'; row.append(a); }
+            c.append(row); parts.push(c);
+        }
+        if (mode === 'play') {
+            const s = stage()!, card = el('section', 'f-card'); card.setAttribute('aria-label', words(s.title));
+            const h = el('h2'); h.append(el('span', 'f-no', String(save.at + 1)), words(s.title));
+            card.append(h, verseOf(s.ref), refRow(s.ref, true)); parts.push(card);
+            const task = el('div', 'f-task'); task.setAttribute('role', 'status'); task.append(el('span', 'f-line'), el('span', 'f-count')); const bar = el('span', 'f-bar'); bar.append(el('i')); task.append(bar);
+            const hint = gbtn('gold', 'show', words(F.hint), () => { coach.hide(); show(); audio.play('page'); }, 'f-hint'); hint.dataset.k = 'hint';
+            const mid = ibtn('frame', words(F.recentre), () => scene.center(), 'g-plate f-mid'); mid.hidden = !scene?.moved;
+            parts.push(task, hint, mid);
+        }
+        if (mode === 'between') {
+            const at = save.at, s = spec.stages[at]!, c = el('section', 'g-plate g-moment f-between');
+            if (at > 0) c.append(el('div', 'g-eyebrow', `${stageName(at - 1)} · ${words(F.done)}`));
+            c.append(el('h2', '', `${stageName(at)} · ${words(s.title)}`), el('p', 'f-lead', words(s.lead)));
+            const row = el('div', 'g-row'), go = gbtn('go', 'next', words(at ? F.next : F.start), () => open(false, true), '', true); go.dataset.k = 'next'; row.append(go); c.append(row); parts.push(c);
+        }
+        if (mode === 'finish') {
+            const c = el('section', 'g-plate g-moment f-finish'); // on a phone the card starts folded, so that the finished picture is what is seen first; the verse is one tap away (field.css hides the button elsewhere)
+            const fold = gbtn('', 'next', refName(spec.finish.ref), () => { c.classList.toggle('folded'); fold.setAttribute('aria-expanded', String(!c.classList.contains('folded'))); }, 'f-fold', true); fold.dataset.k = 'fold'; fold.setAttribute('aria-expanded', 'false'); c.classList.add('folded');
+            const more = el('div', 'f-more'); more.append(verseOf(spec.finish.ref), refRow(spec.finish.ref, false), el('p', 'f-lead', words(spec.finish.line)));
+            c.append(el('h2', '', words(spec.finish.title)), fold, more);
+            const row = el('div', 'g-row'), again = gbtn('', 'again', words(F.again), () => { save.at = 0; save.run = undefined; save.finished = false; store(); between(); }); again.dataset.k = 'again';
+            const read = link('', readHref({ ...spec.finish.ref, v: 1 }), 'g-btn g-btn--gold'); read.append(ico('learn'), el('span', '', words(F.readOn))); row.append(read, again); c.append(row); parts.push(c);
+        }
+        ui.replaceChildren(pins, keys, ...parts); pinned.clear(); pins.replaceChildren(); keys.dataset.sig = '';
+        canvas.setAttribute('aria-label', mode === 'play' && stage() ? words(stage()!.title) : words(spec.title));
+        line(); safe(); drawPins(); applyStatic();
+    }
+    /** The picture is composed in what the cards leave free. */
+    function safe() {
+        if (!scene) return;
+        const r = (q: string) => ui.querySelector<HTMLElement>(q)?.getBoundingClientRect(), top = r('.g-top')?.bottom ?? 60, W0 = innerWidth, H0 = innerHeight, g = 8;
+        const s = { left: 6, right: 6, top: top + g, bottom: 10 }, card = r('.f-card'), task = r('.f-task'), low = r('.g-start') ?? r('.g-moment');
+        if (card) { if (card.width > W0 * .6 || W0 < H0) s.top = card.bottom + g; else s.left = card.right + 14; }
+        if (task) s.bottom = H0 - task.top + g;
+        if (low) { if (low.width > W0 * .8 || low.left < W0 * .3 || W0 < H0 * 1.3) s.bottom = H0 - low.top + g; else s.right = W0 - low.left + 14; }
+        if (H0 - s.top - s.bottom < 120) s.top = top;
+        scene.setSafe(s);
+    }
+
+    // ── going from stage to stage ────────────────────────────────────────
+    const kit = (): Kit => { const mine = serial; return {
+        scene, say: (w, k) => { if (mine === serial) say(w, k); }, sound: (id, rate) => audio.play(id, rate), alive: () => mine === serial,
+        changed() { if (mine !== serial || !run) return; save.run = run.state(); store(); line(); drawPins(); if (coaching) { coach.hide(); coaching = false; } idle(); },
+        done() { if (mine === serial) finishStage(); }, wait: ms => new Promise(r => setTimeout(r, reduced() || capture ? 0 : ms)),
+    }; };
+    function leave() { serial++; run?.dispose?.(); run = undefined; chosen = ''; held = undefined; said = undefined; coach.hide(); clearTimeout(idleTimer); clearTimeout(sayTimer); scene.clear(); }
+    function open(resume: boolean, quick = false) {
+        const saved = resume ? save.run : undefined; leave(); mode = 'play';
+        run = stage()!.make(kit(), saved ?? undefined); run.begin(); save.run = run.state(); store(); paint(); void scene.frame(run.subject(), !quick);
+        coaching = false; if (!capture || query.get('teach')) idleTimer = setTimeout(show, 900);
+    }
+    function between() { leave(); mode = 'between'; const s = stage()!, r = s.make(kit()); r.begin(); const sub = r.subject(); paint(); void scene.frame(sub, true); }
+    function finishStage() {
+        const s = stage()!, mine = serial; coach.hide(); clearTimeout(idleTimer); audio.play('chime');
+        const seal = el('div', 'g-stamp'); seal.append(ico('check'), el('b', '', words(s.title)), el('small', '', words(F.done))); document.body.append(seal); setTimeout(() => seal.remove(), 1900);
+        save.at++; save.run = undefined; if (save.at >= spec.stages.length) { save.finished = true; save.at = spec.stages.length - 1; } store();
+        const next = () => { if (mine !== serial) return; if (save.finished) finish(); else between(); };
+        if (capture) { next(); return; }
+        setTimeout(() => { if (mine === serial) askCheck(`${spec.id}.${s.id}`, next); }, reduced() ? 400 : 1700);
+    }
+    function finish() { leave(); mode = 'finish'; const sub = spec.finish.draw(kit()); paint(); void scene.frame(sub, true); }
+    function title() { leave(); mode = 'title'; const sub = spec.title_(kit()); paint(); void scene.frame(sub, true); }
+
+    // ── sheets ───────────────────────────────────────────────────────────
+    function openNotes() {
+        const s = stage()!, c = el('div', 'f-note'); for (const [h, w] of [[F.says, s.says], [F.likely, s.likely], [F.ours, s.ours]] as const) c.append(el('h3', '', words(h)), el('p', '', words(w)));
+        sheet.open(words(F.notes), c); audio.play('page');
+    }
+    function openStages() {
+        const c = el('div'); spec.stages.forEach((s, i) => {
+            const now = i === save.at && mode !== 'finish', b = el('button', `g-q${i < save.at || save.finished ? ' done' : ''}${now ? ' now' : ''}${i > save.at && !save.finished ? ' later' : ''}`); b.type = 'button'; b.disabled = i > save.at && !save.finished;
+            const box = el('span', 'g-box'); box.append(ico('check')); const text = el('span'); text.append(el('b', '', words(s.title)), el('small', '', refName(s.ref))); b.append(box, text);
+            b.addEventListener('click', () => { if (now && mode === 'play') { sheet.close(); return; }
+                const ask = el('div'); ask.append(el('p', '', words(F.replay))); const row = el('div', 'g-row'); row.append(gbtn('go', 'next', words(s.title), () => { sheet.close(); save.at = i; save.run = undefined; save.finished = false; store(); between(); }, '', true)); ask.append(row); sheet.open(words(s.title), ask); });
+            c.append(b);
+        });
+        sheet.open(words(F.stages), c); audio.play('page');
+    }
+    function openSettings() {
+        const c = el('div'), how = el('button', 'g-set g-set--link'); how.type = 'button'; how.append(el('span', '', label('how')), ico('next'));
+        how.addEventListener('click', () => { const p = el('div', 'f-note'); p.append(el('p', '', words(spec.how))); sheet.open(label('how'), p); }); c.append(how);
+        const row = el('div', 'g-set'), sw = el('button', 'g-switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', label('sound')); sw.setAttribute('aria-checked', String(save.settings.sound));
+        sw.addEventListener('click', () => { save.settings.sound = !save.settings.sound; sw.setAttribute('aria-checked', String(save.settings.sound)); audio.setEnabled(save.settings.sound); store(); }); row.append(el('span', '', label('sound')), sw); c.append(row);
+        const seg = (text: string, values: [string, string][], value: string, change: (v: string) => void) => {
+            const r = el('div', 'g-set g-set--seg'), group = el('div', 'g-seg'); group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', text); r.append(el('span', '', text), group);
+            const mark = (v: string) => { for (const b of Array.from(group.children) as HTMLButtonElement[]) { const on = b.dataset.v === v; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); } };
+            for (const [v, name] of values) { const b = el('button', 'g-seg-opt', name); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'radio'); b.addEventListener('click', () => { change(v); mark(v); }); group.append(b); }
+            mark(value); c.append(r);
+        };
+        seg(label('motion'), (['auto', 'reduced', 'full'] as const).map(k => [k, label(k)]), save.settings.motion, v => { save.settings.motion = v as FieldSave['settings']['motion']; motionAttr(); scene.syncMotion(); store(); });
+        seg(label('theme'), (['auto', 'dark', 'light', 'paper'] as const).map(k => [k, label(k === 'auto' ? 'themeAuto' : k)]), readTheme(), v => { setReadTheme(v as ReadTheme); scene.relook(); });
+        const LANGS: [string, string][] = [['en', 'English'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ru', 'Русский']], lang = el('button', 'g-set g-set--link'); lang.type = 'button'; lang.dataset.k = 'language';
+        lang.append(el('span', '', label('language')), el('span', 'g-set-value', LANGS.find(([v]) => v === fullLocale())?.[1] ?? ''), ico('next'));
+        lang.addEventListener('click', () => { const list = el('div', 'g-lang-list'); for (const [v, name] of LANGS) { const b = el('button', `g-set g-set--link${v === fullLocale() ? ' on' : ''}`, name); b.type = 'button'; b.dataset.lang = v; b.setAttribute('aria-checked', String(v === fullLocale())); b.addEventListener('click', () => { setLocale(v as Parameters<typeof setLocale>[0]); sheet.close(); }); list.append(b); } sheet.open(label('language'), list, lang); });
+        c.append(lang); const note = link('', '/games/THIRD-PARTY-NOTICES.txt', 'g-link'); note.append(ico('next'), 'pixel-plays · pixelfx · MIT'); c.append(note);
+        sheet.open(label('settings'), c, ui.querySelector<HTMLElement>('[data-k=settings]')); audio.play('page');
+    }
+    sheet.onClose = () => idle();
+
+    // ── boot ─────────────────────────────────────────────────────────────
+    addEventListener('resize', () => { if (!scene) return; scene.resize(innerWidth, innerHeight); paint(); scene.center(); });
+    system.addEventListener('change', () => { motionAttr(); scene?.syncMotion(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) audio.stop(); else scene?.requestRender(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; if (sheet.isOpen) sheet.close(); else if (chosen) { chosen = ''; drawPins(); } else home.focus(); });
+    onLocale(() => { if (scene) paint(); });
+    async function boot() {
+        loadingSteps(4); bindSwitch(null); applyStatic(); motionAttr();
+        const response = await fetch(`/data/games/${spec.id}-cards.json`); if (!response.ok) throw new Error(`Cards: ${response.status}`);
+        cards = await response.json(); loadingStep();
+        try {
+            storage = (await getPlatform()).storage;
+            if (!capture) { const raw = await storage.get(key), old = raw === null ? undefined : decode(raw, spec.stages.length); if (old) save = old; else { const shared = parsed(await storage.get(SAVE_KEY) ?? ''); if (shared) save.settings = { sound: shared.settings.sound, motion: shared.settings.motion }; } }
+        } catch { /* no storage: the game is played without being kept */ }
+        if (capture) { save.settings = { sound: false, motion: query.get('motion') === 'full' ? 'full' : 'reduced' }; if (query.get('dark')) setReadTheme('dark'); }
+        motionAttr(); audio.setEnabled(save.settings.sound); loadingStep();
+        scene = new FieldScene(canvas, spec.look, spec.coast, { reduced, dark: () => document.documentElement.dataset.surf === 'dark', onFrame: () => { drawPins(); const m = ui.querySelector<HTMLElement>('.f-mid'); if (m && m.hidden === scene.moved) m.hidden = !scene.moved; } });
+        scene.still = capture && query.get('motion') !== 'full';
+        scene.resize(innerWidth, innerHeight);
+        bindTouch(canvas, { grab, tap, pan: (x, y) => { coach.hide(); scene.pan(x, y); }, pinch: r => { coach.hide(); scene.pinch(r); } });
+        new MutationObserver(() => scene.relook()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-surf'] });
+        const want = query.get('stage');
+        if (capture && want === 'finish') { save.finished = true; save.at = spec.stages.length - 1; finish(); }
+        else if (capture && want) { save.at = Math.max(0, spec.stages.findIndex(s => s.id === want)); if (query.get('between')) between(); else { if (query.get('state')) save.run = JSON.parse(query.get('state')!); open(!!save.run); } }
+        else title();
+        loadingStep(); await document.fonts?.ready; safe(); loadingStep(); pageReady(); document.body.dataset.gameReady = 'true';
+        Object.defineProperty(window, '__gameMetrics', { configurable: true, get: () => ({ ...scene.metrics }) });
+        Object.assign(window, { __field: { scene, get run() { return run; }, get mode() { return mode; }, get save() { return save; }, press: (id: string) => { const p = run?.pieces().find(x => x.id === id); return p && middle(p.at); },
+            /** The hint, as points on the glass: a check plays the game with a finger by doing what the hand shows. */
+            next() { const h = run?.hint(); if (!h) return null; if (h.press) return { tap: middle(h.press) }; const p = run!.pieces().find(x => x.id === h.piece); if (!p) return null; const g = run!.targets(p.id).find(x => x.id === h.target); return p.tap || !g ? { id: p.id, tap: middle(p.at) } : { id: p.id, from: middle(p.at), to: middle(g.at) }; } } });
+    }
+    void boot().catch(error => { console.error('Game boot failed', error); document.getElementById('loading')?.classList.add('failed'); document.getElementById('loading-retry')?.addEventListener('click', () => location.reload(), { once: true }); });
+}

@@ -1,7 +1,6 @@
 import { addWalkWoodland } from './walk-woodland.ts';
-import { installTourFraming } from './tour-framing.ts';
-import { installAsk } from './ui/ask.ts';
-import { installTakeover } from './takeover.ts';
+import { prepareGuide } from './guide-loader.ts';
+import type { Tour } from './tour.ts';
 import { addWalkers } from './render/walkers.ts';
 import './style.css';
 import { installCapture } from './capture.ts';
@@ -25,9 +24,8 @@ import { naturalCubits } from './jerusalem-terrain';
 import { addStopPeople } from './stop-people';
 import { nehemiahPlan, ringS } from './nehemiah';
 import { materialsReady } from './materials';
-import { Tour } from './tour';
 import { installWalkMeasures } from '../structures/walk-measures';
-import { ruStatic } from './ru-static/load.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale';
 import { installSiteMenu, loadingStep, loadingSteps, onJourneyPick, pageReady } from '../site-shell';
 import { yieldToUI } from './yield.ts';
@@ -289,7 +287,7 @@ loadingStep();
 // Fire and smoke, life and dust (spec §3.5, §4.1). Everything here is in cubits inside the city's scaled group, so it
 // follows the Measures cubit slider with the walls.
 const dressingJobs: Promise<unknown>[] = [];
-dressingJobs.push(addWalkers(stage, { cubit: () => nehemiah.CUBIT, ground: (x,z) => nehemiah.floorY(x,z), colliders: () => nehemiah.colliders, touring: () => tour.running }).ready);
+dressingJobs.push(addWalkers(stage, { cubit: () => nehemiah.CUBIT, ground: (x,z) => nehemiah.floorY(x,z), colliders: () => nehemiah.colliders, touring: () => !!tour?.running }).ready);
 {
   const toUnit = <T extends THREE.Object3D>(o: T) => { o.removeFromParent(); nehemiah.unitGroup.add(o); return o; };
   const c = DEFAULT_CUBIT;
@@ -350,10 +348,8 @@ function spawnOutsideValleyGate(): void {
 }
 spawnOutsideValleyGate();
 
-const tour = new Tour(nehemiah.CUBIT, NEHEMIAH_TOUR);
-installTourFraming(tour, camera, 'nehemiah', NEHEMIAH_TOUR, () => nehemiah.CUBIT, () => nehemiah.colliders);
-installAsk({ stops: NEHEMIAH_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => nehemiah.CUBIT, colliders: () => nehemiah.colliders });
-tour.handheld = stage.tier !== 'phone' && !stage.shot;
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'nehemiah', stops: NEHEMIAH_TOUR, cubit: () => nehemiah.CUBIT, colliders: () => nehemiah.colliders });
 const ui = installTourUi({
   stage,
   title: { en: "Nehemiah's Jerusalem", zh: '尼希米的耶路撒冷', ru: 'Иерусалим Неемии' },
@@ -400,7 +396,7 @@ function renderTally(): void {
 }
 
 function populateStops(): void {
-  const cur = tour.currentIndex;
+  const cur = tour?.currentIndex ?? -1;
   stopSelectEl.innerHTML = NEHEMIAH_TOUR.map(
     (s, i) => `<option value="${i}">${i + 1} / ${NEHEMIAH_TOUR.length} · ${t(s.en, hant(s.zh), s.ru ?? s.en)}</option>`,
   ).join('');
@@ -431,7 +427,7 @@ function updateHud(): void {
       break;
     }
   }
-  if (tour.running || tour.paused) {
+  if (tour?.running || tour?.paused) {
     const s = NEHEMIAH_TOUR[tour.currentIndex] ?? NEHEMIAH_TOUR[0]!;
     whereEl.textContent = t(s.en, hant(s.zh), s.ru ?? s.en);
     whereEl.dataset.en = s.en;
@@ -452,6 +448,7 @@ function updateHud(): void {
 }
 
 function startTour(): void {
+  if (!tour) return guide.run(startTour);
   showToggle('pause');
   setGate(false);
   hudEl.hidden = false;
@@ -464,7 +461,8 @@ function startTour(): void {
 
 function endTour(): void {
   ui.dismissEnd();
-  tour.stop();
+  guide.cancel();
+  tour?.stop();
   stage.setZone(null);
   tourToggleEl.hidden = true;
   tourBarEl.hidden = true;
@@ -485,6 +483,7 @@ function exitWalk(): void {
 }
 
 function inspectStop(index: number): void {
+  if (!tour) return guide.run(() => inspectStop(index));
   const idx = Math.max(0, Math.min(NEHEMIAH_TOUR.length - 1, index));
   setGate(false);
   hudEl.hidden = false;
@@ -499,20 +498,24 @@ function inspectStop(index: number): void {
   updateHud();
 }
 
-tour.onStop = (stop, i) => {
-  if (tour.running) showToggle('pause');
-  ui.stop(stop, i);
-  stage.setZone(stop.zone ?? null);
-  updateHud();
-};
-ui.bindEnd({ id: 'nehemiah', tour, count: NEHEMIAH_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i) => {
+    if (player.running) showToggle('pause');
+    ui.stop(stop, i);
+    stage.setZone(stop.zone ?? null);
+    updateHud();
+  };
+  ui.connect(part, { id: 'nehemiah', tour, count: NEHEMIAH_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
 
-installTakeover({ walker, tour, stops: NEHEMIAH_TOUR, canStand: () => walker.position.y <= nehemiah.MAX_WALL_Y + 8 * nehemiah.CUBIT, endTour });
+  part.installTakeover({ walker, tour, stops: NEHEMIAH_TOUR, canStand: () => walker.position.y <= nehemiah.MAX_WALL_Y + 8 * nehemiah.CUBIT, endTour });
+  installCapture({ tour, stops: NEHEMIAH_TOUR, camera, walker, inspectStop });
+});
 
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hudEl.hidden = !locked;
-  if (locked && !tour.running) ui.free();
+  if (locked && !tour?.running) ui.free();
 };
 
 // Gate & HUD buttons
@@ -526,18 +529,16 @@ document.getElementById('enter')!.addEventListener('click', () => {
 document.getElementById('tour')!.addEventListener('click', startTour);
 document.getElementById('walk-exit')!.addEventListener('click', exitWalk);
 tourToggleEl.addEventListener('click', () => {
-  if (tour.running) {
+  if (tour?.running) {
     tour.pause();
     showToggle('play');
-  } else if (tour.paused) {
+  } else if (tour?.paused) {
     tour.resume();
     showToggle('pause');
   } else startTour(); // after the tour has ended, the same button starts it again
 });
-document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
+document.getElementById('tour-prev')!.addEventListener('click', () => guide.run(() => inspectStop(tour!.currentIndex - 1)));
 stopSelectEl.addEventListener('change', () => inspectStop(Number(stopSelectEl.value)));
-// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
-installCapture({ tour, stops: NEHEMIAH_TOUR, camera, walker, inspectStop });
 
 // Interactive #plan click-to-jump
 document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((el) => {
@@ -549,7 +550,7 @@ document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((el) => {
     const cx = Number(cxStr);
     const cz = Number(czStr);
     const yaw = yawStr !== undefined ? Number(yawStr) : 0;
-    if (tour.running || tour.paused) endTour();
+    if (tour?.running || tour?.paused) endTour();
     setGate(false);
     hudEl.hidden = false;
     const ceiling =
@@ -585,7 +586,7 @@ const rescaledToCubit = (newCubit: number) => {
     yaw: pose.yaw,
     pitch: pose.pitch,
   });
-  (tour as unknown as { cubit: number }).cubit = newCubit;
+  if (tour) (tour as unknown as { cubit: number }).cubit = newCubit;
   updateHud();
 };
 
@@ -594,7 +595,7 @@ installWalkMeasures({
   dialog: measuresDialog,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
   beforeOpen: () => {
-    if (tour.running) {
+    if (tour?.running) {
       tour.pause();
       showToggle('play');
     }
@@ -626,6 +627,7 @@ const syncAllLocale = () => {
 };
 syncAllLocale();
 onLocale(syncAllLocale);
+onRussianReady(syncAllLocale);
 onJourneyPick((id) => {
   window.location.href = `/#journey=${id}`;
 });
@@ -636,7 +638,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key.toLowerCase() === 't' && !document.querySelector('dialog[open]')) {
-    if (tour.running) endTour();
+    if (tour?.running) endTour();
     else startTour();
   }
 });
@@ -696,23 +698,23 @@ renderer.setAnimationLoop(() => {
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
   elapsed += dt;
   nehemiah.update(dt, stage.shot ? stage.time : elapsed, camera);
-  if (tour.running) {
+  if (tour?.running) {
     const want = STATE_OF_STOP(tour.currentIndex);
     if (want !== walkState && !stateDissolving) {
       stateDissolving = true;
       setWalkState(want, false);
       setTimeout(() => { stateDissolving = false; }, 1300);
     }
-    const pose = tour.update(dt);
+    const pose = tour?.update(dt);
     if (pose) walker.setPose(pose);
     veilFadeEl.style.opacity = String(tour.fade.toFixed(3));
-  } else if (!tour.paused) {
+  } else if (!tour?.paused) {
     walker.update(dt);
   }
   updateHud();
   stage.render(dt);
   if (handover === 'ready') {
-    handover = 'done'; pageReady();
+    handover = 'done'; pageReady(); stage.pictureDrawn();
     const idle = (globalThis as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
     if (idle) idle(() => void warmOther(), { timeout: 4000 }); else setTimeout(() => void warmOther(), 1200);
   }
@@ -742,7 +744,7 @@ function snapshot(): string {
     return readyDone ? true : readyPromise;
   },
   updateHud,
-  tour,
+  get tour() { return tour; },
   startTour,
   endTour,
   TOUR: NEHEMIAH_TOUR,

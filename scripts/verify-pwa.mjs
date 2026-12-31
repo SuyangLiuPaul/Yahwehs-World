@@ -14,6 +14,7 @@
 //   ui          the install entry (Chromium prompt, iPhone sheet in 4 languages, Safari-on-Mac sheet, nothing on Firefox), the per-language label
 //   standalone  display-mode: standalone hides the entry, switches off pull-to-refresh, durable storage is asked once and late
 //   heal        the browser drops the saved pages: the worker steps aside and installs again
+import { OPEN_GAMES } from '../src/gallery/games.ts';
 import { chromium } from 'playwright';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -58,7 +59,8 @@ function makeServer(dir) {
   return p.then((s) => Object.assign(s, { state }));
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// The build-only checks read files and headers, and also run on hosts without Chrome.
+const browser = only?.length === 1 && want('build') ? null : await chromium.launch({ channel: 'chrome', headless: true });
 async function newContext(base, { lang = 'en', viewport = { width: 1280, height: 800 }, ...rest } = {}) {
   const ctx = await browser.newContext({ viewport, ...rest });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -112,13 +114,24 @@ if (want('build')) {
   const bytes = list.reduce((a, p) => a + statSync(join(DIR, p)).size, 0);
   check(bytes < SHELL_MAX, `the precache is ${(bytes / 1024).toFixed(0)} KiB, under the ${SHELL_MAX / MiB} MiB limit`);
   check(list.includes('/index.html') && list.includes('/scenes.html') && list.includes('/bible.html') && list.includes('/offline.html'), 'home, scenes, Bible and the offline page are precached');
-  // Every script and style the shell pages reach is precached; the five walks' own code (three.js and the walks, 2026-11-22) is not:
-  // a walk is a network page on the web, like its models (docs/gallery-pwa.md). Before the walks the two sets were the same.
-  const reach = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
+  // Exact union: all shell dependencies plus every listed late walk module.
+  // Check each role independently of the worker's inventory parser.
+  const shellAssets = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
+  const late = new Set();
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah']) {
+    const page = readFileSync(join(DIR, walk + '.html'), 'utf8');
+    for (const role of ['guide', 'contact', 'bake-export', 'ru', 'ru-common', 'ru-page']) {
+      const path = page.match(new RegExp(`<meta name="walk-${role}" content="([^"]+)"`))?.[1];
+      check(path && list.includes(path) && !page.includes(`href="${path}"`), `${walk} ${role} is cached without a preload`);
+      if (path) late.add(path);
+    }
+  }
+  check(shellAssets.length > 10 && list.includes('/data/walker-lines.json'), 'shell graph and walker lines are present');
+  const reach = [...new Set([...shellAssets, ...late])];
   const pre = list.filter((p) => p.startsWith('/assets/'));
   check(reach.length > 10 && reach.every((p) => pre.includes(p)) && pre.length === reach.length, `every script and style the shell pages reach is precached (${pre.length})`);
   const walkOnly = readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`).filter((p) => !pre.includes(p));
-  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'game-ark', 'game-tabernacle', 'game-temple'].map((w) => `/${w}.html`));
+  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
   check(walkOnly.length > 0 && walkOnly.every((p) => byWalks.includes(p)), `what is not precached is the walks' and games' own code, left to the network (${walkOnly.length} files, ${(walkOnly.reduce((a, p) => a + statSync(join(DIR, p)).size, 0) / 1024).toFixed(0)} KiB)`, `not precached and not walk code: ${walkOnly.filter((p) => !byWalks.includes(p))}`);
   check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
   {
@@ -681,6 +694,6 @@ if (want('heal')) {
   srv.close();
 }
 
-await browser.close();
+await browser?.close();
 console.log(`\n${ok} passed, ${bad} failed`);
 process.exit(bad ? 1 : 0);

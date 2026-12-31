@@ -38,7 +38,11 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // commits of the look round and nothing else (people, hearths, far land, gold of the inner rooms, palace shields, curtains, views, ark animals and
 // jars). In src/structures only ark-chest.ts changed (chased border in place of the boss); scripts/bake-walk.mjs and public/walks/bake are
 // unchanged. Merge the branch, do not squash or rebase it, or this name is lost and the pin has to be moved again.
-const PIN = 'a1df7c97';
+// Moved 2027-01-01 to 0415ba70: the tour player, tap-to-ask, sound, ending card and dialogue are fetched after the first picture. Pictures
+// before and after were compared at every stop on phone, tablet and desktop: the same.
+// Moved the same day to 16e9d2ee: only the tour's paused state (tour-player.ts, ui/ask.ts, ui/tour-ui.ts), no geometry.
+// Moved the same day to 0ad94d51, the merge of world/release-1231 (the look round above, live since 31 Dec) with those two.
+const PIN = '0ad94d51';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
@@ -50,6 +54,6 @@ test('all three shipped bake manifests match the pinned merge byte for byte', ()
     assert.ok(m.meshes.every((v: any) => v.hash && v.vertices > 0));
 } });
 test('unchanged measured builder is adapted to one opaque MRT material under its cap', () => { const root = buildMenorah(.445); const result = flat(root.group, 150000); assert.ok(result.geometry.getAttribute('position').count / 3 <= 150000); assert.equal(result.material.transparent, false); assert.match(result.material.fragmentShader, /layout\(location=1\)/); });
-test('S8 manualChunks function is unchanged; games cannot change the walk chunk naming policy', () => { const base = execFileSync('git', ['show', 'e21955f:vite.config.ts'], { encoding: 'utf8' }), now = readFileSync('vite.config.ts', 'utf8'); const policy = (s: string) => s.slice(s.indexOf('manualChunks:'), s.indexOf('chunkFileNames:')); assert.equal(policy(now), policy(base)); });
+test('S8 manualChunks function is unchanged; games cannot change the walk chunk naming policy', () => { const base = execFileSync('git', ['show', '0415ba70:vite.config.ts'], { encoding: 'utf8' }), now = readFileSync('vite.config.ts', 'utf8'); const policy = (s: string) => s.slice(s.indexOf('manualChunks:'), s.indexOf('chunkFileNames:')); assert.equal(policy(now), policy(base)); });
 
 test('shared reader normalization code is byte-unchanged; the extracted text chunk exception is code only',()=>{execFileSync('git',['diff','--exit-code','e21955f','--','src/reader/text.ts']);});

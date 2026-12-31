@@ -4,9 +4,9 @@
 import * as THREE from 'three';
 import { onLocale, t } from '../../locale.ts';
 import type { Stop } from '../tour.ts';
-import { rememberRef, installWalkPassage } from './passage.ts';
+import { installWalkPassage } from './passage.ts';
 import { placeLine, refFor } from './tour-ui.ts';
-import { refIn } from '../ru.ts';
+import { onRussianReady } from '../ru-static/load.ts';
 
 export interface Thing { stop: Stop; at: THREE.Vector3 }
 
@@ -43,7 +43,7 @@ export function pick(list: readonly Thing[], camera: THREE.PerspectiveCamera, x:
   return best;
 }
 
-export function installAsk(o: { stops: readonly Stop[]; camera: THREE.PerspectiveCamera; canvas: HTMLElement; cubit: () => number; colliders: () => readonly THREE.Box3[] }) {
+export function installAsk() {
   const card = document.createElement('div');
   card.id = 'walk-ask';
   card.hidden = true;
@@ -65,13 +65,14 @@ export function installAsk(o: { stops: readonly Stop[]; camera: THREE.Perspectiv
     title!.textContent = s.title ? t(s.title.en, s.title.zh, s.title.ru) : placeLine(caption);
     words!.textContent = caption;
     const verse = refFor(s.ref);
-    rememberRef(verse, refIn(s.ref, 'en'));
     ref!.textContent = verse;
   };
   render();
   onLocale(render);
+  onRussianReady(render);
   const show = (thing: Thing | null) => { shown = thing; card.hidden = !thing; if (thing) hint.hidden = true; render(); };
   close!.addEventListener('click', () => show(null));
+  document.addEventListener('walk-leave', () => show(null));   // another stop, or the tour goes on
 
   // taught once a visit, the first time the walker has the building to themselves
   const hud = document.getElementById('hud'), bar = document.getElementById('tour-bar');
@@ -83,19 +84,6 @@ export function installAsk(o: { stops: readonly Stop[]; camera: THREE.Perspectiv
   };
   for (const el of [hud, bar]) if (el) new MutationObserver(() => { teach(); if (hud?.hidden) show(null); }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
 
-  // Picked at the press, before the walk answers the same touch (a touch ends a tour and may set the walker down elsewhere).
-  let press: { x: number; y: number; time: number; id: number; thing: Thing | null } | null = null;
-  o.canvas.addEventListener('pointerdown', (e) => {
-    if (hud?.hidden) return;
-    const box = o.canvas.getBoundingClientRect(), locked = document.pointerLockElement === o.canvas;
-    const x = locked ? box.width / 2 : e.clientX - box.left, y = locked ? box.height / 2 : e.clientY - box.top;
-    press = { x: e.clientX, y: e.clientY, time: e.timeStamp, id: e.pointerId, thing: pick(things(o.stops, o.cubit()), o.camera, x, y, box.width, box.height, o.colliders(), locked ? 96 : 64) };
-  });
-  o.canvas.addEventListener('pointerup', (e) => {
-    const p = press;
-    press = null;
-    // a tap, not a look-round or a thumb on the stick
-    if (p && p.id === e.pointerId && e.timeStamp - p.time < 400 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) show(p.thing);
-  });
-  return () => show(null);
+  teach(); // free walking may already have begun while the guide loaded
+  return show;
 }

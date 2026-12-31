@@ -167,6 +167,8 @@ function paintWalks() {
 // B4R4 item 16 (R3-P3-5): a game's tile is a still of the pixel game itself (public/games/<id>.webp, scripts/capture-game-stills.mjs), not of the
 // 3D walk; the collection below uses live pixel dioramas.
 let gamesSave: Save | null = null;
+/** Joseph and Ruth keep a save of their own each. */
+let fieldAt: Record<string, ReturnType<typeof import('../games/field/save.ts').standing>> = {};
 let collectionGames: GameDef[] = [], collectionShelves: ReturnType<typeof collectionShelf>[] = [];
 function paintGames() {
   if (!OPEN_GAMES.length) return;
@@ -184,8 +186,11 @@ function paintGames() {
   camp.textContent = t('The camp of Israel · Numbers 2 ›', '以色列的营 · 民数记 2 章 ›', 'Стан Израиля · Числа 2 ›');
   shelf.replaceChildren(heading, list, camp);
   paintCards('hm-games', GAMES.filter((g) => isOpenGame(g.id)).map((game) => {
-    const p = gamesSave?.games[game.id], achievements = gamesSave?.achievements;
-    const progress = achievements?.[`${game.id}.finished`] ? t('Finished','已完成','Завершено') + (achievements[`${game.id}.cubit`] ? ` · ${t('To the cubit','精确到肘','До локтя')}` : '')
+    const own = fieldAt[game.id];
+    const p = (gamesSave?.games as Record<string, { replay: unknown[] } | undefined> | undefined)?.[game.id], achievements = gamesSave?.achievements;
+    const progress = own?.state === 'on' ? t(`Continue · stage ${own.stage} of ${own.of}`, `继续 · 第 ${own.stage} 关，共 ${own.of} 关`, `Продолжить · этап ${own.stage} из ${own.of}`)
+      : own?.state === 'done' ? t('Finished · Play again', '已完成 · 再玩一次', 'Завершено · Ещё раз')
+      : achievements?.[`${game.id}.finished`] ? t('Finished','已完成','Завершено') + (achievements[`${game.id}.cubit`] ? ` · ${t('To the cubit','精确到肘','До локтя')}` : '')
       : p?.replay.length ? t(`${p.replay.length} steps complete`, `已完成 ${p.replay.length} 步`, `Завершено шагов: ${p.replay.length}`) : t('Start','开始','Начать');
     return {...game, progress, improving: IMPROVING_GAMES.includes(game.id)};
   }));
@@ -195,15 +200,18 @@ function paintGames() {
     shelf.append(name, collection.root); collectionShelves.push(collection);
   }
 }
-void Promise.all([import('../platform/index.ts'),import('../games/core/save.ts')]).then(async ([p,s])=>{gamesSave=await s.load((await p.getPlatform()).storage);paintGames();}).catch(()=>{});
+void refreshGameSave().catch(() => {});
 if (OPEN_GAMES.length) void Promise.all([import('../games/data/ark.json'), import('../games/data/tabernacle.json'), import('../games/data/temple.json')]).then(modules => { collectionGames = modules.map(m => m.default as unknown as GameDef); paintGames(); });
-// The home page may survive in bfcache while another game writes the shared save.
+// The home page may survive in bfcache while another page writes a game's save.
 async function refreshGameSave() {
-  const [platform, saves] = await Promise.all([import('../platform/index.ts'), import('../games/core/save.ts')]);
-  gamesSave = await saves.load((await platform.getPlatform()).storage); paintGames();
+  const [platform, saves, field] = await Promise.all([import('../platform/index.ts'), import('../games/core/save.ts'), import('../games/field/save.ts')]);
+  const storage = (await platform.getPlatform()).storage;
+  gamesSave = await saves.load(storage);
+  fieldAt = Object.fromEntries(await Promise.all(Object.keys(field.FIELD_STAGES).map(async (id) => [id, field.standing(await storage.get(field.fieldKey(id)), id)] as const)));
+  paintGames();
 }
 window.addEventListener('pageshow', event => { if (event.persisted) void refreshGameSave(); });
-window.addEventListener('storage', event => { if (event.key === 'yw.games.v1') void refreshGameSave(); });
+window.addEventListener('storage', event => { if (/^yw\.games\.(\w+\.)?v1$/.test(event.key ?? '')) void refreshGameSave(); });
 
 // ── the footer ──────────────────────────────────────────────────────────
 function paintLicences() {

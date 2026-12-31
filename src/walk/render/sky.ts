@@ -329,24 +329,3 @@ export function buildSky(renderer: THREE.WebGLRenderer, look: Look, envSize: num
     dispose() { weather.dispose(); env.dispose(); dome.geometry.dispose(); (dome.material as THREE.Material).dispose(); },
   };
 }
-
-/** Radiance HDR (RGBE) of the lighting copy, top row first, in Blender's equirect convention. */
-export function exportSkyHdr(eq: SkyResult['equirect']): Uint8Array {
-  const head = new TextEncoder().encode(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${eq.height} +X ${eq.width}\n`);
-  const out = new Uint8Array(head.length + eq.width * eq.height * 4);
-  out.set(head);
-  let o = head.length;
-  for (let row = eq.height - 1; row >= 0; row--) {
-    for (let i = 0; i < eq.width; i++) {
-      const k = (row * eq.width + i) * 4;
-      const r = eq.data[k]!, g = eq.data[k + 1]!, b = eq.data[k + 2]!;
-      const m = Math.max(r, g, b);
-      if (m < 1e-32) { o += 4; continue; }
-      const e = Math.ceil(Math.log2(m) + 1e-9);
-      const f = 256 / 2 ** e;
-      out[o++] = Math.min(255, Math.floor(r * f)); out[o++] = Math.min(255, Math.floor(g * f));
-      out[o++] = Math.min(255, Math.floor(b * f)); out[o++] = e + 128;
-    }
-  }
-  return out;
-}

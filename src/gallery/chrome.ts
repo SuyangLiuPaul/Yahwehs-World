@@ -105,5 +105,16 @@ window.addEventListener('appinstalled', () => { install.event = null; document.d
 if (import.meta.env.PROD && import.meta.env.VITE_TARGET !== 'shell' && 'serviceWorker' in navigator) {
   const go = () => void import('./pwa.ts').then((m) => m.start());
   const idle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500));
-  if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+  // A new worker fetches the entire precache. Even on a direct visit, keep
+  // that traffic behind the walk's first displayed frame (often well after load).
+  const afterLoad = () => {
+    const screen = document.querySelector('meta[name="walk-guide"]') && document.querySelector('#loading:not(.done)');
+    if (!screen) return idle();
+    new MutationObserver((_, observer) => {
+      if (!screen.classList.contains('done')) return;
+      observer.disconnect();
+      requestAnimationFrame(idle);
+    }).observe(screen, { attributes: true, attributeFilter: ['class'] });
+  };
+  if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad, { once: true });
 }

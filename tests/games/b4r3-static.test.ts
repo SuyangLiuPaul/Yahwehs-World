@@ -67,7 +67,8 @@ test('B4R3 item 15 (R2-P3-1): in 繁體 the Settings title is 設定', () => {
 
 test('B4R3: no Scripture text was touched: the card files and the reader are as they were at the start of the round', () => {
     // The Scripture text itself stays pinned where this round found it: no card file may differ, ever, whatever else is built.
-    assert.equal(execFileSync('git', ['diff', '--name-only', '352ea5e', '--', 'public/data/games'], { encoding: 'utf8' }).trim(), '', 'no card file differs from the tip the round started on');
+    // (A new game brings a new file of its own, which this does not look at: tests/games/field.test.ts holds those to the editions.)
+    assert.equal(execFileSync('git', ['diff', '--name-only', '--diff-filter=MDRT', '352ea5e', '--', 'public/data/games'], { encoding: 'utf8' }).trim(), '', 'no card file differs from the tip the round started on');
     /* The reader's own code was re-pinned on 2026-12-27 to f9bd56d, this round's base. Between 352ea5e and f9bd56d two commits of the reader's
        work changed it on purpose — 2da34ef (F6: save a reader's explicit choice without persisting a shared link's settings) and 60d6f46
        (F8: retire the duplicate book cache) — and neither touches a word of Scripture. The games branch itself changes nothing here. */

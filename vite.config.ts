@@ -161,6 +161,8 @@ const fullInput = (): Record<string, string> => existing({
   gameArk:resolve(__dirname,'game-ark.html'),
   gameTabernacle:resolve(__dirname,'game-tabernacle.html'),
   gameTemple:resolve(__dirname,'game-temple.html'),
+  gameJoseph:resolve(__dirname,'game-joseph.html'),
+  gameRuth:resolve(__dirname,'game-ruth.html'),
   bible: resolve(__dirname, 'bible.html'),
   scenes: resolve(__dirname, 'scenes.html'),
   tabernacle: resolve(__dirname, 'tabernacle.html'),
@@ -176,6 +178,31 @@ const fullInput = (): Record<string, string> => existing({
   springs: resolve(__dirname, 'figures-springs.html'),
 });
 
+// Give retries the exact hashed URL, without preloading the module. The
+// service worker also reads this inventory, including each walk's own locale.
+function walkParts(): Plugin {
+  return {
+    name: 'walk-parts', apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const id = /^\/(tabernacle|temple|ark|palace|nehemiah)\.html$/.exec(ctx.path)?.[1];
+        if (!id) return;
+        const chunks = Object.values(ctx.bundle ?? {});
+        const parts = {
+          guide: 'guide', contact: 'render/contact', 'bake-export': 'render/bake-export',
+          ru: 'ru', 'ru-common': 'ru-static/common', 'ru-page': `ru-static/${id}`,
+        };
+        return Object.entries(parts).flatMap(([name, source]) => {
+          const file = chunks.find(c => c.type === 'chunk' && c.facadeModuleId?.endsWith(`/src/walk/${source}.ts`));
+          if (!file) return [];
+          return [{ tag: 'meta', attrs: { name: `walk-${name}`, content: `/${file.fileName}` } }];
+        });
+      },
+    },
+  };
+}
+
 /** Counts every emitted chunk containing game-owned code, including shared save code used on Home. */
 function gameOwnership():Plugin {
   return {name:'game-ownership',generateBundle(_options,bundle){
@@ -189,7 +216,7 @@ function gameOwnership():Plugin {
 }
 
 export default defineConfig({
-  plugins: [recorder(), captureBuild(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload(),gameOwnership(), {
+  plugins: [recorder(), captureBuild(), walkParts(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload(),gameOwnership(), {
     name: 'web-csp', apply: 'build',
     closeBundle: { order: 'post', sequential: true, handler() {
       if (TARGET === 'web' && SURFACE !== 'gallery') writeWebCsp(resolve(__dirname, OUT_DIR), SURFACE);
@@ -203,7 +230,9 @@ export default defineConfig({
       // Gallery: the five walks' code is named walk-* (three.js as walk-three), so a reader of dist/assets can tell the 1.8 MB
       // that only the walks load from the gallery's own code. (The web precache follows imports, not names: scripts/lib/pwa-build.mjs.)
       output: SURFACE === 'gallery' ? {
-        manualChunks: (id: string) => (id.includes('/node_modules/three/') ? 'walk-three' : undefined),
+        // Share core and WebGL once. Add-ons follow their actual consumers:
+        // folding all of examples/jsm here pulled the exporter and GTAO into every phone and game.
+        manualChunks: (id: string) => (id.includes('/node_modules/three/build/') ? 'walk-three' : undefined),
         chunkFileNames: (c: { name: string; moduleIds: string[] }) =>
           (!c.name.startsWith('walk-') && c.moduleIds.length && c.moduleIds.every((m) => /\/src\/(walk|structures)\/|\/node_modules\/three\//.test(m))
             ? 'assets/walk-[name]-[hash].js' : 'assets/[name]-[hash].js'),

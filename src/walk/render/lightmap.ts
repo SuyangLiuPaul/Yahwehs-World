@@ -26,7 +26,6 @@ import { AO_INTENSITY } from './illumination.ts';
 import * as THREE from 'three';
 import { walkProgress } from '../loading-progress.ts';
 import { slicer, yieldToUI } from '../yield.ts';
-import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { QUALITY } from '../quality.ts';
 import { WALK_ENV } from './chunks.ts';
 
@@ -38,7 +37,7 @@ const PAD = 3;               // texels between charts (Blender's bake margin fil
 // Charts under this take a neutral block. It was 0.25 m², and the palace's column plinths (0.18 m² a face), the torus
 // drums, the window lattices and the balusters all took the per-axis mean of the whole walk — an exterior, sunlit value
 // — and glowed white in a dark hall (review 11-23). 0.02 m² keeps a 15 cm face in the atlas.
-const MIN_CHART_AREA = 0.02; // m² (bake v2)
+export const MIN_CHART_AREA = 0.02; // m² (bake v2)
 const MIN_CHART_AREA_V1 = 0.25; // m²: a v1 bake (the walks not yet rebaked) was packed with this, and must be unpacked with it
 const NEUTRAL = 6;           // texels per side of each per-axis neutral block
 
@@ -75,7 +74,7 @@ export interface BakeManifest {
   created?: string;
 }
 
-function visibleInWorld(o: THREE.Object3D) { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; }
+export function visibleInWorld(o: THREE.Object3D) { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; }
 
 /** Meshes that take a lightmap, in a stable order. */
 /** `v2`: the planar ground mesh is not also an atlas target (in v1 it was both: exported twice, coplanar, it occluded
@@ -342,7 +341,7 @@ function planarUv(mesh: THREE.Mesh): { uv1: Float32Array; hash: string; vertices
   return { uv1, hash: hash.toString(16), vertices: p.count };
 }
 
-function setUv1(layout: Layout) {
+export function setUv1(layout: Layout) {
   // the mesh owns it from here: a later variant only compares the hashes, and the phone rewrites the geometry (slim.ts)
   for (const m of layout.meshes) { m.mesh.geometry.setAttribute('uv1', new THREE.BufferAttribute(m.uv1, 2)); m.uv1 = new Float32Array(0); }
 }
@@ -705,166 +704,4 @@ export function detachLightmapOff(mesh: THREE.Mesh, plain: THREE.Material): THRE
   return out;
 }
 
-// ── export for Blender ──
-function meanColor(map: THREE.Texture | null): THREE.Color {
-  const out = new THREE.Color(1, 1, 1);
-  const img = map?.image as CanvasImageSource & { width?: number; height?: number } | undefined;
-  if (!img || !img.width) return out;
-  try {
-    const c = document.createElement('canvas'); c.width = c.height = 16;
-    const ctx = c.getContext('2d', { willReadFrequently: true })!;
-    ctx.drawImage(img, 0, 0, 16, 16);
-    const d = ctx.getImageData(0, 0, 16, 16).data;
-    let r = 0, g = 0, b = 0;
-    for (let i = 0; i < d.length; i += 4) { r += d[i]!; g += d[i + 1]!; b += d[i + 2]!; }
-    const k = 1 / (d.length / 4) / 255;
-    out.setRGB(r * k, g * k, b * k, THREE.SRGBColorSpace);
-  } catch { /* tainted or not ready */ }
-  return out;
-}
-
-function bakeMaterial(src: THREE.Material | THREE.Material[]): THREE.MeshStandardMaterial {
-  const m = (Array.isArray(src) ? src[0] : src) as THREE.MeshStandardMaterial;
-  const color = (m.color?.clone() ?? new THREE.Color(1, 1, 1)).multiply(meanColor(m.map ?? null));
-  // metalness 0 always: the bake measures the light ARRIVING at a surface (Cycles' colour-free diffuse pass), and a metallic
-  // surface has no diffuse pass at all — baked metal would read as 'no light here' and lose its reflections at runtime.
-  const out = new THREE.MeshStandardMaterial({ color, roughness: m.roughness ?? 0.8, metalness: 0 });
-  // cloth that lets light through (the door screen's warm leak): carried as opacity for Blender
-  out.userData.bakeAlpha = m.userData?.bakeAlpha ?? 1;
-  out.name = `${m.name || m.type}|alpha=${out.userData.bakeAlpha}`;
-  return out;
-}
-
-/** GLB of the walk's static scene for Blender: lightmap targets (with TEXCOORD_1) plus occluders, in world space. */
-export async function exportBakeScene(roots: THREE.Object3D[], occluders: THREE.Object3D[], walk: string, scale: number, atlas = ATLAS,
-  interior?: (p: THREE.Vector3) => boolean, atlasInt = atlas) {
-  const targets = lightmapTargets(roots);
-  const sets = interior ? splitBySet(targets, interior) : { ext: targets, int: [] as THREE.Mesh[] };
-  const layout = packLayout(sets.ext, atlas, MIN_CHART_AREA, 10, true);
-  const layoutInt = sets.int.length ? packLayout(sets.int, atlasInt, MIN_CHART_AREA, 10, true) : null;
-  setUv1(layout);
-  if (layoutInt) setUv1(layoutInt);
-  const scene = new THREE.Scene();
-  const addTargets = (lay: Layout, tag: string) => lay.meshes.forEach((m, i) => {
-    const g = new THREE.BufferGeometry();
-    const src = m.mesh.geometry;
-    g.setAttribute('position', asFloat(src.attributes.position!).applyMatrix4(m.mesh.matrixWorld));
-    g.setAttribute('normal', asFloat(src.attributes.normal!).applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(m.mesh.matrixWorld)));
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(src.attributes.position!.count * 2), 2));
-    g.setAttribute('uv1', new THREE.BufferAttribute(m.uv1, 2));
-    const flag = src.attributes.lightmapOff;
-    if (flag) {
-      const baked: number[] = [], detail: number[] = [];
-      for (let t = 0; t < flag.count; t += 3) (flag.getX(t) ? detail : baked).push(t, t + 1, t + 2);
-      if (detail.length) {
-        const dg = g.clone(); dg.setIndex(detail); dg.deleteAttribute('uv'); dg.deleteAttribute('uv1');
-        const occluder = new THREE.Mesh(dg, bakeMaterial(m.mesh.material));
-        occluder.name = `detail_${tag}_${i}`; scene.add(occluder);
-      }
-      g.setIndex(baked);
-    }
-    const mesh = new THREE.Mesh(g, bakeMaterial(m.mesh.material));
-    mesh.name = `lm${tag}_${String(i).padStart(4, '0')}`;
-    if (!g.index || g.index.count) scene.add(mesh);
-  });
-  addTargets(layout, '');
-  if (layoutInt) addTargets(layoutInt, 'i');
-  const ground = planarTarget(roots);
-  let groundInfo: BakeManifest['ground'];
-  if (ground) {
-    const pu = planarUv(ground);
-    const { x0, z0, size } = ground.userData.lightmapPlanar as { x0: number; z0: number; size: number };
-    groundInfo = { vertices: pu.vertices, hash: pu.hash, x0, z0, size, scale: 1 };
-    // crop to the bake square for Blender (the app clamps the rest to the square's edge)
-    const src = ground.geometry;
-    const P = src.attributes.position as THREE.BufferAttribute;
-    const W = P.clone().applyMatrix4(ground.matrixWorld);          // crop in world metres (a ground may sit in a scaled group)
-    const at = (t: number) => (src.index ? src.index.getX(t) : t);
-    const count = src.index ? src.index.count : P.count;
-    const keep: number[] = [];
-    const Nw = asFloat(src.attributes.normal!).applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(ground.matrixWorld));
-    for (let t = 0; t < count; t += 3) {
-      // only what looks up: uv1 is world xz, so the underside of a slab would land on the same texels as its top and
-      // overwrite it with the dark under the ground (the palace court baked black)
-      if (Nw.getY(at(t)) < 0.5) continue;
-      let inside = true;
-      for (let k = 0; k < 3; k++) {
-        const i = at(t + k);
-        const x = W.getX(i), z = W.getZ(i);
-        if (x < x0 || z < z0 || x > x0 + size || z > z0 + size) { inside = false; break; }
-      }
-      if (inside) keep.push(at(t), at(t + 1), at(t + 2));
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', W);
-    g.setAttribute('normal', asFloat(src.attributes.normal!).applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(ground.matrixWorld)));
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.count * 2), 2));
-    g.setAttribute('uv1', new THREE.BufferAttribute(pu.uv1, 2));
-    g.setIndex(keep);
-    const gm = new THREE.Mesh(g, bakeMaterial(ground.material));
-    gm.name = 'lmg_ground';
-    scene.add(gm);
-  }
-  let oi = 0;
-  const v = new THREE.Vector3();
-  for (const root of occluders) {
-    root.updateMatrixWorld(true);
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh || !visibleInWorld(m) || (m as THREE.SkinnedMesh).isSkinnedMesh) return;
-      if ((m.material as THREE.ShaderMaterial).isShaderMaterial || m.userData.bakeIgnore) return;
-      if (targets.includes(m) || sets.int.includes(m) || m === ground) return;
-      const mat = m.material as THREE.Material;
-      if (!mat || (mat as THREE.Material).transparent && !(mat as THREE.Material).userData?.bakeAlpha) return;
-      if ((mat as THREE.MeshBasicMaterial).isMeshBasicMaterial || (m as unknown as THREE.Points).isPoints) return;
-      const inst = m as THREE.InstancedMesh;
-      const n = inst.isInstancedMesh ? inst.count : 1;
-      for (let k = 0; k < n; k++) {
-        const g = m.geometry.clone();
-        for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
-        floatAttributes(g);
-        const mw = m.matrixWorld.clone();
-        if (inst.isInstancedMesh) { const im = new THREE.Matrix4(); inst.getMatrixAt(k, im); mw.multiply(im); }
-        g.applyMatrix4(mw);
-        g.computeBoundingSphere();
-        // the far terrain contributes nothing measurable to a 1.5 m AO ray or to bounce beyond 400 m
-        if (g.boundingSphere!.center.distanceTo(v.set(0, g.boundingSphere!.center.y, 0)) - g.boundingSphere!.radius > 400) { g.dispose(); continue; }
-        if (!g.attributes.normal) g.computeVertexNormals();
-        const om = new THREE.Mesh(g, bakeMaterial(m.material));
-        om.name = `occ_${String(oi++).padStart(5, '0')}`;
-        scene.add(om);
-      }
-    });
-  }
-  const glb = await new GLTFExporter().parseAsync(scene, { binary: true }) as ArrayBuffer;
-  const manifest: BakeManifest = {
-    walk, atlas, density: layout.density,
-    meshes: [
-      ...layout.meshes.map(({ name, vertices, hash }) => ({ name, vertices, hash, set: 'ext' as LightmapSet })),
-      ...(layoutInt?.meshes ?? []).map(({ name, vertices, hash }) => ({ name, vertices, hash, set: 'int' as LightmapSet })),
-    ],
-    scale,
-    encoding: 'cube',
-    version: 2, layout: 3,
-    ground: groundInfo,
-    int: layoutInt ? { atlas: atlasInt, density: layoutInt.density, scale: 1 } : undefined,
-  };
-  return { glb, manifest, charts: layout.charts, neutral: layout.neutral, chartsInt: layoutInt?.charts ?? [], neutralInt: layoutInt?.neutral ?? [] };
-}
-
-// Quantized assets (KHR_mesh_quantization: the shrubs, some library props) store positions and normals as normalized
-// Int16/Int8. applyMatrix4 on such an attribute writes world metres back through the normalization and clamps them
-// to ±1, so every vertex landed on a corner of a ±32767 box: huge stray triangles in the bake's occluders, which baked
-// square dark patches with nothing casting them (tabernacle s02 / s07, ThreeRT side by side, 11-23). Bake geometry is
-// always plain Float32.
-function asFloat(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): THREE.BufferAttribute {
-  const out = new Float32Array(a.count * a.itemSize);
-  for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
-  return new THREE.BufferAttribute(out, a.itemSize);
-}
-function floatAttributes(g: THREE.BufferGeometry) {
-  for (const name of ['position', 'normal']) {
-    const a = g.attributes[name] as THREE.BufferAttribute | undefined;
-    if (a && (!(a.array instanceof Float32Array) || (a as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute)) g.setAttribute(name, asFloat(a));
-  }
-}
+export { planarUv as bakePlanarUv };

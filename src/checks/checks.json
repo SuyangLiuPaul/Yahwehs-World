@@ -973,6 +973,576 @@
   ]
  },
  {
+  "id": "joseph.j1",
+  "game": "joseph",
+  "stage": "j1",
+  "ref": {
+   "en": "Genesis 41:34",
+   "zh-Hans": "创世记 41:34",
+   "zh-Hant": "創世記 41:34",
+   "ru": "Бытие 41:34"
+  },
+  "verse": {
+   "en": "Let Pharaoh take action and appoint commissioners over the land to take a fifth of the harvest of Egypt during the seven years of abundance.",
+   "zh-Hans": "法老当这样行，又派官员管理这地。当七个丰年的时候，征收埃及地的五分之一，",
+   "zh-Hant": "法老當這樣行，又派官員管理這地。當七個豐年的時候，征收埃及地的五分之一，",
+   "ru": "Да повелит фараон поставить над землею надзирателей и собирать в семь лет изобилия пятую часть всех произведений земли Египетской;"
+  },
+  "ask": {
+   "en": "How much of the harvest of Egypt was to be taken in the good years?",
+   "zh-Hans": "丰年的时候，要征收埃及地的多少？",
+   "zh-Hant": "豐年的時候，要徵收埃及地的多少？",
+   "ru": "Какую часть урожая надо было брать в годы изобилия?"
+  },
+  "mark": {
+   "en": [
+    "a fifth"
+   ],
+   "zh-Hans": [
+    "五分之一"
+   ],
+   "zh-Hant": [
+    "五分之一"
+   ],
+   "ru": [
+    "пятую часть"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a fifth",
+    "zh-Hans": "五分之一",
+    "zh-Hant": "五分之一",
+    "ru": "пятую часть"
+   },
+   {
+    "en": "a half",
+    "zh-Hans": "一半",
+    "zh-Hant": "一半",
+    "ru": "половину"
+   },
+   {
+    "en": "all of it",
+    "zh-Hans": "全部",
+    "zh-Hant": "全部",
+    "ru": "весь урожай"
+   }
+  ]
+ },
+ {
+  "id": "joseph.j2",
+  "game": "joseph",
+  "stage": "j2",
+  "ref": {
+   "en": "Genesis 41:48",
+   "zh-Hans": "创世记 41:48",
+   "zh-Hant": "創世記 41:48",
+   "ru": "Бытие 41:48"
+  },
+  "verse": {
+   "en": "During those seven years, Joseph collected all the excess food in the land of Egypt and stored it in the cities. In every city he laid up the food from the fields around it.",
+   "zh-Hans": "约瑟聚敛埃及地七个丰年一切的粮食，把粮食积存在各城里；各城周围田地的粮食都积存在本城里。",
+   "zh-Hant": "約瑟聚斂埃及地七個豐年一切的糧食，把糧食積存在各城裏；各城周圍田地的糧食都積存在本城裏。",
+   "ru": "И собрал он всякий хлеб семи лет, которые были плодородны в земле Египетской, и положил хлеб в городах; в каждом городе положил хлеб полей, окружающих его."
+  },
+  "ask": {
+   "en": "Where did Joseph store the food?",
+   "zh-Hans": "约瑟把粮食积存在哪里？",
+   "zh-Hant": "約瑟把糧食積存在哪裏？",
+   "ru": "Где Иосиф сложил хлеб?"
+  },
+  "mark": {
+   "en": [
+    "in the cities"
+   ],
+   "zh-Hans": [
+    "各城里"
+   ],
+   "zh-Hant": [
+    "各城裏"
+   ],
+   "ru": [
+    "в городах"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in the cities",
+    "zh-Hans": "各城里",
+    "zh-Hant": "各城裏",
+    "ru": "в городах"
+   },
+   {
+    "en": "in the wilderness",
+    "zh-Hans": "旷野里",
+    "zh-Hant": "曠野裏",
+    "ru": "в пустыне"
+   },
+   {
+    "en": "on ships",
+    "zh-Hans": "船上",
+    "zh-Hant": "船上",
+    "ru": "на кораблях"
+   }
+  ]
+ },
+ {
+  "id": "joseph.j3",
+  "game": "joseph",
+  "stage": "j3",
+  "ref": {
+   "en": "Genesis 41:49",
+   "zh-Hans": "创世记 41:49",
+   "zh-Hant": "創世記 41:49",
+   "ru": "Бытие 41:49"
+  },
+  "verse": {
+   "en": "So Joseph stored up grain in such abundance, like the sand of the sea, that he stopped keeping track of it; for it was beyond measure.",
+   "zh-Hans": "约瑟积蓄五谷甚多，如同海边的沙，无法计算，因为谷不可胜数。",
+   "zh-Hant": "約瑟積蓄五穀甚多，如同海邊的沙，無法計算，因為穀不可勝數。",
+   "ru": "И скопил Иосиф хлеба весьма много, как песку морского, так что перестал и считать, ибо не стало счета."
+  },
+  "ask": {
+   "en": "How much grain did Joseph store up?",
+   "zh-Hans": "约瑟积蓄的五谷有多少？",
+   "zh-Hant": "約瑟積蓄的五穀有多少？",
+   "ru": "Сколько хлеба скопил Иосиф?"
+  },
+  "mark": {
+   "en": [
+    "like the sand of the sea"
+   ],
+   "zh-Hans": [
+    "如同海边的沙"
+   ],
+   "zh-Hant": [
+    "如同海邊的沙"
+   ],
+   "ru": [
+    "как песку морского"
+   ]
+  },
+  "choices": [
+   {
+    "en": "like the sand of the sea",
+    "zh-Hans": "如同海边的沙",
+    "zh-Hant": "如同海邊的沙",
+    "ru": "как песку морского"
+   },
+   {
+    "en": "one basketful",
+    "zh-Hans": "一筐",
+    "zh-Hant": "一筐",
+    "ru": "одну корзину"
+   },
+   {
+    "en": "enough for one day",
+    "zh-Hans": "够吃一天",
+    "zh-Hant": "夠吃一天",
+    "ru": "на один день"
+   }
+  ]
+ },
+ {
+  "id": "joseph.j4",
+  "game": "joseph",
+  "stage": "j4",
+  "ref": {
+   "en": "Genesis 41:56",
+   "zh-Hans": "创世记 41:56",
+   "zh-Hant": "創世記 41:56",
+   "ru": "Бытие 41:56"
+  },
+  "verse": {
+   "en": "When the famine had spread over all the land, Joseph opened up all the storehouses and sold grain to the Egyptians; for the famine was severe in the land of Egypt.",
+   "zh-Hans": "当时饥荒遍满天下，约瑟开了各处的仓，粜粮给埃及人；在埃及地饥荒甚大。",
+   "zh-Hant": "當時饑荒遍滿天下，約瑟開了各處的倉，糶糧給埃及人；在埃及地饑荒甚大。",
+   "ru": "И был голод по всей земле; и отворил Иосиф все житницы, и стал продавать хлеб Египтянам. Голод же усиливался в земле Египетской."
+  },
+  "ask": {
+   "en": "What did Joseph open when the famine had spread?",
+   "zh-Hans": "饥荒遍满天下的时候，约瑟开了什么？",
+   "zh-Hant": "饑荒遍滿天下的時候，約瑟開了什麼？",
+   "ru": "Что отворил Иосиф, когда распространился голод?"
+  },
+  "mark": {
+   "en": [
+    "all the storehouses"
+   ],
+   "zh-Hans": [
+    "各处的仓"
+   ],
+   "zh-Hant": [
+    "各處的倉"
+   ],
+   "ru": [
+    "все житницы"
+   ]
+  },
+  "choices": [
+   {
+    "en": "all the storehouses",
+    "zh-Hans": "各处的仓",
+    "zh-Hant": "各處的倉",
+    "ru": "все житницы"
+   },
+   {
+    "en": "the prisons",
+    "zh-Hans": "监牢",
+    "zh-Hant": "監牢",
+    "ru": "темницы"
+   },
+   {
+    "en": "the tombs of the kings",
+    "zh-Hans": "王的坟墓",
+    "zh-Hant": "王的墳墓",
+    "ru": "гробницы царей"
+   }
+  ]
+ },
+ {
+  "id": "joseph.j5",
+  "game": "joseph",
+  "stage": "j5",
+  "ref": {
+   "en": "Genesis 41:57",
+   "zh-Hans": "创世记 41:57",
+   "zh-Hant": "創世記 41:57",
+   "ru": "Бытие 41:57"
+  },
+  "verse": {
+   "en": "And every nation came to Joseph in Egypt to buy grain, because the famine was severe over all the earth.",
+   "zh-Hans": "各地的人都往埃及去，到约瑟那里籴粮，因为天下的饥荒甚大。",
+   "zh-Hant": "各地的人都往埃及去，到約瑟那裏糴糧，因為天下的饑荒甚大。",
+   "ru": "И из всех стран приходили в Египет покупать хлеб у Иосифа, ибо голод усилился по всей земле."
+  },
+  "ask": {
+   "en": "Why did people of every land come to Joseph?",
+   "zh-Hans": "各地的人为什么到约瑟那里去？",
+   "zh-Hant": "各地的人為什麼到約瑟那裏去？",
+   "ru": "Зачем приходили к Иосифу из всех стран?"
+  },
+  "mark": {
+   "en": [
+    "to buy grain"
+   ],
+   "zh-Hans": [
+    "籴粮"
+   ],
+   "zh-Hant": [
+    "糴糧"
+   ],
+   "ru": [
+    "покупать хлеб"
+   ]
+  },
+  "choices": [
+   {
+    "en": "to buy grain",
+    "zh-Hans": "籴粮",
+    "zh-Hant": "糴糧",
+    "ru": "покупать хлеб"
+   },
+   {
+    "en": "to buy horses",
+    "zh-Hans": "买马",
+    "zh-Hant": "買馬",
+    "ru": "покупать коней"
+   },
+   {
+    "en": "to see the river",
+    "zh-Hans": "看河",
+    "zh-Hant": "看河",
+    "ru": "смотреть на реку"
+   }
+  ]
+ },
+ {
+  "id": "ruth.r1",
+  "game": "ruth",
+  "stage": "r1",
+  "ref": {
+   "en": "Ruth 2:3",
+   "zh-Hans": "路得记 2:3",
+   "zh-Hant": "路得記 2:3",
+   "ru": "Руфь 2:3"
+  },
+  "verse": {
+   "en": "So Ruth departed and went out into the field and gleaned after the harvesters. And she happened to come to the part of the field belonging to Boaz, who was from the clan of Elimelech.",
+   "zh-Hans": "路得就去了，来到田间，在收割的人身后拾取麦穗。她恰巧到了以利米勒本族的人波阿斯那块田里。",
+   "zh-Hant": "路得就去了，來到田間，在收割的人身後拾取麥穗。她恰巧到了以利米勒本族的人波阿斯那塊田裏。",
+   "ru": "Она пошла, и пришла, и подбирала в поле колосья позади жнецов. И случилось, что та часть поля принадлежала Воозу, который из племени Елимелехова."
+  },
+  "ask": {
+   "en": "Behind whom did Ruth glean?",
+   "zh-Hans": "路得跟在谁身后拾取麦穗？",
+   "zh-Hant": "路得跟在誰身後拾取麥穗？",
+   "ru": "Позади кого Руфь подбирала колосья?"
+  },
+  "mark": {
+   "en": [
+    "the harvesters"
+   ],
+   "zh-Hans": [
+    "收割的人"
+   ],
+   "zh-Hant": [
+    "收割的人"
+   ],
+   "ru": [
+    "жнецов"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the harvesters",
+    "zh-Hans": "收割的人",
+    "zh-Hant": "收割的人",
+    "ru": "жнецов"
+   },
+   {
+    "en": "the shepherds",
+    "zh-Hans": "牧羊的人",
+    "zh-Hant": "牧羊的人",
+    "ru": "пастухов"
+   },
+   {
+    "en": "the soldiers",
+    "zh-Hans": "兵丁",
+    "zh-Hant": "兵丁",
+    "ru": "воинов"
+   }
+  ]
+ },
+ {
+  "id": "ruth.r2",
+  "game": "ruth",
+  "stage": "r2",
+  "ref": {
+   "en": "Ruth 2:14",
+   "zh-Hans": "路得记 2:14",
+   "zh-Hant": "路得記 2:14",
+   "ru": "Руфь 2:14"
+  },
+  "verse": {
+   "en": "At mealtime Boaz said to her, “Come over here; have some bread and dip it into the vinegar sauce.” So she sat down beside the harvesters, and he offered her roasted grain, and she ate and was satisfied and had some left over.",
+   "zh-Hans": "到了吃饭的时候，波阿斯对路得说：“你到这里来吃饼，将饼蘸在醋里。”路得就在收割的人旁边坐下；他们把烘了的穗子递给她。她吃饱了，还有余剩的。",
+   "zh-Hant": "到了吃飯的時候，波阿斯對路得説：「你到這裏來吃餅，將餅蘸在醋裏。」路得就在收割的人旁邊坐下；他們把烘了的穗子遞給她。她吃飽了，還有餘剩的。",
+   "ru": "И сказал ей Вооз: время обеда; приди сюда и ешь хлеб и обмакивай кусок твой в уксус. И села она возле жнецов. Он подал ей хлеба; она ела, наелась, и еще осталось."
+  },
+  "ask": {
+   "en": "What was Ruth to dip her bread in?",
+   "zh-Hans": "路得的饼可以蘸在什么里？",
+   "zh-Hant": "路得的餅可以蘸在什麼裏？",
+   "ru": "Во что Руфь могла обмакивать хлеб?"
+  },
+  "mark": {
+   "en": [
+    "vinegar"
+   ],
+   "zh-Hans": [
+    "醋"
+   ],
+   "zh-Hant": [
+    "醋"
+   ],
+   "ru": [
+    "уксус"
+   ]
+  },
+  "choices": [
+   {
+    "en": "vinegar",
+    "zh-Hans": "醋",
+    "zh-Hant": "醋",
+    "ru": "уксус"
+   },
+   {
+    "en": "honey",
+    "zh-Hans": "蜜",
+    "zh-Hant": "蜜",
+    "ru": "мёд"
+   },
+   {
+    "en": "milk",
+    "zh-Hans": "奶",
+    "zh-Hant": "奶",
+    "ru": "молоко"
+   }
+  ]
+ },
+ {
+  "id": "ruth.r3",
+  "game": "ruth",
+  "stage": "r3",
+  "ref": {
+   "en": "Ruth 2:16",
+   "zh-Hans": "路得记 2:16",
+   "zh-Hant": "路得記 2:16",
+   "ru": "Руфь 2:16"
+  },
+  "verse": {
+   "en": "Rather, pull out for her some stalks from the bundles and leave them for her to gather. Do not rebuke her.”",
+   "zh-Hans": "并要从捆里抽出些来，留在地下任她拾取，不可叱吓她。”",
+   "zh-Hant": "並要從捆裏抽出些來，留在地下任她拾取，不可叱嚇她。」",
+   "ru": "да и от снопов откидывайте ей и оставляйте, пусть она подбирает и ест, и не браните ее."
+  },
+  "ask": {
+   "en": "Out of what were the reapers to pull some stalks for Ruth?",
+   "zh-Hans": "仆人要从哪里抽出些麦穗，留给路得？",
+   "zh-Hant": "僕人要從哪裏抽出些麥穗，留給路得？",
+   "ru": "Откуда слугам велено откидывать колосья для Руфи?"
+  },
+  "mark": {
+   "en": [
+    "the bundles"
+   ],
+   "zh-Hans": [
+    "捆里"
+   ],
+   "zh-Hant": [
+    "捆裏"
+   ],
+   "ru": [
+    "от снопов"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the bundles",
+    "zh-Hans": "捆里",
+    "zh-Hant": "捆裏",
+    "ru": "от снопов"
+   },
+   {
+    "en": "the oven",
+    "zh-Hans": "炉里",
+    "zh-Hant": "爐裏",
+    "ru": "из печи"
+   },
+   {
+    "en": "the river",
+    "zh-Hans": "河里",
+    "zh-Hant": "河裏",
+    "ru": "из реки"
+   }
+  ]
+ },
+ {
+  "id": "ruth.r4",
+  "game": "ruth",
+  "stage": "r4",
+  "ref": {
+   "en": "Ruth 2:17",
+   "zh-Hans": "路得记 2:17",
+   "zh-Hant": "路得記 2:17",
+   "ru": "Руфь 2:17"
+  },
+  "verse": {
+   "en": "So Ruth gathered grain in the field until evening. And when she beat out what she had gleaned, it was about an ephah of barley.",
+   "zh-Hans": "这样，路得在田间拾取麦穗，直到晚上，将所拾取的打了，约有一伊法大麦。",
+   "zh-Hant": "這樣，路得在田間拾取麥穗，直到晚上，將所拾取的打了，約有一伊法大麥。",
+   "ru": "Так подбирала она на поле до вечера и вымолотила собранное, и вышло около ефы ячменя."
+  },
+  "ask": {
+   "en": "How much barley was there when Ruth had beaten it out?",
+   "zh-Hans": "路得把所拾取的打了，有多少大麦？",
+   "zh-Hant": "路得把所拾取的打了，有多少大麥？",
+   "ru": "Сколько ячменя вышло, когда Руфь вымолотила собранное?"
+  },
+  "mark": {
+   "en": [
+    "about an ephah"
+   ],
+   "zh-Hans": [
+    "约有一伊法"
+   ],
+   "zh-Hant": [
+    "約有一伊法"
+   ],
+   "ru": [
+    "около ефы"
+   ]
+  },
+  "choices": [
+   {
+    "en": "about an ephah",
+    "zh-Hans": "约有一伊法",
+    "zh-Hant": "約有一伊法",
+    "ru": "около ефы"
+   },
+   {
+    "en": "one handful",
+    "zh-Hans": "只有一把",
+    "zh-Hant": "只有一把",
+    "ru": "одна горсть"
+   },
+   {
+    "en": "a hundred ephahs",
+    "zh-Hans": "一百伊法",
+    "zh-Hant": "一百伊法",
+    "ru": "сто еф"
+   }
+  ]
+ },
+ {
+  "id": "ruth.r5",
+  "game": "ruth",
+  "stage": "r5",
+  "ref": {
+   "en": "Ruth 2:18",
+   "zh-Hans": "路得记 2:18",
+   "zh-Hant": "路得記 2:18",
+   "ru": "Руфь 2:18"
+  },
+  "verse": {
+   "en": "She picked up the grain and went into the town, where her mother-in-law saw what she had gleaned. And she brought out what she had saved from her meal and gave it to Naomi.",
+   "zh-Hans": "她就把所拾取的带进城去，给婆婆看，又把她吃饱了所剩的给了婆婆。",
+   "zh-Hant": "她就把所拾取的帶進城去，給婆婆看，又把她吃飽了所剩的給了婆婆。",
+   "ru": "Взяв это, она пошла в город, и свекровь ее увидела, что она набрала. И вынула Руфь из пазухи своей и дала ей то, что оставила, наевшись сама."
+  },
+  "ask": {
+   "en": "Who saw what Ruth had gleaned?",
+   "zh-Hans": "路得把所拾取的给谁看？",
+   "zh-Hant": "路得把所拾取的給誰看？",
+   "ru": "Кто увидел, что набрала Руфь?"
+  },
+  "mark": {
+   "en": [
+    "her mother-in-law"
+   ],
+   "zh-Hans": [
+    "婆婆"
+   ],
+   "zh-Hant": [
+    "婆婆"
+   ],
+   "ru": [
+    "свекровь"
+   ]
+  },
+  "choices": [
+   {
+    "en": "her mother-in-law",
+    "zh-Hans": "婆婆",
+    "zh-Hant": "婆婆",
+    "ru": "свекровь"
+   },
+   {
+    "en": "the king",
+    "zh-Hans": "王",
+    "zh-Hant": "王",
+    "ru": "царь"
+   },
+   {
+    "en": "the merchants",
+    "zh-Hans": "商人",
+    "zh-Hant": "商人",
+    "ru": "купцы"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

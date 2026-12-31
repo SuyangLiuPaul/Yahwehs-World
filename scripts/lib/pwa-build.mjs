@@ -115,15 +115,26 @@ export function staticPage(root, name) {
   return out;
 }
 
+export function walkParts(dist) {
+  const paths = new Set();
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah']) {
+    const file = join(dist, walk + '.html');
+    if (!existsSync(file)) continue;
+    const tags = readFileSync(file, 'utf8').matchAll(/<meta name="walk-(?:guide|contact|bake-export|ru|ru-common|ru-page)" content="(\/assets\/[\w.-]+\.js)"/g);
+    for (const [, path] of tags) paths.add(path);
+  }
+  return [...paths].sort();
+}
+
 /** [[path, integrity], ...]: what the worker verifies at install. Sorted, so the same dist gives the same list. */
 export function collectPrecache(dist) {
   const paths = [...PAGES, '/offline.html', '/404.html', '/privacy.html', '/brand-logo.webp', '/favicon.png', '/icon-sm.svg', '/apple-touch-icon.png',
     '/data/gallery/index.json', '/data/gallery/summaries.json', '/data/gallery/lessons.json', '/data/reader/catalogue.json'];
-  // The code and styles the shell pages reach, and nothing else: followed from each page's tags through every static and
-  // dynamic import. It used to be every file in /assets, which was the same thing while the gallery was three pages; the
-  // five 3D walks (2026-11-22) brought three.js and about 1 MB of walk code that a reader of the scenes never runs. A walk
-  // is a network page on the web, as its 9 MB of models and textures are (docs/gallery-pwa.md); the native apps carry all of it.
+  // Cache the shell graph and the explicitly listed walk parts. A walk already
+  // open can finish loading its guide offline without precaching the scenes.
   for (const f of reachableAssets(dist, [...PAGES, '/offline.html', '/404.html', '/privacy.html'])) paths.push(f);
+  const parts = walkParts(dist);
+  if (parts.length) paths.push(...parts, '/data/walker-lines.json');
   // The fonts are ours now. The stylesheet and every Latin/Cyrillic/Hebrew/symbol subset go in the shell precache
   // (about 230 KB all together), so an offline first paint uses our faces and not the device's. The two CJK files
   // are ~1.3 and ~1.8 MB each and would not fit the 4 MiB shell budget beside the pages and the code: those are

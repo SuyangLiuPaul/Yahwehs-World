@@ -1,9 +1,8 @@
 import { lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
 import { arkTermOf } from './render/ark-term.ts';
-import { installTourFraming } from './tour-framing.ts';
-import { installAsk } from './ui/ask.ts';
-import { installTakeover } from './takeover.ts';
-import { ruStatic } from './ru-static/load.ts';
+import { prepareGuide } from './guide-loader.ts';
+import type { Tour } from './tour.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
 import { installCapture } from './capture.ts';
 import * as THREE from 'three';
 import './style.css';
@@ -22,7 +21,7 @@ import { pressCloth } from './craft.ts';
 import { freeCopies, freePictures, lighten } from './phone-lod.ts';
 import { tabernacleOnPhone } from './phone-walks.ts';
 import { bindInputUi } from './hud-input.ts';
-import { Tour, TOUR } from './tour.ts';
+import { TOUR } from './tour.ts';
 import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
@@ -152,7 +151,7 @@ const figures: THREE.Box3[] = []; // who stands before the gate: solid for the w
 dressingJobs.push(addStopPeople(stage, (x, z) => sinai.heightAt(x, z), [
   { cam: [74 * CUBIT, 0], at: [50 * CUBIT, 0], people: [[6.4, -2.6, 'man'], [7.2, .8, 'woman'], [8.4, 3.4, 'priest']] },
 ]).then((people) => figures.push(...figureBoxes(people))));
-dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: (x,z) => sinai.heightAt(x,z), colliders: () => colliders, touring: () => tour.running }).ready);
+dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: (x,z) => sinai.heightAt(x,z), colliders: () => colliders, touring: () => !!tour?.running }).ready);
 dressingJobs.push((async () => {
   const [lamb, goat] = await Promise.all([loadNamed('lamb'), loadNamed('goat')]);
   const animals = new THREE.Group(); animals.name = 'Animals at the gate';
@@ -293,7 +292,7 @@ setGate(true);
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hud.hidden = !locked;
-  if (locked && !tour.running) ui.free();
+  if (locked && !tour?.running) ui.free();
 };
 
 // The plan's viewBox maps the court's own extent, so the dot's position is the
@@ -303,10 +302,8 @@ const PLAN = { x0: 1, y0: 1, w: 130, h: 72 };
 const COURT_L = CUBIT * 100, COURT_W = CUBIT * 50;
 
 // ── the guided walk ───────────────────────────────────────────────────────
-const tour = new Tour(CUBIT);
-installTourFraming(tour, camera, 'tabernacle', TOUR, () => CUBIT, () => colliders);
-installAsk({ stops: TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => CUBIT, colliders: () => colliders });
-tour.handheld = stage.tier !== 'phone' && !stage.shot;
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'tabernacle', stops: TOUR, cubit: () => CUBIT, colliders: () => colliders });
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
 const tourToggle = document.getElementById('tour-toggle')!;
@@ -334,22 +331,27 @@ function releaseVeil() {
 
 let tourCaption: { zh: string; en: string; ru?: string; ref: string } | null = null;
 
-tour.onStop = (stop, i, total) => {
-  tourCaption = stop;
-  whereEl.textContent = t(stop.en, stop.zh, stop.ru);
-  verseEl.textContent = refFor(stop.ref);
-  tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
-  lastZone = '__tour';           // keep the zone readout from overwriting this
-  stopSelect.value=String(i);
-  ui.stop(stop, i);
-  stage.setZone(stop.zone ?? null);
-};
-ui.bindEnd({ id: 'tabernacle', tour, count: TOUR.length, inspectStop, endTour, startTour });
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i, total) => {
+    tourCaption = stop;
+    whereEl.textContent = t(stop.en, stop.zh, stop.ru);
+    verseEl.textContent = refFor(stop.ref);
+    tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
+    lastZone = '__tour';           // keep the zone readout from overwriting this
+    stopSelect.value=String(i);
+    ui.stop(stop, i);
+    stage.setZone(stop.zone ?? null);
+  };
+  ui.connect(part, { id: 'tabernacle', tour, count: TOUR.length, inspectStop, endTour, startTour });
 
-// A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
-installTakeover({ walker, tour, stops: TOUR, holding: () => !!tourCaption, canStand: () => walker.position.y <= 3 && !ZONES[0]!.test(walker.position.x, walker.position.z), endTour });
+  // A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
+  part.installTakeover({ walker, tour, stops: TOUR, holding: () => !!tourCaption, canStand: () => walker.position.y <= 3 && !ZONES[0]!.test(walker.position.x, walker.position.z), endTour });
+  installCapture({ tour, stops: TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
+});
 
 function startTour() {
+  if (!tour) return guide.run(startTour);
   setGate(false);
   hud.hidden = false;
   tourBar.hidden = false;
@@ -366,7 +368,8 @@ function startTour() {
 }
 function endTour() {
   ui.dismissEnd();
-  tour.stop();
+  guide.cancel();
+  tour?.stop();
   stage.setZone(null);
   // The walk now has stops above head height. Handing a visitor back a camera
   // eighteen metres up and letting gravity have it is not a handover.
@@ -379,19 +382,18 @@ function endTour() {
 }
 document.getElementById('tour')!.addEventListener('click', startTour);
 tourToggle.addEventListener('click', () => {
-  if (tour.running) { tour.pause(); tourToggle.textContent = '▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览','Продолжить экскурсию')); }
-  else if(tour.paused){tour.resume();tourToggle.textContent='❚❚';tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览','Приостановить экскурсию'));}
+  if (tour?.running) { tour.pause(); tourToggle.textContent = '▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览','Продолжить экскурсию')); }
+  else if(tour?.paused){tour.resume();tourToggle.textContent='❚❚';tourToggle.setAttribute('aria-label',t('Pause tour','暂停导览','Приостановить экскурсию'));}
   else startTour();
 });
 function inspectStop(index:number){
+  if (!tour) return guide.run(() => inspectStop(index));
   setGate(false);hud.hidden=false;tourBar.hidden=false;
   tour.pause();walker.setPose(tour.goTo(index));tourToggle.hidden=false;
   tourToggle.textContent='▶';tourToggle.setAttribute('aria-label',t('Resume tour','继续导览','Продолжить экскурсию'));
 }
 stopSelect.addEventListener('change',()=>inspectStop(Number(stopSelect.value)));
-// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
-installCapture({ tour, stops: TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
-document.getElementById('tour-prev')!.addEventListener('click',()=>inspectStop(tour.currentIndex-1));
+document.getElementById('tour-prev')!.addEventListener('click',()=>guide.run(() => inspectStop(tour!.currentIndex - 1)));
 function exitWalk(){endTour();walker.exit();setGate(true);hud.hidden=true;}
 document.getElementById('walk-exit')!.addEventListener('click',exitWalk);
 // Esc closes whichever dialog is over the walk before it means "leave the
@@ -401,7 +403,7 @@ addEventListener('keydown', (e) => {
   exitWalk();
 });
 document.getElementById('model-info')!.addEventListener('click',()=>{
-  if(tour.running){tour.pause();tourToggle.textContent='▶';}
+  if(tour?.running){tour.pause();tourToggle.textContent='▶';}
   (document.getElementById('assumptions') as HTMLDialogElement).showModal();
 });
 
@@ -412,7 +414,7 @@ installWalkMeasures({
   walk: 'tabernacle',
   dialog: document.getElementById('measures-panel') as HTMLDialogElement,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
-  beforeOpen: () => { if (tour.running) { tour.pause(); tourToggle.textContent = '▶'; } },
+  beforeOpen: () => { if (tour?.running) { tour.pause(); tourToggle.textContent = '▶'; } },
 });
 
 let lastZone = '';
@@ -449,7 +451,7 @@ function applyLocale() {
   applyStatic();
   renderTally();
   stopSelect.replaceChildren(...TOUR.map((s,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=`${i+1} / ${TOUR.length} · ${t(s.en,s.zh,s.ru)}`;return option;}));
-  if(tour.currentIndex>=0)stopSelect.value=String(tour.currentIndex);
+  if(tour && tour.currentIndex>=0)stopSelect.value=String(tour.currentIndex);
   document.getElementById('tour-prev')!.setAttribute('aria-label',t('Previous stop','上一站','Предыдущая остановка'));
   document.getElementById('tour-next')!.setAttribute('aria-label',t('Next stop','下一站','Следующая остановка'));
   lastZone = '';                       // force the zone readout to re-render
@@ -459,6 +461,7 @@ function applyLocale() {
   }
 }
 onLocale(applyLocale);
+onRussianReady(applyLocale);
 applyLocale();
 
 const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement | null;
@@ -470,11 +473,13 @@ renderer.setAnimationLoop(() => {
   if (handover === 'waiting') return;
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
   elapsed += dt;
-  const pose = tour.update(dt);
+  const pose = tour?.update(dt);
   // The tour owns the camera while it runs; otherwise the walker does.
-  if (pose) walker.setPose(pose); else if (!tour.paused) walker.update(dt);
-  if (tour.crossing === 'veil') crossVeil(tour.fade);
-  else { veilFade.style.opacity = String(tour.fade); releaseVeil(); }
+  if (pose) walker.setPose(pose); else if (!tour?.paused) walker.update(dt);
+  if (tour) {
+    if (tour.crossing === 'veil') crossVeil(tour.fade);
+    else { veilFade.style.opacity = String(tour.fade); releaseVeil(); }
+  }
   update?.(elapsed, dt);
   updateHud();
   stage.render(dt);
@@ -482,13 +487,13 @@ renderer.setAnimationLoop(() => {
   // materials and the generated figures have arrived AND one frame has
   // actually been drawn with them. Handing over at the promise alone shows an
   // empty frame for a moment, which is the thing this is here to prevent.
-  if (handover === 'ready') { handover = 'done'; pageReady(); }
+  if (handover === 'ready') { handover = 'done'; pageReady(); stage.pictureDrawn(); }
 });
 
 if (import.meta.env.DEV) {
   (globalThis as unknown as Record<string, unknown>).__walk = {
     scene, camera, renderer, walker, counts, colliders, CUBIT, updateHud,
-    tour, startTour, endTour, TOUR, ready, materialsReady: sceneReady, inspectStop,
+    get tour() { return tour; }, startTour, endTour, TOUR, ready, materialsReady: sceneReady, inspectStop,
     veilX: veil.x,
     /** Renders one frame at an arbitrary size and returns it, so the scene can
      *  be inspected where the page is not being painted. */

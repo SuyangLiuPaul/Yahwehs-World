@@ -16,6 +16,7 @@
 // measured on 2026-11-14 (see docs/loading-audit-2026-11-14.md) plus about 20%,
 // so a change that doubles a payload fails and ordinary drift does not. Raise a
 // number here only on purpose, in the same commit that says why.
+import { OPEN_GAMES } from '../src/gallery/games.ts';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { join, dirname, extname, resolve } from 'node:path';
@@ -49,7 +50,7 @@ const FULL_PAGES = {
 // node scripts/check-budget.mjs --profile gallery measured on 2026-11-03 plus about 20 %, same rule as above. The hero
 // picture (a 1344 px webp, 60-250 KB) is NOT in the home page's first view on purpose: it arrives after the page is standing,
 // over its colour placeholder, exactly as scene thumbnails do on the full surface.
-const GAME_BUDGETS = Object.fromEntries(['ark','tabernacle','temple'].map(id=>[`game-${id}.html`,{budget:420,js:360,extra:[`/data/games/${id}-cards.json`]}]));
+const GAME_BUDGETS = Object.fromEntries(OPEN_GAMES.map(id=>[`game-${id}.html`,{budget:420,js:360,extra:[`/data/games/${id}-cards.json`]}]));
 const GALLERY_PAGES = {
   ...GAME_BUDGETS,
   'index.html':  { budget: 135, js: 15, extra: ['/data/gallery/index.json'] },   // measured 110 KB, js 12 KB

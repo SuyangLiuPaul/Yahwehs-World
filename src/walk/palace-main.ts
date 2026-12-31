@@ -1,7 +1,6 @@
 import { addWalkWoodland } from './walk-woodland.ts';
-import { installTourFraming } from './tour-framing.ts';
-import { installAsk } from './ui/ask.ts';
-import { installTakeover } from './takeover.ts';
+import { prepareGuide } from './guide-loader.ts';
+import type { Tour } from './tour.ts';
 import { addWalkers } from './render/walkers.ts';
 import './style.css';
 import { installCapture } from './capture.ts';
@@ -22,10 +21,9 @@ import { addJerusalemFar } from './terrain/jerusalem';
 import { PALACE_FRAME } from './jerusalem-terrain';
 import { materialsReady } from './materials';
 import { libraryReady } from './library/materials';
-import { Tour } from './tour';
 import { installWalkMeasures } from '../structures/walk-measures';
 import { CUBITS } from '../structures/specs-lite';
-import { ruStatic } from './ru-static/load.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, hant, onLocale, t } from '../locale';
 import { installSiteMenu, loadingStep, loadingSteps, onJourneyPick, pageReady } from '../site-shell';
 import { yieldToUI } from './yield.ts';
@@ -178,7 +176,7 @@ addSmoke(stage, { sources: [palace.templeAltar.clone().multiplyScalar(DEFAULT_CU
 // the south approach flicking its ears. No apes, no peacocks.
 addBirds(stage, { kind: 'swallow', count: 9, centre: new THREE.Vector3(0, 0, -20 * DEFAULT_CUBIT), radius: 50, height: 22 });
 addBirds(stage, { kind: 'dove', count: 5, centre: new THREE.Vector3(0, 0, 0), radius: 42, height: 4 });
-const verseWalkers = addWalkers(stage, { cubit: () => palace.CUBIT, ground: (x,z) => palace.floorY(x,z), colliders: () => palace.colliders, touring: () => tour.running });
+const verseWalkers = addWalkers(stage, { cubit: () => palace.CUBIT, ground: (x,z) => palace.floorY(x,z), colliders: () => palace.colliders, touring: () => !!tour?.running });
 const dressingReady = addAnimals(stage, {
   url: '/walks/assets/qt-donkey.glb', height: 1.35, tint: '#8a7a68', tintAmount: 0.2, ground: (x, z) => palace.floorY(x, z), name: 'Mules',
   clips: ['Idle', 'Eating'], spots: [{ x: 15 * DEFAULT_CUBIT, z: -146 * DEFAULT_CUBIT, yaw: 1.2 }, { x: 19 * DEFAULT_CUBIT, z: -148 * DEFAULT_CUBIT, yaw: 1.9 }],
@@ -197,10 +195,8 @@ function spawnOutsideSouth(): void {
 }
 spawnOutsideSouth();
 
-const tour = new Tour(palace.CUBIT, PALACE_TOUR);
-installTourFraming(tour, camera, 'palace', PALACE_TOUR, () => palace.CUBIT, () => palace.colliders);
-installAsk({ stops: PALACE_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => palace.CUBIT, colliders: () => palace.colliders });
-tour.handheld = stage.tier !== 'phone' && !stage.shot;
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'palace', stops: PALACE_TOUR, cubit: () => palace.CUBIT, colliders: () => palace.colliders });
 const ui = installTourUi({
   stage,
   title: { en: "Solomon's palace", zh: '所罗门的王宫', ru: 'Дворец Соломона' },
@@ -243,7 +239,7 @@ function renderTally(): void {
 }
 
 function populateStops(): void {
-  const cur = tour.currentIndex;
+  const cur = tour?.currentIndex ?? -1;
   stopSelectEl.innerHTML = PALACE_TOUR.map(
     (s, i) => `<option value="${i}">${i + 1} / ${PALACE_TOUR.length} · ${t(s.en, hant(s.zh), s.ru)}</option>`,
   ).join('');
@@ -275,7 +271,7 @@ function updateHud(): void {
       break;
     }
   }
-  if (tour.running || tour.paused) {
+  if (tour?.running || tour?.paused) {
     const s = PALACE_TOUR[tour.currentIndex] ?? PALACE_TOUR[0]!;
     whereEl.textContent = t(s.en, hant(s.zh), s.ru);
     verseEl.textContent = refFor(s.ref);   // (the cubit / coordinate debug line is gone: spec 2.12)
@@ -290,6 +286,7 @@ function updateHud(): void {
 }
 
 function startTour(): void {
+  if (!tour) return guide.run(startTour);
   showToggle('pause');
   setGate(false);
   hudEl.hidden = false;
@@ -302,7 +299,8 @@ function startTour(): void {
 
 function endTour(): void {
   ui.dismissEnd();
-  tour.stop();
+  guide.cancel();
+  tour?.stop();
   stage.setZone(null);
   tourToggleEl.hidden = true;
   tourBarEl.hidden = true;
@@ -324,6 +322,7 @@ function exitWalk(): void {
 }
 
 function inspectStop(index: number): void {
+  if (!tour) return guide.run(() => inspectStop(index));
   const idx = Math.max(0, Math.min(PALACE_TOUR.length - 1, index));
   setGate(false);
   hudEl.hidden = false;
@@ -337,20 +336,24 @@ function inspectStop(index: number): void {
   updateHud();
 }
 
-tour.onStop = (stop, i) => {
-  if (tour.running) showToggle('pause');
-  updateHud();
-  ui.stop(stop, i);
-  stage.setZone(stop.zone ?? null);
-};
-ui.bindEnd({ id: 'palace', tour, count: PALACE_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i) => {
+    if (player.running) showToggle('pause');
+    updateHud();
+    ui.stop(stop, i);
+    stage.setZone(stop.zone ?? null);
+  };
+  ui.connect(part, { id: 'palace', tour, count: PALACE_TOUR.length, inspectStop, endTour, startTour, keepCaption: false });
 
-installTakeover({ walker, tour, stops: PALACE_TOUR, canStand: () => walker.position.y <= palace.DAIS_Y + 3 * palace.CUBIT, endTour });
+  part.installTakeover({ walker, tour, stops: PALACE_TOUR, canStand: () => walker.position.y <= palace.DAIS_Y + 3 * palace.CUBIT, endTour });
+  installCapture({ tour, stops: PALACE_TOUR, camera, walker, inspectStop });
+});
 
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hudEl.hidden = !locked;
-  if (locked && !tour.running) ui.free();
+  if (locked && !tour?.running) ui.free();
 };
 
 // Gate & HUD buttons
@@ -364,18 +367,16 @@ document.getElementById('enter')!.addEventListener('click', () => {
 document.getElementById('tour')!.addEventListener('click', startTour);
 document.getElementById('walk-exit')!.addEventListener('click', exitWalk);
 tourToggleEl.addEventListener('click', () => {
-  if (tour.running) {
+  if (tour?.running) {
     tour.pause();
     showToggle('play');
-  } else if (tour.paused) {
+  } else if (tour?.paused) {
     tour.resume();
     showToggle('pause');
   } else startTour(); // after the tour has ended, the same button starts it again
 });
-document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
+document.getElementById('tour-prev')!.addEventListener('click', () => guide.run(() => inspectStop(tour!.currentIndex - 1)));
 stopSelectEl.addEventListener('change', () => inspectStop(Number(stopSelectEl.value)));
-// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
-installCapture({ tour, stops: PALACE_TOUR, camera, walker, inspectStop });
 
 // Interactive #plan SVG minimap click-to-jump
 document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((el) => {
@@ -387,7 +388,7 @@ document.querySelectorAll<SVGElement>('#plan [data-jump]').forEach((el) => {
     const cx = Number(cxStr);
     const cz = Number(czStr);
     const yaw = yawStr !== undefined ? Number(yawStr) : Math.PI;
-    if (tour.running || tour.paused) endTour();
+    if (tour?.running || tour?.paused) endTour();
     setGate(false);
     hudEl.hidden = false;
     const isGalleryJump = cx >= 42 && cz <= -46 && cz >= -94;
@@ -421,7 +422,7 @@ const rescaledToCubit = (newCubit: number) => {
     yaw: pose.yaw,
     pitch: pose.pitch,
   });
-  (tour as unknown as { cubit: number }).cubit = newCubit;
+  if (tour) (tour as unknown as { cubit: number }).cubit = newCubit;
   updateHud();
 };
 
@@ -430,7 +431,7 @@ installWalkMeasures({
   dialog: measuresDialog,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
   beforeOpen: () => {
-    if (tour.running) {
+    if (tour?.running) {
       tour.pause();
       showToggle('play');
     }
@@ -469,6 +470,7 @@ const syncAllLocale = () => {
 };
 syncAllLocale();
 onLocale(syncAllLocale);
+onRussianReady(syncAllLocale);
 onJourneyPick((id) => {
   window.location.href = `/#journey=${id}`;
 });
@@ -479,7 +481,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key.toLowerCase() === 't' && !document.querySelector('dialog[open]')) {
-    if (tour.running) endTour();
+    if (tour?.running) endTour();
     else startTour();
   }
 });
@@ -528,16 +530,16 @@ renderer.setAnimationLoop(() => {
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
   elapsed += dt;
   palace.update(dt, stage.shot ? stage.time : elapsed, camera);
-  if (tour.running) {
-    const pose = tour.update(dt);
+  if (tour?.running) {
+    const pose = tour?.update(dt);
     if (pose) walker.setPose(pose);
     veilFadeEl.style.opacity = String(tour.fade.toFixed(3));
-  } else if (!tour.paused) {
+  } else if (!tour?.paused) {
     walker.update(dt);
   }
   updateHud();
   stage.render(dt);
-  if (handover === 'ready') { handover = 'done'; pageReady(); }
+  if (handover === 'ready') { handover = 'done'; pageReady(); stage.pictureDrawn(); }
 });
 
 function snapshot(): string {
@@ -572,7 +574,7 @@ function snapshot(): string {
     return readyDone ? true : readyPromise;
   },
   updateHud,
-  tour,
+  get tour() { return tour; },
   startTour,
   endTour,
   TOUR: PALACE_TOUR,

@@ -56,7 +56,7 @@ export function bindInput(canvas: HTMLCanvasElement, rig: CameraRig, invalidate:
                 rig.yaw += Math.sign(dx) * Math.PI / 2;
         }
         else
-            rig.pan(-dx / rig.zoom, dy / rig.zoom);
+            rig.pan(-dx / rig.zoom, -dy / rig.zoom);   // the ground goes with the finger, both ways (up and down were the wrong way round until 2027-01-01)
         invalidate();
     };
     const up = (e: PointerEvent) => {

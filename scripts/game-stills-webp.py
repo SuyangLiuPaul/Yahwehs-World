@@ -3,7 +3,7 @@
 import os, sys
 from PIL import Image
 src, dst, BUDGET = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'games'), 75 * 1024
-for g in ('ark', 'tabernacle', 'temple'):
+for g in sys.argv[2:] or ('ark', 'tabernacle', 'temple'):
     im = Image.open(f'{src}/{g}.png').convert('RGB'); assert im.size == (960, 540), im.size
     out = f'{dst}/{g}.webp'; im.save(out, 'WEBP', lossless=True, method=6); how = 'lossless'
     q = 95

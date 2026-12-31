@@ -1,0 +1,45 @@
+// Plays a hands-on game (joseph, ruth) with a real finger: it does what the game's own hint shows, from the first screen to the last.
+//   GAMES_URL=http://127.0.0.1:5232 node scripts/play-field.mjs --game=joseph [--size=375x667] [--lang=zh-Hans] [--shots=dir] [--still] [--stage=j2]
+// --still takes one picture of every stage's opening and the finish through the capture route instead of playing.
+import { mkdirSync } from 'node:fs';
+import { launch, locked, phone, ready } from './lib/touch.mjs';
+const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) ?? '').split('=')[1] ?? d, has = k => process.argv.includes(`--${k}`);
+const base = process.env.GAMES_URL ?? 'http://127.0.0.1:5232', game = arg('game', 'joseph'), sizes = arg('size', '375x667').split(',').map(s => s.split('x').map(Number)), langs = arg('lang', 'zh-Hans').split(','), shots = arg('shots');
+if (shots) mkdirSync(shots, { recursive: true });
+const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'] }[game], only = arg('stage');
+await locked(`play-field ${game}`, async () => {
+  const browser = await launch(), fails = [];
+  try {
+    for (const [width, height] of sizes) for (const locale of langs) {
+      const p = await phone(browser, { width, height, locale, dpr: Number(arg('dpr', width < 768 ? 2 : 1)) }), { page, finger, wait } = p, name = `${game}-${width}x${height}-${locale}`;
+      const shot = async n => { if (shots) await page.screenshot({ path: `${shots}/${name}-${n}.png` }); };
+      if (has('still')) {
+        for (const s of only ? only.split(',') : ['title', ...STAGES, 'finish']) {
+          await page.goto(`${base}/game-${game}.html?game=capture${s === 'title' ? '' : `&stage=${s}`}${arg('q', '') && '&' + decodeURIComponent(arg('q', ''))}`); await ready(page); await wait(700); await shot(s);
+        }
+      } else {
+        const t0 = Date.now(); await page.goto(`${base}/game-${game}.html`); await ready(page); await wait(500); await shot('0-title');
+        await p.tapOn('[data-k=start]'); let moves = 0, stage = -1, idle = 0; const at = [];
+        for (;;) {
+          const st = await page.evaluate(() => { const f = window.__field; return { mode: f.mode, at: f.save.at, busy: f.scene.busy, ask: !!document.querySelector('dialog.ck'), next: f.mode === 'play' ? f.next() : null, count: f.run?.count() }; });
+          if (st.mode === 'finish') break;
+          if (st.ask) { await page.waitForSelector('.ck-choice'); if (stage === 0 && !at.wrong) at.wrong = true; await shot(`${stage + 1}-q`); 
+            for (let i = 0; i < 3; i++) { const b = page.locator('.ck-choice:not([aria-disabled=true])').first(); if (!await page.locator('.ck-next').isVisible()) { await b.tap(); await wait(80); } }
+            await page.locator('.ck-next').tap(); await wait(400); continue; }
+          if (st.mode === 'between') { await wait(300); await shot(`${st.at}-between`); await p.tapOn('[data-k=next]'); await wait(1100); continue; }
+          if (st.at !== stage) { stage = st.at; await wait(1000); at.push(Math.round((Date.now() - t0) / 1000)); await shot(`${stage + 1}-start`); }
+          if (!st.next) { if (++idle > 260) { fails.push(`${name}: nothing to do at stage ${stage + 1}`); break; } await wait(100); continue; }
+          idle = 0; const h = st.next;
+          if (h.from) await finger.drag(h.from, { x: h.to.x, y: h.to.y + 34 }, { steps: 8, during: moves % 9 === 4 ? () => shot(`${stage + 1}-hold${moves}`) : undefined }); else await finger.tap(h.tap);
+          moves++; await wait(Number(arg('pace', 330))); if (moves % 7 === 0) await shot(`${stage + 1}-m${moves}`);
+          if (moves > 400) { fails.push(`${name}: 400 moves and no end`); break; }
+        }
+        await wait(1500); await shot('9-finish');
+        const m = await page.evaluate(() => window.__gameMetrics); console.log(name, 'moves', moves, 'seconds', Math.round((Date.now() - t0) / 1000), 'stage starts', at.join(), JSON.stringify(m));
+      }
+      if (p.errors.length) fails.push(`${name}: ${p.errors.join(' | ')}`);
+      await p.ctx.close();
+    }
+  } finally { await browser.close(); }
+  if (fails.length) { console.error(fails.join('\n')); process.exitCode = 1; } else console.log('ok');
+});

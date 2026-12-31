@@ -13,39 +13,21 @@ export interface SoundOptions {
   camera: THREE.Camera;
 }
 
-const KEY = 'walk.sound';
-const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
-const write = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* private mode */ } };
-
 export class WalkSound {
-  on = read();
-  private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private bedGain: GainNode | null = null;
   private layerGains = new Map<string, GainNode>();
   private activeLayers = new Set<string>();
   private panners: PannerNode[] = [];
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
-  onChange?: (on: boolean) => void;
-
-  constructor(private opts: SoundOptions) {
+  constructor(private opts: SoundOptions, private ctx: AudioContext, private on: boolean) {
     document.addEventListener('visibilitychange', () => this.applyLevel());
-    if (this.on) {
-      // remembered as on: start on the first gesture anywhere, never before one
-      const start = () => { removeEventListener('pointerdown', start, true); removeEventListener('keydown', start, true); if (this.on) void this.start(); };
-      addEventListener('pointerdown', start, true);
-      addEventListener('keydown', start, true);
-    }
+    void this.start();
   }
-
-  toggle() { this.set(!this.on); }
 
   set(on: boolean) {
     this.on = on;
-    write(on);
-    if (on && !this.ctx) void this.start();
     this.applyLevel();
-    this.onChange?.(on);
   }
 
   setLayer(name: string, active: boolean) {
@@ -69,13 +51,7 @@ export class WalkSound {
   }
 
   private async start() {
-    if (this.ctx) return;
-    const nav = navigator as Navigator & { audioSession?: { type: string } };
-    try { if (nav.audioSession) nav.audioSession.type = 'ambient'; } catch { /* not supported */ }
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    this.ctx = ctx;
+    const ctx = this.ctx;
     this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
     this.bedGain = ctx.createGain(); this.bedGain.connect(this.master);
     const bed = await this.load(this.opts.bed);

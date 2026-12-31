@@ -5,15 +5,16 @@
 //  · at the walk's start, the walk's name with its hour ("Early morning — the morning offering");
 //  · one contextual prompt at a time, letter-spaced small caps, bottom centre; keyboard hints only with a keyboard;
 //  · idle fade: 2.5 s without input and all chrome but the caption line fades out; any touch, key or pointer move
-//    brings it back in 0.2 s, and the tap that does so presses nothing;
+//    brings it back in 0.2 s, and the tap that does so presses nothing; while the tour is paused nothing fades;
 //  · a SOUND toggle in the HUD's one quiet row (off by default; ui/sound.ts).
 //
 // Timing runs on the stage's clock, so a review capture at `shot=1` and t = 1.5 s / 8 s is repeatable.
 import { onLocale, t, fullLocale, hant } from '../../locale.ts';
-import { installTourEnd, type TourEndOptions } from './tour-end.ts';
-import { refIn } from '../ru.ts';
+import type { TourEndOptions } from './tour-end.ts';
+import { russianRef, onRussianReady } from '../ru-static/load.ts';
 import type { Stage } from '../render/stage.ts';
-import { WalkSound, type SoundOptions } from './sound.ts';
+import type { SoundOptions } from './sound.ts';
+import { soundToggle } from './sound-toggle.ts';
 import { installWalkPassage, rememberRef } from './passage.ts';
 
 interface Text { en: string; zh: string; ru?: string }
@@ -51,9 +52,10 @@ export function placeLine(s: string): string {
  *  "王上 7:15" in Chinese (Traditional for zh-Hant) and "3 Цар 7:15" in Russian (ru.ts `refIn`). */
 export function refFor(ref: string): string {
   const loc = fullLocale();
-  const r = refIn(ref, loc);
-  const shown = loc === 'zh-Hans' || loc === 'zh-Hant' ? hant(r) : r;
-  rememberRef(shown, refIn(ref, 'en'));
+  const parts = ref.split(' · ');
+  const en = parts[parts.length - 1]!;
+  const shown = loc === 'ru' ? russianRef(en) : loc === 'en' ? en : hant(parts[0]!);
+  rememberRef(shown, en);
   return shown;
 }
 
@@ -107,10 +109,10 @@ export function installTourUi(opts: TourUiOptions) {
   const setPrompt = (kind: string | null) => { promptKind = kind; prompt.textContent = kind ? PROMPTS[kind]?.() ?? '' : ''; };
 
   // ── sound toggle in the quiet row ──
-  let sound: WalkSound | null = null;
+  let sound: ReturnType<typeof soundToggle> | null = null;
   let soundBtn: HTMLButtonElement | null = null;
   if (opts.sound) {
-    sound = new WalkSound({ ...opts.sound, camera: stage.camera });
+    sound = soundToggle({ ...opts.sound, camera: stage.camera });
     soundBtn = document.createElement('button');
     soundBtn.type = 'button';
     soundBtn.id = 'walk-sound';
@@ -119,9 +121,8 @@ export function installTourUi(opts: TourUiOptions) {
       soundBtn!.setAttribute('aria-pressed', String(sound!.on));
       soundBtn!.setAttribute('aria-label', sound!.on ? t('Sound on — turn off', '声音已开 · 点按关闭', 'Звук включён — выключить') : t('Sound off — turn on', '声音已关 · 点按开启', 'Звук выключен — включить'));
     };
-    sound.onChange = label;
     label();
-    soundBtn.addEventListener('click', () => sound!.toggle());
+    soundBtn.addEventListener('click', () => { sound!.toggle(); label(); });
     const side = document.querySelector('.hud-side');
     const anchor = document.getElementById('model-info');
     if (anchor?.parentElement === side) anchor!.after(soundBtn); else side?.append(soundBtn);
@@ -203,16 +204,20 @@ export function installTourUi(opts: TourUiOptions) {
     prompt.style.opacity = p.toFixed(3);
     prompt.style.visibility = p > 0 ? 'visible' : 'hidden';
     // idle fade of the chrome (CSS does the easing: 0.4 s out, 0.2 s in)
-    root.classList.toggle('walk-idle', walking && idle > IDLE && !document.querySelector('dialog[open]'));
+    root.classList.toggle('walk-idle', walking && idle > IDLE && !root.classList.contains('walk-paused') && !document.querySelector('dialog[open]'));
     sound?.update();
   });
 
+  onRussianReady(render);
   onLocale(() => { render(); setPrompt(promptKind); });
 
   let closeEnd: (() => void) | undefined;
   return {
     sound,
-    bindEnd(options: TourEndOptions) { closeEnd = installTourEnd(options); },
+    connect(part: typeof import('../guide.ts'), options: TourEndOptions) {
+      sound?.connect(part.WalkSound);
+      closeEnd = part.installTourEnd(options);
+    },
     dismissEnd() { closeEnd?.(); },
     /** a tour stop begins */
     stop(s: StopLike, index = 1) {

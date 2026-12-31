@@ -5,6 +5,8 @@ export const GAME_PAGES = [
   {id:'ark',file:'game-ark.html',title:["Noah's Ark",'挪亚方舟','Ноев ковчег']},
   {id:'tabernacle',file:'game-tabernacle.html',title:['The Tabernacle','会幕','Скиния']},
   {id:'temple',file:'game-temple.html',title:["Solomon’s Temple",'所罗门的圣殿','Храм Соломона']},
+  {id:'joseph',file:'game-joseph.html',title:["Joseph’s Storehouses",'约瑟的粮仓','Житницы Иосифа'],still:'/games/joseph.webp'},
+  {id:'ruth',file:'game-ruth.html',title:['Ruth in the Field','路得在田间','Руфь на поле'],still:'/games/ruth.webp'},
 ].map(g=>({...g,load:['Opening the game…','正在打开游戏…','正在打開遊戲…','Открываем игру…']}));
 const readings=(v)=>`<i class="l-en">${v[0]}</i><i class="l-hans">${v[1]}</i><i class="l-hant">${v[2]}</i><i class="l-ru">${v[3]}</i>`;
 /** Same shell guard, progress and first-paint still as walks; plain exit anchors exist before all scripts. */
@@ -12,7 +14,7 @@ export function gameShell(game,{START,END,GUARD,WALK_NAVIGATION}) {
   return `${START}
   <a id="game-home" class="game-home walk-leave" href="/"><span class="tri">${readings(['Home','首页','首頁','Домой'])}</span></a>
   <div id="loading" role="status" aria-live="polite" aria-busy="true">
-    <div class="ld-walk" aria-hidden="true"><img src="/walks/${game.id}.webp" alt="" width="960" height="540" fetchpriority="high"></div>
+    <div class="ld-walk" aria-hidden="true"><img src="${game.still ?? `/walks/${game.id}.webp`}" alt="" width="960" height="540" fetchpriority="high"></div>
     <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>
     <p id="loading-text" class="tri">${readings(game.load)}</p>${IMPROVING_GAMES.includes(game.id) ? `
     <p class="tri" style="margin:0;font-size:14px;opacity:.8">${readings([IMPROVING.en, IMPROVING.zh, IMPROVING.zh, IMPROVING.ru])}</p>` : ''}

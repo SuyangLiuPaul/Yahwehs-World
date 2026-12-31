@@ -1,4 +1,5 @@
 import { guardContext, showLost } from './lost.ts';
+import { fetchPart } from '../late.ts';
 import { OPENING } from '../tour-framing.ts';
 import { SCATTER_D0, LAMP_MAX, CONTACT_MAX, type LampTerm } from './lamp-term.ts';
 import type { ArkTerm } from './ark-term.ts';
@@ -24,9 +25,8 @@ import { buildSky, type SkyResult } from './sky.ts';
 import { Cascades } from './shadows.ts';
 import { buildPost, type Post } from './post.ts';
 import { QUALITY, TIER, type Tier } from '../quality.ts';
-import { applyLightmap, exportBakeScene, preloadBake, setLightmapRenderer } from './lightmap.ts';
+import { applyLightmap, preloadBake, setLightmapRenderer } from './lightmap.ts';
 import { loadFarData } from './far-data.ts';
-import { exportSkyHdr } from './sky.ts';
 import { dropRetired, marking } from '../craft.ts';
 import { slimStatics } from './slim.ts';
 import { captureProbes, type Probe, type ProbeSpec } from './probes.ts';
@@ -106,6 +106,10 @@ export class Stage {
   private variantFns: ((v: string | null) => void)[] = [];
   private resizeFns: ((w: number, h: number) => void)[] = [];
   private readyJobs: Promise<unknown>[] = [];
+  private painted!: () => void;
+  readonly firstPicture = new Promise<void>(resolve => { this.painted = resolve; });
+  // Called only at handover, never on an offscreen compile/probe draw.
+  pictureDrawn() { requestAnimationFrame(this.painted); }
   /** Bake export only: the walk module's top level yields to the UI between its builders (yieldToUI), and `__stage` is
    *  published by createStage, so the bake script could call exportBake() before the zones and statics existed (zones
    *  default → no interior test → "interior set 0 meshes"). Every walk calls waitFor() once its set-up is registered;
@@ -158,6 +162,7 @@ export class Stage {
 
     this.post = buildPost(r, this.scene, this.camera, { gtao: QUALITY.gtao && !this.bakeExport, bloomScale: QUALITY.bloomScale, bakeExport: this.bakeExport });
     this.post.final.setLook(this.look, false);
+    this.warmJobs.push(this.post.ready);
 
     addEventListener('resize', () => this.fit());
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(document.body);
@@ -172,7 +177,13 @@ export class Stage {
         shotAt: (t: number) => this.shotAt(t),
         exportBake: () => this.exportBake(),
         settle: () => this.settle(),
-        THREE,   // for the QA scripts' ray casts (scripts/walk-sunpatch.mjs, walk-qa.mjs)
+        // Publishing the namespace keeps every three.js export alive, even on a normal visit.
+        // Production shot/bake scripts use these for projection, ray casts and readback.
+        THREE: import.meta.env.DEV ? THREE : {
+          Box3: THREE.Box3, DoubleSide: THREE.DoubleSide, Frustum: THREE.Frustum, Matrix4: THREE.Matrix4,
+          Object3D: THREE.Object3D, PerspectiveCamera: THREE.PerspectiveCamera, Raycaster: THREE.Raycaster,
+          Vector2: THREE.Vector2, Vector3: THREE.Vector3, WebGLRenderTarget: THREE.WebGLRenderTarget,
+        },
         WALK_ENV,
       };
     }
@@ -634,23 +645,9 @@ export class Stage {
   /** For scripts/bake-walk.mjs: the static scene, the sky and the sun, as files for Blender (base64). */
   async exportBake() {
     await this.ready;
-    const { glb, manifest, charts, neutral, chartsInt, neutralInt } = await exportBakeScene(this.statics, [this.scene], this.walk, 1, this.bakeAtlas, this.interiorTest(), this.bakeAtlasInt);
-    const sun = this.cascades.sun;
-    const dir = sunVector(this.look);
-    const b64 = (u8: Uint8Array) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
-    return {
-      glb: b64(new Uint8Array(glb)),
-      hdr: b64(exportSkyHdr(this.sky.equirect)),
-      manifest: { ...manifest, variant: this.variant },
-      bake: {
-        charts, neutral, chartsInt, neutralInt,
-        // real openings (world metres, Blender axes applied in the script): light portals for the bake's sky sampling
-        openings: this.openings.map((o) => ({ name: o.name, corners: o.corners.map((p) => [p.x, p.y, p.z]) })),
-        sun: { dir: dir.toArray(), intensity: sun.intensity, color: [sun.color.r, sun.color.g, sun.color.b] },
-        // Blender point-light power for a three.js intensity I (candela, inverse square): P = 4π² I
-        lamps: this.bakeLamps.map((l) => ({ pos: [l.position.x, -l.position.z, l.position.y], power: 4 * Math.PI * Math.PI * l.intensity, color: [l.color.r, l.color.g, l.color.b] })),
-      },
-    };
+    const load = (n: number) => fetchPart('bake-export', () => import('./bake-export.ts'), n);
+    const { exportStage } = await load(0).catch(() => load(1));
+    return exportStage(this);
   }
 
   rng(name: string) { return seeded(hashString(this.walk + ':' + name)); }

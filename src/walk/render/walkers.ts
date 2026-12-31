@@ -7,6 +7,7 @@ import { PATROLS, type Patrol, type WalkerKind } from '../walkers-data.ts';
 import { angleDelta, blocked, headYaw, newVisit, patrolHits, turnToward, visitStep } from '../walker-state.ts';
 import { blink, CAST_FILE, castLevel, castShadows, dressCast, showLevel, standUp, type Dressed } from './cast.ts';
 import { conformModel, loadModel } from './life.ts';
+import { optionalPart } from '../late.ts';
 import { abroad, offDeck } from '../room-to-see.ts';
 import type { Stage } from './stage.ts';
 import './walkers.css';
@@ -94,10 +95,16 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
     ray.set(origin, player.clone().sub(origin).normalize());
     return !options.colliders().some(b => ray.intersectBox(b, rayHit) && origin.distanceTo(rayHit) < distance - .05);
   }
-  const ready = (async () => {
+  // The models cast shadows in the opening picture. Their words are
+  // needed only on meeting somebody, and never block the walk.
+  let linesReady = false;
+  const loadLines = optionalPart(async () => {
     const response = await fetch('/data/walker-lines.json');
     if (!response.ok) throw Error(`Walker verses: HTTP ${response.status}`);
-    lines = await response.json() as Lines;
+    return await response.json() as Lines;
+  }, data => { lines = data; linesReady = true; });
+  void Promise.resolve(stage.firstPicture).then(loadLines);
+  const ready = (async () => {
     const specs = PATROLS[stage.walk]!;
     const models = await Promise.all([...new Set(specs.map(s => modelOf(s, stage.tier)))].map(async k => [k, await loadModel(`/models/walkers/${k}.glb`)] as const));
     const sources = new Map(models);
@@ -160,7 +167,7 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
     stats.updatedMixers = 0; stats.culledMixers = 0;
     // Speak only while the visitor is walking (the walk HUD is up): never over the intro card or the gate.
     const walking = !(document.getElementById('hud')?.hidden ?? false);
-    const allowed = walking && !options.touring() && !frozen;
+    const allowed = walking && !options.touring() && !frozen && !!linesReady;
     if (active && (!allowed || Math.hypot(active.root.position.x-player.x,active.root.position.z-player.z) > 5 || !unobstructed(active, player))) hide();
     // Nearest first when a visit starts; stable ownership thereafter.
     const ordered = [...actors].sort((a,b) => a.root.position.distanceToSquared(player) - b.root.position.distanceToSquared(player));

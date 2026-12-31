@@ -1,6 +1,6 @@
 import { checkedId } from '../../src/imported.ts';
 import { IMPROVING, IMPROVING_WALKS, isOpenWalk } from '../../src/gallery/walks.ts';
-import { isOpenGame } from '../../src/gallery/games.ts';
+import { GAMES, isOpenGame } from '../../src/gallery/games.ts';
 import { writeWebCsp } from './web-csp.mjs';
 // The gallery surface: one build flag, three pages.
 //
@@ -252,6 +252,12 @@ export function transformGalleryHtml(html, file) {
   html = html.replace(/<html([^>]*)>/, (m, attrs) => (attrs.includes('data-surface') ? m : `<html${attrs} data-surface="gallery">`));
   html = html.replace('</head>', '  <link rel="stylesheet" href="/src/gallery/chrome.css">\n</head>');
   html = html.replace('</body>', '  <script type="module" src="/src/gallery/chrome.ts"></script>\n</body>');
+  if (page.game && isOpenGame(page.game.id)) {
+    // the picture a shared link to a game shows: the same still as its tile on Home
+    const g = GAMES.find((x) => x.id === page.game.id), url = `${ORIGIN}/${page.game.file}`, title = esc(`${g.title.en} · ${g.title.zh}`), about = esc(`${g.ref.en} · ${g.ref.zh}`);
+    html = html.replace('</head>', `  <meta property="og:type" content="website"><meta property="og:site_name" content="${WORDMARK}"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}">
+  <meta property="og:url" content="${url}"><meta property="og:image" content="${ORIGIN}${g.still}"><meta property="og:image:width" content="960"><meta property="og:image:height" content="540"><meta name="twitter:card" content="summary_large_image">\n</head>`);
+  }
   if (page.walk) {
     // the walk's own markup in the gallery's dress (src/walk/gallery-walk.css) and the few behaviours that dress needs (gallery-walk.ts)
     html = html.replace('</head>', '  <link rel="stylesheet" href="/src/walk/gallery-walk.css">\n</head>');

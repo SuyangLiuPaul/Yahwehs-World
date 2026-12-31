@@ -1,6 +1,5 @@
-import { installTourFraming } from './tour-framing.ts';
-import { installAsk } from './ui/ask.ts';
-import { installTakeover } from './takeover.ts';
+import { prepareGuide } from './guide-loader.ts';
+import type { Tour } from './tour.ts';
 import { addWalkers } from './render/walkers.ts';
 import { addStanding } from './stop-people.ts';
 import * as THREE from 'three';
@@ -14,9 +13,8 @@ import { buildArkWorld } from './ark-world.ts';
 import { leanArk } from './ark-lean.ts';
 import { releasePictures } from './render/pictures.ts';
 import { bindInputUi } from './hud-input.ts';
-import { Tour } from './tour.ts';
 import { ARK_TOUR } from './ark-tour.ts';
-import { ruStatic } from './ru-static/load.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
 import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
 import { installSiteMenu, loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
@@ -56,7 +54,7 @@ const world = buildArkWorld(stage, ark, cubit);
 await yieldToUI(); // the module's set-up is seconds of synchronous work on a phone: let a tap on Cancel/Home through (yield.ts)
 
 const materialsReady = loadMaterials();
-const verseWalkers = addWalkers(stage, { cubit: () => cubit, ground: (x,z) => ark.floorY(x,z), colliders: () => ark.colliders, touring: () => tour.running });
+const verseWalkers = addWalkers(stage, { cubit: () => cubit, ground: (x,z) => ark.floorY(x,z), colliders: () => ark.colliders, touring: () => !!tour?.running });
 const familyReady = ark.ready.then(() => addStanding(stage, ark.family, undefined, 27 * cubit));
 const sceneReady = Promise.all([materialsReady, ark.ready, world.ready, libraryReady(), verseWalkers.ready, familyReady]).then(async ([ok]) => {
   document.body.dataset.materials = ok ? 'ready' : 'fallback';
@@ -174,17 +172,15 @@ setGate(true);
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hud.hidden = !locked;
-  if (locked && !tour.running) ui.free();
+  if (locked && !tour?.running) ui.free();
 };
 
 // Plan viewBox (132 x 74): X spans [-165C, +165C] -> [1, 131]; Z spans [+38C, -66C] -> [1, 73]
 const you = document.getElementById('p-you')!;
 const PLAN = { x0: 1, y0: 1, w: 130, h: 72 };
 
-const tour = new Tour(cubit, ARK_TOUR);
-installTourFraming(tour, camera, 'ark', ARK_TOUR, () => cubit, () => ark.colliders);
-installAsk({ stops: ARK_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => cubit, colliders: () => ark.colliders });
-tour.handheld = stage.tier !== 'phone' && !stage.shot;
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'ark', stops: ARK_TOUR, cubit: () => cubit, colliders: () => ark.colliders });
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
 const tourToggle = document.getElementById('tour-toggle')!;
@@ -194,21 +190,26 @@ const veilFade = document.getElementById('view-transition')!;
 let tourCaption: { zh: string; en: string; ru?: string; ref: string } | null = null;
 let lastZone = '';
 
-tour.onStop = (stop, i, total) => {
-  tourCaption = stop;
-  whereEl.textContent = t(stop.en, stop.zh, stop.ru);
-  verseEl.textContent = refFor(stop.ref);
-  tourFill.style.width = `${(((i + 1) / total) * 100).toFixed(0)}%`;
-  lastZone = '__tour';
-  stopSelect.value = String(i);
-  ui.stop(stop, i);
-  stage.setZone(stop.zone ?? null);
-};
-ui.bindEnd({ id: 'ark', tour, count: ARK_TOUR.length, inspectStop, endTour, startTour });
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i, total) => {
+    tourCaption = stop;
+    whereEl.textContent = t(stop.en, stop.zh, stop.ru);
+    verseEl.textContent = refFor(stop.ref);
+    tourFill.style.width = `${(((i + 1) / total) * 100).toFixed(0)}%`;
+    lastZone = '__tour';
+    stopSelect.value = String(i);
+    ui.stop(stop, i);
+    stage.setZone(stop.zone ?? null);
+  };
+  ui.connect(part, { id: 'ark', tour, count: ARK_TOUR.length, inspectStop, endTour, startTour });
 
-installTakeover({ walker, tour, stops: ARK_TOUR, holding: () => !!tourCaption, canStand: () => !airborne(), endTour });
+  part.installTakeover({ walker, tour, stops: ARK_TOUR, holding: () => !!tourCaption, canStand: () => !airborne(), endTour });
+  installCapture({ tour, stops: ARK_TOUR, camera, walker, inspectStop });
+});
 
 function startTour() {
+  if (!tour) return guide.run(startTour);
   setGate(false);
   hud.hidden = false;
   tourBar.hidden = false;
@@ -237,7 +238,8 @@ function landIfAirborne() {
 
 function endTour() {
   ui.dismissEnd();
-  tour.stop();
+  guide.cancel();
+  tour?.stop();
   stage.setZone(null);
   landIfAirborne();
   tourCaption = null;
@@ -248,11 +250,11 @@ function endTour() {
 
 document.getElementById('tour')!.addEventListener('click', startTour);
 tourToggle.addEventListener('click', () => {
-  if (tour.running) {
+  if (tour?.running) {
     tour.pause();
     tourToggle.textContent = '▶';
     tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览', 'Продолжить экскурсию'));
-  } else if (tour.paused) {
+  } else if (tour?.paused) {
     tour.resume();
     tourToggle.textContent = '❚❚';
     tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览', 'Приостановить экскурсию'));
@@ -262,6 +264,7 @@ tourToggle.addEventListener('click', () => {
 });
 
 function inspectStop(index: number) {
+  if (!tour) return guide.run(() => inspectStop(index));
   setGate(false);
   hud.hidden = false;
   tourBar.hidden = false;
@@ -273,9 +276,7 @@ function inspectStop(index: number) {
 }
 
 stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)));
-// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
-installCapture({ tour, stops: ARK_TOUR, camera, walker, inspectStop });
-document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
+document.getElementById('tour-prev')!.addEventListener('click', () => guide.run(() => inspectStop(tour!.currentIndex - 1)));
 
 function exitWalk() {
   endTour();
@@ -291,7 +292,7 @@ addEventListener('keydown', (e) => {
 });
 
 document.getElementById('model-info')!.addEventListener('click', () => {
-  if (tour.running) {
+  if (tour?.running) {
     tour.pause();
     tourToggle.textContent = '▶';
   }
@@ -359,7 +360,7 @@ installWalkMeasures({
   dialog: document.getElementById('measures-panel') as HTMLDialogElement,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
   beforeOpen: () => {
-    if (tour.running) {
+    if (tour?.running) {
       tour.pause();
       tourToggle.textContent = '▶';
     }
@@ -396,7 +397,7 @@ function applyLocale() {
     option.textContent = `${i + 1} / ${ARK_TOUR.length} · ${t(s.en, s.zh, s.ru)}`;
     return option;
   }));
-  if (tour.currentIndex >= 0) stopSelect.value = String(tour.currentIndex);
+  if (tour && tour.currentIndex >= 0) stopSelect.value = String(tour.currentIndex);
   document.getElementById('tour-prev')!.setAttribute('aria-label', t('Previous stop', '上一站', 'Предыдущая остановка'));
   document.getElementById('tour-next')!.setAttribute('aria-label', t('Next stop', '下一站', 'Следующая остановка'));
   lastZone = '';
@@ -406,9 +407,16 @@ function applyLocale() {
   }
 }
 onLocale(applyLocale);
+onRussianReady(applyLocale);
 applyLocale();
 
 const eyeAt = new THREE.Vector3();
+const freeView = { fade: 0 };
+function updateDeck(dt: number, tour: Pick<Tour, 'fade'>) {
+  camera.getWorldPosition(eyeAt);
+  ark.update(dt, eyeAt);
+  veilFade.style.opacity = String(tour.fade);
+}
 const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement | null;
 renderer.setAnimationLoop(() => {
   const dt = stage.clock();
@@ -416,17 +424,15 @@ renderer.setAnimationLoop(() => {
   // thread the screen's Cancel and Home need. stage.precompile() does that work in pieces (src/walk/yield.ts).
   if (handover === 'waiting') return;
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
-  const pose = tour.update(dt);
+  const pose = tour?.update(dt);
   if (pose) walker.setPose(pose);
-  else if (!tour.paused) walker.update(dt);
-  camera.getWorldPosition(eyeAt);
-  ark.update(dt, eyeAt);
-  veilFade.style.opacity = String(tour.fade);
+  else if (!tour?.paused) walker.update(dt);
+  updateDeck(dt, tour ?? freeView);
   updateHud();
   stage.render(dt);
   if (handover === 'ready') {
     handover = 'done';
-    pageReady();
+    pageReady(); stage.pictureDrawn();
     const idle = (globalThis as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
     if (idle) idle(() => void warmStorm(), { timeout: 4000 }); else setTimeout(() => void warmStorm(), 1200);
   }
@@ -445,7 +451,7 @@ const arkExport: Record<string, unknown> = {
   anchors: ark.anchors,
   CUBIT: cubit,
   updateHud,
-  tour,
+  get tour() { return tour; },
   startTour,
   endTour,
   enterWalk,

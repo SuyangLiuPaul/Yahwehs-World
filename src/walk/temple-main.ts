@@ -1,10 +1,9 @@
 import { HEKHAL_POOL_RADIUS, lampBoxes, LAMP_INTENSITY } from './render/lamp-term.ts';
 import { arkTermOf } from './render/ark-term.ts';
-import { installTourFraming } from './tour-framing.ts';
-import { installAsk } from './ui/ask.ts';
-import { installTakeover } from './takeover.ts';
+import { prepareGuide } from './guide-loader.ts';
+import type { Tour } from './tour.ts';
 import { addWalkers } from './render/walkers.ts';
-import { ruStatic } from './ru-static/load.ts';
+import { onRussianReady, ruStatic } from './ru-static/load.ts';
 import { installCapture } from './capture.ts';
 import * as THREE from 'three';
 import './style.css';
@@ -12,7 +11,6 @@ import { buildTemple } from './temple.ts';
 import { pressCloth } from './craft.ts';
 import { Walker } from './controls.ts';
 import { bindInputUi } from './hud-input.ts';
-import { Tour } from './tour.ts';
 import { TEMPLE_TOUR } from './temple-tour.ts';
 import { applyStatic, bindSwitch, onLocale, t } from '../locale.ts';
 import { installUpdateChecker } from '../updates.ts';
@@ -102,7 +100,7 @@ dressingJobs.push(addAnimals(stage, {
   clips: ['Idle', 'Eating'], spots: [{ x: CUBIT * 98, z: CUBIT * -72, yaw: 2.4 }],
 }));
 
-dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: floorY, colliders: () => colliders, touring: () => tour.running }).ready);
+dressingJobs.push(addWalkers(stage, { cubit: () => CUBIT, ground: floorY, colliders: () => colliders, touring: () => !!tour?.running }).ready);
 
 const materialsReady = loadMaterials();
 let toRooms: (() => void) | null = null;
@@ -243,7 +241,7 @@ setGate(true);
 walker.onLockChange = (locked) => {
   setGate(!locked);
   hud.hidden = !locked;
-  if (locked && !tour.running) ui.free();
+  if (locked && !tour?.running) ui.free();
 };
 
 // Plan viewBox maps the court extent (110 × 56 cubits plus margin).
@@ -251,10 +249,8 @@ const you = document.getElementById('p-you')!;
 const PLAN = { x0: 1, y0: 1, w: 130, h: 72 };
 const COURT_L = CUBIT * 110, COURT_W = CUBIT * 56;
 
-const tour = new Tour(CUBIT, TEMPLE_TOUR);
-installTourFraming(tour, camera, 'temple', TEMPLE_TOUR, () => CUBIT, () => colliders);
-installAsk({ stops: TEMPLE_TOUR, camera, canvas: document.getElementById('stage')!, cubit: () => CUBIT, colliders: () => colliders });
-tour.handheld = stage.tier !== 'phone' && !stage.shot;
+let tour: Tour | undefined;
+const guide = prepareGuide({ stage, walk: 'temple', stops: TEMPLE_TOUR, cubit: () => CUBIT, colliders: () => colliders });
 const tourBar = document.getElementById('tour-bar')!;
 const tourFill = tourBar.querySelector('i') as HTMLElement;
 const tourToggle = document.getElementById('tour-toggle')!;
@@ -297,22 +293,27 @@ function releaseVeil() {
 
 let tourCaption: { zh: string; en: string; ru?: string; ref: string } | null = null;
 
-tour.onStop = (stop, i, total) => {
-  tourCaption = stop;
-  whereEl.textContent = t(stop.en, stop.zh, stop.ru);
-  verseEl.textContent = refFor(stop.ref);
-  tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
-  lastZone = '__tour';
-  stopSelect.value = String(i);
-  ui.stop(stop, i);
-  stage.setZone(stop.zone ?? null);
-};
-ui.bindEnd({ id: 'temple', tour, count: TEMPLE_TOUR.length, inspectStop, endTour, startTour });
+guide.connect((part, player) => {
+  tour = player;
+  tour.onStop = (stop, i, total) => {
+    tourCaption = stop;
+    whereEl.textContent = t(stop.en, stop.zh, stop.ru);
+    verseEl.textContent = refFor(stop.ref);
+    tourFill.style.width = `${((i + 1) / total * 100).toFixed(0)}%`;
+    lastZone = '__tour';
+    stopSelect.value = String(i);
+    ui.stop(stop, i);
+    stage.setZone(stop.zone ?? null);
+  };
+  ui.connect(part, { id: 'temple', tour, count: TEMPLE_TOUR.length, inspectStop, endTour, startTour });
 
-// A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
-installTakeover({ walker, tour, stops: TEMPLE_TOUR, holding: () => !!tourCaption, canStand: onSummit, endTour });
+  // A tap pauses the tour; walking takes it over where a person could stand (takeover.ts).
+  part.installTakeover({ walker, tour, stops: TEMPLE_TOUR, holding: () => !!tourCaption, canStand: onSummit, endTour });
+  installCapture({ tour, stops: TEMPLE_TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
+});
 
 function startTour() {
+  if (!tour) return guide.run(startTour);
   setGate(false);
   hud.hidden = false;
   tourBar.hidden = false;
@@ -343,7 +344,8 @@ function landIfAirborne() {
 }
 function endTour() {
   ui.dismissEnd();
-  tour.stop();
+  guide.cancel();
+  tour?.stop();
   stage.setZone(null);
   landIfAirborne();
   tourCaption = null;
@@ -353,15 +355,16 @@ function endTour() {
 }
 document.getElementById('tour')!.addEventListener('click', startTour);
 tourToggle.addEventListener('click', () => {
-  if (tour.running) {
+  if (tour?.running) {
     tour.pause(); tourToggle.textContent = '▶';
     tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览', 'Продолжить экскурсию'));
-  } else if (tour.paused) {
+  } else if (tour?.paused) {
     tour.resume(); tourToggle.textContent = '❚❚';
     tourToggle.setAttribute('aria-label', t('Pause tour', '暂停导览', 'Приостановить экскурсию'));
   } else startTour();
 });
 function inspectStop(index: number) {
+  if (!tour) return guide.run(() => inspectStop(index));
   // Jumping to a stop is a tour action: the gate must not sit over the view.
   setGate(false);
   hud.hidden = false;
@@ -371,9 +374,7 @@ function inspectStop(index: number) {
   tourToggle.setAttribute('aria-label', t('Resume tour', '继续导览', 'Продолжить экскурсию'));
 }
 stopSelect.addEventListener('change', () => inspectStop(Number(stopSelect.value)));
-// Capture mode (capture.ts): a full-bleed, held view of one stop for the store screenshots; off unless the URL asks for it.
-installCapture({ tour, stops: TEMPLE_TOUR, camera, scene, walker, inspectStop, setZone: z=>stage.setZone(z) });
-document.getElementById('tour-prev')!.addEventListener('click', () => inspectStop(tour.currentIndex - 1));
+document.getElementById('tour-prev')!.addEventListener('click', () => guide.run(() => inspectStop(tour!.currentIndex - 1)));
 function exitWalk() { endTour(); walker.exit(); setGate(true); hud.hidden = true; }
 document.getElementById('walk-exit')!.addEventListener('click', exitWalk);
 // Esc closes whichever dialog is over the walk before it means "leave the
@@ -383,7 +384,7 @@ addEventListener('keydown', (e) => {
   exitWalk();
 });
 document.getElementById('model-info')!.addEventListener('click', () => {
-  if (tour.running) { tour.pause(); tourToggle.textContent = '▶'; }
+  if (tour?.running) { tour.pause(); tourToggle.textContent = '▶'; }
   (document.getElementById('assumptions') as HTMLDialogElement).showModal();
 });
 
@@ -394,7 +395,7 @@ installWalkMeasures({
   walk: 'temple',
   dialog: document.getElementById('measures-panel') as HTMLDialogElement,
   openers: [document.getElementById('measures'), document.getElementById('gate-measures')],
-  beforeOpen: () => { if (tour.running) { tour.pause(); tourToggle.textContent = '▶'; } },
+  beforeOpen: () => { if (tour?.running) { tour.pause(); tourToggle.textContent = '▶'; } },
 });
 
 let lastZone = '';
@@ -426,7 +427,7 @@ function applyLocale() {
     option.textContent = `${i + 1} / ${TEMPLE_TOUR.length} · ${t(s.en, s.zh, s.ru)}`;
     return option;
   }));
-  if (tour.currentIndex >= 0) stopSelect.value = String(tour.currentIndex);
+  if (tour && tour.currentIndex >= 0) stopSelect.value = String(tour.currentIndex);
   document.getElementById('tour-prev')!.setAttribute('aria-label', t('Previous stop', '上一站', 'Предыдущая остановка'));
   document.getElementById('tour-next')!.setAttribute('aria-label', t('Next stop', '下一站', 'Следующая остановка'));
   lastZone = '';
@@ -436,6 +437,7 @@ function applyLocale() {
   }
 }
 onLocale(applyLocale);
+onRussianReady(applyLocale);
 applyLocale();
 
 const measuresDialog = document.getElementById('measures-panel') as HTMLDialogElement | null;
@@ -445,14 +447,14 @@ renderer.setAnimationLoop(() => {
   // thread the screen's Cancel and Home need. stage.precompile() does that work in pieces (src/walk/yield.ts).
   if (handover === 'waiting') return;
   if (handover === 'done' && (document.hidden || Boolean(measuresDialog?.open))) return;
-  const pose = tour.update(dt);
+  const pose = tour?.update(dt);
   // A paused tour still owns the camera. Without this the walker's own
   // physics ran under a posed camera, and every stop above head height fell
   // out of the sky the moment the tour was paused — which is also how the
   // aerial views were first photographed from the floor.
-  if (pose) walker.setPose(pose); else if (!tour.paused) walker.update(dt);
-  const fade = tour.fade;
-  if (tour.crossing === 'veil') crossVeil(fade);
+  if (pose) walker.setPose(pose); else if (!tour?.paused) walker.update(dt);
+  const fade = tour?.fade ?? 0;
+  if (tour?.crossing === 'veil') crossVeil(fade);
   else { veilFade.style.opacity = String(fade); releaseVeil(); }
   updateHud();
   stage.render(dt);
@@ -460,14 +462,14 @@ renderer.setAnimationLoop(() => {
   // materials and the generated figures have arrived AND one frame has
   // actually been drawn with them. Handing over at the promise alone shows an
   // empty frame for a moment, which is the thing this is here to prevent.
-  if (handover === 'ready') { handover = 'done'; pageReady(); }
+  if (handover === 'ready') { handover = 'done'; pageReady(); stage.pictureDrawn(); }
 });
 
 if (import.meta.env.DEV) {
   (globalThis as unknown as Record<string, unknown>).__temple = {
     scene, camera, renderer, walker, counts, colliders, platforms, floorY, CUBIT, updateHud,
     veilX: veil.x,
-    tour, startTour, endTour, TOUR: TEMPLE_TOUR, ready, materialsReady: sceneReady, inspectStop,
+    get tour() { return tour; }, startTour, endTour, TOUR: TEMPLE_TOUR, ready, materialsReady: sceneReady, inspectStop,
     snapshot(w = 1400, h = 900) {
       const prev = { w: renderer.domElement.width, h: renderer.domElement.height };
       renderer.setSize(w, h, false);

@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+/** The verses of the hands-on games (src/games/data/joseph.json, ruth.json), word for word from the reader's editions:
+ *  public/data/games/<id>-cards.json = { "1.41.34": { "bsb-yhwh": "...", ... }, ... }. */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { EDITIONS, verse } from './build-game-cards.mjs';
+export const FIELD_GAMES = ['joseph', 'ruth'];
+export const fieldCards = (id, root = '.') => Object.fromEntries(JSON.parse(readFileSync(`${root}/src/games/data/${id}.json`, 'utf8')).verses
+  .map(({ b, c, v }) => [`${b}.${c}.${v}`, Object.fromEntries(EDITIONS.map((ed) => [ed, verse({ b, c, v: [v, v] }, ed, root)]))]));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  for (const id of FIELD_GAMES) if (existsSync(`src/games/data/${id}.json`)) { writeFileSync(`public/data/games/${id}-cards.json`, JSON.stringify(fieldCards(id)) + '\n'); console.log(`field cards: ${id}`); }
