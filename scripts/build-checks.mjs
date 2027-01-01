@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import questions from '../data/checks/questions.mjs';
 
 export const LANGS = [['en', 'bsb-yhwh'], ['zh-Hans', 'cuvs-yhwh'], ['zh-Hant', 'cuvs-yhwh-tr'], ['ru', 'rst-yhwh']];
-const BOOK = { 1: ['Genesis', '创世记', '創世記', 'Бытие'], 2: ['Exodus', '出埃及记', '出埃及記', 'Исход'], 4: ['Numbers', '民数记', '民數記', 'Числа'], 8: ['Ruth', '路得记', '路得記', 'Руфь'], 9: ['1 Samuel', '撒母耳记上', '撒母耳記上', '1 Царств'], 11: ['1 Kings', '列王纪上', '列王紀上', '3 Царств'], 16: ['Nehemiah', '尼希米记', '尼希米記', 'Неемия'], 17: ['Esther', '以斯帖记', '以斯帖記', 'Есфирь'], 27: ['Daniel', '但以理书', '但以理書', 'Даниил'], 32: ['Jonah', '约拿书', '約拿書', 'Иона'] };
+const BOOK = { 1: ['Genesis', '创世记', '創世記', 'Бытие'], 2: ['Exodus', '出埃及记', '出埃及記', 'Исход'], 4: ['Numbers', '民数记', '民數記', 'Числа'], 8: ['Ruth', '路得记', '路得記', 'Руфь'], 9: ['1 Samuel', '撒母耳记上', '撒母耳記上', '1 Царств'], 11: ['1 Kings', '列王纪上', '列王紀上', '3 Царств'], 16: ['Nehemiah', '尼希米记', '尼希米記', 'Неемия'], 17: ['Esther', '以斯帖记', '以斯帖記', 'Есфирь'], 27: ['Daniel', '但以理书', '但以理書', 'Даниил'], 32: ['Jonah', '约拿书', '約拿書', 'Иона'], 44: ['Acts', '使徒行传', '使徒行傳', 'Деяния'] };
 const byLang = (row) => Object.fromEntries(LANGS.map(([l], i) => [l, row[i]]));
 /** An answer of two names is written "A|B": each must be in the verse, and they are shown joined. */
 export const parts = (s) => s.split('|');

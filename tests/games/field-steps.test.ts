@@ -57,7 +57,7 @@ test('told in parts: the verse goes with the part, and a saved stage opens where
     for (const bad of [null, 3, {}, { at: 5, done: [] }, { at: 0, done: [0, 0] }, { at: 0, done: [1, 2, 3] }, { at: 0, done: ['a'] }]) assert.equal(make(bad).count().n, 0);
 });
 test('the text of the games: "great fish" and never a whale outside the note, no blood, and no figure is said to be God', () => {
-    for (const id of ['david', 'jonah', 'nehemiah', 'daniel', 'manna', 'esther']) {
+    for (const id of ['david', 'jonah', 'nehemiah', 'daniel', 'manna', 'esther', 'voyage']) {
         const S = readFileSync(new URL(`../../src/games/games/${id}/strings.ts`, import.meta.url), 'utf8'), out = S.split('\n').filter(l => !l.includes('likely3')).join('\n');
         assert.doesNotMatch(out, /\bwhale|鲸|\bкит[аеу]?\b/i, id); assert.doesNotMatch(S, /\bblood|behead|流血|砍头|\bкров/i, id); assert.doesNotMatch(S, /Trinity|三位一体|位格|Троиц|Jesus|耶稣|Иисус/i, id);
         assert.doesNotMatch(readFileSync(new URL(`../../src/games/games/${id}/world.ts`, import.meta.url), 'utf8'), /\bGOD\b|YAHWEH/);

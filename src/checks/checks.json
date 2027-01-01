@@ -3538,6 +3538,291 @@
   ]
  },
  {
+  "id": "voyage.v1",
+  "game": "voyage",
+  "stage": "v1",
+  "ref": {
+   "en": "Acts 27:13",
+   "zh-Hans": "使徒行传 27:13",
+   "zh-Hant": "使徒行傳 27:13",
+   "ru": "Деяния 27:13"
+  },
+  "verse": {
+   "en": "When a gentle south wind began to blow, they thought they had their opportunity. So they weighed anchor and sailed along, hugging the coast of Crete.",
+   "zh-Hans": "这时微微起了南风，他们以为得意，就起了锚，贴近革哩底行去。",
+   "zh-Hant": "這時微微起了南風，他們以為得意，就起了錨，貼近革哩底行去。",
+   "ru": "Подул южный ветер, и они, подумав, что уже получили желаемое, отправились и поплыли поблизости Крита."
+  },
+  "ask": {
+   "en": "Which wind began to blow?",
+   "zh-Hans": "起了什么风？",
+   "zh-Hant": "起了什麼風？",
+   "ru": "Какой ветер подул?"
+  },
+  "mark": {
+   "en": [
+    "south wind"
+   ],
+   "zh-Hans": [
+    "南风"
+   ],
+   "zh-Hant": [
+    "南風"
+   ],
+   "ru": [
+    "южный ветер"
+   ]
+  },
+  "choices": [
+   {
+    "en": "south wind",
+    "zh-Hans": "南风",
+    "zh-Hant": "南風",
+    "ru": "южный ветер"
+   },
+   {
+    "en": "north wind",
+    "zh-Hans": "北风",
+    "zh-Hant": "北風",
+    "ru": "северный ветер"
+   },
+   {
+    "en": "east wind",
+    "zh-Hans": "东风",
+    "zh-Hant": "東風",
+    "ru": "восточный ветер"
+   }
+  ]
+ },
+ {
+  "id": "voyage.v2",
+  "game": "voyage",
+  "stage": "v2",
+  "ref": {
+   "en": "Acts 27:20",
+   "zh-Hans": "使徒行传 27:20",
+   "zh-Hant": "使徒行傳 27:20",
+   "ru": "Деяния 27:20"
+  },
+  "verse": {
+   "en": "When neither sun nor stars appeared for many days and the great storm continued to batter us, we abandoned all hope of being saved.",
+   "zh-Hans": "太阳和星辰多日不显露，又有狂风大浪催逼，我们得救的指望就都绝了。",
+   "zh-Hant": "太陽和星辰多日不顯露，又有狂風大浪催逼，我們得救的指望就都絕了。",
+   "ru": "Но как многие дни не видно было ни солнца, ни звезд и продолжалась немалая буря, то наконец исчезала всякая надежда к нашему спасению."
+  },
+  "ask": {
+   "en": "What could they not see for many days?",
+   "zh-Hans": "多日不显露的是什么？",
+   "zh-Hant": "多日不顯露的是什麼？",
+   "ru": "Чего не было видно много дней?"
+  },
+  "mark": {
+   "en": [
+    "neither sun nor stars"
+   ],
+   "zh-Hans": [
+    "太阳和星辰"
+   ],
+   "zh-Hant": [
+    "太陽和星辰"
+   ],
+   "ru": [
+    "ни солнца, ни звезд"
+   ]
+  },
+  "choices": [
+   {
+    "en": "neither sun nor stars",
+    "zh-Hans": "太阳和星辰",
+    "zh-Hant": "太陽和星辰",
+    "ru": "ни солнца, ни звезд"
+   },
+   {
+    "en": "the ship and boat",
+    "zh-Hans": "大船和小船",
+    "zh-Hant": "大船和小船",
+    "ru": "корабля и лодки"
+   },
+   {
+    "en": "the sail and mast",
+    "zh-Hans": "帆和桅杆",
+    "zh-Hant": "帆和桅杆",
+    "ru": "паруса и мачты"
+   }
+  ]
+ },
+ {
+  "id": "voyage.v3",
+  "game": "voyage",
+  "stage": "v3",
+  "ref": {
+   "en": "Acts 27:29",
+   "zh-Hans": "使徒行传 27:29",
+   "zh-Hant": "使徒行傳 27:29",
+   "ru": "Деяния 27:29"
+  },
+  "verse": {
+   "en": "Fearing that we would run aground on the rocks, they dropped four anchors from the stern and prayed for daybreak.",
+   "zh-Hans": "恐怕撞在石头上，就从船尾抛下四个锚，盼望天亮。",
+   "zh-Hant": "恐怕撞在石頭上，就從船尾拋下四個錨，盼望天亮。",
+   "ru": "Опасаясь, чтобы не попасть на каменистые места, бросили с кормы четыре якоря и ожидали дня."
+  },
+  "ask": {
+   "en": "How many anchors did they drop from the stern?",
+   "zh-Hans": "从船尾抛下几个锚？",
+   "zh-Hant": "從船尾拋下幾個錨？",
+   "ru": "Сколько якорей бросили с кормы?"
+  },
+  "mark": {
+   "en": [
+    "four anchors"
+   ],
+   "zh-Hans": [
+    "四个锚"
+   ],
+   "zh-Hant": [
+    "四個錨"
+   ],
+   "ru": [
+    "четыре якоря"
+   ]
+  },
+  "choices": [
+   {
+    "en": "four anchors",
+    "zh-Hans": "四个锚",
+    "zh-Hant": "四個錨",
+    "ru": "четыре якоря"
+   },
+   {
+    "en": "two anchors",
+    "zh-Hans": "两个锚",
+    "zh-Hant": "兩個錨",
+    "ru": "два якоря"
+   },
+   {
+    "en": "six anchors",
+    "zh-Hans": "六个锚",
+    "zh-Hant": "六個錨",
+    "ru": "шесть якорей"
+   }
+  ]
+ },
+ {
+  "id": "voyage.v4",
+  "game": "voyage",
+  "stage": "v4",
+  "ref": {
+   "en": "Acts 27:37",
+   "zh-Hans": "使徒行传 27:37",
+   "zh-Hant": "使徒行傳 27:37",
+   "ru": "Деяния 27:37"
+  },
+  "verse": {
+   "en": "In all, there were 276 of us on board.",
+   "zh-Hans": "我们在船上的共有二百七十六个人。",
+   "zh-Hant": "我們在船上的共有二百七十六個人。",
+   "ru": "Было же всех нас на корабле двести семьдесят шесть душ."
+  },
+  "ask": {
+   "en": "How many people were on board?",
+   "zh-Hans": "船上共有多少人？",
+   "zh-Hant": "船上共有多少人？",
+   "ru": "Сколько всего человек было на корабле?"
+  },
+  "mark": {
+   "en": [
+    "276"
+   ],
+   "zh-Hans": [
+    "二百七十六"
+   ],
+   "zh-Hant": [
+    "二百七十六"
+   ],
+   "ru": [
+    "двести семьдесят шесть"
+   ]
+  },
+  "choices": [
+   {
+    "en": "276",
+    "zh-Hans": "二百七十六",
+    "zh-Hant": "二百七十六",
+    "ru": "двести семьдесят шесть"
+   },
+   {
+    "en": "176",
+    "zh-Hans": "一百七十六",
+    "zh-Hant": "一百七十六",
+    "ru": "сто семьдесят шесть"
+   },
+   {
+    "en": "267",
+    "zh-Hans": "二百六十七",
+    "zh-Hant": "二百六十七",
+    "ru": "двести шестьдесят семь"
+   }
+  ]
+ },
+ {
+  "id": "voyage.v5",
+  "game": "voyage",
+  "stage": "v5",
+  "ref": {
+   "en": "Acts 28:5",
+   "zh-Hans": "使徒行传 28:5",
+   "zh-Hant": "使徒行傳 28:5",
+   "ru": "Деяния 28:5"
+  },
+  "verse": {
+   "en": "But Paul shook the creature off into the fire and suffered no ill effects.",
+   "zh-Hans": "保罗竟把那毒蛇甩在火里，并没有受伤。",
+   "zh-Hant": "保羅竟把那毒蛇甩在火裏，並沒有受傷。",
+   "ru": "Но он, стряхнув змею в огонь, не потерпел никакого вреда."
+  },
+  "ask": {
+   "en": "Where did Paul shake the creature off?",
+   "zh-Hans": "保罗把毒蛇甩到哪里？",
+   "zh-Hant": "保羅把毒蛇甩到哪裡？",
+   "ru": "Куда Павел стряхнул змею?"
+  },
+  "mark": {
+   "en": [
+    "into the fire"
+   ],
+   "zh-Hans": [
+    "火里"
+   ],
+   "zh-Hant": [
+    "火裏"
+   ],
+   "ru": [
+    "в огонь"
+   ]
+  },
+  "choices": [
+   {
+    "en": "into the fire",
+    "zh-Hans": "火里",
+    "zh-Hant": "火裏",
+    "ru": "в огонь"
+   },
+   {
+    "en": "into the sea",
+    "zh-Hans": "海里",
+    "zh-Hant": "海裡",
+    "ru": "в море"
+   },
+   {
+    "en": "into a basket",
+    "zh-Hans": "筐里",
+    "zh-Hant": "筐裡",
+    "ru": "в корзину"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

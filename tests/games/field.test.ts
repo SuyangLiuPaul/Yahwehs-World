@@ -10,6 +10,7 @@ import { nehemiah } from '../../src/games/games/nehemiah/game.ts';
 import { daniel } from '../../src/games/games/daniel/game.ts';
 import { elijah } from '../../src/games/games/elijah/game.ts';
 import { manna } from '../../src/games/games/manna/game.ts';
+import { voyage } from '../../src/games/games/voyage/game.ts';
 import { esther } from '../../src/games/games/esther/game.ts';
 import * as J from '../../src/games/games/joseph/rules.ts';
 import * as R from '../../src/games/games/ruth/rules.ts';
@@ -21,7 +22,7 @@ import * as JW from '../../src/games/games/joseph/world.ts';
 import * as RW from '../../src/games/games/ruth/world.ts';
 import { folkBoxes } from '../../src/games/field/people.ts';
 /** Made and registered, not yet open to visitors. */ const WAITING: GameSpec[] = [];
-const GAMES: GameSpec[] = [joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, ...WAITING], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+const GAMES: GameSpec[] = [joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, ...WAITING], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
 /** A stand-in for the picture: it remembers where things are, and every walk and flight ends at once. */
 function stand() {
     const at = new Map<string, unknown>(), calls: string[] = []; let live = true, finished = 0; const said: string[] = [];
@@ -115,4 +116,41 @@ test('only Joseph wears the bright linen and the gold chain; Ruth\'s covering is
     for (const f of [JW.SCRIBE, ...JW.FARMERS, ...JW.HOUSEHOLDS, ...JW.TRAVELLER]) assert.ok(!f.chain && !bright(f.robe) && !bright(f.cloth ?? ''), JSON.stringify(f));
     assert.ok(RW.NAOMI.grey && !RW.RUTH.grey && RW.RUTH.cloth === 'scarlet' && RW.NAOMI.cloth === 'robeGrey' && RW.MAID.cloth !== RW.RUTH.cloth);
     assert.ok(folkBoxes(RW.RUTH).filter(b => b[1] >= 2.9 && b[6] === 'charcoal@1').length >= 3);
+});
+
+test('Voyage resumes at every action and each gesture follows the indicated path on the raised deck or shore', async () => {
+    const cards = read('public/data/games/voyage-cards.json'), counts: number[] = [], readings: string[] = [];
+    for (const s of voyage.stages) {
+        const b = stand(), run = s.make(b.kit); run.begin();
+        for (let i = 0; i < run.count().of; i++) {
+            const again = s.make(stand().kit, JSON.parse(JSON.stringify(run.state()))); again.begin();
+            const { b: book, c, v } = run.ref!();
+            assert.ok(cards[`${book}.${c}.${v}`], run.task().en);
+            assert.deepEqual([again.count(), again.task(), again.ref!(), again.hint(), again.pieces(), again.own?.()?.at],
+                [run.count(), run.task(), run.ref!(), run.hint(), run.pieces(), run.own?.()?.at], run.task().en);
+            const own = run.own?.();
+            if (own) {
+                own.begin?.();
+                const path = own.trace?.() ?? Array.from({ length: 30 }, () => own.at);
+                for (const [x, y, z] of path) {
+                    const d = y * Math.sqrt(1.5);
+                    own.move!({ ground: [x - d, z - d], angle: 0, turned: 0, path: 1, ms: 300 });
+                }
+                if (own.id === 'lead') readings.push(run.tags().find(t => t.id === 'depth')!.text);
+            } else {
+                // Take the cargo and anchors in reverse order to exercise partially filled saves.
+                const p = run.pieces().at(-1)!;
+                if (p.tap) run.tap!(p.id);
+                else run.drop(p.id, run.targets(p.id)[0]!.id);
+            }
+            await settle();
+            assert.equal(run.count().n, i + 1, s.id + ' ' + run.task().en);
+        }
+        assert.equal(b.finished, 1);
+        assert.deepEqual(b.said, []);
+        counts.push(run.count().n);
+    }
+    assert.deepEqual(counts, [11, 10, 16, 13, 19]);
+    assert.deepEqual(readings, ['20 fathoms', '15 fathoms']);
+    assert.ok(cards['44.27.23'] && cards['44.28.10'] && !cards['44.28.8'] && !cards['44.28.9']);
 });

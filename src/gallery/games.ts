@@ -14,11 +14,12 @@ export const GAMES = [
   {id:'elijah',href:'/game-elijah.html',still:'/games/elijah.webp',title:{en:'Elijah on Carmel',zh:'以利亚在迦密山',ru:'Илия на Кармиле'},ref:{en:'1 Kings 17–19',zh:'列王纪上 17–19',ru:'3 Царств 17–19'},read:'/bible.html#ref=1%20Kings%2017:1',walk:'/game-elijah.html'},
   {id:'manna',href:'/game-manna.html',still:'/games/manna.webp',title:{en:'Bread from heaven',zh:'天降吗哪',ru:'Хлеб с неба'},ref:{en:'Exodus 16',zh:'出埃及记 16',ru:'Исход 16'},read:'/bible.html#ref=Exodus%2016:1',walk:'/game-manna.html'},
   {id:'esther',href:'/game-esther.html',still:'/games/esther.webp',title:{en:'Esther the queen',zh:'王后以斯帖',ru:'Царица Есфирь'},ref:{en:'Esther 4–9',zh:'以斯帖记 4–9',ru:'Есфирь 4–9'},read:'/bible.html#ref=Esther%204:1',walk:'/game-esther.html'},
+  {id:'voyage',href:'/game-voyage.html',still:'/games/voyage.webp',title:{en:'Paul’s voyage',zh:'保罗的航程',ru:'Плавание Павла'},ref:{en:'Acts 27–28:10',zh:'使徒行传 27–28:10',ru:'Деяния 27–28:10'},read:'/bible.html#ref=Acts%2027:1',walk:'/voyage.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage'];
 /** The same as IMPROVING_WALKS, for the games. */
 export const IMPROVING_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);
