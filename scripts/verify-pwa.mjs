@@ -253,7 +253,7 @@ if (want('offline')) {
   check(await page.locator('#hm-books').count() === 0, 'offline: no book list on Home');
   await go('/explore');
   await page.waitForSelector('#ex-games a');
-  check(await page.locator('#ex-places a').count() === 15 && await page.locator('#ex-games a').count() === 19, 'offline: Explore and Camp');
+  check(await page.locator('#ex-places a').count() === 15 && await page.locator('#ex-games a').count() === 20, 'offline: Explore and Camp');
   await go('/scenes.html');
   await page.click('#hm-browse-h');
   await page.waitForSelector('#hm-books a');

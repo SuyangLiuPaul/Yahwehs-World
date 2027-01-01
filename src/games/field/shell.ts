@@ -42,7 +42,7 @@ export function play(spec: GameSpec) {
     const motionAttr = () => { document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full'; };
     const cardOf = (r: Ref): Card => ({ ref: { b: r.b, c: r.c, v: [r.v, r.v], role: 'card' }, text: cards[`${r.b}.${r.c}.${r.v}`]?.[edition()] ?? '', takes: [] } as unknown as Card);
     const refName = (r: Ref) => { const s = r.b * 1e6 + r.c * 1000 + r.v; return refText({ b: r.b, s, e: s }) || `${r.c}:${r.v}`; };
-    const readHref = (r: Ref) => `/bible.html#ref=${encodeURIComponent(`${spec.book} ${r.c}:${r.v}`)}`;
+    const readHref = (r: Ref) => `/bible.html#ref=${encodeURIComponent(`${spec.books?.[r.b] ?? spec.book} ${r.c}:${r.v}`)}`;
     const stage = () => spec.stages[save.at];
     const store = () => { if (capture || !storage) return; const raw = encode(save); writing = writing.catch(() => {}).then(() => storage!.set(key, raw)).catch(() => {}); };
 
@@ -208,7 +208,7 @@ export function play(spec: GameSpec) {
     };
     const verseOf = (r: Ref) => verse(cardOf(r), edition(), 0, new Set(), () => {}, false, true, true);
     const stageName = (i: number) => t(`Stage ${i + 1}`, `第 ${i + 1} 关`, `Этап ${i + 1}`);
-    let cardAt = ''; const refNow = () => run?.ref?.() ?? stage()!.ref, refKey = (r: Ref) => `${r.c}:${r.v}`;
+    let cardAt = ''; const refNow = () => run?.ref?.() ?? stage()!.ref, refKey = (r: Ref) => `${r.b}.${r.c}:${r.v}`;
     function playCard() {
         const s = stage()!, r = refNow(), card = el('section', 'f-card'), h = el('h2'); card.setAttribute('aria-label', words(s.title)); cardAt = refKey(r);
         h.append(el('span', 'f-no', String(save.at + 1)), words(s.title)); card.append(h, verseOf(r), refRow(r, true)); return card;

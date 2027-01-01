@@ -5252,6 +5252,291 @@
   ]
  },
  {
+  "id": "loaves.f1",
+  "game": "loaves",
+  "stage": "f1",
+  "ref": {
+   "en": "John 6:9",
+   "zh-Hans": "约翰福音 6:9",
+   "zh-Hant": "約翰福音 6:9",
+   "ru": "Иоанна 6:9"
+  },
+  "verse": {
+   "en": "“Here is a boy with five barley loaves and two small fish. But what difference will these make among so many?”",
+   "zh-Hans": "“在这里有一个孩童，带着五个大麦饼、两条鱼，只是分给这许多人还算什么呢？”",
+   "zh-Hant": "「在這裏有一個孩童，帶着五個大麥餅、兩條魚，只是分給這許多人還算甚麼呢？」",
+   "ru": "здесь есть у одного мальчика пять хлебов ячменных и две рыбки; но что это для такого множества?"
+  },
+  "ask": {
+   "en": "What did the boy have with him?",
+   "zh-Hans": "那孩童带着什么？",
+   "zh-Hant": "那孩童帶着什麼？",
+   "ru": "Что было у мальчика?"
+  },
+  "mark": {
+   "en": [
+    "five barley loaves and two small fish"
+   ],
+   "zh-Hans": [
+    "五个大麦饼、两条鱼"
+   ],
+   "zh-Hant": [
+    "五個大麥餅、兩條魚"
+   ],
+   "ru": [
+    "пять хлебов ячменных и две рыбки"
+   ]
+  },
+  "choices": [
+   {
+    "en": "five barley loaves and two small fish",
+    "zh-Hans": "五个大麦饼、两条鱼",
+    "zh-Hant": "五個大麥餅、兩條魚",
+    "ru": "пять хлебов ячменных и две рыбки"
+   },
+   {
+    "en": "a basket of figs",
+    "zh-Hans": "一筐无花果",
+    "zh-Hant": "一筐無花果",
+    "ru": "корзина смокв"
+   },
+   {
+    "en": "seven loaves of wheat",
+    "zh-Hans": "七个麦子饼",
+    "zh-Hant": "七個麥子餅",
+    "ru": "семь хлебов пшеничных"
+   }
+  ]
+ },
+ {
+  "id": "loaves.f2",
+  "game": "loaves",
+  "stage": "f2",
+  "ref": {
+   "en": "Mark 6:40",
+   "zh-Hans": "马可福音 6:40",
+   "zh-Hant": "馬可福音 6:40",
+   "ru": "Марка 6:40"
+  },
+  "verse": {
+   "en": "So they sat down in groups of hundreds and fifties.",
+   "zh-Hans": "众人就一排一排的坐下，有一百一排的，有五十一排的。",
+   "zh-Hant": "眾人就一排一排的坐下，有一百一排的，有五十一排的。",
+   "ru": "И сели рядами, по сто и по пятидесяти."
+  },
+  "ask": {
+   "en": "How did the people sit down?",
+   "zh-Hans": "众人怎样坐下？",
+   "zh-Hant": "眾人怎樣坐下？",
+   "ru": "Как сели люди?"
+  },
+  "mark": {
+   "en": [
+    "hundreds and fifties"
+   ],
+   "zh-Hans": [
+    "有一百一排的，有五十一排的"
+   ],
+   "zh-Hant": [
+    "有一百一排的，有五十一排的"
+   ],
+   "ru": [
+    "по сто и по пятидесяти"
+   ]
+  },
+  "choices": [
+   {
+    "en": "hundreds and fifties",
+    "zh-Hans": "有一百一排的，有五十一排的",
+    "zh-Hant": "有一百一排的，有五十一排的",
+    "ru": "по сто и по пятидесяти"
+   },
+   {
+    "en": "each one alone",
+    "zh-Hans": "各人独自坐开",
+    "zh-Hant": "各人獨自坐開",
+    "ru": "каждый отдельно"
+   },
+   {
+    "en": "by their towns",
+    "zh-Hans": "按各人的城分开",
+    "zh-Hant": "按各人的城分開",
+    "ru": "по своим городам"
+   }
+  ]
+ },
+ {
+  "id": "loaves.f3",
+  "game": "loaves",
+  "stage": "f3",
+  "ref": {
+   "en": "John 6:11",
+   "zh-Hans": "约翰福音 6:11",
+   "zh-Hant": "約翰福音 6:11",
+   "ru": "Иоанна 6:11"
+  },
+  "verse": {
+   "en": "Then Jesus took the loaves and the fish, gave thanks, and distributed to those who were seated as much as they wanted.",
+   "zh-Hans": "耶稣拿起饼来，祝谢了，就分给那坐着的人；分鱼也是这样，都随着他们所要的。",
+   "zh-Hant": "耶穌拿起餅來，祝謝了，就分給那坐着的人；分魚也是這樣，都隨着他們所要的。",
+   "ru": "Иисус, взяв хлебы и воздав благодарение, раздал ученикам, а ученики возлежавшим, также и рыбы, сколько кто хотел."
+  },
+  "ask": {
+   "en": "How much were the people given?",
+   "zh-Hans": "众人分到了多少？",
+   "zh-Hant": "眾人分到了多少？",
+   "ru": "Сколько получили люди?"
+  },
+  "mark": {
+   "en": [
+    "as much as they wanted"
+   ],
+   "zh-Hans": [
+    "随着他们所要的"
+   ],
+   "zh-Hant": [
+    "隨着他們所要的"
+   ],
+   "ru": [
+    "сколько кто хотел"
+   ]
+  },
+  "choices": [
+   {
+    "en": "as much as they wanted",
+    "zh-Hans": "随着他们所要的",
+    "zh-Hant": "隨着他們所要的",
+    "ru": "сколько кто хотел"
+   },
+   {
+    "en": "one small piece each",
+    "zh-Hans": "各人一小块",
+    "zh-Hant": "各人一小塊",
+    "ru": "по одному маленькому куску"
+   },
+   {
+    "en": "only enough for the children",
+    "zh-Hans": "只够孩子吃",
+    "zh-Hant": "只夠孩子吃",
+    "ru": "хватило только детям"
+   }
+  ]
+ },
+ {
+  "id": "loaves.f4",
+  "game": "loaves",
+  "stage": "f4",
+  "ref": {
+   "en": "John 6:12",
+   "zh-Hans": "约翰福音 6:12",
+   "zh-Hant": "約翰福音 6:12",
+   "ru": "Иоанна 6:12"
+  },
+  "verse": {
+   "en": "And when everyone was full, he said to his disciples, “Gather the pieces that are left over, so that nothing will be wasted.”",
+   "zh-Hans": "他们吃饱了，耶稣对门徒说：“把剩下的零碎收拾起来，免得有糟蹋的。”",
+   "zh-Hant": "他們吃飽了，耶穌對門徒説：「把剩下的零碎收拾起來，免得有糟蹋的。」",
+   "ru": "И когда насытились, то сказал ученикам Своим: соберите оставшиеся куски, чтобы ничего не пропало."
+  },
+  "ask": {
+   "en": "Why were the pieces to be gathered?",
+   "zh-Hans": "为什么要把零碎收拾起来？",
+   "zh-Hant": "為什麼要把零碎收拾起來？",
+   "ru": "Зачем нужно было собрать куски?"
+  },
+  "mark": {
+   "en": [
+    "so that nothing will be wasted"
+   ],
+   "zh-Hans": [
+    "免得有糟蹋的"
+   ],
+   "zh-Hant": [
+    "免得有糟蹋的"
+   ],
+   "ru": [
+    "чтобы ничего не пропало"
+   ]
+  },
+  "choices": [
+   {
+    "en": "so that nothing will be wasted",
+    "zh-Hans": "免得有糟蹋的",
+    "zh-Hant": "免得有糟蹋的",
+    "ru": "чтобы ничего не пропало"
+   },
+   {
+    "en": "to sell them in the town",
+    "zh-Hans": "好拿到城里去卖",
+    "zh-Hant": "好拿到城裏去賣",
+    "ru": "чтобы продать их в городе"
+   },
+   {
+    "en": "to feed the birds",
+    "zh-Hans": "好喂天上的鸟",
+    "zh-Hant": "好餵天上的鳥",
+    "ru": "чтобы накормить птиц"
+   }
+  ]
+ },
+ {
+  "id": "loaves.f5",
+  "game": "loaves",
+  "stage": "f5",
+  "ref": {
+   "en": "John 6:13",
+   "zh-Hans": "约翰福音 6:13",
+   "zh-Hant": "約翰福音 6:13",
+   "ru": "Иоанна 6:13"
+  },
+  "verse": {
+   "en": "So they collected them and filled twelve baskets with the pieces of the five barley loaves left over by those who had eaten.",
+   "zh-Hans": "他们便将那五个大麦饼的零碎，就是众人吃了剩下的，收拾起来，装满了十二个篮子。",
+   "zh-Hant": "他們便將那五個大麥餅的零碎，就是眾人吃了剩下的，收拾起來，裝滿了十二個籃子。",
+   "ru": "И собрали, и наполнили двенадцать коробов кусками от пяти ячменных хлебов, оставшимися у тех, которые ели."
+  },
+  "ask": {
+   "en": "Twelve baskets were filled. Where did all the pieces come from?",
+   "zh-Hans": "十二个篮子装满了。这些零碎是从哪里来的？",
+   "zh-Hant": "十二個籃子裝滿了。這些零碎是從哪裏來的？",
+   "ru": "Двенадцать коробов наполнились. От чего остались эти куски?"
+  },
+  "mark": {
+   "en": [
+    "the five barley loaves"
+   ],
+   "zh-Hans": [
+    "那五个大麦饼"
+   ],
+   "zh-Hant": [
+    "那五個大麥餅"
+   ],
+   "ru": [
+    "от пяти ячменных хлебов"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the five barley loaves",
+    "zh-Hans": "那五个大麦饼",
+    "zh-Hant": "那五個大麥餅",
+    "ru": "от пяти ячменных хлебов"
+   },
+   {
+    "en": "bread bought in the villages",
+    "zh-Hans": "从村里买来的饼",
+    "zh-Hant": "從村裏買來的餅",
+    "ru": "от хлебов, купленных в селениях"
+   },
+   {
+    "en": "two hundred new loaves",
+    "zh-Hans": "二百个新做的饼",
+    "zh-Hant": "二百個新做的餅",
+    "ru": "от двухсот новых хлебов"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

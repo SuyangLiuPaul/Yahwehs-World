@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import questions from '../data/checks/questions.mjs';
 
 export const LANGS = [['en', 'bsb-yhwh'], ['zh-Hans', 'cuvs-yhwh'], ['zh-Hant', 'cuvs-yhwh-tr'], ['ru', 'rst-yhwh']];
-const BOOK = { 1: ['Genesis', '创世记', '創世記', 'Бытие'], 2: ['Exodus', '出埃及记', '出埃及記', 'Исход'], 4: ['Numbers', '民数记', '民數記', 'Числа'], 7: ['Judges', '士师记', '士師記', 'Судей'], 8: ['Ruth', '路得记', '路得記', 'Руфь'], 9: ['1 Samuel', '撒母耳记上', '撒母耳記上', '1 Царств'], 11: ['1 Kings', '列王纪上', '列王紀上', '3 Царств'], 16: ['Nehemiah', '尼希米记', '尼希米記', 'Неемия'], 17: ['Esther', '以斯帖记', '以斯帖記', 'Есфирь'], 27: ['Daniel', '但以理书', '但以理書', 'Даниил'], 32: ['Jonah', '约拿书', '約拿書', 'Иона'], 40: ['Matthew', '马太福音', '馬太福音', 'Матфея'], 42: ['Luke', '路加福音', '路加福音', 'Луки'], 44: ['Acts', '使徒行传', '使徒行傳', 'Деяния'] };
+const BOOK = { 1: ['Genesis', '创世记', '創世記', 'Бытие'], 2: ['Exodus', '出埃及记', '出埃及記', 'Исход'], 4: ['Numbers', '民数记', '民數記', 'Числа'], 7: ['Judges', '士师记', '士師記', 'Судей'], 8: ['Ruth', '路得记', '路得記', 'Руфь'], 9: ['1 Samuel', '撒母耳记上', '撒母耳記上', '1 Царств'], 11: ['1 Kings', '列王纪上', '列王紀上', '3 Царств'], 16: ['Nehemiah', '尼希米记', '尼希米記', 'Неемия'], 17: ['Esther', '以斯帖记', '以斯帖記', 'Есфирь'], 27: ['Daniel', '但以理书', '但以理書', 'Даниил'], 32: ['Jonah', '约拿书', '約拿書', 'Иона'], 40: ['Matthew', '马太福音', '馬太福音', 'Матфея'], 41: ['Mark', '马可福音', '馬可福音', 'Марка'], 42: ['Luke', '路加福音', '路加福音', 'Луки'], 43: ['John', '约翰福音', '約翰福音', 'Иоанна'], 44: ['Acts', '使徒行传', '使徒行傳', 'Деяния'] };
 const byLang = (row) => Object.fromEntries(LANGS.map(([l], i) => [l, row[i]]));
 /** An answer of two names is written "A|B": each must be in the verse, and they are shown joined. */
 export const parts = (s) => s.split('|');

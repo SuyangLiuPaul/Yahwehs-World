@@ -40,6 +40,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   sower: ['Sow seed on four soils.', '跟着撒种的人，看种子落在哪里。', 'Посейте на четырёх землях.'],
   samaritan: ['Help a wounded traveller.', '在路边照应一个受伤的人。', 'Помогите раненому в пути.'],
   lost: ['Find the lost sheep and the silver coin.', '找回迷失的羊和失落的银币。', 'Найдите пропавшую овцу и серебряную монету.'],
+  loaves: ['Carry bread to five thousand people.', '把饼和鱼送到五千人那里。', 'Разнесите хлеб пяти тысячам.'],
   voyage: ['Help the crew in the storm.', '在风暴中帮水手们脱险。', 'Помогите морякам в бурю.'],
 };
 const camp = {

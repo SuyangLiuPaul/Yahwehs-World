@@ -20,9 +20,10 @@ export const GAMES = [
   {id:'gideon',href:'/game-gideon.html',still:'/games/gideon.webp',title:{en:'Gideon’s three hundred',zh:'基甸的三百人',ru:'Триста воинов Гедеона'},ref:{en:'Judges 7:1–22',zh:'士师记 7:1–22',ru:'Судей 7:1–22'},read:'/bible.html#ref=Judges%207:1',walk:'/game-gideon.html'},
   {id:'lost',href:'/game-lost.html',still:'/games/lost.webp',title:{en:'Lost and found',zh:'失而又得',ru:'Пропали и нашлись'},ref:{en:'Luke 15:3–10',zh:'路加福音 15:3–10',ru:'Луки 15:3–10'},read:'/bible.html#ref=Luke%2015:3',walk:'/game-lost.html'},
   {id:'rebekah',href:'/game-rebekah.html',still:'/games/rebekah.webp',title:{en:'Rebekah at the well',zh:'井旁的利百加',ru:'Ревекка у колодца'},ref:{en:'Genesis 24:10–27, 58',zh:'创世记 24:10–27、58',ru:'Бытие 24:10–27, 58'},read:'/bible.html#ref=Genesis%2024:10',walk:'/game-rebekah.html'},
+  {id:'loaves',href:'/game-loaves.html',still:'/games/loaves.webp',title:{en:'Five loaves and two fish',zh:'五饼二鱼',ru:'Пять хлебов и две рыбы'},ref:{en:'John 6:1–14 · Mark 6:30–44',zh:'约翰福音 6:1–14 · 马可福音 6:30–44',ru:'Иоанна 6:1–14 · Марка 6:30–44'},read:'/bible.html#ref=John%206:1',walk:'/game-loaves.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah', 'loaves'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);
