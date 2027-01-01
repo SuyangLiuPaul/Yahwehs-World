@@ -5537,6 +5537,291 @@
   ]
  },
  {
+  "id": "passover.p1",
+  "game": "passover",
+  "stage": "p1",
+  "ref": {
+   "en": "Exodus 12:5",
+   "zh-Hans": "出埃及记 12:5",
+   "zh-Hant": "出埃及記 12:5",
+   "ru": "Исход 12:5"
+  },
+  "verse": {
+   "en": "Your lamb must be an unblemished year-old male, and you may take it from the sheep or the goats.",
+   "zh-Hans": "要无残疾、一岁的公羊羔，你们或从绵羊里取，或从山羊里取，都可以。",
+   "zh-Hant": "要無殘疾、一歲的公羊羔，你們或從綿羊裏取，或從山羊裏取，都可以。",
+   "ru": "Агнец у вас должен быть без порока, мужеского пола, однолетний; возьмите его от овец, или от коз,"
+  },
+  "ask": {
+   "en": "How old must the lamb be?",
+   "zh-Hans": "羊羔要几岁？",
+   "zh-Hant": "羊羔要幾歲？",
+   "ru": "Сколько лет должно быть агнцу?"
+  },
+  "mark": {
+   "en": [
+    "year-old"
+   ],
+   "zh-Hans": [
+    "一岁"
+   ],
+   "zh-Hant": [
+    "一歲"
+   ],
+   "ru": [
+    "однолетний"
+   ]
+  },
+  "choices": [
+   {
+    "en": "year-old",
+    "zh-Hans": "一岁",
+    "zh-Hant": "一歲",
+    "ru": "однолетний"
+   },
+   {
+    "en": "two years old",
+    "zh-Hans": "两岁",
+    "zh-Hant": "兩歲",
+    "ru": "два года"
+   },
+   {
+    "en": "three years old",
+    "zh-Hans": "三岁",
+    "zh-Hant": "三歲",
+    "ru": "три года"
+   }
+  ]
+ },
+ {
+  "id": "passover.p2",
+  "game": "passover",
+  "stage": "p2",
+  "ref": {
+   "en": "Exodus 12:22",
+   "zh-Hans": "出埃及记 12:22",
+   "zh-Hant": "出埃及記 12:22",
+   "ru": "Исход 12:22"
+  },
+  "verse": {
+   "en": "Take a cluster of hyssop, dip it into the blood in the basin, and brush the blood on the top and sides of the doorframe. None of you shall go out the door of his house until morning.",
+   "zh-Hans": "拿一把牛膝草，蘸盆里的血，打在门楣上和左右的门框上。你们谁也不可出自己的房门，直到早晨。",
+   "zh-Hant": "拿一把牛膝草，蘸盆裏的血，打在門楣上和左右的門框上。你們誰也不可出自己的房門，直到早晨。",
+   "ru": "и возьмите пучок иссопа, и обмочите в кровь, которая в сосуде, и помажьте перекладину и оба косяка дверей кровью, которая в сосуде; а вы никто не выходите за двери дома своего до утра."
+  },
+  "ask": {
+   "en": "What did they dip in the basin?",
+   "zh-Hans": "他们拿什么蘸盆里的血？",
+   "zh-Hant": "他們拿什麼蘸盆裡的血？",
+   "ru": "Что обмакивали в сосуд?"
+  },
+  "mark": {
+   "en": [
+    "a cluster of hyssop"
+   ],
+   "zh-Hans": [
+    "一把牛膝草"
+   ],
+   "zh-Hant": [
+    "一把牛膝草"
+   ],
+   "ru": [
+    "пучок иссопа"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a cluster of hyssop",
+    "zh-Hans": "一把牛膝草",
+    "zh-Hant": "一把牛膝草",
+    "ru": "пучок иссопа"
+   },
+   {
+    "en": "a reed",
+    "zh-Hans": "一根芦苇",
+    "zh-Hant": "一根蘆葦",
+    "ru": "тростник"
+   },
+   {
+    "en": "a strip of linen",
+    "zh-Hans": "一条麻布",
+    "zh-Hant": "一條麻布",
+    "ru": "полосу льна"
+   }
+  ]
+ },
+ {
+  "id": "passover.p3",
+  "game": "passover",
+  "stage": "p3",
+  "ref": {
+   "en": "Exodus 12:11",
+   "zh-Hans": "出埃及记 12:11",
+   "zh-Hant": "出埃及記 12:11",
+   "ru": "Исход 12:11"
+  },
+  "verse": {
+   "en": "This is how you are to eat it: You must be fully dressed for travel, with your sandals on your feet and your staff in your hand. You are to eat in haste; it is Yahweh’s Passover.",
+   "zh-Hans": "你们吃羊羔当腰间束带，脚上穿鞋，手中拿杖，赶紧的吃；这是雅伟的逾越节。",
+   "zh-Hant": "你們吃羊羔當腰間束帶，腳上穿鞋，手中拿杖，趕緊的吃；這是雅偉的逾越節。",
+   "ru": "Ешьте же его так: пусть будут чресла ваши препоясаны, обувь ваша на ногах ваших и посохи ваши в руках ваших, и ешьте его с поспешностью: это - Пасха Яхве."
+  },
+  "ask": {
+   "en": "What were they to hold?",
+   "zh-Hans": "手中要拿什么？",
+   "zh-Hant": "手中要拿什麼？",
+   "ru": "Что нужно было держать в руках?"
+  },
+  "mark": {
+   "en": [
+    "your staff"
+   ],
+   "zh-Hans": [
+    "杖"
+   ],
+   "zh-Hant": [
+    "杖"
+   ],
+   "ru": [
+    "посохи ваши"
+   ]
+  },
+  "choices": [
+   {
+    "en": "your staff",
+    "zh-Hans": "杖",
+    "zh-Hant": "杖",
+    "ru": "посохи ваши"
+   },
+   {
+    "en": "a lamp",
+    "zh-Hans": "灯",
+    "zh-Hant": "燈",
+    "ru": "лампу"
+   },
+   {
+    "en": "a jar",
+    "zh-Hans": "水罐",
+    "zh-Hant": "水罐",
+    "ru": "кувшин"
+   }
+  ]
+ },
+ {
+  "id": "passover.p4",
+  "game": "passover",
+  "stage": "p4",
+  "ref": {
+   "en": "Exodus 12:42",
+   "zh-Hans": "出埃及记 12:42",
+   "zh-Hant": "出埃及記 12:42",
+   "ru": "Исход 12:42"
+  },
+  "verse": {
+   "en": "Because Yahweh kept a vigil that night to bring them out of the land of Egypt, this same night is to be a vigil to Yahweh, to be observed by all the Israelites for the generations to come.",
+   "zh-Hans": "这夜是雅伟的夜；因雅伟领他们出了埃及地，所以当向雅伟谨守，是以色列众人世世代代该谨守的。",
+   "zh-Hant": "這夜是雅偉的夜；因雅偉領他們出了埃及地，所以當向雅偉謹守，是以色列眾人世世代代該謹守的。",
+   "ru": "Это - ночь бдения Яхве за изведение их из земли Египетской; эта самая ночь - бдение Яхве у всех сынов Израилевых в роды их."
+  },
+  "ask": {
+   "en": "Who brought them out of Egypt?",
+   "zh-Hans": "谁领他们出了埃及？",
+   "zh-Hant": "誰領他們出了埃及？",
+   "ru": "Кто вывел их из Египта?"
+  },
+  "mark": {
+   "en": [
+    "Yahweh"
+   ],
+   "zh-Hans": [
+    "雅伟"
+   ],
+   "zh-Hant": [
+    "雅偉"
+   ],
+   "ru": [
+    "Яхве"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Yahweh",
+    "zh-Hans": "雅伟",
+    "zh-Hant": "雅偉",
+    "ru": "Яхве"
+   },
+   {
+    "en": "Pharaoh",
+    "zh-Hans": "法老",
+    "zh-Hant": "法老",
+    "ru": "фараон"
+   },
+   {
+    "en": "the neighbours",
+    "zh-Hans": "邻舍",
+    "zh-Hant": "鄰舍",
+    "ru": "соседи"
+   }
+  ]
+ },
+ {
+  "id": "passover.p5",
+  "game": "passover",
+  "stage": "p5",
+  "ref": {
+   "en": "Exodus 13:8",
+   "zh-Hans": "出埃及记 13:8",
+   "zh-Hant": "出埃及記 13:8",
+   "ru": "Исход 13:8"
+  },
+  "verse": {
+   "en": "And on that day you are to explain to your son, ‘This is because of what Yahweh did for me when I came out of Egypt.’",
+   "zh-Hans": "当那日，你要告诉你的儿子说：‘这是因雅伟在我出埃及的时候为我所行的事。",
+   "zh-Hant": "當那日，你要告訴你的兒子説：『這是因雅偉在我出埃及的時候為我所行的事。",
+   "ru": "И объяви в день тот сыну твоему, говоря: это ради того, что Яхве Бог сделал со мною, когда я вышел из Египта."
+  },
+  "ask": {
+   "en": "What are you to tell your son about?",
+   "zh-Hans": "要告诉儿子什么事？",
+   "zh-Hant": "要告訴兒子什麼事？",
+   "ru": "О чём нужно рассказать сыну?"
+  },
+  "mark": {
+   "en": [
+    "what Yahweh did for me when I came out of Egypt"
+   ],
+   "zh-Hans": [
+    "雅伟在我出埃及的时候为我所行的事"
+   ],
+   "zh-Hant": [
+    "雅偉在我出埃及的時候為我所行的事"
+   ],
+   "ru": [
+    "что Яхве Бог сделал со мною, когда я вышел из Египта"
+   ]
+  },
+  "choices": [
+   {
+    "en": "what Yahweh did for me when I came out of Egypt",
+    "zh-Hans": "雅伟在我出埃及的时候为我所行的事",
+    "zh-Hant": "雅偉在我出埃及的時候為我所行的事",
+    "ru": "что Яхве Бог сделал со мною, когда я вышел из Египта"
+   },
+   {
+    "en": "how to build an oven",
+    "zh-Hans": "怎样砌炉子",
+    "zh-Hant": "怎樣砌爐子",
+    "ru": "как сложить печь"
+   },
+   {
+    "en": "how far the road goes",
+    "zh-Hans": "路有多远",
+    "zh-Hant": "路有多遠",
+    "ru": "какова длина пути"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

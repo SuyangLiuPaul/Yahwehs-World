@@ -59,7 +59,7 @@ export interface StageDef {
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan' | 'gideon' | 'lost' | 'rebekah' | 'loaves'; title: Words; book: string; /** where the cards come from more than one book: its English name by number */ books?: Readonly<Record<number, string>>; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan' | 'gideon' | 'lost' | 'rebekah' | 'loaves' | 'passover'; title: Words; book: string; /** where the cards come from more than one book: its English name by number */ books?: Readonly<Record<number, string>>; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

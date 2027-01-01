@@ -19,6 +19,7 @@ export const GAME_PAGES = [
   {id:'lost',file:'game-lost.html',title:['Lost and found','失而又得','Пропали и нашлись'],still:'/games/lost.webp'},
   {id:'rebekah',file:'game-rebekah.html',title:['Rebekah at the well','井旁的利百加','Ревекка у колодца'],still:'/games/rebekah.webp'},
   {id:'loaves',file:'game-loaves.html',title:['Five loaves and two fish','五饼二鱼','Пять хлебов и две рыбы'],still:'/games/loaves.webp'},
+  {id:'passover',file:'game-passover.html',title:['Passover night','逾越节之夜','Пасхальная ночь'],still:'/games/passover.webp'},
 ].map(g=>({...g,load:['Opening the game…','正在打开游戏…','正在打開遊戲…','Открываем игру…']}));
 const readings=(v)=>`<i class="l-en">${v[0]}</i><i class="l-hans">${v[1]}</i><i class="l-hant">${v[2]}</i><i class="l-ru">${v[3]}</i>`;
 /** Same shell guard, progress and first-paint still as walks; plain exit anchors exist before all scripts. */

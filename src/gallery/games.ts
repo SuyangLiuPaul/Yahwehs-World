@@ -21,9 +21,10 @@ export const GAMES = [
   {id:'lost',href:'/game-lost.html',still:'/games/lost.webp',title:{en:'Lost and found',zh:'失而又得',ru:'Пропали и нашлись'},ref:{en:'Luke 15:3–10',zh:'路加福音 15:3–10',ru:'Луки 15:3–10'},read:'/bible.html#ref=Luke%2015:3',walk:'/game-lost.html'},
   {id:'rebekah',href:'/game-rebekah.html',still:'/games/rebekah.webp',title:{en:'Rebekah at the well',zh:'井旁的利百加',ru:'Ревекка у колодца'},ref:{en:'Genesis 24:10–27, 58',zh:'创世记 24:10–27、58',ru:'Бытие 24:10–27, 58'},read:'/bible.html#ref=Genesis%2024:10',walk:'/game-rebekah.html'},
   {id:'loaves',href:'/game-loaves.html',still:'/games/loaves.webp',title:{en:'Five loaves and two fish',zh:'五饼二鱼',ru:'Пять хлебов и две рыбы'},ref:{en:'John 6:1–14 · Mark 6:30–44',zh:'约翰福音 6:1–14 · 马可福音 6:30–44',ru:'Иоанна 6:1–14 · Марка 6:30–44'},read:'/bible.html#ref=John%206:1',walk:'/game-loaves.html'},
+  {id:'passover',href:'/game-passover.html',still:'/games/passover.webp',title:{en:'Passover night',zh:'逾越节之夜',ru:'Пасхальная ночь'},ref:{en:'Exodus 12:1–42 · 13:3–10',zh:'出埃及记 12:1–42、13:3–10',ru:'Исход 12:1–42 · 13:3–10'},read:'/bible.html#ref=Exodus%2012:1',walk:'/game-passover.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah', 'loaves'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah', 'loaves', 'passover'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);

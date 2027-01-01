@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { EDITIONS, verse } from './build-game-cards.mjs';
 import { normalizeDivineNames } from '../src/reader/text.ts';
-export const FIELD_GAMES = ['joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah', 'loaves'];
+export const FIELD_GAMES = ['joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah', 'loaves', 'passover'];
 /** The name of God as the reader itself prints it: here and there the English file still has "the LORD" (1 Kings 19:11), which the reader turns into Yahweh as it shows the verse. */
 const named = v => JSON.parse(normalizeDivineNames(JSON.stringify(v)));
 export const fieldCards = (id, root = '.') => Object.fromEntries(JSON.parse(readFileSync(`${root}/src/games/data/${id}.json`, 'utf8')).verses

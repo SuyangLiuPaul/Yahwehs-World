@@ -25,6 +25,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   ark: ['Build the ark plank by plank.', '一块块铺上木板，造出方舟。', 'Соберите ковчег из досок.'],
   rebekah: ['Draw water for the servant and his ten camels.', '为仆人和十匹骆驼打水。', 'Напоите слугу и десять верблюдов.'],
   joseph: ['Store grain for the famine.', '为荒年储存粮食。', 'Сделайте запас зерна.'],
+  passover: ['Help a family get ready to leave Egypt.', '帮一家人准备出埃及。', 'Помогите семье приготовиться к выходу из Египта.'],
   manna: ['Gather manna for everyone.', '按人数收取吗哪。', 'Соберите манну для всех.'],
   tabernacle: ['Set up the tent and court.', '支起帐幕，围好院子。', 'Поставьте шатёр и ограду.'],
   camp: ['Place the tribes in camp.', '把各支派安置在会幕四周。', 'Разбейте стан у скинии.'],
