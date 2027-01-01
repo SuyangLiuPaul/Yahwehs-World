@@ -76,7 +76,7 @@ let fromOpenCC = 0;
 let loadBearing = 0;
 // the last two keep the Union text's spelling in the owner's two captions (Gen 18:1-2, 31 Dec)
 // OpenCC keeps 岩 inside the geological name, although the Traditional character table uses 巖.
-const OPENCC_FIXES = [['玄武岩', '玄武巖'], ['石灰岩', '石灰巖'], ['就住在那裡。那地方靠海', '就住在那裏。那地方靠海'], ['子穀', '子谷'], ['量鬥', '量斗'], ['那裡向亞伯拉罕', '那裏向亞伯拉罕'], ['對面站著', '對面站着'], ['在海里', '在海裡'], ['浪衝壞', '浪沖壞'], ['摶面盆', '摶麵盆'], ['的生面', '的生麵']]; // the last two: into the sea, not sea miles; washed to pieces (Acts 27)
+const OPENCC_FIXES = [['玄武岩', '玄武巖'], ['石灰岩', '石灰巖'], ['就住在那裡。那地方靠海', '就住在那裏。那地方靠海'], ['子穀', '子谷'], ['量鬥', '量斗'], ['後面的海里', '後面的海裡'], ['那裡向亞伯拉罕', '那裏向亞伯拉罕'], ['對面站著', '對面站着'], ['在海里', '在海裡'], ['浪衝壞', '浪沖壞'], ['摶面盆', '摶麵盆'], ['的生面', '的生麵']]; // the last two: into the sea, not sea miles; washed to pieces (Acts 27)
 let openccFixed = 0;
 const targets = new Map();
 for (const s of simplified) {

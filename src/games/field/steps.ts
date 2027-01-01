@@ -76,7 +76,7 @@ export function lead(told: Told, who: string, name: Words, road: Road, o: { spee
     const { kit } = told, sc = kit.scene, mark = (n: number) => road.far[Math.min(n, road.pts.length - 1)]!, up = o.y ?? 0; let pos = mark(told.n), goal = pos, going = false;
     const go = async () => {
         if (going) return; going = true;
-        while (kit.alive() && goal > pos + .3 && told.n < road.pts.length - 1) {
+        while (kit.alive() && told.n < road.pts.length - 1 && (goal > pos + .3 || goal >= mark(told.n + 1) - .01 && pos < mark(told.n + 1) - .01)) {
             const next = mark(told.n + 1), to = Math.min(goal, next); const way = road.way(pos, to); for (const [id, dx, dz] of o.with ?? []) void sc.walk(id, way.map(([x, z]) => [x + dx, z + dz]), o.speed ?? 9); await sc.walk(who, way, o.speed ?? 9); pos = to;
             if (kit.alive() && to >= next - .01) { const n = told.n; kit.sound('take', .8); told.did(n, () => o.came?.(n + 1), !o.came); if (n + 1 >= road.pts.length - 1) break; while (kit.alive() && told.busy) await kit.wait(60); }
         }
