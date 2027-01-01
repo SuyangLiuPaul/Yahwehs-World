@@ -16,7 +16,7 @@ import { gameHelp, gameIntro } from '../ui/help.ts';
 import { Coach } from '../ui/coach.ts';
 import { Sheet } from '../ui/sheet.ts';
 import { label } from '../ui/strings.ts';
-import type { GameSpec, Kit, Own, Piece, Ref, Run, Stroke, Target } from './kit.ts';
+import { plaqueFoot, type GameSpec, type Kit, type Own, type Piece, type Ref, type Run, type Stroke, type Target } from './kit.ts';
 import { FieldScene, type P3 } from './scene.ts';
 import { bindTouch, SLOP } from './touch.ts';
 import { decode, encode, fieldKey, fresh, type FieldSave } from './save.ts';
@@ -53,7 +53,7 @@ export function play(spec: GameSpec) {
         const want = new Set<string>(), put = (id: string, cls: string, at: P3, fill: (n: HTMLElement) => void, r = 0) => {
             want.add(id); let n = pinned.get(id); if (!n) { n = el('span'); pinned.set(id, n); pins.append(n); }
             if (n.className !== cls) n.className = cls; fill(n);
-            const p = scene.project(at), half = r ? 0 : Number(n.dataset.w ?? 0) / 2 + 6, x = r ? p.x : Math.max(half, Math.min(innerWidth - half, p.x)); n.style.left = `${x.toFixed(1)}px`; n.style.top = `${p.y.toFixed(1)}px`; if (r) n.style.width = n.style.height = `${r * 2}px`;
+            const p = scene.project(at), half = r ? 0 : Number(n.dataset.w ?? 0) / 2 + 6, x = r ? p.x : Math.max(half, Math.min(innerWidth - half, p.x)); n.style.left = `${x.toFixed(1)}px`; n.style.top = `${(cls.startsWith('f-tag') ? plaqueFoot(p.y, cls.includes('strong') ? 27 : 22, roof) : p.y).toFixed(1)}px`; if (r) n.style.width = n.style.height = `${r * 2}px`;
         };
         const tags = run.tags(); for (const g of tags) put(`tag-${g.id}`, `f-tag${g.strong ? ' f-tag--strong' : ''}`, g.at, n => { if (n.dataset.t !== g.text) { n.dataset.t = g.text; n.textContent = g.text; n.dataset.w = String(n.offsetWidth); } if (g.colour) n.style.setProperty('--dot', g.colour); n.classList.toggle('f-tag--dot', !!g.colour); });
         apart(tags.map(g => pinned.get(`tag-${g.id}`)!));

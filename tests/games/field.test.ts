@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FIELD_GAMES, fieldCards } from '../../scripts/build-field-cards.mjs';
+import { plaqueFoot } from '../../src/games/field/kit.ts';
 import { joseph } from '../../src/games/games/joseph/game.ts';
 import { ruth } from '../../src/games/games/ruth/game.ts';
 import { david } from '../../src/games/games/david/game.ts';
@@ -164,4 +165,12 @@ test('Voyage resumes at every action and each gesture follows the indicated path
     assert.deepEqual(counts, [11, 10, 16, 13, 19]);
     assert.deepEqual(readings, ['20 fathoms', '15 fathoms']);
     assert.ok(cards['44.27.23'] && cards['44.28.10'] && !cards['44.28.8'] && !cards['44.28.9']);
+});
+
+test('a name plaque is never half under the verse card', () => {
+    assert.equal(plaqueFoot(300, 22, 200), 300, 'in the open it stands over its person');
+    assert.equal(plaqueFoot(210, 22, 200), 229, 'close under the card it is set just below the edge');
+    assert.ok(plaqueFoot(210, 27, 200) - 27 >= 200, 'a large one too');
+    assert.equal(plaqueFoot(120, 22, 200), 120, 'one whose person is behind the card stays with him');
+    assert.match(readFileSync(new URL('../../src/games/field/shell.ts', import.meta.url), 'utf8'), /cls\.startsWith\('f-tag'\) \? plaqueFoot\(p\.y, /);
 });

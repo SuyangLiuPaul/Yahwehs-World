@@ -65,3 +65,6 @@ export interface GameSpec {
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };
 }
 export const W = (en: string, zh: string, ru: string): Words => ({ en, zh, ru });
+/** Where the foot of a name plaque stands: over its person, but never half under the verse. `roof` is the verse's lower edge, and its wooden rod reaches a little below; one whose person is
+ *  himself well behind the verse is left where it is, out of sight with him. */
+export const plaqueFoot = (y: number, high: number, roof: number) => y > roof - 12 && y - high < roof + 7 ? roof + 7 + high : y;

@@ -22,3 +22,14 @@ test('in every edition the right answer is in the verse and neither wrong one is
 test('the committed questions match their source and the edition text', { skip: !existsSync(new URL('../../public/data/reader/text/rst-yhwh/11.json', import.meta.url)) }, () => {
   assert.deepEqual(data, build());
 });
+
+test('the answers stay where they are when a wrong one is touched: the card is set high enough at once for the verse that opens below them', () => {
+  const src = readFileSync(new URL('../../src/checks/card.ts', import.meta.url), 'utf8');
+  const top = new Function(`return ${src.match(/export const cardTop = (.*);/)![1]!.replace(/: number/g, '')}`)() as (screen: number, now: number, longest: number) => number;
+  assert.equal(top(667, 236, 236), 216, 'in the middle while there is room');
+  assert.equal(top(667, 236, 500), 155, 'higher for a long verse');
+  assert.ok(top(667, 236, 500) + 500 <= 667 - 12, 'the whole card with the verse is on the screen');
+  assert.equal(top(320, 236, 500), 12, 'never above the screen');
+  assert.match(src, /dialog\.showModal\(\);\n  stand\(\);/, 'set when it opens');
+  assert.match(src, /dialog\.style\.margin = `\$\{cardTop\(innerHeight, now, longest\)\}px auto auto`/);
+});

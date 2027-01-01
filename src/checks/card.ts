@@ -17,6 +17,10 @@ function marked(verse: string, words: readonly string[]) {
   return p;
 }
 
+/** Where the card's top edge stands: in the middle, but high enough that the verse of a wrong answer still fits below. It is set once, when the
+ *  question opens, so that no answer moves under the finger when one is chosen. */
+export const cardTop = (screen: number, now: number, longest: number) => Math.round(Math.max(12, Math.min((screen - now) / 2, screen - 12 - longest)));
+
 /** Shows the question of `id` ("ark.a1") if there is one; `then` runs once, when the player has answered or skipped. */
 export function askCheck(id: string, then: () => void = () => {}, reading?: { ref: string; text: string }[]) {
   const q = data.find((x) => x.id === id);
@@ -30,7 +34,16 @@ export function askCheck(id: string, then: () => void = () => {}, reading?: { re
   skip.type = next.type = 'button';
   next.hidden = true;
   let finished = false;
-  const finish = () => { if (finished) return; finished = true; dialog.close(); dialog.remove(); then(); };
+  const finish = () => { if (finished) return; finished = true; removeEventListener('resize', stand); dialog.close(); dialog.remove(); then(); };
+  const again = () => [el('p', 'ck-line', `${t('Look at the verse again.', '再看看这节经文。', 'Посмотрите на стих ещё раз.')} ${q.ref[lang]}`), marked(q.verse[lang], q.mark[lang])];
+  const stand = () => {
+    if (!dialog.open || !list.isConnected) return;
+    const held = Array.from(say.childNodes), nextHidden = next.hidden, skipHidden = skip.hidden;
+    say.replaceChildren(); next.hidden = true; skip.hidden = false; const now = dialog.offsetHeight;
+    say.replaceChildren(...again()); const longest = dialog.offsetHeight;
+    say.replaceChildren(...held); next.hidden = nextHidden; skip.hidden = skipHidden;
+    dialog.style.margin = `${cardTop(innerHeight, now, longest)}px auto auto`;
+  };
   const choices = q.choices.map((c, i) => [Math.random(), c[lang], i === 0] as const).sort((a, b) => a[0] - b[0]);
   for (const [, text, right] of choices) {
     const b = el('button', 'ck-choice', text);
@@ -44,7 +57,7 @@ export function askCheck(id: string, then: () => void = () => {}, reading?: { re
         next.hidden = false; skip.hidden = true; next.focus();
       } else {
         b.setAttribute('aria-disabled', 'true');
-        say.replaceChildren(el('p', 'ck-line', `${t('Look at the verse again.', '再看看这节经文。', 'Посмотрите на стих ещё раз.')} ${q.ref[lang]}`), marked(q.verse[lang], q.mark[lang]));
+        say.replaceChildren(...again());
       }
     });
     list.append(b);
@@ -53,7 +66,7 @@ export function askCheck(id: string, then: () => void = () => {}, reading?: { re
   next.addEventListener('click', finish);
   function question() {
     dialog.replaceChildren(ask, list, say, next, skip);
-    if (dialog.open) list.querySelector('button')?.focus();
+    if (dialog.open) { stand(); list.querySelector('button')?.focus(); }
   }
   const turn = el('button', 'ck-next ck-reading', next.textContent!);
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); if (turn.isConnected) question(); else finish(); });
@@ -69,4 +82,6 @@ export function askCheck(id: string, then: () => void = () => {}, reading?: { re
   } else question();
   document.body.append(dialog);
   dialog.showModal();
+  stand();
+  addEventListener('resize', stand);
 }
