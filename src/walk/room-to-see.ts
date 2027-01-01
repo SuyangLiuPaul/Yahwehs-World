@@ -16,17 +16,25 @@ export function crowds(x: number, z: number, nx: number, nz: number, feet: numbe
 
 /** Someone is in the way: keep the stride and go round. The step turned as little as does it, on one side until the way has been clear for a
  *  while (or two people abreast would have the walker dither between left and right); `free` says the walls allow it. Every step offered keeps
- *  the same elbow room, so nobody is walked through; with no way round it is the step itself. */
+ *  the same elbow room, so nobody is walked through; with no way round it is the step itself. Past them the walker comes back to the line they
+ *  were walking, or a stone further on would be met that they were never heading for. */
 const TURNS = [0.4, 0.8, 1.2, 1.57];   // never backwards
-let held = 0, clear = 0;
+let held = 0, clear = 0, aside = 0, hx = 0, hz = 0;   // metres off the line, and the way the line runs
 export function around(x: number, z: number, dx: number, dz: number, feet: number, free: (x: number, z: number) => boolean, people: readonly Object3D[] = abroad): [number, number] {
   if (!dx && !dz) return [dx, dz];
-  if (!crowds(x, z, x + dx, z + dz, feet, people)) { if (++clear > 30) held = 0; return [dx, dz]; }
+  const len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+  if (ux * hx + uz * hz < 0.995) { aside = 0; hx = ux; hz = uz; }   // turned away: that line is forgotten
+  if (!crowds(x, z, x + dx, z + dz, feet, people)) {
+    if (++clear > 30) held = 0;
+    const back = Math.max(-len / 2, Math.min(len / 2, aside)), on = Math.sqrt(len * len - back * back), tx = ux * on + uz * back, tz = uz * on - ux * back;
+    if (!back || crowds(x, z, x + tx, z + tz, feet, people) || !free(x + tx, z + tz)) return [dx, dz];
+    aside -= back; return [tx, tz];
+  }
   clear = 0;
   const who = people.find((one) => crowds(x, z, x + dx, z + dz, feet, [one]))!.position, away = held || (dx * (who.z - z) - dz * (who.x - x) > 0 ? -1 : 1);
   for (const side of [away, -away]) for (const turn of TURNS) {
     const c = Math.cos(turn * side), s = Math.sin(turn * side), tx = dx * c - dz * s, tz = dx * s + dz * c;
-    if (!crowds(x, z, x + tx, z + tz, feet, people) && free(x + tx, z + tz)) { held = side; return [tx, tz]; }
+    if (!crowds(x, z, x + tx, z + tz, feet, people) && free(x + tx, z + tz)) { held = side; aside += tz * ux - tx * uz; return [tx, tz]; }
   }
   return [dx, dz];
 }

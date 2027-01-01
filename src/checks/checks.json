@@ -3823,6 +3823,291 @@
   ]
  },
  {
+  "id": "sower.w1",
+  "game": "sower",
+  "stage": "w1",
+  "ref": {
+   "en": "Matthew 13:4",
+   "zh-Hans": "马太福音 13:4",
+   "zh-Hant": "馬太福音 13:4",
+   "ru": "Матфея 13:4"
+  },
+  "verse": {
+   "en": "And as he was sowing, some seed fell along the path, and the birds came and devoured it.",
+   "zh-Hans": "撒的时候，有落在路旁的，飞鸟来吃尽了；",
+   "zh-Hant": "撒的時候，有落在路旁的，飛鳥來吃盡了；",
+   "ru": "и когда он сеял, иное упало при дороге, и налетели птицы и поклевали то;"
+  },
+  "ask": {
+   "en": "What came and devoured the seed along the path?",
+   "zh-Hans": "什么来把落在路旁的种子吃尽了？",
+   "zh-Hant": "什麼來把落在路旁的種子吃盡了？",
+   "ru": "Кто поклевал семя при дороге?"
+  },
+  "mark": {
+   "en": [
+    "birds"
+   ],
+   "zh-Hans": [
+    "飞鸟"
+   ],
+   "zh-Hant": [
+    "飛鳥"
+   ],
+   "ru": [
+    "птицы"
+   ]
+  },
+  "choices": [
+   {
+    "en": "birds",
+    "zh-Hans": "飞鸟",
+    "zh-Hant": "飛鳥",
+    "ru": "птицы"
+   },
+   {
+    "en": "sheep",
+    "zh-Hans": "羊群",
+    "zh-Hant": "羊群",
+    "ru": "овцы"
+   },
+   {
+    "en": "foxes",
+    "zh-Hans": "狐狸",
+    "zh-Hant": "狐狸",
+    "ru": "лисицы"
+   }
+  ]
+ },
+ {
+  "id": "sower.w2",
+  "game": "sower",
+  "stage": "w2",
+  "ref": {
+   "en": "Matthew 13:6",
+   "zh-Hans": "马太福音 13:6",
+   "zh-Hant": "馬太福音 13:6",
+   "ru": "Матфея 13:6"
+  },
+  "verse": {
+   "en": "But when the sun rose, the seedlings were scorched, and they withered because they had no root.",
+   "zh-Hans": "日头出来一晒，因为没有根，就枯干了；",
+   "zh-Hant": "日頭出來一曬，因為沒有根，就枯乾了；",
+   "ru": "Когда же взошло солнце, увяло и, как не имело корня, засохло;"
+  },
+  "ask": {
+   "en": "What did the seedlings not have?",
+   "zh-Hans": "这些苗没有什么？",
+   "zh-Hant": "這些苗沒有什麼？",
+   "ru": "Чего не было у ростков?"
+  },
+  "mark": {
+   "en": [
+    "root"
+   ],
+   "zh-Hans": [
+    "根"
+   ],
+   "zh-Hant": [
+    "根"
+   ],
+   "ru": [
+    "корня"
+   ]
+  },
+  "choices": [
+   {
+    "en": "root",
+    "zh-Hans": "根",
+    "zh-Hant": "根",
+    "ru": "корня"
+   },
+   {
+    "en": "leaves",
+    "zh-Hans": "叶子",
+    "zh-Hant": "葉子",
+    "ru": "листьев"
+   },
+   {
+    "en": "light",
+    "zh-Hans": "光",
+    "zh-Hant": "光",
+    "ru": "света"
+   }
+  ]
+ },
+ {
+  "id": "sower.w3",
+  "game": "sower",
+  "stage": "w3",
+  "ref": {
+   "en": "Matthew 13:7",
+   "zh-Hans": "马太福音 13:7",
+   "zh-Hant": "馬太福音 13:7",
+   "ru": "Матфея 13:7"
+  },
+  "verse": {
+   "en": "Other seed fell among thorns, which grew up and choked the seedlings.",
+   "zh-Hans": "有落在荆棘里的，荆棘长起来，把它挤住了；",
+   "zh-Hant": "有落在荊棘裏的，荊棘長起來，把它擠住了；",
+   "ru": "иное упало в терние, и выросло терние и заглушило его;"
+  },
+  "ask": {
+   "en": "What choked the seedlings?",
+   "zh-Hans": "是什么把苗挤住了？",
+   "zh-Hant": "是什麼把苗擠住了？",
+   "ru": "Что заглушило ростки?"
+  },
+  "mark": {
+   "en": [
+    "thorns"
+   ],
+   "zh-Hans": [
+    "荆棘"
+   ],
+   "zh-Hant": [
+    "荊棘"
+   ],
+   "ru": [
+    "терние"
+   ]
+  },
+  "choices": [
+   {
+    "en": "thorns",
+    "zh-Hans": "荆棘",
+    "zh-Hant": "荊棘",
+    "ru": "терние"
+   },
+   {
+    "en": "reeds",
+    "zh-Hans": "芦苇",
+    "zh-Hant": "蘆葦",
+    "ru": "тростник"
+   },
+   {
+    "en": "vines",
+    "zh-Hans": "葡萄树",
+    "zh-Hant": "葡萄樹",
+    "ru": "виноград"
+   }
+  ]
+ },
+ {
+  "id": "sower.w4",
+  "game": "sower",
+  "stage": "w4",
+  "ref": {
+   "en": "Matthew 13:8",
+   "zh-Hans": "马太福音 13:8",
+   "zh-Hant": "馬太福音 13:8",
+   "ru": "Матфея 13:8"
+  },
+  "verse": {
+   "en": "Still other seed fell on good soil and produced a crop—a hundredfold, sixtyfold, or thirtyfold.",
+   "zh-Hans": "又有落在好土里的，就结实，有一百倍的，有六十倍的，有三十倍的。",
+   "zh-Hant": "又有落在好土裏的，就結實，有一百倍的，有六十倍的，有三十倍的。",
+   "ru": "иное упало на добрую землю и принесло плод: одно во сто крат, а другое в шестьдесят, иное же в тридцать."
+  },
+  "ask": {
+   "en": "Where did the seed fall that produced a crop?",
+   "zh-Hans": "结实的种子落在哪里？",
+   "zh-Hant": "結實的種子落在哪裏？",
+   "ru": "Куда упало семя, которое принесло плод?"
+  },
+  "mark": {
+   "en": [
+    "on good soil"
+   ],
+   "zh-Hans": [
+    "好土里"
+   ],
+   "zh-Hant": [
+    "好土裏"
+   ],
+   "ru": [
+    "на добрую землю"
+   ]
+  },
+  "choices": [
+   {
+    "en": "on good soil",
+    "zh-Hans": "好土里",
+    "zh-Hant": "好土裏",
+    "ru": "на добрую землю"
+   },
+   {
+    "en": "on dry sand",
+    "zh-Hans": "干沙里",
+    "zh-Hant": "乾沙裏",
+    "ru": "на сухой песок"
+   },
+   {
+    "en": "on a stone wall",
+    "zh-Hans": "石墙上",
+    "zh-Hant": "石牆上",
+    "ru": "на каменную стену"
+   }
+  ]
+ },
+ {
+  "id": "sower.w5",
+  "game": "sower",
+  "stage": "w5",
+  "ref": {
+   "en": "Matthew 13:23",
+   "zh-Hans": "马太福音 13:23",
+   "zh-Hant": "馬太福音 13:23",
+   "ru": "Матфея 13:23"
+  },
+  "verse": {
+   "en": "But the seed sown on good soil is the one who hears the word and understands it. He indeed bears fruit and produces a crop—a hundredfold, sixtyfold, or thirtyfold.”",
+   "zh-Hans": "撒在好地上的，就是人听道明白了，后来结实，有一百倍的，有六十倍的，有三十倍的。”",
+   "zh-Hant": "撒在好地上的，就是人聽道明白了，後來結實，有一百倍的，有六十倍的，有三十倍的。」",
+   "ru": "Посеянное же на доброй земле означает слышащего слово и разумеющего, который и бывает плодоносен, так что иной приносит плод во сто крат, иной в шестьдесят, а иной в тридцать."
+  },
+  "ask": {
+   "en": "The good soil is the one who hears the word and does what?",
+   "zh-Hans": "撒在好地上的，就是人听了道又怎样？",
+   "zh-Hant": "撒在好地上的，就是人聽了道又怎樣？",
+   "ru": "Посеянное на доброй земле означает слышащего слово и какого?"
+  },
+  "mark": {
+   "en": [
+    "understands"
+   ],
+   "zh-Hans": [
+    "明白了"
+   ],
+   "zh-Hant": [
+    "明白了"
+   ],
+   "ru": [
+    "разумеющего"
+   ]
+  },
+  "choices": [
+   {
+    "en": "understands",
+    "zh-Hans": "明白了",
+    "zh-Hant": "明白了",
+    "ru": "разумеющего"
+   },
+   {
+    "en": "forgets",
+    "zh-Hans": "忘记了",
+    "zh-Hant": "忘記了",
+    "ru": "забывающего"
+   },
+   {
+    "en": "argues",
+    "zh-Hans": "争辩",
+    "zh-Hant": "爭辯",
+    "ru": "спорящего"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

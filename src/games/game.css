@@ -453,7 +453,9 @@ html[data-surf=dark] .g-readings-h{color:var(--gold)}
 .g-top .sp{display:none}
 }
 /* a name that does not fit in one line of the bar takes two, not an ellipsis */
+.g-top .g-sign:has(b.two){height:auto;min-height:44px}
 .g-top .g-sign b.two{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:1.12}
+.g-top .g-sign b.two.three{-webkit-line-clamp:3}
 .g-top>.g-prog,.g-top>.g-settings{flex:none}
 /* the finish row at 900 px and wider: Walk gets the room, the other three their own columns; no label is ever cut */
 @media(min-width:900px) and (min-height:481px){

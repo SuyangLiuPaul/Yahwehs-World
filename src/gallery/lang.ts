@@ -30,9 +30,13 @@ export function mountLangMenu(root: HTMLElement | null) {
   };
 
   let openNow = false;
-  const close = (refocus = true) => {
+  let shut: ((keep?: boolean) => void) | undefined;
+  /** `keep`: something else opens from here and takes over the history entry */
+  const close = (refocus = true, keep = false) => {
     if (!openNow) return;
     openNow = false;
+    shut?.(keep);
+    shut = undefined;
     pop.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     if (refocus) btn.focus({ preventScroll: true });
@@ -41,6 +45,7 @@ export function mountLangMenu(root: HTMLElement | null) {
     openNow = true;
     pop.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
+    void import('../back-close.ts').then((m) => { if (openNow && !shut) shut = m.backCloses(() => close()); });
     const list = items();
     const at = focus === 'last' ? list[list.length - 1]
       : focus === 'first' ? list[0]
@@ -56,7 +61,7 @@ export function mountLangMenu(root: HTMLElement | null) {
 
   pop.addEventListener('click', (e) => {
     if ((e.target as Element).closest('[data-settings]')) {
-      close();
+      close(true, true);
       void import('./settings.ts').then(m => m.openSettings(btn));
       return;
     }

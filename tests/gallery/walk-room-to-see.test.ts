@@ -44,3 +44,11 @@ test('someone in the way is walked round, never into', async () => {
   assert.ok(near >= ELBOW_ROOM - 1e-9, `never nearer than elbow room (${near})`);
   assert.deepEqual(around(0, 0, 0.08, 0, 0, () => true, [] as never), [0.08, 0]);
 });
+
+test('once past someone the walker is back on the line they were walking', async () => {
+  const { around } = await import('../../src/walk/room-to-see.ts');
+  const people = [{ position: { x: 3, y: 0, z: 0.1 } }] as never;
+  let x = 0, z = 0;
+  for (let i = 0; i < 250; i++) { const [dx, dz] = around(x, z, 0.08, 0, 0, () => true, people); x += dx; z += dz; }
+  assert.ok(x > 12 && Math.abs(z) < 1e-6, `(${x.toFixed(2)}, ${z.toFixed(2)})`);
+});

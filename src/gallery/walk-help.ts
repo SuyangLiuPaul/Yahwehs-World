@@ -51,6 +51,10 @@ function restore() {
 }
 // Leaving, or choosing to walk alone, before the guide arrives: nothing is pressed for the visitor later.
 let stopWaiting = () => {};
+// Nor for one who has taken hold of the view meanwhile (a drag, the wheel, a walking key): what they paused stays paused.
+for (const type of ['pointerdown', 'wheel', 'keydown']) addEventListener(type, (e) => {
+  if (type === 'keydown' ? /^(Arrow|Key[WASD]$|Space)/.test((e as KeyboardEvent).code) : (e.target as Element).tagName === 'CANVAS') stopWaiting();
+}, true);
 for (const other of [enter, document.getElementById('walk-exit'), document.getElementById('tour')]) other?.addEventListener('click', () => stopWaiting());
 resume.onclick = restore;
 function updateResume() {

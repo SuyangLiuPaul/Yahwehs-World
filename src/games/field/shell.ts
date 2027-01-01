@@ -10,7 +10,7 @@ import { askCheck } from '../../checks/card.ts';
 import type { Card, Edition, Words } from '../core/contracts.ts';
 import { parsed, SAVE_KEY, type Storage } from '../core/save.ts';
 import { createSound } from '../engine/audio.ts';
-import { el, gbtn, ibtn, ico, link } from '../ui/dom.ts';
+import { el, gbtn, ibtn, ico, link, fitName } from '../ui/dom.ts';
 import { verse } from '../ui/card.ts';
 import { gameHelp, gameIntro } from '../ui/help.ts';
 import { Coach } from '../ui/coach.ts';
@@ -197,7 +197,7 @@ export function play(spec: GameSpec) {
             if (mode === 'play' && run?.hint()) { coach.hide(); show(); coach.replay(); }
             else howToPlay(help);
         });
-        top.append(home, el('span', 'sp'), prog, set, help); return top;
+        top.append(home, el('span', 'sp'), prog, set, help); fitName(top); return top;
     }
     const refRow = (r: Ref, notes: boolean) => {
         const row = el('div', 'g-ref'), read = link('', readHref(r)); read.append(label('read'), ico('next')); read.setAttribute('aria-label', `${label('read')}: ${refName(r)}`);
@@ -228,7 +228,7 @@ export function play(spec: GameSpec) {
         if (mode === 'play') {
             parts.push(playCard());
             const task = el('div', 'f-task'); task.setAttribute('role', 'status'); task.append(el('span', 'f-line'), el('span', 'f-count')); const bar = el('span', 'f-bar'); bar.append(el('i')); task.append(bar);
-            const hint = gbtn('gold', 'show', words(F.hint), () => { coach.hide(); show(); audio.play('page'); }, 'f-hint'); hint.dataset.k = 'hint';
+            const hint = gbtn('gold', 'show', words(F.hint), () => { coach.hide(); audio.play('page'); if (scene.moved) { scene.center(); setTimeout(show, 950); } else show(); }, 'f-hint'); hint.dataset.k = 'hint';
             const mid = ibtn('frame', words(F.recentre), () => scene.center(), 'g-plate f-mid'); mid.hidden = !scene?.moved;
             parts.push(task, hint, mid);
         }

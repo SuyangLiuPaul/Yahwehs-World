@@ -33,6 +33,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   esther: ['Help Esther plead her case.', '帮助以斯帖向王求情。', 'Помогите Есфири у царя.'],
   daniel: ['Choose food for Daniel.', '为但以理和朋友挑选食物。', 'Выберите пищу.'],
   jonah: ['Follow Jonah to Nineveh.', '跟约拿从船上一路到尼尼微。', 'Идите с Ионой в Ниневию.'],
+  sower: ['Sow seed on four soils.', '跟着撒种的人，看种子落在哪里。', 'Посейте на четырёх землях.'],
   voyage: ['Help the crew in the storm.', '在风暴中帮水手们脱险。', 'Помогите морякам в бурю.'],
 };
 const camp = {

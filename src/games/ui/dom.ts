@@ -24,3 +24,11 @@ export function ibtn(icon: string, text: string, run: () => void, extra = '') {
     b.addEventListener('click', run);
     return b;
 }
+/** A game's name cut short in the bar takes a second line, and a third under large text: asked again whenever its size changes (on being shown, a late font, larger text). */
+export function fitName(bar: HTMLElement) {
+    const name = bar.querySelector('.g-sign b'); if (!name || typeof ResizeObserver !== 'function') return;
+    new ResizeObserver(() => {
+        if (name.scrollWidth > name.clientWidth) name.classList.add('two');
+        if (name.classList.contains('two') && name.scrollHeight > name.clientHeight + parseFloat(getComputedStyle(name).fontSize) / 2) name.classList.add('three');   // large text
+    }).observe(name);
+}

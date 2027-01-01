@@ -21,7 +21,7 @@ import { createSound, SOUND_IDS, type SoundId } from './engine/audio.ts';
 import { GameScene, type Safe } from './scene.ts';
 import type { Grab } from './engine/input.ts';
 import { label, cubits, storey, mend, missing, taskLine, beastName, UI, THINK } from './ui/strings.ts';
-import { button, el, gbtn, ibtn, ico, link } from './ui/dom.ts';
+import { button, el, gbtn, ibtn, ico, link, fitName } from './ui/dom.ts';
 import { refRow, refLabel, takeKey, verse } from './ui/card.ts';
 import { briefOf } from '../gallery/editions.ts';
 import { Sheet } from './ui/sheet.ts';
@@ -1084,7 +1084,7 @@ function paint() {
     if (showCamera && !momentOn) parts.push(camera());
     parts.push(handlesLayer, spotsLayer);
     ui.replaceChildren(...parts);
-    const sign = ui.querySelector('.g-sign b'); sign?.classList.toggle('two', sign.scrollWidth > sign.clientWidth);
+    fitName(ui);
     fitCard(current);
     handlePills(current && state.phase === 'playing' ? current : undefined);
     const restored = key ? ui.querySelector<HTMLElement>(`[data-k="${key}"]`) : null;

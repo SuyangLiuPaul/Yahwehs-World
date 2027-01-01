@@ -118,7 +118,8 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // bodies); Capernaum's Evening button joins the row on phones (capernaum.css, capernaum-main.ts); the sheet's second choice is readable
 // (gallery-walk.css). src/structures, scripts/bake-walk.mjs and public/walks are unchanged.
 // Moved the same day to 1356787c: the turns round a person stop at a right angle (room-to-see.ts alone).
-const PIN = '1356787c';
+// Moved 2027-01-01 to 755a626c: past a person the walker comes back to the line they were walking (room-to-see.ts alone, and its test).
+const PIN = '755a626c';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.

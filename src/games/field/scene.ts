@@ -62,6 +62,8 @@ export class FieldScene {
         this.requestRender();
     }
     setGround(g: Ground, look = this.look) { this.ground = g; this.look = look; this.relook(); }
+    /** How long the shadows are, 1 as in every other game: the sun low in the morning or the evening, or high. It lasts until the stage is left. */
+    setShade(length: number) { this.pipeline.shade = length; this.requestRender(); }
     setDim(on: boolean) { this.dim = on; this.relook(); }
     setWays(paths: number[][][], stream?: number[][], brook = false) {
         const u = this.pipeline.shader.uniforms, segs: number[][] = [];
@@ -114,7 +116,7 @@ export class FieldScene {
     /** How far the whole picture rides up and down on the swell, in cubits: the water stays where it is. */
     sway = 0;
     private ride() { if (!this.sway || this.moved || this.tweens.length || !this.subject) return; const o = Math.sin(this.tick / 8 * 1.7) * this.sway + Math.sin(this.tick / 8 * .9 + 1) * this.sway * .5; this.rig.frame([this.home.x + o, this.home.z + o], this.home.zoom, Math.PI / 4); }
-    clear() { this.setSea(); this.sway = 0; if (this.dim) this.setDim(false); for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
+    clear() { this.setSea(); this.sway = 0; this.pipeline.shade = 1; if (this.dim) this.setDim(false); for (const id of [...this.things.keys(), ...this.actors.keys()]) this.drop(id); this.tweens = []; this.setFlames([]); }
     person(id: string, who: Folk, at: [number, number], q = 0, y = 0) { this.actor(id, who, at, q, y); }
     beast(id: string, who: Beast, at: [number, number], q = 0) { this.actor(id, who, at, q, 0); }
     private actor(id: string, who: Folk | Beast, at: [number, number], q: number, y: number) {

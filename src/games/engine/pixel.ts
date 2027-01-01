@@ -202,6 +202,8 @@ export class PixelPipeline {
     private snapK = 4;
     /** Dioramas only: a fixed horizon row (share of the height from the top) for one painting; the game scene never sets it. */
     horizonOverride: number | undefined;
+    /** How long the shadows are: 1 as everywhere, more when the sun is low (the sower's day, field/scene.ts setShade). */
+    shade = 1;
     /** Last canvas translate in CSS px (for projecting to the page). */
     slide = { x: 0, y: 0 };
     constructor(readonly canvas: HTMLCanvasElement, readonly smooth = false) {
@@ -281,7 +283,7 @@ export class PixelPipeline {
         this.shader.uniforms.cell!.value = rig.zoom <= 1.5 ? 2 : rig.zoom <= 4 ? 1 : .5;
         this.shader.uniforms.horizon!.value = this.horizonOverride ?? (this.viewW < this.viewH ? .24 : .13);
         const sun = new T.Vector2(-Math.cos(rig.yaw), Math.sin(rig.yaw));
-        this.shadowShader.uniforms.sun!.value.copy(sun);
+        this.shadowShader.uniforms.sun!.value.copy(sun).multiplyScalar(this.shade);
         if (fxDirty) this.overlayTex.needsUpdate = true;
         this.renderer.info.reset();
         this.renderer.setRenderTarget(this.target);

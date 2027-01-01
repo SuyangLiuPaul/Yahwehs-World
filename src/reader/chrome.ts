@@ -83,6 +83,7 @@ export class Sheet {
     this.opener = from ?? (document.activeElement as HTMLElement | null);
     this.refresh();
     if (!this.dialog.open) this.dialog.showModal();
+    void import('../back-close.ts').then((m) => m.overDialog(this.dialog));
     this.anchor(from ?? this.opener);
     // dialog and its content follow the reader's language and direction
     this.dialog.lang = this.s.ui;
@@ -125,7 +126,8 @@ export class Sheet {
     }
   }
 
-  close(): void { if (this.dialog.open) this.dialog.close(); }
+  /** `leaving`: the reader is about to turn the page, and the new one takes the sheet's place in the history. */
+  close(leaving = false): void { if (!this.dialog.open) return; if (leaving) this.dialog.dataset.leaving = '1'; this.dialog.close(); }
   get isOpen(): boolean { return this.dialog.open; }
 }
 

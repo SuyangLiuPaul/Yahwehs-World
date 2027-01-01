@@ -253,7 +253,7 @@ if (want('offline')) {
   check(await page.locator('#hm-books').count() === 0, 'offline: no book list on Home');
   await go('/explore');
   await page.waitForSelector('#ex-games a');
-  check(await page.locator('#ex-places a').count() === 14 && await page.locator('#ex-games a').count() === 14, 'offline: Explore and Camp');
+  check(await page.locator('#ex-places a').count() === 14 && await page.locator('#ex-games a').count() === 15, 'offline: Explore and Camp');
   await go('/scenes.html');
   await page.click('#hm-browse-h');
   await page.waitForSelector('#hm-books a');
@@ -387,6 +387,8 @@ if (want('update') || want('never')) {
   await A.keyboard.press('Control+k');
   await A.waitForSelector('dialog.gx-pal[open], dialog.gx-sheet[open]', { timeout: 8000 }).then(() => pass("tab A still opens a lazily loaded part of build 1 (the old file is gone from the server, the worker has it)"), () => fail('tab A could not load its search palette after the deploy'));
   await A.keyboard.press('Escape');
+  // closing by hand steps back over the sheet's history entry (src/back-close.ts): let that finish before reloading
+  await A.waitForFunction(() => !document.querySelector('dialog[open]') && !history.state?.gxOver);
   srv.state.down = true;
   await A.reload();
   await A.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });

@@ -39,6 +39,7 @@ export function openSheet(o: SheetOptions): HTMLDialogElement {
   document.body.append(d);
   o.render(d.querySelector('.gx-sheet-body') as HTMLElement, close);
   d.showModal();
+  void import('../back-close.ts').then((m) => m.overDialog(d));
   return d;
 }
 

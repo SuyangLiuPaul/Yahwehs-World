@@ -327,6 +327,7 @@ function openFull() {
   d.addEventListener('close', () => { d.remove(); back?.focus?.({ preventScroll: true }); });
   document.body.append(d);
   d.showModal();
+  void import('../back-close.ts').then((m) => m.overDialog(d));
 }
 $('pc-plate').addEventListener('click', openFull);
 

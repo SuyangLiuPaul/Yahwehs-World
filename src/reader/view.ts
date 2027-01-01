@@ -611,8 +611,8 @@ export class ReaderView implements ReaderHandle {
       case 'testament': this.bookState = { ...this.bookState, testament: id as 'ot' | 'nt' }; this.sheet.refresh(); break;
       case 'book': this.bookState = { ...this.bookState, step: 'chapters', book: Number(id) }; this.sheet.refresh(); break;
       case 'back': this.bookState = { ...this.bookState, step: 'books' }; this.sheet.refresh(); break;
-      case 'chapter': this.sheet.close(); void this.goto({ book: this.bookState.book, chapter: Number(id) }); break;
-      case 'recent': { const [b, c] = id.split(':').map(Number); this.sheet.close(); void this.goto({ book: b!, chapter: c! }); break; }
+      case 'chapter': this.sheet.close(this.bookState.book !== this.ref.book || Number(id) !== this.ref.chapter); void this.goto({ book: this.bookState.book, chapter: Number(id) }); break;
+      case 'recent': { const [b, c] = id.split(':').map(Number); this.sheet.close(b !== this.ref.book || c !== this.ref.chapter); void this.goto({ book: b!, chapter: c! }); break; }
     }
     void kind;
   }
@@ -775,7 +775,11 @@ export class ReaderView implements ReaderHandle {
     if (this.kind !== 'chapter' || this.opts.route !== 'hash' || how === 'none') return;
     const h = formatHash(this.hashState()) || '#';
     if (location.hash === h || (h === '#' && !location.hash)) { history.replaceState({ ...(history.state ?? {}), yrScroll: scroll }, '', location.href); }
-    else if (how === 'push') {
+    else if (how === 'push' && history.state?.gxOver) {
+      // picked from a sheet: the new page takes the sheet's entry (back-close.ts), so Back returns to the page under it
+      const { gxOver: _, ...state } = history.state;
+      history.replaceState({ ...state, yr: 1, yrScroll: undefined }, '', h);
+    } else if (how === 'push') {
       // remember where the page being left was scrolled to, so Back lands on it
       history.replaceState({ ...(history.state ?? {}), yrScroll: window.scrollY }, '', location.href);
       history.pushState({ yr: 1 }, '', h);
