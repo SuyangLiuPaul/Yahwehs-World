@@ -1067,8 +1067,8 @@ export const STRUCTURES: Structure[] = [
       { key: 'width',     zh: '门楼总宽',     en: 'Total gate width',        cubits: 25, ref: '结 40:13', refEn: 'Ezek 40:13' },
       { key: 'thresh',    zh: '外槛深（一竿）', en: 'Threshold depth (one rod)', cubits: 6,  ref: '结 40:6',  refEn: 'Ezek 40:6' },
       { key: 'guardroom', zh: '卫房方正（一竿）', en: 'Gate chamber, each side (one rod)',  cubits: 6,  ref: '结 40:7',  refEn: 'Ezek 40:7' },
-      { key: 'pier',      zh: '房壁厚',       en: 'Wall between chambers',     cubits: 5,  ref: '结 40:7',  refEn: 'Ezek 40:7' },
-      { key: 'passage',   zh: '门道净宽',     en: 'Central passage width',   cubits: 10, ref: '结 40:11', refEn: 'Ezek 40:11' },
+      { key: 'pier',      zh: '卫房之间的墙', en: 'Wall between chambers',     cubits: 5,  ref: '结 40:7',  refEn: 'Ezek 40:7' },
+      { key: 'passage',   zh: '门口宽',       en: 'Entrance width',          cubits: 10, ref: '结 40:11', refEn: 'Ezek 40:11' },
       { key: 'porch',     zh: '内廊深',       en: 'Portico depth',       cubits: 8,  ref: '结 40:9',  refEn: 'Ezek 40:9' },
     ],
     kind: 'ezekielGate',
@@ -1124,7 +1124,7 @@ export const STRUCTURES: Structure[] = [
   },
   {
     id: 'ezekiel-altar',
-    zh: '以西结的祭坛',
+    zh: '以西结殿的祭坛',
     en: "The altar of Ezekiel's temple",
     ref: 'Ezekiel 43:13–15',
     refZh: '以西结书 43:13–15',
@@ -1140,7 +1140,7 @@ export const STRUCTURES: Structure[] = [
     kind: 'ezekielAltar',
     walk: 'ezekiel',
     counts: [
-      { zh: '供台四角（结 43:15）', en: 'Hearth corner horns', n: 4, ref: '结 43:15', refEn: 'Ezek 43:15' },
+      { zh: '供台四拐角上的角', en: 'Hearth corner horns', n: 4, ref: '结 43:15', refEn: 'Ezek 43:15' },
     ],
     variants: {
       key: 'ezekAltarView',
@@ -1169,7 +1169,7 @@ export const STRUCTURES: Structure[] = [
         en: '**The widths of the two lower layers are worked out.** The hearth is 12 cubits square (Ezek 43:16) and the larger ledge 14 (Ezek 43:17); one cubit more on each side going down gives 16 and 18.',
       },
       {
-        zh: '四角有多高、台阶有几级，经文没有说。这里用的是**长肘**，一肘零一掌（结 43:13），约 51.8 厘米。',
+        zh: '供台上的角有多高、台阶有几级，经文没有说。这里用的是**长肘**，一肘零一掌（结 43:13），约 51.8 厘米。',
         en: 'How high the horns were and how many steps there were is not said. The cubit is the **long** one, a cubit and a handbreadth (Ezek 43:13), about 51.8 cm.',
       },
     ],
@@ -1803,7 +1803,7 @@ export const STRUCTURES: Structure[] = [
       { zh: '星（就是七个教会的使者）', en: 'Stars (the messengers of the seven churches)', n: 7, ref: '启 1:16, 20', refEn: 'Rev 1:16, 20' },
     ],
     kind: 'sevenLampstands',
-    assumedHeight: 3.0,
+    assumedHeight: 1.5,
     variants: {
       key: 'lampstandView',
       zh: '展示方式',
@@ -1811,10 +1811,10 @@ export const STRUCTURES: Structure[] = [
       options: [
         {
           id: 'seven-churches',
-          zh: '七灯台围成弧形 · 当中只有光',
-          en: 'Seven lampstands in an arc · only light in their midst',
-          note: '七个各自独立的金灯台排成弧形，当中「面貌如同烈日放光」（1:16），所以这里看见的是光，不是脸；上方是七颗星。',
-          noteEn: 'Seven separate golden lampstands in an arc; in their midst a face "like the sun shining in all its brilliance" (1:16), so what is shown is the light, not a face. Seven stars hang above.',
+          zh: '七个灯台排成弧形',
+          en: 'Seven lampstands in an arc',
+          note: '七个各自独立的金灯台排成弧形，各有自己的灯火。「灯台中间有一位好像人子」（1:13）：这里只引经文，不作任何表示。',
+          noteEn: 'Seven separate golden lampstands in an arc, each with its own flame. "And among the lampstands was One like the Son of Man" (1:13): the verse is only quoted, and nothing is shown for it.',
         },
         {
           id: 'compare-menorah',
@@ -1827,12 +1827,12 @@ export const STRUCTURES: Structure[] = [
     },
     unstated: [
       {
-        zh: '**灯台的高度与样式，经文都没有说。** 这里每座约 1.5 米、单盏灯，3.0 米是星顶的展示参照高度。灯台排成弧形也是展示安排，经文只说那一位在「灯台中间」（1:13）。',
-        en: '**Neither height nor form of the lampstands is given.** Each is shown about 1.5 m tall with a single lamp; 3.0 m is a display height for the stars. The arc is a display choice; the text says only "among the lampstands" (1:13).',
+        zh: '**灯台的高度与样式，经文都没有说。** 这里每座约 1.5 米、单盏灯；七星只列数目，没有画出来。灯台排成弧形也是展示安排，经文没有说它们怎样排列。',
+        en: '**Neither height nor form of the lampstands is given.** Each is shown about 1.5 m tall with a single lamp; the seven stars are counted, not drawn. The arc is a display choice; the text does not say how they stood.',
       },
       {
-        zh: '1:13–16 描写了「一位好像人子」的衣着、头发、眼目、脚和口中的利剑。模型一概不塑人形，只用光来表示。',
-        en: 'Revelation 1:13–16 describes one like a son of man, his robe, hair, eyes, feet and the sharp sword from his mouth. None of this is sculpted; the model shows only light.',
+        zh: '1:13–16 描写的那一位，模型里没有人形，也没有光来代表。',
+        en: 'The one described in Revelation 1:13–16 is not in the model, neither as a figure nor as a light.',
       },
     ],
     punchZh: '出埃及记 25 章是**一个**灯台上点七盏灯；启示录 1 章是**七个**灯台，各是一个教会，各自可以「从原处挪去」（2:5）。',
@@ -3122,10 +3122,10 @@ export const STRUCTURES: Structure[] = [
       options: [
         {
           id: 'heavenward-steps',
-          zh: '夜间梦境微缩台座 · 石阶梯（sullam）立在山石上、顶端微光环晕与往来使者（创 28:11–13）',
-          en: 'Night vision diorama · stone ramp-stairway, ascending messengers & aniconic glory',
-          note: '希伯来文 **sullam** 本义接近层叠石阶坡道（犹似古代庙塔或高山天阶）。夜色伯特利山丘基座上，雅各头枕一块荒石睡卧，22 级光洁石阶从山石拔起直连天顶三圈光环——**天顶纯以无形光环示意雅伟同在**，绝不造任何人形偶像，阶上有使者往来上下。',
-          noteEn: 'Hebrew **sullam** denotes a stepped stone ramp-stairway. On a night Bethel hillside plinth, Jacob sleeps with his stone pillow while a 22-step stone ramp climbs toward pure **aniconic golden light rings** at the summit (strictly no bodily form of God) as luminous messengers ascend and descend.',
+          zh: '夜间梦境微缩台座 · 石阶梯（sullam）立在山石上，使者上去下来（创 28:11–13）',
+          en: 'Night vision diorama · stone ramp-stairway, messengers going up and down',
+          note: '希伯来文 **sullam** 本义接近层叠石阶坡道（犹似古代庙塔或高山天阶）。夜色伯特利山丘基座上，雅各头枕一块荒石睡卧，22 级石阶从山石向上升起，阶上有使者上去下来。“雅伟站在梯子以上”（28:13）只在经文里读，**顶端什么也不画**。',
+          noteEn: 'Hebrew **sullam** denotes a stepped stone ramp-stairway. On a night Bethel hillside plinth, Jacob sleeps with his stone pillow while a 22-step stone ramp climbs from the hill as messengers go up and down. That Yahweh stood above it (28:13) is left to the words: **nothing is drawn at the top**.',
         },
         {
           id: 'anointed-pillar',
@@ -3138,7 +3138,7 @@ export const STRUCTURES: Structure[] = [
     },
     unstated: [
       {
-        zh: '创世记 28:11–18 未注明雅各石柱或梦中天梯的具体尺寸；立柱约 1.38 米参考伽南立石考古均值，微缩天梯坡道则为表达 **sullam**（石阶梯）与高空光环关系的博物馆示意模型。',
+        zh: '创世记 28:11–18 未注明雅各石柱或梦中天梯的具体尺寸；立柱约 1.38 米参考伽南立石考古均值，微缩天梯坡道则为表达 **sullam**（石阶梯）一词的示意模型。',
         en: 'Genesis 28 gives no cubit or metre count for either the pillar or the stairway; the ~1.38 m matzevah follows Canaanite standing-stone averages and the ramp-stairway illustrates the Hebrew word sullam.',
       },
     ],
@@ -3300,8 +3300,8 @@ export const STRUCTURES: Structure[] = [
           id: 'joppa-rooftop',
           zh: '1:1 约帕海边硝皮匠西门房顶 · 外阶梯、硝皮石槽、门前三人与系着四角缒下的大布（徒 10:6–17）',
           en: '1:1 Simon the tanner’s seaside rooftop · exterior stair, vats & 4-corner sheet vision',
-          note: '近海边石砌平顶宅院：海浪拍打石岸（徒 10:6 靠海而居好取水清洗皮料），院角凿有两只硝皮石槽；外墙石阶通往平屋顶，午正祷告的彼得跪在顶棚旁，头顶上方金色光环缓缓缒下**四角系着的大布**（10:11），同时门外已站着从该撒利亚赶来的三人。',
-          noteEn: 'At **Simon the tanner’s house by the sea** (Acts 10:6), stone tanning vats sit beside Mediterranean surf while an exterior stone stair climbs to the flat rooftop where Peter prays at noon beneath a descending **four-cornered sheet** suspended from an aniconic sky ring as three messengers arrive at the gate (10:7–17).',
+          note: '近海边石砌平顶宅院：海浪拍打石岸（徒 10:6 靠海而居好取水清洗皮料），院角凿有两只硝皮石槽；外墙石阶通往平屋顶，午正祷告的彼得跪在顶棚旁，头顶上方缒下**四角系着的大布**（10:11），同时门外已站着从该撒利亚赶来的三人。',
+          noteEn: 'At **Simon the tanner’s house by the sea** (Acts 10:6), stone tanning vats sit beside Mediterranean surf while an exterior stone stair climbs to the flat rooftop where Peter prays at noon beneath a descending **four-cornered sheet** as three messengers arrive at the gate (10:7–17).',
         },
       ],
     },
@@ -3348,10 +3348,10 @@ export const STRUCTURES: Structure[] = [
       options: [
         {
           id: 'cornerstone-and-sea-doors',
-          zh: '大地根基、准绳角石与双扇海门 · 安放底座、波涛止于门闩与旋风无形回环（伯 38:1–11）',
-          en: 'Earth foundation sockets, cornerstone line, bolted sea doors & aniconic whirlwind',
-          note: '左侧切开地壳深石，露出“根基的底座、安放的角石”（38:6）与拉在墩柱上的**黄铜准绳**（38:5）；右侧涌动深蓝海水撞在一对**装上门闩的巨型海门**前受阻停住（38:8–11）；中央坐着约伯，上方升起**纯以盘旋光环构成的旋风柱**（不作人形），体现雅伟“从旋风中回答”（38:1）。',
-          noteEn: 'A museum-plinth cutaway contrasts **sunken foundation sockets, cornerstone and brass measuring line** on the left (Job 38:4–6) with **twin bolted doors halting the surging ocean** on the right (38:8–11), crowned by a strictly **aniconic spiraling whirlwind** descending above seated Job (38:1).',
+          zh: '大地根基、准绳角石与双扇海门 · 安放底座、波涛止于门闩与旋风（伯 38:1–11）',
+          en: 'Earth foundation sockets, cornerstone line, bolted sea doors & the whirlwind',
+          note: '左侧切开地壳深石，露出“根基的底座、安放的角石”（38:6）与拉在墩柱上的**黄铜准绳**（38:5）；右侧涌动深蓝海水撞在一对**装上门闩的巨型海门**前受阻停住（38:8–11）；中央坐着约伯，上方是一股卷着尘土的**旋风**；雅伟“从旋风中回答”（38:1），风里什么也不画。',
+          noteEn: 'A museum-plinth cutaway contrasts **sunken foundation sockets, cornerstone and brass measuring line** on the left (Job 38:4–6) with **twin bolted doors halting the surging ocean** on the right (38:8–11), with a dusty **whirlwind** above seated Job. Yahweh answered out of it (38:1); nothing is drawn in it.',
         },
         {
           id: 'pleiades-and-orion',
@@ -3440,8 +3440,8 @@ export const STRUCTURES: Structure[] = [
     en: 'The New Jerusalem',
     ref: 'Revelation 21:16',
     refZh: '启示录 21:16',
-    textZh: '城是四方的，长宽一样。天使用苇子量那城，共有四千里，长、宽、高都是一样。',
-    textEn: 'The city was laid out like a square, as long as it was wide. He measured the city with the rod and found it to be 12,000 stadia in length, and as wide and high as it is long.',
+    textZh: '城是四方的，长宽一样。天使用苇子量那城，共有四千里，长、宽、高都是一样；',
+    textEn: 'The city lies foursquare, with its width the same as its length. And he measured the city with the rod, and all its dimensions were equal—12,000 stadia in length and width and height.',
     dims: [
       { key: 'length', zh: '长', en: 'Length', cubits: 12000, ref: '启 21:16', refEn: 'Rev 21:16' },
       { key: 'width',  zh: '宽', en: 'Width',  cubits: 12000, ref: '启 21:16', refEn: 'Rev 21:16' },
@@ -3450,9 +3450,9 @@ export const STRUCTURES: Structure[] = [
     kind: 'cube',
     walk: 'new-jerusalem',
     counts: [
-      { zh: '城门（四面各三门）', en: 'Pearl gates (3 per side)', n: 12, ref: '启 21:12–13, 21', refEn: 'Rev 21:12–13, 21' },
-      { zh: '城墙根基宝石', en: 'Gem foundation courses', n: 12, ref: '启 21:14, 19–20', refEn: 'Rev 21:14, 19–20' },
-      { zh: '城墙高（肘，约 64 米）', en: 'Wall measure (cubits, ~64 m)', n: 144, ref: '启 21:17', refEn: 'Rev 21:17' },
+      { zh: '城门（四面各三门）', en: 'Gates of pearl (three on each side)', n: 12, ref: '启 21:12–13, 21', refEn: 'Rev 21:12–13, 21' },
+      { zh: '城墙的根基，各有一样宝石', en: 'Foundations of the wall, each with its precious stone', n: 12, ref: '启 21:14, 19–20', refEn: 'Rev 21:14, 19–20' },
+      { zh: '城墙（肘，约 64 米；经文没有说是高还是厚）', en: 'The wall (cubits, about 64 m; the text does not say whether high or thick)', n: 144, ref: '启 21:17', refEn: 'Rev 21:17' },
     ],
     unit: {
       zh: '斯他丁',
@@ -3463,19 +3463,19 @@ export const STRUCTURES: Structure[] = [
     },
     unstated: [
       {
-        zh: '这是启示异象中的圣城（精金如同明净的玻璃，启 21:18），不是地上工程图纸；下方地球弧面、国际空间站轨道（408 公里）与珠峰（8.85 公里）仅作宏观尺度参照。',
-        en: 'This is a prophetic vision ("pure gold, like clear glass", Rev 21:18), not an earthly blueprint; the Earth curvature slice, ISS orbit (408 km), and Everest marker beneath provide macro scale.',
+        zh: '**读经的人有不同的理解：**有人看作用图画说的话，有人看作将来的一座城。这里只按数字画出大小，不替读者下结论。下面的地球、国际空间站轨道（408 公里）和珠穆朗玛峰（8.85 公里），只用来比较大小。',
+        en: '**Readers understand this in different ways:** some as a picture in words, some as a city to come. This card only draws the size the numbers give, and does not decide. The Earth, the orbit of the Space Station (408 km) and Mount Everest (8.85 km) are there for comparison.',
       },
       {
-        zh: '1.72 米的人类在 2,220 公里的尺幅下连一百万分之一像素都不到，因此此处改以地球曲率与近地轨道高度作参照。',
-        en: 'A 1.72 m human would be sub-atomic at this 2,220 km scale, so planetary curvature and orbital altitude serve as the scale reference here.',
+        zh: '**画成方块，是因为经文说长、宽、高都一样。**城的样子经文没有说。',
+        en: '**It is drawn as a cube because its length, width and height are equal.** The text does not say what shape the city had.',
       },
     ],
-    punchZh: '**2,220 公里** —— 长、宽，**和高**。这不是一座普通城市，是一个边长近半个地球半径的发光立方体：底面盖住半个洲，顶端伸到国际空间站轨道高度的五倍以上。',
-    punchEn: '**2,220 kilometres** — long, wide, **and high**. A luminous cube spanning a third of Earth’s radius and towering more than **5× higher than the International Space Station**.',
+    punchZh: '长、宽、高各约 **2,220 公里**。这样的大小，没有人能一眼看见，也没有人能走完。',
+    punchEn: 'About **2,220 kilometres** long, wide and high. No one could see it all at once, or walk it.',
     compare: [
-      { zh: '新耶路撒冷边长（12,000 斯他丁）', en: 'New Jerusalem edge (12,000 stadia)', m: 2_220_000 },
-      { zh: '上海到北京', en: 'London to Rome / Shanghai to Beijing', m: 1_064_000 },
+      { zh: '城的一边（12,000 斯他丁）', en: 'One side of the city (12,000 stadia)', m: 2_220_000 },
+      { zh: '上海到北京', en: 'Shanghai to Beijing', m: 1_064_000 },
       { zh: '国际空间站轨道高度', en: 'International Space Station orbit', m: 408_000 },
       { zh: '珠穆朗玛峰', en: 'Mount Everest', m: 8_849 },
     ],

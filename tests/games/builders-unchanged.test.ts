@@ -61,6 +61,7 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Moved the same day to 4e605cf5, the merge of world/jan1-ezekiel with figures round 2; pictures looked at.
 // Moved the same day to a8959a24 (world/jan1-texts): words corrected against the Bible text (cards, stop captions, tower name), the nearest subject of a stop answers a tap, the gate trestle legs on their own ground; no other shape moved.
 // 2027-01-01, later: Ezekiel's carvings made clear along the wall, and the Isaiah 6 and Revelation 4 cards taken off; nothing of the games is in it.
+// 2027-01-01, later: the New Jerusalem walk built anew (closed), its card and the seven lampstands card without glows, trees that can be grown larger; Ezekiel's river compared and the same; nothing of the games is in it.
 // Moved the same day to af07b740, the merge of world/jan1-figures3 (feet, congregation, rounder phone beasts) with Ezekiel's carvings; pictures looked at.
 // Moved the same day to 179a831d, the merge of world/jan1-texts (wording, taps on a stop's subject) with figures round 3.
 // Moved the same day to 566f6ec6, the merge of world/jan1-elijah-manna (two new games, the ground follows the finger).
@@ -75,7 +76,27 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Moved 2027-01-01 to 84530d2d (world/jan1-texts2): caption texts only in ark-main, ark-tour, palace-tour, ru-static/ark and structures/specs.
 // Moved 2027-01-01 to 34cf14c7: the same ark captions in Chinese and Russian, texts only.
 // Moved the same day to e4de6aec, the merge of world/jan1-texts2.
-const PIN = 'e4de6aec';
+// Moved 2027-01-01 to a1d26614: public/walks/temple.webp recompressed (50 to 37 KB, the same picture); nothing else in the four paths.
+// Moved 2027-01-01 to 01948cac: render/stage.ts fit() leaves the renderer and the post targets alone when size and ratio are unchanged; no geometry.
+// Moved 2027-01-01 to dad65ca3: one line more in the same fit() guard (the canvas's backing size is compared too).
+// Moved the same day to c2e11ea4, the merge of world/jan1-load2.
+// Moved 2027-01-01 to 9c2ce2ec, Paul's voyage (world/jan1-voyage, on 53461376; listed, not open). Read before moving it: new files of that walk alone
+// (src/walk/voyage-*, ru-static/voyage.ts, its still); its name and settings in render/looks.ts, render/illumination.ts, render/lightmap.ts and
+// tour-framing.ts. src/structures, scripts/bake-walk.mjs and public/walks/bake are unchanged.
+// And to 175b4fc1: two men in the hold step aside, and one out of the stair (voyage-people.ts alone).
+// Moved the same day to 6cb1bc13, the merge of world/jan1-voyage.
+// Moved the same day to a8e30d72, the merge of world/jan1-games3, with the voyage and Esther opened.
+// Moved 2027-01-01 to e783a38f (world/jan1-newjerusalem): the New Jerusalem's own files, polished and opened; five cards without rings that stood for God. Shared
+// files: walk titles balanced over their lines, a look's own shadow lift (the others keep theirs), a stop's own widest angle on a phone (this walk's first alone).
+// Moved the same day to d9311181, the merge of world/jan1-newjerusalem; pictures looked at.
+// Moved 2027-01-01 to 1a28fb8a (world/jan1-duet25): Ezekiel gate bases solid, walk flights and ramps solid, the Nehemiah mason's round, the Measures card shader, the phone station list.
+// Moved the same day to bafffe2a: the phone menu box's width and colours (style.css, gallery-walk.css).
+// Moved the same day to 57c7baa7, the merge of world/jan1-duet25.
+// Moved the same day to 307aac8d: stage.ts asks for stored hills only where a walk has them.
+// Moved the same day to f806aa7d, the merge of world/jan1-load3.
+// Moved the same day to 2b5f3c30: wording of the crossing only (crossing-tour.ts, ru-static/crossing.ts).
+// Then to ab985ca0: the same note's key in ru-static/crossing.ts.
+const PIN = 'ab985ca0';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
@@ -89,4 +110,5 @@ test('all three shipped bake manifests match the pinned merge byte for byte', ()
 test('unchanged measured builder is adapted to one opaque MRT material under its cap', () => { const root = buildMenorah(.445); const result = flat(root.group, 150000); assert.ok(result.geometry.getAttribute('position').count / 3 <= 150000); assert.equal(result.material.transparent, false); assert.match(result.material.fragmentShader, /layout\(location=1\)/); });
 test('S8 manualChunks function is unchanged; games cannot change the walk chunk naming policy', () => { const base = execFileSync('git', ['show', '0415ba70:vite.config.ts'], { encoding: 'utf8' }), now = readFileSync('vite.config.ts', 'utf8'); const policy = (s: string) => s.slice(s.indexOf('manualChunks:'), s.indexOf('chunkFileNames:')); assert.equal(policy(now), policy(base)); });
 
-test('shared reader normalization code is byte-unchanged; the extracted text chunk exception is code only',()=>{execFileSync('git',['diff','--exit-code','e21955f','--','src/reader/text.ts']);});
+// 2027-01-01: compared with 7df65942, the live version of that morning, which had passed against e21955f; the files of e21955f were lost with a damaged disk.
+test('shared reader normalization code is byte-unchanged; the extracted text chunk exception is code only',()=>{execFileSync('git',['diff','--exit-code','7df65942','--','src/reader/text.ts']);});

@@ -31,7 +31,7 @@ export const PROPHETS: Folk[] = [0, 1, 2, 3, 4, 5].map((i): Folk => ({ dress: 'g
 const ROBES = ['robeGrey', 'robeGreen', 'cedar', 'goat', 'robeOchre', 'acacia', 'tentB', 'robeBlue', 'ox', 'linen@-1'];
 const one = (i: number, pose?: Folk['pose']): Folk => ({ dress: i % 3 ? 'tunic' : 'long', robe: ROBES[i % 10]!, cloth: ROBES[(i * 3 + 4) % 10]!, beard: i % 3 > 0 && i % 2 > 0, grey: i % 7 === 0, pose });
 /** Some of the people, standing together: they are one thing for the finger. */
-export const companyBoxes = (g: number, pose?: Folk['pose']): Box[] => [[-2.9, 1.2], [-.6, -1.2], [1.7, -2.6], [.9, .7], [2.9, -.4], [-1.2, 2.9]].flatMap(([x, z], i) => spin(folkBoxes(one(g * 7 + i * 3 + 1, pose), i % 2 ? 3 : 0), x!, z!));
+export const companyBoxes = (g: number, pose?: Folk['pose']): Box[] => [[-2.2, 1.6], [-.5, -1.1], [2, -1.9], [1.1, 1.1]].flatMap(([x, z], i) => spin(folkBoxes(one(g * 7 + i * 3 + 1, pose), i % 2 ? 3 : 0), x!, z!));
 export const GROUPS: P2[] = [at(-6.6, 0), at(0, -1.4), at(6.6, 0)];
 // ── things of the land ─────────────────────────────────────────────────────
 const ROCK = ['stone', 'stoneL', 'stone@-1', 'ashlar@-1'], DRYK = ['acacia@1', 'camel@-1', 'hide@1', 'acacia'];
@@ -47,7 +47,7 @@ let brook_: Box[] | undefined;
 export function ravine(): Box[] {
     if (brook_) return brook_; const l = new Wild();
     l.hills(-52, 52, -46, 1, (u, v) => { const off = Math.abs(u - course(v)); return off < 3.6 ? 0 : Math.min(15, (1 - v) * .8, (off - 3) * 1.5 + 1); }, { keys: ['camel', 'tentB@-1', 'stoneL', 'camel@-1'], rock: 'stone' });
-    l.hills(12, 50, 1, 60, (u, v) => u - course(v) < 7 ? 0 : Math.min(11, (u - 11) * .8), { keys: ['camel', 'tentB@-1', 'stoneL'], rock: 'stone' }); l.hills(-50, -12, 1, 60, (u, v) => { const n = -14.4 + Math.sin(v * .34) * 1.6 + Math.sin(v * .9) * .7 - u; return n < 0 ? 0 : Math.min(9, 1 + n * .42); }, { keys: ['camel', 'camel@-1', 'tentB@-1', 'stoneL'], rock: 'stone', cell: 3 });
+    l.hills(12, 50, 1, 60, (u, v) => { const n = u - 14.2 - Math.sin(v * .3 + 2) * 1.7 - Math.sin(v * .8) * .8; return n < 0 ? 0 : Math.min(10, 1 + n * .42); }, { keys: ['camel', 'camel@-1', 'tentB@-1', 'stoneL'], rock: 'stone', cell: 3 }); l.hills(-50, -12, 1, 60, (u, v) => { const n = -14.4 + Math.sin(v * .34) * 1.6 + Math.sin(v * .9) * .7 - u; return n < 0 ? 0 : Math.min(9, 1 + n * .42); }, { keys: ['camel', 'camel@-1', 'tentB@-1', 'stoneL'], rock: 'stone', cell: 3 });
     for (let x = -44; x < 46; x += 1) for (let z = -44; z < 46; z += 1) { const [u, v] = uv(x + .5, z + .5); if (v > -34 && v < 42 && Math.abs(u - course(v)) < 2.5) l.add([x, .02, z, 1, .05, 1, (x * 7 + z * 3) % 5 ? 'tentB@-1' : 'stoneL']); }
     l.clearOf(0); PERCH.forEach(([x, y, z], i) => l.add(...spin(sized(boulder(1, i), y / 2.1), x, z)));
     const [sx, sz] = SLAB; l.add([sx - 1.5, 0, sz - 1.1, 3, .7, 2.2, 'stoneL'], [sx - 1.2, .7, sz - .9, 2.4, .12, 1.8, 'ashlar@1']);

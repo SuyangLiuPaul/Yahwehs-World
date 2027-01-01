@@ -150,7 +150,7 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
   { href: '/palace.html', en: "Solomon's palace", zh: '所罗门的王宫与利巴嫩林宫',
     refEn: '1 Kings 7:1–12; 10:16–20 — 100 × 50 × 30 cubits cedar hall & ivory throne', refZh: '列王纪上 7:1–12；10:16–20 —— 百肘香柏木林宫与象牙包金宝座' },
   { href: '/ezekiel.html', en: "Ezekiel's temple", zh: '以西结的殿',
-    refEn: 'Ezekiel 40–47 — 500 × 500 cubits, three gates & the river', refZh: '以西结书 40–47 —— 五百见方、三座大门与门下活水' },
+    refEn: 'Ezekiel 40–47 — 500 × 500 cubits, six gates & the river', refZh: '以西结书 40–47 —— 五百肘见方、六座门与殿门槛下流出的河' },
   { href: '/nehemiah.html', en: "Nehemiah's wall & gates", zh: '尼希米重建的城墙与十门',
     refEn: 'Nehemiah 3; 8; 12; Ezra 6 — 10 gates, 4 towers, the Broad Wall & 60 × 60 cubit Second Temple', refZh: '尼希米记 3；8；12；以斯拉记 6 —— 十座城门、四座城楼、宽墙与六十肘重建圣殿' },
   { href: '/herod.html', en: "Herod's temple", zh: '希律的圣殿',
@@ -161,6 +161,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'Exodus 19–24; 32–34 — the camp, the bounds, the third morning, the altar & the tablets', refZh: '出埃及记 19–24；32–34 —— 山下的营、山的界限、第三天早晨、坛与石版' },
   { href: '/crossing.html', en: 'The crossing of the sea', zh: '过海',
     refEn: 'Exodus 14 — the camp by the sea, the pillar between the camps & the walls of water', refZh: '出埃及记 14 —— 海边的营、两营中间的云柱与左右的水墙' },
+  { href: '/voyage.html', en: 'Paul’s voyage', zh: '保罗的航程',
+    refEn: 'Acts 27 — the grain ship, the northeaster, the bread before daybreak & the beach of Malta', refZh: '使徒行传 27 —— 粮船、友拉革罗、天渐亮时的饼与马耳他的岸' },
   { href: '/new-jerusalem.html', en: 'The New Jerusalem', zh: '新耶路撒冷',
     refEn: 'Revelation 21–22 — 144-cubit jasper wall, 12 pearl gates & River of Life', refZh: '启示录 21–22 —— 一百四十四肘碧玉墙、十二珍珠门与生命水河' },
 ];

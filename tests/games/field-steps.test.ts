@@ -57,7 +57,7 @@ test('told in parts: the verse goes with the part, and a saved stage opens where
     for (const bad of [null, 3, {}, { at: 5, done: [] }, { at: 0, done: [0, 0] }, { at: 0, done: [1, 2, 3] }, { at: 0, done: ['a'] }]) assert.equal(make(bad).count().n, 0);
 });
 test('the text of the games: "great fish" and never a whale outside the note, no blood, and no figure is said to be God', () => {
-    for (const id of ['david', 'jonah', 'nehemiah', 'daniel', 'manna']) {
+    for (const id of ['david', 'jonah', 'nehemiah', 'daniel', 'manna', 'esther']) {
         const S = readFileSync(new URL(`../../src/games/games/${id}/strings.ts`, import.meta.url), 'utf8'), out = S.split('\n').filter(l => !l.includes('likely3')).join('\n');
         assert.doesNotMatch(out, /\bwhale|鲸|\bкит[аеу]?\b/i, id); assert.doesNotMatch(S, /\bblood|behead|流血|砍头|\bкров/i, id); assert.doesNotMatch(S, /Trinity|三位一体|位格|Троиц|Jesus|耶稣|Иисус/i, id);
         assert.doesNotMatch(readFileSync(new URL(`../../src/games/games/${id}/world.ts`, import.meta.url), 'utf8'), /\bGOD\b|YAHWEH/);
@@ -76,4 +76,10 @@ test('Elijah: what is not played is said, and not shown; God speaks in words onl
 test('Manna: the glory in the cloud and the ark are not drawn, and the notes say so', () => {
     const S = readFileSync(new URL('../../src/games/games/manna/strings.ts', import.meta.url), 'utf8'), W_ = readFileSync(new URL('../../src/games/games/manna/world.ts', import.meta.url), 'utf8');
     assert.match(S, /ours1:.*16:10/); assert.match(S, /ours5:.*closed curtain/); assert.doesNotMatch(W_, /cherub|glory/i);
+});
+test('Esther: the end of Haman is told in the notes and played nowhere; that the Hebrew book does not name God is said', () => {
+    const at = (f: string) => readFileSync(new URL(`../../src/games/games/esther/${f}.ts`, import.meta.url), 'utf8'), S = at('strings'), lines = S.split('\n');
+    for (const l of lines) if (/hanged|gallows|木架|повес/i.test(l)) assert.match(l, /^\s*says4:/); assert.match(S, /says4:.*7:3–10/); assert.match(S, /says2:.*does not mention God by name/); assert.match(S, /says5:.*9:1–16/);
+    assert.doesNotMatch(at('game') + at('world'), /\bgallows|\bhanged/i); assert.doesNotMatch(S, /耶和华|the LORD/);
+    const cards = JSON.parse(readFileSync(new URL('../../public/data/games/esther-cards.json', import.meta.url), 'utf8')); assert.ok(cards['17.5.2'] && cards['17.8.17']); assert.ok(!cards['17.7.10'] && !cards['17.8.11'] && !cards['17.9.5']);
 });

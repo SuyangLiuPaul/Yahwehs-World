@@ -116,8 +116,8 @@ function renderTally(): void {
   const n = ezekiel.counts;
   const rows: [number, string, string][] = [
     [n.gates, t('Gates, three outer and three inner', hant('门，外院三座，内院三座'), 'Ворот: трое внешних и трое внутренних'), refFor('结 40:6–37 · Ezek 40:6–37')],
-    [n.chambers, t('Rooms facing the pavement', hant('对着铺石地的屋子'), 'Комнат на каменном помосте'), refFor('结 40:17 · Ezek 40:17')],
-    [n.tables, t('Tables at the north gate', hant('北门的桌子'), 'Столов у северных ворот'), refFor('结 40:39–41 · Ezek 40:39–41')],
+    [n.chambers, t('Rooms facing the pavement', hant('铺石地上的屋子'), 'Комнат на каменном помосте'), refFor('结 40:17 · Ezek 40:17')],
+    [n.tables, t('Tables at the inner north gate', hant('内院北门的桌子'), 'Столов у внутренних северных ворот'), refFor('结 40:39–41 · Ezek 40:39–41')],
 [n.kitchens, t('Kitchens, one in each corner', hant('厨房，四角各一座'), 'Поварен, по одной в каждом углу'), refFor('结 46:21–24 · Ezek 46:21–24')],
   ];
   tallyEl.innerHTML = rows.map(([v, name, source]) => `<div><b>${v}</b><span>${name}</span><i>${source}</i></div>`).join('');

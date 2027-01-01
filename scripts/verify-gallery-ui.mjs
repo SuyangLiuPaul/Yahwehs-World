@@ -970,7 +970,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
 // ── the five 3D walks (2026-11-22): the way in from Home and from a picture, and each walk in the gallery's bar ──────────────
 // The deeper checks (touch walking, the measurements panel, the frame rate, three sizes) are scripts/verify-gallery-walks.mjs.
 {
-  const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing'];
+  const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
   for (const vp of [[375, 812], [1440, 900]]) {
     for (const lang of ['en', 'zh-Hans', 'ru']) {
       const tag = `walks ${vp[0]} ${lang}`;
@@ -1002,7 +1002,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     }
   }
   // each walk opens in the gallery's bar, its tour starts, and nothing on it points at a page this build does not ship
-  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing)\.html)(?:[#?].*)?$/;
+  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html)(?:[#?].*)?$/;
   const browser3d = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist'] });
   for (const w of WALKS.filter(isOpenWalk)) {
     const ctx = await browser3d.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });

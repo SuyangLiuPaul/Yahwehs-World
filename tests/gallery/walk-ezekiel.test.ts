@@ -92,6 +92,16 @@ test('walls hold, and the shut east gate stops a visitor while the open one does
   built.setShut(false); assert.ok(go([[284, 0], [262, 0], [225, 0]], LEVEL.outside).x < 227, 'the gate is open before that');
 });
 
+test('beside its steps a gate is stone: nobody walks in under its floor, from outside or from the court', () => {
+  const bad: string[] = [];
+  for (const [from, to] of [[266, 236], [116, 86]] as const) for (const v of [-10.4, 10.4]) for (const side of ['east', 'north', 'south'] as const) {
+    const at = (u: number): [number, number] => (side === 'east' ? [u, v] : side === 'north' ? [v, -u] : [v, u]);
+    const end = go([at(from), at(to)], from > 200 ? LEVEL.outside : LEVEL.outer), floor = built.standY(end.x * C, end.z * C) / C;
+    if (end.y < floor - 0.6) bad.push(`${side} gate at ${from}, ${v}: feet at ${end.y.toFixed(1)} under a floor at ${floor.toFixed(1)}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('people stand on what is drawn under them and none stands in a wall', () => {
   const ground = (x: number, z: number) => built.standY(x * C, -z * C) / C, people = ezekielPeople(ground, false).map(figureToWorld), bad: string[] = [];
   assert.ok(people.length > 120, `${people.length} people`);
@@ -104,7 +114,7 @@ test('people stand on what is drawn under them and none stands in a wall', () =>
 
 test('the plan is not a mirror image: the water is south of the altar, the tables at the north gate', () => {
   const v = (t: string) => EZEKIEL_TOUR.find((s) => s.en.startsWith(t))!;
-  assert.ok(v('Water from the threshold').at.z > 0, 'south is +z (47:1)'); assert.ok(v('The north gate').z < 0);
+  assert.ok(v('Water from under the threshold').at.z > 0, 'south is +z (47:1)'); assert.ok(v('The inner north gate').z < 0);
   assert.ok(v('Trees on both banks').x > 250 && v('The most holy place').x < 0, 'the river is east, the house west');
 });
 
@@ -137,4 +147,26 @@ test('the man of 40:3 is a living man: no light, no halo, no name; and no card d
   const man = src('walk/ezekiel-man.ts').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(man, /emissive|PointLight|SpotLight|Sprite|castBronze|halo/i);
   for (const p of ['structures/specs.ts', 'structures/specs-lite.ts', 'structures/build.ts', 'structures/visions-and-temples.ts', 'structures/apocalyptic-and-acts.ts', 'structures/gospel-and-prophetic-scenes.ts']) assert.doesNotMatch(src(p), /ezekiel-?wheels|isaiah-?throne|rev4-?throne/i, p);
+});
+
+test('names, cards and notes keep to the verse they cite, in every language', () => {
+  const page = read('ezekiel.html'), specs = read('src/structures/specs.ts'), stop = (i: number) => EZEKIEL_TOUR[i]!;
+  assert.match(stop(3).zh, /铺石地上有三十间屋子/);                                                   // 40:17
+  assert.match(stop(4).en, /inner north gate/); assert.match(stop(4).ru, /Внутренние северные/);      // 40:35-43
+  assert.doesNotMatch(stop(6).ru, /столба ворот/); assert.match(stop(14).en, /under the threshold/);  // 40:48-49; 47:1
+  assert.match(specs, /zh: '门口宽', +en: 'Entrance width'.*40:11/); assert.doesNotMatch(page, /四围的总长/);
+  const out = page.indexOf('What we leave out'), man = page.indexOf('The man whose appearance'), cherub = page.indexOf('Each carved cherub');
+  assert.ok(man > 0 && man < out && cherub > man && cherub < out, 'what is drawn is not listed under what is left out');
+  for (const p of ['src/catalogue.ts', 'src/site-shell.ts']) assert.doesNotMatch(read(p), /以西结书 40–47[^\n]*(活水|三座大门)/, p);      // 40:6-37; 47:1
+});
+
+test('a Russian reader is given the Synodal number of a psalm', () => {
+  const lines = JSON.parse(read('public/data/walker-lines.json'));
+  assert.deepEqual(['courts', 'glad', 'prayer'].map((k) => lines[k].ru.ref), ['Псалтирь 83:1–2', 'Псалтирь 121:1', 'Псалтирь 99:4']);
+});
+
+test('on a phone the hint stands over the bar, the card\'s own lights compile, and no label is cut', () => {
+  assert.match(read('src/walk/ui/tour-ui.ts'), /--walk-hud-h', `\$\{Math\.round\(innerHeight - hud\.getBoundingClientRect\(\)\.top\)\}px`/);      // the bar stands above the credit line and the tabs
+  assert.match(read('src/walk/render/chunks.ts'), /#if defined\( RE_Direct \) && defined\( STANDARD \)/);
+  assert.doesNotMatch(read('src/structures/panel.css').match(/\.mp-cmp-lbl \{[^}]*\}/)![0], /ellipsis|nowrap/);
 });

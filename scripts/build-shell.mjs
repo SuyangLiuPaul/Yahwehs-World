@@ -58,6 +58,9 @@ const PAGES = [
   { file: 'crossing.html', href: '/crossing.html', en: 'The crossing', narrowEn: 'Sea', zh: '过海', narrowZh: '过海',
     walk: true, inEn: 'The crossing of the sea (1:1 Walk)', inZh: '过海（第一人称漫游）', ofEn: 'Exodus 14 · Evening to daybreak', ofZh: '出埃及记 14 · 从傍晚到天亮',
     loadEn: 'Going down to the sea…', loadHans: '正在走到海边…', loadHant: '正在走到海邊…', loadRu: 'Идём к морю…' },
+  { file: 'voyage.html', href: '/voyage.html', en: 'Paul’s voyage', narrowEn: 'Voyage', zh: '保罗的航程', narrowZh: '航程',
+    walk: true, inEn: 'Paul’s voyage (1:1 Walk)', inZh: '保罗的航程（第一人称漫游）', ofEn: 'Acts 27 · From Crete to Malta', ofZh: '使徒行传 27 · 从克里特到马耳他',
+    loadEn: 'Making the ship ready…', loadHans: '正在预备船…', loadHant: '正在預備船…', loadRu: 'Готовим корабль…' },
   { file: 'herod.html', href: '/herod.html', en: "Herod's", narrowEn: 'Herod', zh: '希律圣殿', narrowZh: '希律殿',
     walk: true, inEn: "Herod's temple (1:1 Walk)", inZh: '希律圣殿（第一人称漫游）', ofEn: 'Gospels & Acts · Middot & Josephus 3D', ofZh: '四福音与使徒行传 · 史料实尺复原',
     loadEn: "Raising Herod's temple…", loadHans: '正在重建希律圣殿…', loadHant: '正在重建希律聖殿…', loadRu: 'Возводим храм Ирода…' },
@@ -223,7 +226,7 @@ export const GUARD = '(function(){var L=document.getElementById("loading");if(!L
   + 'document.addEventListener("walk-load-progress",function(){if(!L.classList.contains("done")){clearTimeout(t);t=setTimeout(fail,180000)}});'
   + 'function fail(){if(L.classList.contains("done"))return;L.classList.add("failed");L.setAttribute("aria-busy","false")}'
   + 'var o=new MutationObserver(function(){if(L.classList.contains("done")){o.disconnect();L.classList.remove("failed");L.setAttribute("aria-busy","false");clearTimeout(t)}});o.observe(L,{attributes:true,attributeFilter:["class"]});'
-  + 'addEventListener("error",function(e){var n=e.target;if(n&&n.tagName==="SCRIPT")fail()},true);addEventListener("unhandledrejection",fail);'
+  + 'addEventListener("error",function(e){var n=e.target;if(n&&n.tagName==="SCRIPT"&&!n.hasAttribute("data-optional"))fail()},true);addEventListener("unhandledrejection",fail);'
   + 'var art=document.getElementById("loading-globe");if(art){function ready(){if(art.naturalWidth)art.parentNode.classList.add("ready")}art.addEventListener("load",ready,{once:true});if(art.complete)ready()}'
   + 'document.getElementById("loading-retry").addEventListener("click",function(){location.reload()})})()';
 

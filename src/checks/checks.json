@@ -3253,6 +3253,291 @@
   ]
  },
  {
+  "id": "esther.s1",
+  "game": "esther",
+  "stage": "s1",
+  "ref": {
+   "en": "Esther 5:2",
+   "zh-Hans": "以斯帖记 5:2",
+   "zh-Hant": "以斯帖記 5:2",
+   "ru": "Есфирь 5:2"
+  },
+  "verse": {
+   "en": "As soon as the king saw Queen Esther standing in the court, she found favor in his sight. The king extended the gold scepter in his hand toward Esther, and she approached and touched the tip of the scepter.",
+   "zh-Hans": "王见王后以斯帖站在院内，就施恩于她，向她伸出手中的金杖；以斯帖便向前摸杖头。",
+   "zh-Hant": "王見王后以斯帖站在院內，就施恩於她，向她伸出手中的金杖；以斯帖便向前摸杖頭。",
+   "ru": "И простер царь к Есфири золотой скипетр, который был в руке его, и подошла Есфирь и коснулась конца скипетра."
+  },
+  "ask": {
+   "en": "What did the king hold out to Esther?",
+   "zh-Hans": "王向以斯帖伸出什么？",
+   "zh-Hant": "王向以斯帖伸出什麼？",
+   "ru": "Что царь простёр к Есфири?"
+  },
+  "mark": {
+   "en": [
+    "gold scepter"
+   ],
+   "zh-Hans": [
+    "金杖"
+   ],
+   "zh-Hant": [
+    "金杖"
+   ],
+   "ru": [
+    "золотой скипетр"
+   ]
+  },
+  "choices": [
+   {
+    "en": "gold scepter",
+    "zh-Hans": "金杖",
+    "zh-Hant": "金杖",
+    "ru": "золотой скипетр"
+   },
+   {
+    "en": "a silver cup",
+    "zh-Hans": "银杯",
+    "zh-Hant": "銀杯",
+    "ru": "серебряную чашу"
+   },
+   {
+    "en": "a sealed letter",
+    "zh-Hans": "盖了印的信",
+    "zh-Hant": "蓋了印的信",
+    "ru": "письмо с печатью"
+   }
+  ]
+ },
+ {
+  "id": "esther.s2",
+  "game": "esther",
+  "stage": "s2",
+  "ref": {
+   "en": "Esther 6:1",
+   "zh-Hans": "以斯帖记 6:1",
+   "zh-Hant": "以斯帖記 6:1",
+   "ru": "Есфирь 6:1"
+  },
+  "verse": {
+   "en": "That night sleep escaped the king; so he ordered the Book of Records, the Chronicles, to be brought in and read to him.",
+   "zh-Hans": "那夜王睡不着觉，就吩咐人取历史来，念给他听。",
+   "zh-Hant": "那夜王睡不着覺，就吩咐人取歷史來，念給他聽。",
+   "ru": "В ту ночь Господь отнял сон от царя, и он велел слуге принести памятную книгу дневных записей; и читали их пред царем,"
+  },
+  "ask": {
+   "en": "What did the king have read to him that night?",
+   "zh-Hans": "那夜，王吩咐人念什么给他听？",
+   "zh-Hant": "那夜，王吩咐人念什麼給他聽？",
+   "ru": "Что велел царь читать ему в ту ночь?"
+  },
+  "mark": {
+   "en": [
+    "the Book of Records"
+   ],
+   "zh-Hans": [
+    "历史"
+   ],
+   "zh-Hant": [
+    "歷史"
+   ],
+   "ru": [
+    "памятную книгу"
+   ]
+  },
+  "choices": [
+   {
+    "en": "the Book of Records",
+    "zh-Hans": "历史",
+    "zh-Hant": "歷史",
+    "ru": "памятную книгу"
+   },
+   {
+    "en": "a song of the harvest",
+    "zh-Hans": "收割的歌",
+    "zh-Hant": "收割的歌",
+    "ru": "песню о жатве"
+   },
+   {
+    "en": "a list of the stars",
+    "zh-Hans": "星星的名册",
+    "zh-Hant": "星星的名冊",
+    "ru": "список звёзд"
+   }
+  ]
+ },
+ {
+  "id": "esther.s3",
+  "game": "esther",
+  "stage": "s3",
+  "ref": {
+   "en": "Esther 6:11",
+   "zh-Hans": "以斯帖记 6:11",
+   "zh-Hant": "以斯帖記 6:11",
+   "ru": "Есфирь 6:11"
+  },
+  "verse": {
+   "en": "So Haman took the robe and the horse, arrayed Mordecai, and paraded him through the city square, crying out before him, “This is what is done for the man whom the king is delighted to honor!”",
+   "zh-Hans": "于是哈曼将朝服给末底改穿上，使他骑上马，走遍城里的街市，在他面前宣告说：“王所喜悦尊荣的人，就如此待他。”",
+   "zh-Hant": "於是哈曼將朝服給末底改穿上，使他騎上馬，走遍城裏的街市，在他面前宣告説：「王所喜悦尊榮的人，就如此待他。」",
+   "ru": "И взял Аман одеяние и коня и облек Мардохея, и вывел его на коне на городскую площадь и провозгласил пред ним: так делается тому человеку, которого царь хочет отличить почестью!"
+  },
+  "ask": {
+   "en": "Whom did Haman have to lead through the city?",
+   "zh-Hans": "哈曼得带着谁走遍街市？",
+   "zh-Hant": "哈曼得帶着誰走遍街市？",
+   "ru": "Кого Аману пришлось вести по городу?"
+  },
+  "mark": {
+   "en": [
+    "Mordecai"
+   ],
+   "zh-Hans": [
+    "末底改"
+   ],
+   "zh-Hant": [
+    "末底改"
+   ],
+   "ru": [
+    "Мардохея"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Mordecai",
+    "zh-Hans": "末底改",
+    "zh-Hant": "末底改",
+    "ru": "Мардохея"
+   },
+   {
+    "en": "Hathach",
+    "zh-Hans": "哈他革",
+    "zh-Hant": "哈他革",
+    "ru": "Гафаха"
+   },
+   {
+    "en": "his own son",
+    "zh-Hans": "他的儿子",
+    "zh-Hant": "他的兒子",
+    "ru": "своего сына"
+   }
+  ]
+ },
+ {
+  "id": "esther.s4",
+  "game": "esther",
+  "stage": "s4",
+  "ref": {
+   "en": "Esther 8:9",
+   "zh-Hans": "以斯帖记 8:9",
+   "zh-Hant": "以斯帖記 8:9",
+   "ru": "Есфирь 8:9"
+  },
+  "verse": {
+   "en": "At once the royal scribes were summoned, and on the twenty-third day of the third month (the month of Sivan), they recorded all of Mordecai’s orders to the Jews and to the satraps, governors, and princes of the 127 provinces from India to Cush—writing to each province in its own script, to every people in their own language, and to the Jews in their own script and language.",
+   "zh-Hans": "三月，就是西弯月二十三日，将王的书记召来，按着末底改所吩咐的，用各省的文字、各族的方言，并犹大人的文字方言写谕旨，传给那从印度直到古实一百二十七省的犹大人和总督省长首领。",
+   "zh-Hant": "三月，就是西彎月二十三日，將王的書記召來，按着末底改所吩咐的，用各省的文字、各族的方言，並猶大人的文字方言寫諭旨，傳給那從印度直到古實一百二十七省的猶大人和總督省長首領。",
+   "ru": "И позваны были тогда царские писцы в третий месяц, то есть в месяц Сиван, в двадцать третий день его, и написано было все так, как приказал Мардохей, к Иудеям, и к сатрапам, и областеначальникам, и правителям областей от Индии до Ефиопии, ста двадцати семи областей, в каждую область письменами ее и к каждому народу на языке его, и к Иудеям письменами их и на языке их."
+  },
+  "ask": {
+   "en": "How was the letter written to each people?",
+   "zh-Hans": "谕旨是怎样写给各族的？",
+   "zh-Hant": "諭旨是怎樣寫給各族的？",
+   "ru": "Как писали письмо каждому народу?"
+  },
+  "mark": {
+   "en": [
+    "in their own language"
+   ],
+   "zh-Hans": [
+    "各族的方言"
+   ],
+   "zh-Hant": [
+    "各族的方言"
+   ],
+   "ru": [
+    "на языке его"
+   ]
+  },
+  "choices": [
+   {
+    "en": "in their own language",
+    "zh-Hans": "各族的方言",
+    "zh-Hant": "各族的方言",
+    "ru": "на языке его"
+   },
+   {
+    "en": "only in Persian",
+    "zh-Hans": "只用波斯文",
+    "zh-Hant": "只用波斯文",
+    "ru": "только по-персидски"
+   },
+   {
+    "en": "in hidden signs",
+    "zh-Hans": "用暗号",
+    "zh-Hant": "用暗號",
+    "ru": "тайными знаками"
+   }
+  ]
+ },
+ {
+  "id": "esther.s5",
+  "game": "esther",
+  "stage": "s5",
+  "ref": {
+   "en": "Esther 9:22",
+   "zh-Hans": "以斯帖记 9:22",
+   "zh-Hant": "以斯帖記 9:22",
+   "ru": "Есфирь 9:22"
+  },
+  "verse": {
+   "en": "as the days on which the Jews gained rest from their enemies and the month in which their sorrow turned to joy and their mourning into a holiday. He wrote that these were to be days of feasting and joy, of sending gifts to one another and to the poor.",
+   "zh-Hans": "以这月的两日为犹大人脱离仇敌得平安、转忧为喜、转悲为乐的吉日。在这两日设筵欢乐，彼此馈送礼物，赒济穷人。",
+   "zh-Hant": "以這月的兩日為猶大人脱離仇敵得平安、轉憂為喜、轉悲為樂的吉日。在這兩日設筵歡樂，彼此饋送禮物，賙濟窮人。",
+   "ru": "как таких дней, в которые Иудеи сделались покойны от врагов своих, и как такого месяца, в который превратилась у них печаль в радость, и сетование - в день праздничный, - чтобы сделали их днями пиршества и веселья, посылая подарки друг другу и подаяния бедным."
+  },
+  "ask": {
+   "en": "What were they to send to one another?",
+   "zh-Hans": "他们要彼此馈送什么？",
+   "zh-Hant": "他們要彼此饋送什麼？",
+   "ru": "Что им посылать друг другу?"
+  },
+  "mark": {
+   "en": [
+    "gifts"
+   ],
+   "zh-Hans": [
+    "礼物"
+   ],
+   "zh-Hant": [
+    "禮物"
+   ],
+   "ru": [
+    "подарки"
+   ]
+  },
+  "choices": [
+   {
+    "en": "gifts",
+    "zh-Hans": "礼物",
+    "zh-Hant": "禮物",
+    "ru": "подарки"
+   },
+   {
+    "en": "new clothes",
+    "zh-Hans": "新衣服",
+    "zh-Hant": "新衣服",
+    "ru": "новые одежды"
+   },
+   {
+    "en": "tools for the field",
+    "zh-Hans": "田里的工具",
+    "zh-Hant": "田裏的工具",
+    "ru": "орудия для поля"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

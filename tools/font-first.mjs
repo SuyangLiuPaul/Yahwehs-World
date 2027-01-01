@@ -4,7 +4,7 @@
 // tools/cut-first.py cuts small opening faces by these lists, so those pages fetch some tens of KB before their words are
 // right, not a megabyte or two. A character that is not listed comes from the whole face: a stale list costs speed, never a glyph.
 //   VITE_SURFACE=gallery npm run build && node tools/font-first.mjs && python3 -I tools/cut-first.py
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -46,10 +46,17 @@ async function read(path, locale, phone = true) {
   return got;
 }
 const sorted = (chars) => [...new Set(chars)].sort().join('');
-const out = { names: {}, first: {} };
+// `pages`: what the lists were read from, so tests/gallery/font-first.test.ts can tell when a walk or game has opened since
+const out = { pages: OPENINGS, names: {}, first: {} };
 const seen = { 'sc-sans': '', 'sc-serif': '', 'tc-sans': '', 'tc-serif': '' };
 for (const locale of ['zh-CN', 'zh-TW']) {
   for (const path of OPENINGS) for (const phone of [true, false]) for (const [key, chars] of Object.entries(await read(path, locale, phone))) seen[key] += chars;
+}
+// The loading screen's words are gone, with the screen, by the time a page is read, so they are taken from its HTML. Its
+// type names only the Simplified face, in both scripts, so a phone with no Chinese face of its own asks that one.
+for (const path of OPENINGS) {
+  const html = readFileSync(join(ROOT, 'dist', path.slice(1)), 'utf8'), from = html.indexOf('<div id="loading"'), to = html.indexOf('<div id="loading-error"', from);
+  if (from >= 0) for (const [, text] of html.slice(from, to).matchAll(/<i class="l-han[st]">([^<]*)<\/i>/g)) seen['sc-sans'] += text.match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/gu)?.join('') ?? '';
 }
 // an English page asks the Simplified face first, whichever script a name is written in
 out.names['cjk-sc-sans'] = sorted((await read('/', 'en-US'))['sc-sans']);
@@ -60,4 +67,4 @@ for (const script of ['sc', 'tc']) {
 await browser.close();
 srv.close();
 writeFileSync(join(ROOT, 'tools/font-first.json'), JSON.stringify(out, null, 1) + '\n');
-for (const [part, lists] of Object.entries(out)) for (const [group, chars] of Object.entries(lists)) console.log(part, group, [...chars].length);
+for (const [part, lists] of Object.entries({ names: out.names, first: out.first })) for (const [group, chars] of Object.entries(lists)) console.log(part, group, [...chars].length);

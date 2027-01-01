@@ -15,7 +15,7 @@ import { writeWebCsp } from './web-csp.mjs';
 //               replaced by gallery-scenes.html, written out as /scenes.html; gallery-bible.html (the reader module's chapter view, src/reader)
 //               is written out as /bible.html. The five 3D walks the owner approved for 1.0.0 (2026-11-22: tabernacle, temple, ark,
 //               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES), and since
-//               2027-01-01 Herod's temple and Jericho; Ezekiel's temple is listed but closed; the New Jerusalem stays hidden.
+//               2027-01-01 Herod's temple and Jericho; and the others since, the New Jerusalem last (OPEN_WALKS).
 //   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 圣经 · 画卷);
 //               the head block, loading-screen guard and font link are the ones scripts/build-shell.mjs owns.
 //   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the seven
@@ -37,6 +37,7 @@ import { NAME_HANS, NAME_HANT, PRODUCT_NAMES, wordmarkLockup } from './product-n
 import { LANGS } from './languages.mjs';
 import { TEST_SITE } from './vite-shell-target.mjs';
 import { GAME_PAGES, gameShell } from './game-pages.mjs';
+import { FIRST_PAGES, firstTableScript } from './hant-first.mjs';
 export { GAME_PAGES };
 
 const WORDMARK = PRODUCT_NAMES.wordmark;
@@ -82,6 +83,10 @@ export const WALK_PAGES = [
     read: ['Ezekiel%2040:1', 'Read Ezekiel 40', '读以西结书 40 章', 'Читать: Иезекииль 40'], scene: 'ezekiel-40-1' },
   { id: 'crossing', file: 'crossing.html', pg: ['The crossing of the sea', '过海', 'Переход через море'], load: ['Going down to the sea…', '正在走到海边…', '正在走到海邊…', 'Идём к морю…'],
     read: ['Exodus%2014:21', 'Read Exodus 14', '读出埃及记 14 章', 'Читать: Исход 14'], scene: 'exodus-14-1' },
+  { id: 'voyage', file: 'voyage.html', pg: ['Paul’s voyage', '保罗的航程', 'Плавание Павла'], load: ['Making the ship ready…', '正在预备船…', '正在預備船…', 'Готовим корабль…'],
+    read: ['Acts%2027:14', 'Read Acts 27', '读使徒行传 27 章', 'Читать: Деяния 27'], scene: 'acts-27-13' },
+  { id: 'new-jerusalem', file: 'new-jerusalem.html', pg: ['The New Jerusalem', '新耶路撒冷', 'Новый Иерусалим'], load: ['Opening the New Jerusalem…', '正在展开新耶路撒冷…', '正在展開新耶路撒冷…', 'Открываем Новый Иерусалим…'],
+    read: ['Revelation%2021:1', 'Read Revelation 21', '读启示录 21 章', 'Читать: Откровение 21'], scene: 'revelation-21-9' },
 ];
 const walkLinks = (w) => `<a class="gate-back" href="/bible.html#ref=${w.read[0]}" data-en="${w.read[1]}" data-zh="${w.read[2]}" data-ru="${w.read[3]}">${w.read[1]}</a>`
   + `\n        <a class="gate-back" href="/scenes.html#p=${w.scene}" data-en="See the scene" data-zh="看这一幕" data-ru="Смотреть сцену">See the scene</a>`
@@ -123,7 +128,7 @@ export const isExcluded = (rel) => PUBLISH_EXCLUDE.some((x) => under(rel, x))
 
 /** Hidden pages: what a visitor with an old link lands on. */
 const HIDDEN = [
-  '/new-jerusalem.html', '/figures.html', '/figures-springs.html', '/plan.html',
+  '/figures.html', '/figures-springs.html', '/plan.html',
   '/video.html', '/scene-assembly.html', '/elephant-preview.html', '/previews/*',
 ];
 
@@ -244,6 +249,13 @@ const GALLERY_HEAD = HEAD
   .replace('if(g==="en"||g.indexOf("en-")===0){l="en";break}', 'if(g==="en"||g.indexOf("en-")===0){l="en";break}if(g==="ru"||g.indexOf("ru-")===0){l="ru";break}')
   .replace(HEAD_END, PWA_HEAD + HEAD_END);
 
+/** A 繁體 reader's table of characters, there before the first module runs, so no word is ever drawn in 简体 first. Only a
+ *  zh-Hant page writes the tag, in the head: it is asked for at once, holds back nothing the page paints, and, deferred,
+ *  runs ahead of the modules (which follow it in the built page). The others get these few bytes and no request. The tag
+ *  is spelt in two halves so no reader of the HTML takes it for a script every page loads. If the file cannot be had,
+ *  src/locale.ts fetches the table the old way. */
+const HANT_TABLE = `<script>if(document.documentElement.lang==="zh-Hant")document.write('<scr'+'ipt defer fetchpriority="high" src="/data/zh-hant.js" data-optional><\\/scr'+'ipt>')</script>`;
+
 /** The head block, the shell block, the surface mark and the two assets every gallery page shares. */
 export function transformGalleryHtml(html, file) {
   const page = PAGES[file];
@@ -268,6 +280,8 @@ export function transformGalleryHtml(html, file) {
   html = html.replace(/\s*<link rel="apple-touch-icon" href="\/apple-touch-icon.png">/, ''); // the sized set in PWA_HEAD replaces it
   html = html.replace(/<html([^>]*)>/, (m, attrs) => (attrs.includes('data-surface') ? m : `<html${attrs} data-surface="gallery">`));
   html = html.replace('</head>', '  <link rel="stylesheet" href="/src/gallery/chrome.css">\n</head>');
+  const hantTable = FIRST_PAGES.includes(file) ? firstTableScript(html) : HANT_TABLE; // the page's words are in by now
+  html = html.replace('</head>', () => `  ${hantTable}\n</head>`);
   html = html.replace('</body>', '  <script type="module" src="/src/gallery/chrome.ts"></script>\n</body>');
   if (page.game && isOpenGame(page.game.id)) {
     // the picture a shared link to a game shows: the same still as its tile on Home
@@ -416,6 +430,8 @@ export function gallerySurface({ root }) {
         const n = writeExtras(root, outDir);
         console.log(`[gallery-surface] wrote _redirects, robots.txt, sitemap.xml (${n.urls} urls), ${n.pictures} /p/<id> pages`);
         slimFontCss(outDir);
+        // the same table as public/data/zh-hant.json, as a script a zh-Hant page can wait for (HANT_TABLE above)
+        writeFileSync(join(outDir, 'data/zh-hant.js'), `window.__zhHant=${readFileSync(join(outDir, 'data/zh-hant.json'), 'utf8').trim()};\n`);
         await buildPwa({ root, dist: outDir, log: (m) => console.log(`[gallery-surface] ${m}`) });
         if (process.env.VITE_TARGET !== 'shell') writeWebCsp(outDir, 'gallery');
         if (TEST_SITE) appendFileSync(join(outDir, '_headers'), '\n# the test address is not for search engines\n/*\n  X-Robots-Tag: noindex, nofollow\n');

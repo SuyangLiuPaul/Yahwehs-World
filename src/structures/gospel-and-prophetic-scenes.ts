@@ -287,11 +287,6 @@ export function buildRedSeaCrossing(_C: number, variant: string): THREE.Group {
     puff.position.set(pillarX - 0.18 + (i % 2) * 0.12, baseY + 0.65 + i * 0.48, ((i % 3) - 1) * 0.22);
     g.add(puff);
   }
-  const crownHalo = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.045, 8, 28), fireMat);
-  crownHalo.rotation.x = Math.PI / 2;
-  crownHalo.position.set(pillarX, baseY + 3.65, 0);
-  crownHalo.userData.orbitGlow = 1;
-  g.add(crownHalo);
 
   // Eastern half of corridor (+X): Israelite torch column advancing to eastern shore (InstancedMesh)
   const nTorches = 72;

@@ -16,8 +16,10 @@ const TOURS: [string, string, string][] = [
   ['sinai', 'sinai-tour.ts', 'SINAI_TOUR'],
   ['ezekiel', 'ezekiel-tour.ts', 'EZEKIEL_TOUR'],
   ['crossing', 'crossing-tour.ts', 'CROSSING_TOUR'],
+  ['voyage', 'voyage-tour.ts', 'VOYAGE_TOUR'],
+  ['new-jerusalem', 'new-jerusalem-tour.ts', 'NEW_JERUSALEM_TOUR'],
 ];
-const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts', 'sinai-main.ts', 'ezekiel-main.ts', 'crossing-main.ts'];
+const MAINS = ['main.ts', 'temple-main.ts', 'ark-main.ts', 'palace-main.ts', 'nehemiah-main.ts', 'herod-main.ts', 'jericho-main.ts', 'sinai-main.ts', 'ezekiel-main.ts', 'crossing-main.ts', 'voyage-main.ts', 'new-jerusalem-main.ts'];
 
 // Ezekiel 43:4 and 43:5 are shown as the verse itself, with nothing of ours added (walk-ezekiel.test.ts checks the words).
 const read = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/data/${p}`, import.meta.url)), 'utf8'));
@@ -37,7 +39,7 @@ test('every stop caption is "Name — one fact" in en, zh and ru, with no refere
   const bad: string[] = [];
   for (const [walk, file, name] of TOURS) {
     const c = captions(file, name);
-    assert.ok(c.en.length >= (walk === 'jericho' || walk === 'crossing' ? 7 : walk === 'sinai' ? 8 : 10), `${walk}: ${c.en.length} stops`);
+    assert.ok(c.en.length >= (walk === 'jericho' || walk === 'crossing' ? 7 : walk === 'sinai' || walk === 'new-jerusalem' ? 8 : 10), `${walk}: ${c.en.length} stops`);
     assert.equal(c.zh.length, c.en.length, `${walk}: zh count`);
     assert.equal(c.ru.length, c.en.length, `${walk}: ru count`);
     for (const lang of ['en', 'zh', 'ru'] as const) c[lang].forEach((s, i) => {

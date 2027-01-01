@@ -28,7 +28,7 @@ export function play(spec: GameSpec) {
     const key = fieldKey(spec.id);
     let save: FieldSave = fresh(), storage: Storage | undefined, writing: Promise<unknown> = Promise.resolve();
     let mode: 'title' | 'play' | 'between' | 'finish' = 'title', run: Run | undefined, serial = 0, scene: FieldScene;
-    let cards: Record<string, Record<Edition, string>> = {}, chosen = '', held: { id: string; to?: string } | undefined, said: { w: Words; kind: string; t: number } | undefined, sayTimer: ReturnType<typeof setTimeout> | undefined, idleTimer: ReturnType<typeof setTimeout> | undefined, coaching = false;
+    let cards: Record<string, Record<Edition, string>> = {}, chosen = '', held: { id: string; to?: string } | undefined, said: { w: Words; kind: string; t: number } | undefined, sayTimer: ReturnType<typeof setTimeout> | undefined, asked = '', roof = 0, idleTimer: ReturnType<typeof setTimeout> | undefined, coaching = false;
     const system = matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = () => save.settings.motion === 'reduced' || save.settings.motion === 'auto' && system.matches;
     const edition = (): Edition => ({ 'zh-Hans': 'cuvs-yhwh', 'zh-Hant': 'cuvs-yhwh-tr', ru: 'rst-yhwh', en: 'bsb-yhwh' } as Record<string, Edition>)[fullLocale()] ?? 'bsb-yhwh';
@@ -53,7 +53,8 @@ export function play(spec: GameSpec) {
             if (n.className !== cls) n.className = cls; fill(n);
             const p = scene.project(at), half = r ? 0 : Number(n.dataset.w ?? 0) / 2 + 6, x = r ? p.x : Math.max(half, Math.min(innerWidth - half, p.x)); n.style.left = `${x.toFixed(1)}px`; n.style.top = `${p.y.toFixed(1)}px`; if (r) n.style.width = n.style.height = `${r * 2}px`;
         };
-        for (const g of run.tags()) put(`tag-${g.id}`, `f-tag${g.strong ? ' f-tag--strong' : ''}`, g.at, n => { if (n.dataset.t !== g.text) { n.dataset.t = g.text; n.textContent = g.text; n.dataset.w = String(n.offsetWidth); } if (g.colour) n.style.setProperty('--dot', g.colour); n.classList.toggle('f-tag--dot', !!g.colour); });
+        const tags = run.tags(); for (const g of tags) put(`tag-${g.id}`, `f-tag${g.strong ? ' f-tag--strong' : ''}`, g.at, n => { if (n.dataset.t !== g.text) { n.dataset.t = g.text; n.textContent = g.text; n.dataset.w = String(n.offsetWidth); } if (g.colour) n.style.setProperty('--dot', g.colour); n.classList.toggle('f-tag--dot', !!g.colour); });
+        apart(tags.map(g => pinned.get(`tag-${g.id}`)!));
         const inHand = held?.id ?? chosen;
         if (inHand) for (const g of run.targets(inHand)) put(`ring-${g.id}`, `f-ring${held?.to === g.id ? ' on' : ''}`, g.at, () => {}, reach(g));
         const goal = !inHand && marked(); if (goal) put('mark', 'f-ring', goal.g.at, () => {}, reach(goal.g));
@@ -62,6 +63,14 @@ export function play(spec: GameSpec) {
         if (chosen) { const p = run.pieces().find(x => x.id === chosen); if (p) put('chosen', 'f-ring f-ring--piece', p.at, () => {}, 26); }
         for (const [id, n] of pinned) if (!want.has(id)) { n.remove(); pinned.delete(id); }
         placeKeys();
+    }
+    /** No plaque lies on another: where two would, the one further off is lifted until it stands clear, or goes to the side where the verse is in the way. */
+    function apart(list: HTMLElement[]) {
+        const set: { x: number; y: number; w: number; h: number }[] = [];
+        for (const n of list.map(n => ({ n, x: parseFloat(n.style.left), y: parseFloat(n.style.top), w: Number(n.dataset.w ?? 0), h: n.classList.contains('f-tag--strong') ? 27 : 22 })).sort((a, b) => b.y - a.y)) {
+            const y0 = n.y; for (const o of set) if (Math.abs(n.x - o.x) < (n.w + o.w) / 2 + 2 && n.y > o.y - o.h - 2 && n.y - n.h < o.y + 2) { if (o.y - o.h - 2 - n.h > roof) n.y = o.y - o.h - 2; else n.x = o.x + (n.x < o.x ? -1 : 1) * ((n.w + o.w) / 2 + 3); }
+            if (y0 - n.y < 52) { n.n.style.top = `${n.y.toFixed(1)}px`; n.n.style.left = `${n.x.toFixed(1)}px`; } set.push(n);
+        }
     }
     /** Every thing in the picture has a button of its own for the keyboard and for a screen reader; a finger goes through it to the picture. */
     function placeKeys() {
@@ -143,11 +152,13 @@ export function play(spec: GameSpec) {
     function say(w: Words, kind = '') { said = { w, kind, t: performance.now() }; clearTimeout(sayTimer); sayTimer = setTimeout(() => { said = undefined; line(); }, 4200); line(); }
     function line() {
         const strip = ui.querySelector<HTMLElement>('.f-task'); if (!strip || !run) return;
-        const text = words(said?.w ?? run.task()), n = strip.querySelector('.f-line')!, c = run.count();
+        const text = words(said?.w ?? run.task()); if (!said) asked = text; const n = strip.querySelector('.f-line')!, c = run.count();
         strip.dataset.kind = said?.kind ?? ''; if (n.textContent !== text) n.textContent = text;
         const count = strip.querySelector('.f-count')!; count.textContent = c.of ? `${c.n} / ${c.of}` : ''; count.setAttribute('aria-label', `${c.n} / ${c.of}`);
         const bar = ui.querySelector<HTMLElement>('.f-bar i'); if (bar) bar.style.width = `${c.of ? c.n / c.of * 100 : 0}%`;
     }
+    /** There is something else to do now: what was said of the last thing is left standing long enough to be read, and no longer. */
+    function onward() { if (!said || said.kind === 'no' || !run?.hint() || words(run.task()) === asked) return; clearTimeout(sayTimer); sayTimer = setTimeout(() => { said = undefined; line(); }, Math.max(0, said.t + 1800 - performance.now())); }
     const middle = (p: P3) => scene.project(p);
     /** What the finger does in a doing of the stage's own, on the glass. */
     function way(o: Own): { x: number; y: number }[] {
@@ -237,13 +248,13 @@ export function play(spec: GameSpec) {
         if (task) s.bottom = H0 - task.top + g;
         if (low) { if (low.width > W0 * .8 || low.left < W0 * .3 || W0 < H0 * 1.3) s.bottom = H0 - low.top + g; else s.right = W0 - low.left + 14; }
         if (H0 - s.top - s.bottom < 120) s.top = top;
-        scene.setSafe(s);
+        roof = s.top - g; scene.setSafe(s);
     }
 
     // ── going from stage to stage ────────────────────────────────────────
     const kit = (): Kit => { const mine = serial; return {
         scene, say: (w, k) => { if (mine === serial) say(w, k); }, sound: (id, rate) => audio.play(id, rate), alive: () => mine === serial,
-        changed() { if (mine !== serial || !run) return; save.run = run.state(); store(); turnCard(); line(); drawPins(); if (coaching) { coach.hide(); coaching = false; } idle(); },
+        changed() { if (mine !== serial || !run) return; save.run = run.state(); store(); turnCard(); onward(); line(); drawPins(); if (coaching) { coach.hide(); coaching = false; } idle(); },
         done() { if (mine === serial) finishStage(); }, wait: ms => new Promise(r => setTimeout(r, reduced() || capture ? 0 : ms)),
     }; };
     function leave() { serial++; run?.dispose?.(); run = undefined; chosen = ''; held = undefined; said = undefined; coach.hide(); clearTimeout(idleTimer); clearTimeout(sayTimer); scene.clear(); }

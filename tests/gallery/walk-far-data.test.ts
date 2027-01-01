@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { packFarData, parseFarData } from '../../src/walk/render/far-data.ts';
+import { NO_FAR, packFarData, parseFarData } from '../../src/walk/render/far-data.ts';
 import { workOutBand } from '../../src/walk/render/farcards.ts';
 import { sinaiMassif } from '../../src/walk/terrain/sinai.ts';
+import { OPEN_WALKS } from '../../src/gallery/walks.ts';
 import { DISTANCE, resolveLook, sunVector } from '../../src/walk/render/looks.ts';
 
 test('the stored hills come back as they were worked out', () => {
@@ -35,8 +36,12 @@ for (const [file, layout] of [['tabernacle', DISTANCE.phone], ['tabernacle.wide'
 });
 
 test('every walk ships both grids', () => {
-  for (const walk of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing']) for (const [end, layout] of [['', DISTANCE.phone], ['.wide', DISTANCE.desktop]] as const) {
+  for (const walk of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'new-jerusalem']) for (const [end, layout] of [['', DISTANCE.phone], ['.wide', DISTANCE.desktop]] as const) {
     const h = parseFarData(new Uint8Array(gunzipSync(readFileSync(`public/walks/far/${walk}${end}.bin.gz`))).buffer as ArrayBuffer).header;
     assert.deepEqual([h.A, h.R], [layout.angular, layout.radial], walk + end);
   }
+});
+
+test('every open walk either ships its hills or never asks for them', () => {
+  for (const walk of OPEN_WALKS) assert.notEqual(existsSync(`public/walks/far/${walk}.bin.gz`), NO_FAR.includes(walk), walk);
 });

@@ -448,7 +448,7 @@ function loadAtlas(url: string, srgb = false, clamp = false): Promise<THREE.Text
   return job;
 }
 /** The walks without a folder in public/walks/bake are not asked for one: each visit logged a 404 (tests/gallery/walk-baked.test.ts). */
-export const UNBAKED = ['herod', 'jericho', 'sinai', 'ezekiel', 'crossing'];
+export const UNBAKED = ['herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
 /** Fetch and upload a walk variant's atlases now, so applying them later costs nothing (Nehemiah's other state). */
 export async function preloadBake(walk: string, variant?: string | null): Promise<void> {
   const dir = `/walks/bake/${walk}${variant ? '-' + variant : ''}`;

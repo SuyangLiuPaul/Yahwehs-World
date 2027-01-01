@@ -35,8 +35,9 @@ const stubs: Record<string, string> = {
   '../quality.ts': "export const TIER = 'phone'; export const QUALITY = { maxPointLights: 2 };",
   // preloadBake and loadFarData: the stage asks for the bake's atlases and the hills' file as it is built (add1eb2, ea47b67)
   './lightmap.ts': 'export function applyLightmap() {} export function exportBakeScene() {} export function setLightmapRenderer() {} export function preloadBake() {}',
-  './far-data.ts': 'export function loadFarData() { return Promise.resolve(null); }',
+  './far-data.ts': 'export const NO_FAR = []; export function loadFarData() { return Promise.resolve(null); }',
   './probes.ts': 'export function captureProbes() {}',
+  './warm-glyphs.ts': 'export async function warmGlyphs() {}', // laying out the buttons' signs needs a browser
 };
 const urls = Object.fromEntries(Object.entries(stubs).map(([name, source]) => [name, moduleUrl(source)]));
 registerHooks({
@@ -141,7 +142,7 @@ test('warm-up restores hidden objects between async variants and renders shadows
   const job = stage.precompile();
   // Since 249e9ef the warm-up first awaits the jobs a walk asked it to wait for (the hills' file), so the
   // assets reach their end one microtask later rather than inside the call.
-  await Promise.resolve();
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(bar.value, 0.35, 'all asset jobs complete before shaders start');
   assert.deepEqual(compiles, [null]);
   assert.deepEqual(objects, original);

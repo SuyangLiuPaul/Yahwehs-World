@@ -26,10 +26,11 @@ import { Cascades } from './shadows.ts';
 import { buildPost, type Post } from './post.ts';
 import { QUALITY, TIER, type Tier } from '../quality.ts';
 import { applyLightmap, preloadBake, setLightmapRenderer } from './lightmap.ts';
-import { loadFarData } from './far-data.ts';
+import { loadFarData, NO_FAR } from './far-data.ts';
 import { dropRetired, marking } from '../craft.ts';
 import { slimStatics } from './slim.ts';
 import { captureProbes, type Probe, type ProbeSpec } from './probes.ts';
+import { warmGlyphs } from './warm-glyphs.ts';
 
 export interface Zone {
   name: string;
@@ -135,7 +136,7 @@ export class Stage {
     // and waiting for the last model before asking for them left the link idle for seconds (the ark, 2026-12-27).
     if (!this.bakeExport) void preloadBake(this.walk, this.variant);
     // and so are the hills' own numbers (far-data.ts), which waited until the walk asked for them at four seconds
-    if (!this.bakeExport) void loadFarData(this.walk, this.tier !== 'phone');
+    if (!this.bakeExport && !NO_FAR.includes(this.walk)) void loadFarData(this.walk, this.tier !== 'phone');
     guardContext(opts.canvas, !this.shot && !this.bakeExport && !import.meta.env.DEV);
     let r: THREE.WebGLRenderer;
     try { r = new THREE.WebGLRenderer({ canvas: opts.canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: this.shot }); } catch (error) { showLost(); throw error; }
@@ -403,6 +404,7 @@ export class Stage {
     if (this.bakeExport) return;
     await Promise.all(this.warmJobs);
     walkProgress('assets', 1, 1); // Every caller has awaited materials, models and dressing before warm-up.
+    await warmGlyphs();
     this.warming = true;
     const target = new THREE.WebGLRenderTarget(4, 4);
     try {
@@ -833,12 +835,22 @@ export class Stage {
 
   // ── size, field of view, dynamic resolution ──
   width = 1; height = 1;
+  private sized = '';
   fit() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
     this.width = w; this.height = h;
-    this.renderer.setPixelRatio(this.dpr);
-    this.renderer.setSize(w, h, false);
-    this.post.setSize(w, h, this.dpr);
+    // Only when the picture's size or ratio has changed. The body is observed, so the tour's controls appearing calls
+    // this with the same size; setting it again cleared the canvas and threw away the bloom's targets (bloom is given its
+    // own size after the composer's), which were then made afresh in the tour's first frame.
+    const size = `${w}x${h}@${this.dpr}`;
+    // The canvas is looked at too: a page that borrows the renderer for a still sets it back by its own numbers.
+    const canvas = this.renderer.domElement;
+    if (size !== this.sized || canvas.width !== Math.floor(w * this.dpr) || canvas.height !== Math.floor(h * this.dpr)) {
+      this.sized = size;
+      this.renderer.setPixelRatio(this.dpr);
+      this.renderer.setSize(w, h, false);
+      this.post.setSize(w, h, this.dpr);
+    }
     this.fitFov();
     for (const fn of this.resizeFns) fn(w, h);
   }

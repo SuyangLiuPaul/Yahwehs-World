@@ -23,6 +23,9 @@ function stillShown(): Promise<void> {
   });
 }
 
+/** Walks whose hills are ordinary ground, without far cards: nothing of theirs is stored, so nothing is asked for. */
+export const NO_FAR: readonly string[] = ['voyage'];
+
 /** `wide`: the finer grid of tablets and desktops */
 export function loadFarData(walk: string, wide = false): Promise<FarData | null> {
   const file = wide ? `${walk}.wide` : walk;

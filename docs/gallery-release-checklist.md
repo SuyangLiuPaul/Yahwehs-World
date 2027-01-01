@@ -13,7 +13,7 @@ Three pages from one build flag (`VITE_SURFACE=gallery`, the default of `tools/r
 `/scenes.html#p=<id>`), Bible `/bible.html` (the reader module, `#ref=`). Plus `/p/<id>` (1,443 share stubs), `_redirects`, `sitemap.xml`, `robots.txt`,
 `version.json`, and **one Netlify Function**, `/api/feedback` (the feedback button on every picture). Since 2026-11-22 also the **five 3D walks** the owner
 approved for 1.0.0, in the gallery's bar: `/tabernacle.html`, `/temple.html`, `/ark.html`, `/palace.html`, `/nehemiah.html` (entry: Home's "Walk inside" shelf
-and a link on the pictures of the same places, `src/gallery/walks.ts`), and since 2027-01-01 five more, `/herod.html`, `/jericho.html`, `/sinai.html`, `/ezekiel.html` and `/crossing.html`. Nothing else is built: the globe, the New Jerusalem,
+and a link on the pictures of the same places, `src/gallery/walks.ts`), and since 2027-01-01 seven more, `/herod.html`, `/jericho.html`, `/sinai.html`, `/ezekiel.html`, `/crossing.html`, `/voyage.html` and `/new-jerusalem.html`. Nothing else is built: the globe,
 the figures, the panorama and the labs stay in the repo and in the full surface (`VITE_SURFACE=full`).
 
 Editions (six, Words' bytes pinned in `src/reader/sources.lock.json`; KJV and ASV (Yahweh) were cut on 2026-11-20, see `docs/store-listing/world-editions-decision-2026-11-20.md`): `bsb-yhwh`, `web-yhwh`, `cuvs-yhwh`, `cuvs-yhwh-tr`,
@@ -97,8 +97,8 @@ Anything new must be paid for elsewhere, or the cap raised by the owner.
 
 Generated into `dist/` by the build (`scripts/lib/vite-gallery-surface.mjs`), checked by `scripts/verify-redirects.mjs`:
 
-- `_redirects`: 302 (not 301: they come back) for `/ezekiel.html /new-jerusalem.html /figures.html /figures-springs.html /plan.html /video.html /scene-assembly.html
-  /elephant-preview.html /previews/*` to `/`; 301 for `/gallery` and `/pictures` to `/scenes.html`. The seven walks are served (no rule). `netlify.toml`'s own 301 for
+- `_redirects`: 302 (not 301: they come back) for `/figures.html /figures-springs.html /plan.html /video.html /scene-assembly.html
+  /elephant-preview.html /previews/*` to `/`; 301 for `/gallery` and `/pictures` to `/scenes.html`. The eleven walks are served (no rule). `netlify.toml`'s own 301 for
   `/structures.html` now lands on the tabernacle walk, which is served.
 - Old hash links (cannot be redirected by a server): `home.html` carries the forwarder: `/#ref=...` to `/bible.html#ref=...`, `/#event=<id>` to `/scenes.html#p=<id>`,
   `/#journey=` and `/#place=` stay on the home page with a notice. `/bible.html?book=43&ch=3` becomes `#ref=John 3`.

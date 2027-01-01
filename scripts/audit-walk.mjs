@@ -237,21 +237,17 @@ const herod = await report('/herod.html', '__herod', [   // +z is south in this 
 ]);
 SHOW(herod, '/herod.html — southern stair, balustrade, inner gate, altar ramp, sanctuary & barracks');
 
-const newJerusalem = await report('/new-jerusalem.html', '__newjerusalem', [
-  { name: 'down the golden street, walking', from: [-14, -20], face: Math.PI / 2, keys: ['KeyW'],
+const newJerusalem = await report('/new-jerusalem.html', '__newjerusalem', [   // +z is south; the street is the level 0
+  { name: 'up the street, walking', from: [-200, -32], face: Math.PI / 2, keys: ['KeyW'],
     seconds: 3, ceiling: 1, want: (r) => r.speed > 4.2 && r.speed < 5.2 },
-  { name: 'down the golden street, running', from: [-14, -20], face: Math.PI / 2, keys: ['KeyW', 'ShiftLeft'],
+  { name: 'up the street, running', from: [-200, -32], face: Math.PI / 2, keys: ['KeyW', 'ShiftLeft'],
     seconds: 3, ceiling: 1, want: (r) => r.speed > 8.4 },
-  { name: 'up the 30 east steps through pearl gate', from: [60, 0], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 6, ceiling: 1, climb: true, target: 11.5, want: (r) => r.riseCubits >= 11.5 && r.metres > 20 },
-  { name: 'over the arched gold-glass footbridge', from: [-52, -10], face: Math.PI, keys: ['KeyW'],
-    seconds: 3, ceiling: 1, climb: true, target: 2.0, want: (r) => r.riseCubits >= 2.0 },
-  { name: 'up the sapphire stairs to throne forecourt', from: [-214, 17], face: Math.PI / 2, keys: ['KeyW'],
-    seconds: 5, ceiling: 1, climb: true, target: 7.5, want: (r) => r.riseCubits >= 7.5 },
-  { name: 'up the jasper ramp to 144c wall overlook', from: [-2.5, 16.5], face: Math.PI, keys: ['KeyW', 'ShiftLeft'],
-    seconds: 11, ceiling: 1, climb: true, target: 142, want: (r) => r.riseCubits >= 142 },
+  { name: 'from the road in through the middle gate', from: [40, 0], face: Math.PI / 2, keys: ['KeyW', 'ShiftLeft'],
+    seconds: 5, ceiling: 1, want: (r) => r.metres > 30 },
+  { name: 'up on to the bridge over the river', from: [-158, -30], face: Math.PI, keys: ['KeyW'],
+    seconds: 2, ceiling: 1, climb: true, target: 1.2, want: (r) => r.riseCubits >= 1.2 },
 ]);
-SHOW(newJerusalem, '/new-jerusalem.html — Pearl Gate, Gold Street, Bridges, Throne Forecourt & 144c Wall');
+SHOW(newJerusalem, '/new-jerusalem.html — the middle gate, the street of gold and the bridge');
 
 const nehemiah = await report('/nehemiah.html', '__nehemiah', [
   { name: 'water gate square, walking', from: [46, 16], face: Math.PI, keys: ['KeyW'],

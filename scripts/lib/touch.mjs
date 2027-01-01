@@ -1,16 +1,10 @@
 // Real fingers for the game checks: Chrome touch events through CDP, never synthetic clicks.
-import { mkdirSync, rmdirSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { chromium } from 'playwright';
 import { gate } from './browser-gate.mjs';
-const LOCK = `${homedir()}/offload-internal/world/.gpu-lock`, wait = ms => new Promise(r => setTimeout(r, ms));
-/** One browser job at a time on this machine: take the shared lock, run, give back our own. */
-export async function locked(name, job) {
-  for (let i = 0; ; i++) { try { mkdirSync(LOCK); break; } catch { if (i % 6 === 0) console.log(`${name}: another browser job holds the lock, waiting`); await wait(10000); } }
-  const free = () => { try { rmdirSync(LOCK); } catch {} };
-  process.once('SIGINT', () => { free(); process.exit(130); }); process.once('SIGTERM', () => { free(); process.exit(143); });
-  try { await gate(name); return await job(); } finally { free(); }
-}
+import { holding } from './browser-lock.mjs';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/** One browser job at a time on this machine: take the shared lock, run, give back our own (./browser-lock.mjs). */
+export const locked = (name, job) => holding(name, async () => { await gate(name); return await job(); });
 export const launch = () => chromium.launch({ channel: 'chrome', args: ['--use-mock-keychain', '--password-store=basic'] });
 export async function phone(browser, { width, height, locale = 'zh-Hans', reduced = false, dpr = 2 }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: true, isMobile: width < 1100, reducedMotion: reduced ? 'reduce' : 'no-preference' });

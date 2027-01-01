@@ -19,7 +19,7 @@ test('all gallery pages build desktop and phone bars in Home, Bible, Scenes orde
 
 test('inside a walk no tab is current (D14)', async () => {
   const { WALK_PAGES } = await import('../../scripts/lib/vite-gallery-surface.mjs');
-  assert.equal(WALK_PAGES.length, 10);
+  assert.equal(WALK_PAGES.length, 12);
   for (const w of WALK_PAGES) {
     const html = galleryShell(w.file);
     assert.doesNotMatch(html, /class="(?:tab|tb)" href="[^"]+" aria-current/, w.file);

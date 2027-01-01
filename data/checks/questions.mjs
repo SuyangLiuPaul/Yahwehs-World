@@ -128,6 +128,17 @@ export default [
   q('manna', 'm5', 2, 16, 35, ['How long did the Israelites eat manna?', '以色列人吃吗哪共多少年？', '以色列人吃嗎哪共多少年？', 'Сколько времени сыны Израилевы ели манну?'],
     ['forty years', '四十年', '四十年', 'сорок лет'], ['seven days', '七天', '七天', 'семь дней'], ['twelve months', '十二个月', '十二個月', 'двенадцать месяцев']),
 
+  q('esther', 's1', 17, 5, 2, ['What did the king hold out to Esther?', '王向以斯帖伸出什么？', '王向以斯帖伸出什麼？', 'Что царь простёр к Есфири?'],
+    ['gold scepter', '金杖', '金杖', 'золотой скипетр'], ['a silver cup', '银杯', '銀杯', 'серебряную чашу'], ['a sealed letter', '盖了印的信', '蓋了印的信', 'письмо с печатью']),
+  q('esther', 's2', 17, 6, 1, ['What did the king have read to him that night?', '那夜，王吩咐人念什么给他听？', '那夜，王吩咐人念什麼給他聽？', 'Что велел царь читать ему в ту ночь?'],
+    ['the Book of Records', '历史', '歷史', 'памятную книгу'], ['a song of the harvest', '收割的歌', '收割的歌', 'песню о жатве'], ['a list of the stars', '星星的名册', '星星的名冊', 'список звёзд']),
+  q('esther', 's3', 17, 6, 11, ['Whom did Haman have to lead through the city?', '哈曼得带着谁走遍街市？', '哈曼得帶着誰走遍街市？', 'Кого Аману пришлось вести по городу?'],
+    ['Mordecai', '末底改', '末底改', 'Мардохея'], ['Hathach', '哈他革', '哈他革', 'Гафаха'], ['his own son', '他的儿子', '他的兒子', 'своего сына']),
+  q('esther', 's4', 17, 8, 9, ['How was the letter written to each people?', '谕旨是怎样写给各族的？', '諭旨是怎樣寫給各族的？', 'Как писали письмо каждому народу?'],
+    ['in their own language', '各族的方言', '各族的方言', 'на языке его'], ['only in Persian', '只用波斯文', '只用波斯文', 'только по-персидски'], ['in hidden signs', '用暗号', '用暗號', 'тайными знаками']),
+  q('esther', 's5', 17, 9, 22, ['What were they to send to one another?', '他们要彼此馈送什么？', '他們要彼此饋送什麼？', 'Что им посылать друг другу?'],
+    ['gifts', '礼物', '禮物', 'подарки'], ['new clothes', '新衣服', '新衣服', 'новые одежды'], ['tools for the field', '田里的工具', '田裏的工具', 'орудия для поля']),
+
   q('camp', 'tribes', 4, 2, 3, ['On which side did the camp of Judah stay?', '犹大营安在哪一边？', '猶大營安在哪一邊？', 'С какой стороны ставил стан Иуда?'],
     ['east side', '东边', '東邊', 'к востоку'], ['west side', '西边', '西邊', 'к западу'], ['north side', '北边', '北邊', 'к северу']),
   q('camp', 'houses', 4, 3, 38, ['Who camped to the east, in front of the tabernacle?', '谁在帐幕前东边安营？', '誰在帳幕前東邊安營？', 'Кто ставил стан перед скиниею, к востоку?'],

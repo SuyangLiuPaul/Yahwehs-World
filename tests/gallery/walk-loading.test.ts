@@ -27,7 +27,7 @@ test('every walk page\'s loading screen has en / 简体 / 繁體 / ru on each li
 });
 
 test('all eight walk entries have visible artwork, real progress, capture suppression and no card placeholders', () => {
-  for (const id of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'jericho', 'sinai', 'crossing', 'ezekiel', 'herod', 'new-jerusalem']) {
+  for (const id of ['tabernacle', 'temple', 'palace', 'ark', 'nehemiah', 'jericho', 'sinai', 'crossing', 'voyage', 'ezekiel', 'herod', 'new-jerusalem']) {
     const html = readFileSync(join(root, `${id}.html`), 'utf8');
     const loading = html.slice(html.indexOf('<div id="loading"'), html.indexOf('<noscript>'));
     assert.match(loading, /<progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text">/, id);

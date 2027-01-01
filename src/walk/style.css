@@ -221,6 +221,7 @@ kbd {
   font-family: var(--display); font-size: var(--fs-500); font-weight: 600;
   letter-spacing: .06em; line-height: var(--lh-tight);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); overflow-wrap: break-word;
+  text-wrap: balance;   /* no line of one character under a full one */
 }
 #verse {
   font-family: var(--mono); font-size: var(--fs-100); color: var(--gold);
@@ -259,6 +260,9 @@ kbd {
   .hud-keys { display: none; }
 }
 
+.stop-pick { display: contents; }
+#tour-stop-name { display: none; }
+
 /* Phone (< 768 px): bottom tab bar + wrapped 2-line source-credit occupy ~104 px;
    lift #hud and #gate clearance cleanly above them with zero overlap. */
 @media (max-width: 767px) {
@@ -291,6 +295,17 @@ kbd {
   html.walk-ui #walk-more { display: block; order: 0; flex: none; min-width: 44px; padding: 0 8px; }
   html.walk-ui #walk-more[aria-expanded="true"] { background: var(--gold-wash, rgba(230, 172, 50, 0.16)); border-color: var(--line-gold); color: var(--gold-text, var(--gold-bright)); }
   html.walk-ui #tour-toggle[hidden] ~ :is(#walk-run, #walk-jump) { order: 0; flex: none; min-width: 44px; padding: 0 5px; }
+  html.walk-ui .stop-pick { display: grid; min-width: 0; }
+  html.walk-ui .stop-pick > * { grid-area: 1 / 1; }
+  html.walk-ui #tour-stop-name {
+    display: flex; align-items: center; min-height: 44px; min-width: 0; box-sizing: border-box; padding: 6px 34px 6px var(--sp-2);
+    border-radius: var(--radius); border: 1px solid var(--line-gold); background: rgba(12, 23, 38, 0.86) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8cce0' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px;
+    color: var(--ink); font: var(--fs-200) var(--ui); overflow-wrap: anywhere; text-wrap: balance;
+  }
+  html.walk-ui #tour-stop { opacity: 0; width: 100%; height: 100%; }
+  html.walk-ui .stop-pick:focus-within #tour-stop-name { outline: 2px solid var(--gold); outline-offset: 2px; }
+  html.walk-ui.walk-idle #tour-stop-name { opacity: 0; }
+  html.walk-ui #hud:not(.more) .stop-pick,
   html.walk-ui #hud:not(.more) :is(#plan, #tour-stop, label),
   html.walk-ui #hud:not(.more) .hud-side > :not(#tour-prev, #tour-toggle, #tour-next, #walk-more, #walk-run, #walk-jump, #walk-exit),
   html.walk-ui #hud:not(.more) #tour-toggle:not([hidden]) ~ :is(#walk-run, #walk-jump),
@@ -366,7 +381,7 @@ kbd {
   background: radial-gradient(120% 140% at 0% 100%, rgba(8, 12, 18, 0.50) 0%, rgba(8, 12, 18, 0.26) 52%, rgba(8, 12, 18, 0) 78%);
 }
 #walk-card p { margin: 0; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45); }
-#walk-card .wc-place { font: 500 40px/1.12 var(--display); letter-spacing: 0.005em; }
+#walk-card .wc-place { font: 500 40px/1.12 var(--display); letter-spacing: 0.005em; text-wrap: balance; }
 #walk-card .wc-ref { margin-top: 6px; font: italic 400 17px/1.35 var(--display); color: #e9dcc0; letter-spacing: 0.01em; }
 #walk-prompt {
   position: fixed; z-index: 4; pointer-events: none; visibility: hidden; opacity: 0;

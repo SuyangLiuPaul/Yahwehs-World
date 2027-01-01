@@ -57,7 +57,7 @@ export const PATROLS: Record<string, readonly Patrol[]> = {
     { id: 'courage', kind: 'man', cast: 'young', verse: 'courage', loop: [[150,14],[158,16],[157,20],[149,18]] },
   ],
   nehemiah: [
-    { id: 'rebuild', kind: 'man', cast: 'mason', verse: 'rebuild', loop: [[145,362],[155,362],[155,368],[145,368]] },
+    { id: 'rebuild', kind: 'man', cast: 'mason', verse: 'rebuild', loop: [[126,350],[136,350],[136,356],[126,356]] },
     { id: 'work', kind: 'man', cast: 'young', verse: 'work', loop: [[-195,95],[-185,95],[-185,102],[-195,102]] },
     { id: 'joy', kind: 'woman', cast: 'woman', verse: 'joy', loop: [[115,48],[125,48],[125,55],[115,55]] },
   ],

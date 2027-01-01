@@ -75,6 +75,12 @@ async function adopt() {
     .filter((u) => u.startsWith(location.origin + '/pictures/') || u.startsWith(location.origin + '/data/') || u.startsWith('https://fonts.gstatic.com/'))
     .slice(-(60 - fonts.length))];
   if (urls.length) navigator.serviceWorker.controller?.postMessage({ type: 'adopt', urls });
+  // A face still on its way down when the worker took over is neither in that list (it has no entry until it has
+  // arrived) nor seen by the worker (it was asked for before), so each one is handed over as it lands.
+  new PerformanceObserver((list) => {
+    const late = list.getEntries().map((e) => e.name).filter((u) => u.startsWith(location.origin + '/fonts/Noto'));
+    if (late.length) navigator.serviceWorker.controller?.postMessage({ type: 'adopt', urls: late });
+  }).observe({ type: 'resource' });
 }
 
 // ── update ready ──────────────────────────────────────────────────────────────────────────────────────────────────

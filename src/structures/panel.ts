@@ -372,11 +372,11 @@ export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: P
         'для сравнения человек ростом 1,72 м',
       )}`;
     } else {
-      capMeta.textContent = `${t('Reference height', '参照高度', 'Высота для сравнения')} ${fmtSpan(s.assumedHeight ?? 1.5)} · ${t(
+      capMeta.textContent = `${t('Reference height', '参照高度', 'Высота для сравнения')} ${fmtSpan(s.assumedHeight ?? 1.5)}${s.kind === 'sevenLampstands' ? '' : ` · ${t(
         '1.72 m figure',
         '参照人物 1.72 米',
         'человек ростом 1,72 м',
-      )}`;
+      )}`}`;
     }
   }
 
@@ -534,7 +534,7 @@ export function installMeasures({ cards, dialog, openers, beforeOpen, cubit }: P
       const gap = Math.max(0.55, Math.min(3.5, spanXZ * 0.11));
       const person = humanFigure(1.72);
       person.position.set(mSize.x * 0.5 + gap, 0, Math.min(mSize.z * 0.35, 1.0));
-      assembly.add(person);
+      if (s.kind !== 'sevenLampstands') assembly.add(person);   // a robed man by the lampstands would be read as the one of Revelation 1:13
 
       // Re-center full (structure + 1.72m person) footprint around (0, y>=0, 0)
       const fullBox = new THREE.Box3().setFromObject(assembly);

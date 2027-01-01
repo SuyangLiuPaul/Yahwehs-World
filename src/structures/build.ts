@@ -681,83 +681,17 @@ function buildNewJerusalem(unitM: number): THREE.Group {
   const S = 12000 * unitM; // 2,220 km cube
   const g = new THREE.Group();
 
-  // Translucent radiant jasper-gold glass cube (Rev 21:16-21)
-  const coreMat = new THREE.MeshStandardMaterial({
-    color: 0xffdf7a,
-    emissive: 0x9b6d18,
-    emissiveIntensity: 0.42,
-    metalness: 0.45,
-    roughness: 0.16,
-    transparent: true,
-    opacity: 0.34,
-  });
-  const cube = new THREE.Mesh(new THREE.BoxGeometry(S, S, S), coreMat);
+  // Its size and nothing else: gold like clear glass (Rev 21:18), a thin band for the foundations. Nothing on it shines, and there is no ring round it.
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(S, S, S), new THREE.MeshStandardMaterial({ color: 0xe6bb62, metalness: 0.3, roughness: 0.25, transparent: true, opacity: 0.55 }));
   cube.position.y = S * 0.5;
-  g.add(cube);
-
-  // Pure gold structural edges & corner framing
-  const edgeMat = new THREE.MeshStandardMaterial({
-    color: 0xf7cf5c,
-    emissive: 0x8a6110,
-    emissiveIntensity: 0.45,
-    metalness: 0.9,
-    roughness: 0.18,
-  });
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(S, S, S)),
-    new THREE.LineBasicMaterial({ color: 0xffe488, transparent: true, opacity: 0.85 }),
-  );
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(S, S, S)), new THREE.LineBasicMaterial({ color: 0xc79a45 }));
   edges.position.y = S * 0.5;
-  g.add(edges);
-
-  // 12 Jeweled Foundation Courses beneath the base (Rev 21:19-20)
-  const foundColors = [
-    0x6eb88d, 0x2659b5, 0x73b0b8, 0x1e8f4e,
-    0xa35a38, 0xb8292f, 0xd4ad38, 0x45a384,
-    0xd49c24, 0x7eb848, 0x3b6cb8, 0x7a3ea3,
-  ];
-  const bandH = S * 0.008;
-  for (let i = 0; i < 12; i++) {
-    const layer = new THREE.Mesh(
-      new THREE.BoxGeometry(S * 1.03, bandH, S * 1.03),
-      new THREE.MeshStandardMaterial({
-        color: foundColors[i],
-        emissive: foundColors[i],
-        emissiveIntensity: 0.28,
-        roughness: 0.3,
-      }),
-    );
-    layer.position.y = bandH * (i + 0.5);
-    g.add(layer);
-  }
-
-  // 12 Pearl Gates (3 per wall along the base perimeter, Rev 21:12-13, 21)
-  const pearlMat = new THREE.MeshStandardMaterial({
-    color: 0xfcfbf7,
-    emissive: 0xd8e0f0,
-    emissiveIntensity: 0.35,
-    roughness: 0.12,
+  g.add(cube, edges);
+  const band = S * 0.004;
+  [0x5f8f72, 0x35467c, 0xaab4b8, 0x2f7a50, 0x96604c, 0x99402f, 0xa99a56, 0x7fa39c, 0xb08a56, 0x7f9a5c, 0x8a553f, 0x6a5684].forEach((color, i) => {
+    const layer = new THREE.Mesh(new THREE.BoxGeometry(S * 1.012, band, S * 1.012), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
+    layer.position.y = band * (i + 0.5); g.add(layer);
   });
-  const gateSize = S * 0.025;
-  for (const side of [-1, 1]) {
-    for (const off of [-0.28, 0, 0.28]) {
-      const gx = new THREE.Mesh(new THREE.SphereGeometry(gateSize, 12, 10), pearlMat);
-      gx.position.set(off * S, gateSize * 1.5, side * S * 0.515);
-      const gz = new THREE.Mesh(new THREE.SphereGeometry(gateSize, 12, 10), pearlMat);
-      gz.position.set(side * S * 0.515, gateSize * 1.5, off * S);
-      g.add(gx, gz);
-    }
-  }
-
-  // Gently orbiting celestial ring highlight
-  const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(S * 0.78, S * 0.004, 8, 72),
-    edgeMat,
-  );
-  halo.rotation.x = Math.PI / 2;
-  halo.position.y = S * 0.5;
-  halo.userData.orbitGlow = 1;
-  g.add(halo);
 
   // Macro Earth curvature horizon sphere beneath (R = 6,371 km vs 2,220 km city!)
   const R_EARTH = 6_371_000;

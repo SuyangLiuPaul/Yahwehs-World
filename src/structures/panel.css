@@ -398,9 +398,7 @@
 
 #measures-panel .mp-cmp-lbl {
   color: #b9c1cf;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 #measures-panel .mp-cmp-bar {

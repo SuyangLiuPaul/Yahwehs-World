@@ -95,7 +95,7 @@ float walkShade = 1.0;
 #ifndef WALK_SCATTER
 	#define WALK_SCATTER 1.0
 #endif
-#if defined( RE_Direct )
+#if defined( RE_Direct ) && defined( STANDARD )   // three's own Lambert materials (the lights of the Measures card's room) have no metalness or roughness to read
 // Round 6 P1-4: Holy Place lamps. Exactly zero in a camera-in-the-even-room frame, outside the zone box, inside the keep-out box
 // (the Most Holy Place / oracle and the cubit before the veil), and on the veil's cloth. No THREE.Light, no glow.
 // Round 6 A2 (R2) adds two terms under the SAME weight lampW (so they are exactly zero wherever it is): a rough scatter for metals (a

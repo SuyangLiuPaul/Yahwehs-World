@@ -118,7 +118,7 @@ if (want('build')) {
   // Check each role independently of the worker's inventory parser.
   const shellAssets = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
   const late = new Set();
-  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing']) {
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem']) {
     const page = readFileSync(join(DIR, walk + '.html'), 'utf8');
     for (const role of ['guide', 'contact', 'bake-export', 'ru', 'ru-common', 'ru-page']) {
       const path = page.match(new RegExp(`<meta name="walk-${role}" content="([^"]+)"`))?.[1];
@@ -131,11 +131,11 @@ if (want('build')) {
   const pre = list.filter((p) => p.startsWith('/assets/'));
   check(reach.length > 10 && reach.every((p) => pre.includes(p)) && pre.length === reach.length, `every script and style the shell pages reach is precached (${pre.length})`);
   const walkOnly = readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`).filter((p) => !pre.includes(p));
-  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
+  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
   check(walkOnly.length > 0 && walkOnly.every((p) => byWalks.includes(p)), `what is not precached is the walks' and games' own code, left to the network (${walkOnly.length} files, ${(walkOnly.reduce((a, p) => a + statSync(join(DIR, p)).size, 0) / 1024).toFixed(0)} KiB)`, `not precached and not walk code: ${walkOnly.filter((p) => !byWalks.includes(p))}`);
-  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
+  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
   {
-    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
+    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
     check(walkPages.every((h) => id(h) === [...ids][0]), 'the five walk pages carry the same build id (they register the same worker)');
   }
   check(!list.some((p) => p.startsWith('/pictures/') || p.startsWith('/p/')), 'no picture and no share stub is precached (they are cached on use, with a budget)');
@@ -471,7 +471,7 @@ if (want('never')) {
   // designed: this was `urls2.length === 0`, which held only while no thumbnail was requested on home. The point is the Range request.
   check(!urls2.includes(rangeUrl), 'and is not saved');
   // the host's redirects must still work through the worker (a navigation's redirect is handed to the browser untouched)
-  await page.goto(`${srv.base}/new-jerusalem.html`);
+  await page.goto(`${srv.base}/figures.html`);
   check(new URL(page.url()).pathname === '/', 'online, with the worker in control: a hidden page still 302s to /');
   await page.goto(`${srv.base}/gallery`);
   check(new URL(page.url()).pathname === '/scenes.html', 'online, with the worker in control: /gallery still 301s to /scenes.html');

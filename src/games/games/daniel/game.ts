@@ -40,7 +40,7 @@ function one(kit: Kit, saved?: unknown): Run {
         seen(T, ref(1, 20), V.HALL_VIEW, S.doKing, () => { hall(kit); gone(); others(false); sc.person('king', V.NEBUCHADNEZZAR, V.KING_AT, 0); four({}, V.BEFORE, 2); }, async () => { await kit.wait(900); for (const id of FOUR) { if (!kit.alive()) return; sc.act(id, { pose: 'give' }); kit.sound('take', .9); await kit.wait(500); if (kit.alive()) sc.act(id, { pose: 'stand' }); } if (kit.alive()) sc.act('king', { pose: 'raise', glad: true }); kit.sound('chime', .8); await kit.wait(1800); }, () => [...names(kit, [['king', S.king, 5.6]]), ...tags()]),
     ], saved);
 }
-const three = (kit: Kit, at: readonly (readonly [number, number])[], o: Partial<Folk> = {}, q = 0) => Q.forEach((id, i) => kit.scene.person(id, { ...V.THREE[i]!, ...o }, [...at[i]!] as [number, number], q)), threeNames = (kit: Kit) => names(kit, Q.map((id, i) => [id, S.three[i]!, i ? 4.6 : 6.3]));
+const three = (kit: Kit, at: readonly (readonly [number, number])[], o: Partial<Folk> = {}, q = 0) => Q.forEach((id, i) => kit.scene.person(id, { ...V.THREE[i]!, ...o }, [...at[i]!] as [number, number], q)), threeNames = (kit: Kit) => names(kit, Q.map((id, i) => [id, S.three[i]!, 4.6]));
 
 /** Stage 2, 3:1-18: the image, and the three who stand. */
 function two(kit: Kit, saved?: unknown): Run {

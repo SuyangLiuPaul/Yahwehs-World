@@ -22,7 +22,8 @@ export interface FieldHooks { reduced(): boolean; dark(): boolean; onFrame(): vo
 interface Thing { mesh: T.Mesh; at: P3; key: string; lift: number }
 interface Actor extends Thing { who: Folk | Beast; q: number; step: number; seed: number; walk?: { path: [number, number][]; i: number; speed: number; done: () => void } }
 /** A flame, where it burns; or, `of` a thing or a person, how far from it: a torch that is carried. */
-export interface Flame { x: number; y: number; z: number; of?: string }
+/** `bare`: it only gives light; what burns is drawn by the thing itself (a lamp, not a wood fire). */
+export interface Flame { x: number; y: number; z: number; of?: string; bare?: boolean }
 interface Tween { t0: number; ms: number; f: (t: number) => void; done: () => void }
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const VIEW: P3 = [.612, .5, .612];   // towards the camera, a cubit at a time: moving along it changes what is in front, never the place on the glass
@@ -73,7 +74,7 @@ export class FieldScene {
     /** What does not move. `shade: false` leaves the shadow map alone (a store filling up a little). */
     setStatics(boxes: Box[], shade = true) { this.put(this.statics, boxes); if (shade) this.bake(boxes); this.requestRender(); }
     setCountry(boxes: Box[]) { this.put(this.far, boxes); this.requestRender(); }
-    private burning(): Flame[] { return this.flames.flatMap(f => { if (!f.of) return [f]; const p = this.at(f.of); return p ? [{ x: p[0] + f.x, y: p[1] + f.y, z: p[2] + f.z }] : []; }); }
+    private burning(): Flame[] { return this.flames.flatMap(f => { if (!f.of) return [f]; const p = this.at(f.of); return p ? [{ x: p[0] + f.x, y: p[1] + f.y, z: p[2] + f.z, bare: f.bare }] : []; }); }
     setFlames(at: Flame[]) { this.flames = at; this.light(); this.requestRender(); }
     private light() { const at = this.burning(), u = this.pipeline.shader.uniforms.flames!.value as T.Vector3[]; u.forEach((f, i) => { const p = at[i]; f.set(p?.x ?? 0, p?.z ?? 0, p ? 1 : 0); }); }
     private bake(boxes: Box[]) {
@@ -202,7 +203,7 @@ export class FieldScene {
         for (const t of [...this.tweens]) { const p = Math.min(1, Math.max(0, (performance.now() - t.t0) / t.ms)); t.f(p); if (p >= 1) { this.tweens = this.tweens.filter(x => x !== t); t.done(); } }
         this.pipeline.prepare(this.rig); if (this.flames.some(f => f.of)) this.light();
         const i = this.pipeline.internal, v = new T.Vector3();
-        const changed = this.fx.draw(i.viewW, i.viewH, (x, y, z) => { v.set(x, y, z).project(this.rig.camera); return { x: (v.x + 1) / 2 * i.viewW, y: (1 - v.y) / 2 * i.viewH }; }, this.rig.zoom, this.hooks.dark(), this.burning());
+        const changed = this.fx.draw(i.viewW, i.viewH, (x, y, z) => { v.set(x, y, z).project(this.rig.camera); return { x: (v.x + 1) / 2 * i.viewW, y: (1 - v.y) / 2 * i.viewH }; }, this.rig.zoom, this.hooks.dark(), this.burning().filter(f => !f.bare));
         const u = this.pipeline.shader.uniforms; u.hasOverlay!.value = this.fx.active ? 1 : 0;
         this.pipeline.render(this.scene, this.rig, changed);
         this.metrics = { calls: this.pipeline.renderer.info.render.calls, triangles: this.pipeline.renderer.info.render.triangles, internalPixels: i.viewW * i.viewH, cpuMs: performance.now() - c0, frames: this.metrics.frames + 1 };

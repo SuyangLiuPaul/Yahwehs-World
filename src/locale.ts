@@ -103,17 +103,22 @@ const htmlLang = (l: Locale): string =>
 // as the traditional CUV gazetteer gives them, everything else converted by
 // OpenCC at build time, where it can resolve 后/後 and 里/裡 by phrase. Only
 // a reader in 繁體 ever downloads it.
-let table: { phrases: Record<string, string>; chars: Record<string, string> } | null = null;
-let loading: Promise<void> | null = null;
+// A gallery page read in 繁體 has it already, from data/zh-hant.js (scripts/lib/vite-gallery-surface.mjs), before any
+// module runs; a change of language during the visit fetches it. The Bible page does not wait (scripts/lib/hant-first.mjs):
+// it starts with a `partial` table of its own words and the whole one comes beside it.
+type Table = { partial?: 1; phrases: Record<string, string>; chars: Record<string, string> };
+const page = globalThis as { __zhHant?: Table; __zhHantWhole?: Promise<unknown> };
+let table: Table | null = page.__zhHant ?? null;
+let loading: Promise<unknown> | null = null;
 
-export function ensureScript(): Promise<void> {
-  if (current !== 'zh-Hant' || table) return Promise.resolve();
-  loading ??= fetch(`${import.meta.env.BASE_URL}data/zh-hant.json`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((t) => { table = t; })
+export function ensureScript(): Promise<unknown> {
+  if (current !== 'zh-Hant' || (table && !table.partial)) return Promise.resolve();
+  loading ??= Promise.resolve(page.__zhHantWhole).then(() => (page.__zhHant && !page.__zhHant.partial ? page.__zhHant
+    : fetch(`${import.meta.env.BASE_URL}data/zh-hant.json`).then((r) => (r.ok ? r.json() : null))))
+    .then((t) => { table = t ?? table; })
     // A reader in 繁體 who cannot reach the table sees 简体 rather than a
     // blank page. It is the same text; the characters are the wrong ones.
-    .catch(() => { table = null; });
+    .catch(() => {});
   return loading;
 }
 
@@ -124,7 +129,7 @@ export function ensureScript(): Promise<void> {
 // picks it up without knowing this mechanism exists.
 if (current === 'zh-Hant') {
   void ensureScript().then(() => {
-    if (table) for (const fn of listeners) fn('zh');
+    if (table && !table.partial) for (const fn of listeners) fn('zh');
   });
 }
 

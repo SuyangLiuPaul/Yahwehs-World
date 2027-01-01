@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 import type { Stop, Tour } from './tour.ts';
 import { EZEKIEL_PHONE, EZEKIEL_SUBJECTS } from './ezekiel-views.ts';
+import { NEW_JERUSALEM_PHONE, NEW_JERUSALEM_SUBJECTS } from './new-jerusalem-views.ts';
 import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
 import { SINAI_PHONE, SINAI_SUBJECTS } from './sinai-views.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'voyage' | 'new-jerusalem';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
-export const SUBJECTS: Record<Exclude<WalkName, 'crossing'>, readonly Envelope[]> & { crossing?: readonly Envelope[] } = {
+export const SUBJECTS: Record<Exclude<WalkName, 'crossing' | 'voyage'>, readonly Envelope[]> & { crossing?: readonly Envelope[]; voyage?: readonly Envelope[] } = {
   sinai: SINAI_SUBJECTS,
   tabernacle: [
     [0,2.5,0,100,5,50], [-20,5,0,30,10,10], [50,2.5,0,1,5,20], [28,1.5,0,5,3,5],
@@ -53,6 +54,7 @@ export const SUBJECTS: Record<Exclude<WalkName, 'crossing'>, readonly Envelope[]
   ],
   jericho: JERICHO_SUBJECTS,
   ezekiel: EZEKIEL_SUBJECTS,
+  'new-jerusalem': NEW_JERUSALEM_SUBJECTS,
 };
 export function subjectBox(walk: WalkName, index: number, _stop: Stop, aspect = 1): THREE.Box3 {
   const e = phoneStop(walk, index, aspect)?.box ?? SUBJECTS[walk]?.[index];
@@ -68,7 +70,7 @@ export function corners(box: THREE.Box3): THREE.Vector3[] {
 // it reaches down over the ground before the subject: the panel covers that part) and its field of view at 380 x 714. Tablets (aspect .7
 // and up) and desktops keep theirs.
 const PHONE_ASPECT = 0.7;
-interface PhoneStop { x:number; y:number; z:number; fov:number; box:Envelope }
+interface PhoneStop { x:number; y:number; z:number; fov:number; /** more than 78 degrees, where a tall phone needs it */ widest?: number; box:Envelope }
 const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
   ark: {
     2:{x:7,y:1.1,z:-66,fov:48,box:[0,.2,-26,8,18,8]},                       // from the yard: the door, its leaf and the whole gangway
@@ -85,21 +87,22 @@ const PHONE: Partial<Record<WalkName,Record<number,PhoneStop>>> = {
   },
   jericho: JERICHO_PHONE,
   ezekiel: EZEKIEL_PHONE,
+  'new-jerusalem': NEW_JERUSALEM_PHONE,
 };
 /** Stops a phone comes to by a cut: from outside the Valley Gate up onto the wall, and from the wall out before the Dung Gate, the way leads
  *  through the wall. */
 const PHONE_CUT: Partial<Record<WalkName, readonly number[]>> = { nehemiah: [7, 8] };
 function phoneStop(walk: WalkName, index: number, aspect: number): PhoneStop | undefined { return aspect<PHONE_ASPECT ? PHONE[walk]?.[index] : undefined; }
 /** A phone narrower than 380 x 714 widens the field of view until the same width is in the frame. */
-function phoneFov(fov: number, aspect: number) { return Math.min(78, THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(fov/2))*Math.max(1,380/714/aspect)))); }
+function phoneFov(fov: number, aspect: number, widest = 78) { return Math.min(widest, THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(fov/2))*Math.max(1,380/714/aspect)))); }
 /** Out of doors: wide for the mountain, close for the tablets. */
-const WIDE: Partial<Record<WalkName, readonly number[]>> = { sinai: [62, 50, 62, 50, 58, 44, 56, 40] };
+const WIDE: Partial<Record<WalkName, readonly number[]>> = { sinai: [62, 50, 62, 50, 58, 44, 56, 40], 'new-jerusalem': [40] };
 /** A walk that brings its own cameras (crossing-views.ts), so that the other walks need not load them. */
-export function bringFraming(walk: 'crossing', subjects: readonly Envelope[], phone: Record<number, PhoneStop>, wide: readonly number[]) { SUBJECTS[walk] = subjects; PHONE[walk] = phone; WIDE[walk] = wide; }
+export function bringFraming(walk: 'crossing' | 'voyage', subjects: readonly Envelope[], phone: Record<number, PhoneStop>, wide: readonly number[]) { SUBJECTS[walk] = subjects; PHONE[walk] = phone; WIDE[walk] = wide; }
 export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's 0.22 m parallax and breathing.
 export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);
-  if (phone) return phoneFov(phone.fov, aspect);
+  if (phone) return phoneFov(phone.fov, aspect, phone.widest);
   const inside = walk === 'tabernacle' ? index>=7 : walk === 'temple' ? index>=6 && index<=10 : walk === 'ark' ? index>=3 && index<=13 : walk === 'palace' ? index>=3 && index<=10 : walk === 'herod' ? index>=12 && index<=14 : walk === 'ezekiel' ? index===2 || index===7 || index===8 : false;
   if (WIDE[walk]) return WIDE[walk]![index] ?? 50;
   // round 6 P1-5: the veil seen from the door in a portrait frame needs the room's side walls (>= 30 % of the width) round it
@@ -126,7 +129,7 @@ const PORTRAIT: Partial<Record<WalkName,Record<number,{x:number;z:number;y?:numb
 };
 export function framedStop(walk: WalkName,index:number,stop:Stop,aspect:number):Stop {
   const phone = phoneStop(walk,index,aspect);
-  if (phone) { const {box:_box,fov,...pose} = phone; return {...stop,...pose,maxFov:phoneFov(fov,aspect)}; }
+  if (phone) { const {box:_box,fov,widest,...pose} = phone; return {...stop,...pose,maxFov:phoneFov(fov,aspect,widest)}; }
   return aspect<1 ? {...stop,...stop.portrait,...PORTRAIT[walk]?.[index]} : stop;
 }
 // Camera clearance includes the near plane and the tour's small handheld motion.

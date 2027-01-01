@@ -99,6 +99,8 @@ export const SEARCH: P2[] = [at(-1, 4), at(-6, 11.4), at(0, 17), at(6, 11.4), at
 export const PLACE_VIEW: Subject = { u: [-9, 9], y: [-10, 7.4], max: 28 }, JAR_AT: P2 = at(-3, 15.6), OMER_AT: P2 = at(3.6, 17.6), CARRY_JAR: P2[] = [at(1.4, 14.2), [6, 7.4], [3.4, 3.2]], BEFORE: P2 = [-.4, 2.4];
 /** The jar for the generations to come. The Russian text, with the Greek, calls it golden; the Hebrew says only a jar. It is drawn as clay. */
 export const memoryBoxes = (full: boolean): Box[] => sized([[-.7, 0, -.7, 1.4, .3, 1.4, 'ashlar@-1'], [-.95, .3, -.8, 1.9, 1.3, 1.6, 'ashlar'], [-.8, .3, -.95, 1.6, 1.3, 1.9, 'ashlar'], [-.7, 1.6, -.7, 1.4, .3, 1.4, 'ashlar@1'], [-.5, 1.9, -.5, 1, .4, 1, 'ashlar'], [-.64, 2.24, -.64, 1.28, .18, 1.28, 'ashlar@1'], [-.96, 1, -.81, 1.92, .16, 1.62, 'robeRed'], [-.81, 1, -.96, 1.62, .16, 1.92, 'robeRed'], ...(full ? heap(1, .44, 2.36) : [[-.44, 2.38, -.44, .88, .06, .88, 'post'] as Box])], .95);
+/** The same jar in Aaron's arms: carried at his side, so that he is seen behind it. */
+export const heldJar = (): Box[] => sized(memoryBoxes(true), .62);
 let place_: Box[] | undefined;
 /** Later, before the Testimony (16:34): the closed curtain of the tent. What is behind it is not shown. */
 export function place(): Box[] {

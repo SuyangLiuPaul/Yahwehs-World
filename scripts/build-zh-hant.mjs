@@ -75,7 +75,7 @@ const isTraditional = (v) => convert(v) === v || convert(v).replaceAll('裡', '�
 let fromOpenCC = 0;
 let loadBearing = 0;
 // the last two keep the Union text's spelling in the owner's two captions (Gen 18:1-2, 31 Dec)
-const OPENCC_FIXES = [['子穀', '子谷'], ['量鬥', '量斗'], ['那裡向亞伯拉罕', '那裏向亞伯拉罕'], ['對面站著', '對面站着']];
+const OPENCC_FIXES = [['子穀', '子谷'], ['量鬥', '量斗'], ['那裡向亞伯拉罕', '那裏向亞伯拉罕'], ['對面站著', '對面站着'], ['在海里', '在海裡'], ['浪衝壞', '浪沖壞'], ['摶面盆', '摶麵盆'], ['的生面', '的生麵']]; // the last two: into the sea, not sea miles; washed to pieces (Acts 27)
 let openccFixed = 0;
 const targets = new Map();
 for (const s of simplified) {

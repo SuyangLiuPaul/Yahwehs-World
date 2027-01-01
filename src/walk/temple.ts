@@ -1100,6 +1100,9 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
     const cx = stairX + Math.sin(a) * walkR, cz = -Math.cos(a) * walkR;
     addTread(cx - C(0.7), top - treadT, shaftZ + cz - C(0.7),
              cx + C(0.7), top, shaftZ + cz + C(0.7));
+    // From the floor, nobody walks through the lower turn: a tread too high to step on and lower than a head is solid under itself. The box stops short
+    // of the tread, so the walker on the stair, who has the next few treads over their footing, is not held; higher turns get none.
+    if (top > 0.9 && top < 2.4) colliders.push(new THREE.Box3(new THREE.Vector3(cx - C(0.7), 0, shaftZ + cz - C(0.7)), new THREE.Vector3(cx + C(0.7), top - 0.3, shaftZ + cz + C(0.7))));
   }
   // The landing at the head of the stair, level with the roof of the
   // chambers, reaching across to the edge of the terrace.

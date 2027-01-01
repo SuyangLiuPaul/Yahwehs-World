@@ -82,7 +82,7 @@ export class FinalPass extends Pass {
   }
   setLook(look: Look, interior: boolean) {
     const u = this.material.uniforms;
-    u.shadowLift!.value = interior ? 0 : DISTANCE.outdoorShadowLift;
+    u.shadowLift!.value = interior ? 0 : look.grade.shadowLift ?? DISTANCE.outdoorShadowLift;
     u.slope!.value = interior ? look.grade.interiorSlope ?? look.grade.slope : look.grade.slope;
     u.saturation!.value = interior && look.grade.interiorSaturation !== undefined ? look.grade.interiorSaturation : look.grade.saturation;
     u.saturationHi!.value = interior && look.grade.interiorSaturationHi !== undefined ? look.grade.interiorSaturationHi : u.saturation!.value;

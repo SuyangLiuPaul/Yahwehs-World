@@ -58,7 +58,7 @@ test('3–6 patrols in every walk clear its actual collider boxes, including clo
   const walks = await buildWalks();
   const results: Record<string,number> = {};
   for (const [id,walk] of Object.entries(walks)) {
-    if (id==="sinai"||id==="crossing") continue; // no one is on patrol: they stand, or go the one way (sinai-people.ts, crossing-people.ts)
+    if (id==="sinai"||id==="crossing"||id==="voyage") continue; // no one is on patrol: they stand, or go the one way (sinai-people.ts, crossing-people.ts, voyage-people.ts)
     assert.ok(PATROLS[id]!.length>=3 && PATROLS[id]!.length<=6);
     const cubits = 'rescale' in walk ? [.445,.4,.6] : [.445];
     for (const cubit of cubits) {
@@ -217,4 +217,22 @@ test('people blink: shut for a fifth of a second, open nearly always', async () 
     let shut = 0, most = 0; for (let i = 0; i < 6000; i++) { const v = blink(i / 100, who); assert.ok(v >= 0 && v <= 1); most = Math.max(most, v); if (v > .5) shut++; }
     assert.ok(most > .9 && shut > 60 && shut < 400, `${who}: ${most} ${shut}`);
   }
+});
+
+test('no one on patrol in Nehemiah comes up to the visitor at any stop of the tour, wide or upright', async () => {
+  await import('./fixtures/walk-builders.ts');
+  const { NEHEMIAH_TOUR } = await import('../../src/walk/nehemiah-tour.ts');
+  const from = (x: number, z: number, a: readonly [number, number], b: readonly [number, number]) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) * .445;
+  };
+  NEHEMIAH_TOUR.forEach((s, i) => {
+    for (const eye of [s, s.portrait]) {
+      if (!eye) continue;
+      for (const p of PATROLS.nehemiah!) p.loop.forEach((a, k) => {
+        const m = from(eye.x, eye.z, a, p.loop[(k + 1) % p.loop.length]!);
+        assert.ok(m > 7, `stop ${i + 1}: ${p.id} passes ${m.toFixed(1)} m from the camera`);
+      });
+    }
+  });
 });

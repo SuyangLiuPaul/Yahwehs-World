@@ -28,6 +28,8 @@ export function flight(p: Part, mat: THREE.Material, axis: 'x' | 'z', u0: number
     // each step runs on under the next, so no ray of light finds a way through
     const b = u0 + (u1 - u0) * Math.min(1, (i + 1.35) / n);
     if (axis === 'x') p.floor(mat, a, foot, v0, b, top, v1); else p.floor(mat, v0, foot, a, v1, top, b);
+    // the flight is stone to the ground: from beside it nobody walks in among its steps (a little lower than the tread, so that it is still a step)
+    if (top - 0.3 > foot) { const lo = Math.min(a, b), hi = Math.max(a, b); if (axis === 'x') p.solidOnly(lo, foot, v0, hi, top - 0.3, v1); else p.solidOnly(v0, foot, lo, v1, top - 0.3, hi); }
   }
 }
 
@@ -190,7 +192,7 @@ export function buildMount(w: Works, root: THREE.Group, M: HerodMaterials, light
 
   // ── the Antonia at the north-west corner, with the stair to the court (Acts 21:35-40) ──
   const fort = w.part('The Antonia'), A = LEVEL.antonia;
-  fort.draw(M.rock, -240, low, 145, -150, 2, 214); fort.floor(M.paving, -230, 0, 145, -152, A, 208);
+  fort.draw(M.rock, -240, low, 145, -150, 2, 214); fort.floor(M.paving, -230, 0, 145, -152, A, 208); fort.solidOnly(-230, 0, 145, -152, A - 0.7, 208);
   flight(fort, M.step, 'z', 113, 145.4, 0, A, -195, -175, 32);
   for (const x of [-196.4, -173.6]) for (let i = 0; i < 8; i++) { const z = 113 + i * 4, y = (i + 1); fort.wall(M.court, x - 0.9, 0, z, x + 0.9, y + 1.9, z + 4); fort.draw(M.dressed, x - 1.15, y + 1.9, z - 0.1, x + 1.15, y + 2.4, z + 4.1); }
   fort.wall(M.court, -230, A, 144.6, -195.5, A + 2.2, 146.2); fort.wall(M.court, -174.5, A, 144.6, -166, A + 2.2, 146.2);

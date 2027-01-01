@@ -12,10 +12,10 @@ import { CARVE_CUT } from '../textures.ts';
 // albedo ~0.10, 0.9 / pi gives ~0.029 diffuse before exposure. The previous 0.06
 // gave ~0.002: below the capture's 20/255 black threshold even after adaptation.
 export const INDIRECT_FLOORS: Record<WalkId, number> = {
-  tabernacle: .6, temple: .3, ark: .42, palace: 0.38, nehemiah: .8, herod: .8, jericho: .8, sinai: .8, ezekiel: .8, crossing: .1,
+  tabernacle: .6, temple: .3, ark: .42, palace: 0.38, nehemiah: .8, herod: .8, jericho: .8, sinai: .8, ezekiel: .8, crossing: .1, voyage: .1, 'new-jerusalem': .8,
 };
 /** The floor under surfaces outside the rooms: the ark's hull is dark timber seen in shade. */
-export const EXTERIOR_FLOORS: Record<WalkId, number> = { tabernacle: .35, temple: .35, ark: .95, palace: .35, nehemiah: .35, herod: .35, jericho: .35, sinai: .35, ezekiel: .35, crossing: .04 };
+export const EXTERIOR_FLOORS: Record<WalkId, number> = { tabernacle: .35, temple: .35, ark: .95, palace: .35, nehemiah: .35, herod: .35, jericho: .35, sinai: .35, ezekiel: .35, crossing: .04, voyage: .08, 'new-jerusalem': .35 };
 export function roomDust(walk: WalkId, zone: string): number | undefined {
   if (walk === 'temple' && zone === 'hekhal') return .005;   // .018 laid a yellow veil over the whole hall (2026-12-22)
   if (walk === 'tabernacle' && zone === 'holy') return .038;

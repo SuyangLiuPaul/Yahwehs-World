@@ -532,19 +532,12 @@ export function buildBethelPillar(_C: number, variant: string): THREE.Group {
     return g;
   }
 
-  // Night Bethel hillside diorama on museum plinth: stone pillow, sleeping Jacob, rising stairway & aniconic glory
+  // Night Bethel hillside diorama on museum plinth: stone pillow, sleeping Jacob, rising stairway
   const g = makeMuseumPlinth(9.2, 7.4);
   const plinthTop = 0.54;
   const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x5d5a63, roughness: 0.92 });
   const limestone = new THREE.MeshStandardMaterial({ color: 0xd4cab4, roughness: 0.86 });
   const stairMat = new THREE.MeshStandardMaterial({ color: 0xe6d6ad, emissive: 0x5c471e, emissiveIntensity: 0.28, roughness: 0.65 });
-  const glowMat = new THREE.MeshStandardMaterial({
-    color: 0xffe99c,
-    emissive: 0xf0be4a,
-    emissiveIntensity: 0.82,
-    transparent: true,
-    opacity: 0.88,
-  });
 
   const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.45, 7.0), ridgeMat);
   ridge.position.set(0, plinthTop + 0.225, 0);
@@ -567,14 +560,7 @@ export function buildBethelPillar(_C: number, variant: string): THREE.Group {
     g.add(step);
   }
 
-  // Strictly aniconic radiance rings at summit ("Yahweh stood above it", Gen 28:13 — zero bodily form)
-  for (let r = 0; r < 3; r++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55 + r * 0.32, 0.055, 8, 28), glowMat);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(2.3, plinthTop + 5.95 + r * 0.28, -1.6);
-    ring.userData.shimmer = r + 1;
-    g.add(ring);
-  }
+  // Nothing at the top stands for God: "Yahweh stood above it" (Gen 28:13) is only told in the words.
 
   // Stylized luminous messenger silhouettes ascending/descending (no faces, modest luminous wing emblems)
   const msgMat = new THREE.MeshStandardMaterial({ color: 0xf7eed7, emissive: 0xd9af54, emissiveIntensity: 0.6 });
@@ -850,21 +836,21 @@ export function buildJobWhirlwind(_C: number, variant: string): THREE.Group {
   boltBar.position.set(0.18, py + 1.45, 0);
   g.add(boltBar);
 
-  // Aniconic spiraling whirlwind column descending above seated Job ("out of the whirlwind", Job 38:1)
+  // The whirlwind above seated Job ("out of the whirlwind", Job 38:1)
   const whirlMat = new THREE.MeshStandardMaterial({
-    color: 0xe8e0cf,
-    emissive: 0x705c38,
-    emissiveIntensity: 0.45,
+    color: 0xb9ad97,   // dust in the wind of 38:1; it does not shine
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.6,
+    roughness: 1,
   });
-  for (let i = 0; i < 8; i++) {
-    const rad = 0.24 + i * 0.16;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.075, 8, 24), whirlMat);
-    ring.rotation.x = Math.PI / 2 + 0.08 * (i % 2 === 0 ? 1 : -1);
-    ring.position.set(-2.45 + Math.sin(i * 0.7) * 0.18, py + 2.0 + i * 0.42, -1.25);
-    ring.userData.orbitGlow = i + 1;
-    g.add(ring);
+  // three strands of dust winding up out of the ground into one funnel, not rings one over another
+  for (let k = 0; k < 3; k++) {
+    const path: THREE.Vector3[] = [];
+    for (let i = 0; i <= 54; i++) {
+      const t = i / 54, rad = 0.12 + 1.05 * t ** 1.25, a = k * 2.094 + t * 11.5;
+      path.push(new THREE.Vector3(-2.45 + Math.sin(t * 3.1) * 0.22 + Math.cos(a) * rad, py + 1.0 + t * 4.1, -1.25 + Math.sin(a) * rad));
+    }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 120, 0.085 - k * 0.015, 6), whirlMat));
   }
 
   const jobFig = makeShortHairedPerson(1.65, 0x6b5c4d, 0x3b3128, 'seated');

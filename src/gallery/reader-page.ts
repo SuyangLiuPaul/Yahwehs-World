@@ -2,7 +2,7 @@
 // /bible.html#ref=Genesis 15:1-5 (and &ed=, &par=, &m=, &lang=) is the reader's own address; a picture's "whole chapter"
 // link lands here with the picture's verses marked. The old address /bible.html?book=1&ch=15 still works.
 import './reader-page.css';
-import { applyStatic, bindSwitch, onLocale } from '../locale.ts';
+import { applyStatic, bindSwitch, ensureScript, onLocale } from '../locale.ts';
 import { loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
 import { BOOKS, mountReader } from '../reader/index.ts';
 import { legacyBookQueryNumber } from '../book-query.ts';
@@ -41,7 +41,8 @@ if (nav && 'ResizeObserver' in window) new ResizeObserver(stick).observe(nav);
 loadIndex().catch(() => {}); // starts now, in parallel with the chapter's own text
 // The code that turns the index into plates is small and fetched beside them: it is not needed to read the chapter.
 let painter: typeof import('./plates.ts') | null = null;
-const plates = import('./plates.ts').then((m) => { painter = m; return m.readyPlates(); }).catch(() => false);
+// Their captions are converted for a 繁體 reader, so they wait for the whole table; the chapter does not.
+const plates = Promise.all([import('./plates.ts'), ensureScript()]).then(([m]) => { painter = m; return m.readyPlates(); }).catch(() => false);
 const platesFor = (book: number) => painter?.platesFor(book) ?? [];
 // The opening screen lifts on the FIRST PAINT of the chapter (onNavigate fires inside the reader's show(), straight
 // after it has written the verses), not when mountReader's promise settles. The scrim was still fully opaque over a

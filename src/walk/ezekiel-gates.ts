@@ -34,6 +34,8 @@ export function gatehouse(w: Works, M: EzekielMaterials, side: Side, inner: bool
   const stand = (list: THREE.Matrix4[], u: number, y: number, v: number, du: number, dv: number, s: number) => { const [x, z] = L.put(u, v); list.push(at(x, y, z, L.yaw(du, dv), s)); };
   const under = Math.min(foot - 4, -8), low = 12, high = 17;
   box('floor', M.fine, 0, under, -12.5, 50, Y, 12.5);
+  // what the gate stands on is stone: beside the steps nobody walks in under its floor (it ends a little lower, so that the top step is still a step)
+  { const [x0, z0] = L.put(0, -12.5), [x1, z1] = L.put(50, 12.5); p.solidOnly(Math.min(x0, x1), under, Math.min(z0, z1), Math.max(x0, x1), Y - 0.7, Math.max(z0, z1)); }
   const segs = segments(inner), first = segs[0]!, last = segs[segs.length - 1]!;
   for (const g of segs) for (const s of [-1, 1]) {
     const m = (g.a + g.b) / 2;

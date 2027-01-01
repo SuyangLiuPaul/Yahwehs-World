@@ -695,6 +695,11 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     );
   }
 
+  /** A raised mass that is stone to its foot: from beside it nobody walks in under what stands on it (it stops a little short of the top, so a step is still a step). */
+  function stoneUnder(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): void {
+    if (y1 - 0.25 > y0) pushCollider(x0, y0, z0, x1, y1 - 0.25, z1);
+  }
+
   function addBoxMesh(
     parent: THREE.Object3D,
     cx: number,
@@ -921,6 +926,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const topY = OUTSIDE_C + (i + 1) * 0.24;
     addBoxMesh(staticGroup, 0, OUTSIDE_C - 0.1, (z0 - 118.9) * 0.5, 15.6, topY - OUTSIDE_C + 0.1, -118.9 - z0, mats.ashlarMat);
     pushPlatform(-7.8, OUTSIDE_C - 0.2, z0, 7.8, topY, -118.8);
+    stoneUnder(-7.8, OUTSIDE_C - 0.2, z0, 7.8, topY, -118.8);
   }
 
   // ---------------------------------------------------------------------------
@@ -939,6 +945,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const topY = (i + 1) * 0.24;
     addBoxMesh(staticGroup, 0, 0, (z0 - 94.8) * 0.5, 17.0, topY, -94.8 - z0, mats.ashlarMat);
     pushPlatform(-8.5, 0, z0, 8.5, topY, -94.8);
+    stoneUnder(-8.5, 0, z0, 8.5, topY, -94.8);
   }
   // 5 Walkable Steps at North Portal (Z = -45.0 .. -39.8, X in [-8.5, +8.5])
   for (let i = 0; i < 5; i++) {
@@ -946,6 +953,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const topY = (i + 1) * 0.24;
     addBoxMesh(staticGroup, 0, 0, (-45.2 + z1) * 0.5, 17.0, topY, z1 + 45.2, mats.ashlarMat);
     pushPlatform(-8.5, 0, -45.2, 8.5, topY, z1);
+    stoneUnder(-8.5, 0, -45.2, 8.5, topY, z1);
   }
 
   const FH_TOP = FOREST_C + 30.0; // 31.20 c
@@ -1134,8 +1142,11 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     addBoxMesh(staticGroup, (sx0 + sx1) * 0.5, topY - 0.38, -90.55, 1.12, 0.38, 4.9, mats.cedarMat);
     if (s % 4 === 0) {
       addBoxMesh(staticGroup, (sx0 + sx1) * 0.5, FOREST_C, -90.55, 0.55, topY - FOREST_C, 4.5, mats.darkCedarMat);
+      pushCollider((sx0 + sx1) * 0.5 - 0.275, FOREST_C, -92.8, (sx0 + sx1) * 0.5 + 0.275, topY - 0.38, -88.3);
     }
     pushPlatform(sx0, FOREST_C, -93.0, sx1, topY, -88.1);
+    // open under the treads, so only the part lower than a head is closed
+    if (topY - FOREST_C < 4.5) stoneUnder(sx0, FOREST_C, -93.0, sx1, topY, -88.1);
   }
   // Stair north-side carved cedar guardrail (guides walker cleanly up the 4.9c-wide stair)
   for (let s = 0; s < 10; s++) {
@@ -1316,7 +1327,9 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   addBoxMesh(staticGroup, 0, -0.2, -7.0, 51.6, PORCH_C + 0.2, 31.2, mats.ashlarMat, 0.03, 0.14);
   addBoxMesh(staticGroup, 0, -0.2, -25.0, 33.0, PORCH_C + 0.2, 6.8, mats.ashlarMat, 0.03, 0.14);
   pushPlatform(-25, 0, -22, 25, PORCH_C, 8);
+  stoneUnder(-25.8, 0, -22.6, 25.8, PORCH_C, 8.6);   // as wide as the podium is drawn
   pushPlatform(-16.5, 0, -28.4, 16.5, PORCH_C, -22);
+  stoneUnder(-16.5, 0, -28.4, 16.5, PORCH_C, -22);
 
   // 6 Walkable Limestone Steps ascending North from Great Court (Z = -34.4 .. -28.4, X in [-12, +12])
   for (let i = 0; i < 6; i++) {
@@ -1324,6 +1337,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const topY = (i + 1) * 0.30;
     addBoxMesh(staticGroup, 0, 0, (z0 - 28.2) * 0.5, 24.0, topY, -28.2 - z0, mats.ashlarMat);
     pushPlatform(-12.0, 0, z0, 12.0, topY, -28.2);
+    stoneUnder(-12.0, 0, z0, 12.0, topY, -28.2);
   }
   // Low flanking cheek-walls beside Porch steps
   addSolidBlock(-13.8, 0, -34.4, -12.0, 2.5, -28.0, mats.ashlarMat, true);
@@ -1386,6 +1400,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   addBoxMesh(staticGroup, 0, THRONE_C - 0.06, 26.5, 37.2, 0.08, 33.4, mats.cedarMat, 0.01, 0.22);
   // (The crimson-and-gold runner is removed: not in the text — ruling 6.)
   pushPlatform(-20, 0, 9.8, 20, THRONE_C, 44.0);
+  stoneUnder(-20, 0, 9.8, 20, THRONE_C, 44.0);
 
   const HALL_TOP = THRONE_C + 24.0; // 26.40 c
 
@@ -1427,6 +1442,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
       const xb = sx * (20.0 + (st + 1) * 0.95 + 0.12);
       addBoxMesh(staticGroup, (xa + xb) * 0.5, 0, 20.5, Math.abs(xb - xa), topY, 7.2, mats.ashlarMat);
       pushPlatform(xa, 0, 16.9, xb, topY, 24.1);
+      stoneUnder(Math.min(xa, xb), 0, 16.9, Math.max(xa, xb), topY, 24.1);
     }
 
   }
@@ -1613,6 +1629,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
     const topY = (i + 1) * 0.30;
     addBoxMesh(staticGroup, 0, 0, (z0 + 104.6) * 0.5, 48.0, topY, 104.6 - z0, mats.ashlarMat);
     pushPlatform(-24.0, 0, z0, 24.0, topY, 104.6);
+    stoneUnder(-24.0, 0, z0, 24.0, topY, 104.6);
   }
   // Retaining cheek walls flanking the 12 steps
   addSolidBlock(-25.8, 0, 90.0, -24.0, 4.2, 104.4, mats.ashlarMat, true);
@@ -1622,6 +1639,7 @@ export function buildPalace(initialCubit = 0.445, opts: { phone?: boolean } = {}
   addBoxMesh(staticGroup, 0, 0, 111.6, 90.0, TERRACE_C, 14.4, mats.ashlarMat, 0.03, 0.14);
   addBoxMesh(staticGroup, 0, TERRACE_C - 0.06, 111.6, 88.6, 0.08, 13.8, mats.pavingMat, 0.01, 0.18);
   pushPlatform(-45.0, 0, 104.4, 45.0, TERRACE_C, 118.8);
+  stoneUnder(-45.0, 0, 104.4, 45.0, TERRACE_C, 118.8);
   // Terrace side & south-wing parapets so walker cannot drop off the 3.60c terrace sides
   addSolidBlock(-45.6, 0, 104.2, -44.6, TERRACE_C + 2.0, 119.0, mats.ashlarMat, true);
   addSolidBlock(44.6, 0, 104.2, 45.6, TERRACE_C + 2.0, 119.0, mats.ashlarMat, true);

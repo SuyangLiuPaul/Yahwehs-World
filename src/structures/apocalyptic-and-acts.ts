@@ -10,8 +10,8 @@ import { buildMenorah } from './menorah.ts';
 // Two rules hold across the file:
 //  - No companion figure is added here: panel.ts already stands one 1.72 m
 //    person beside every non-cube structure.
-//  - The Revelation and Pentecost scenes are strictly aniconic. The one
-//    among the lampstands is shown only as light (Rev 1:16); the disciples are
+//  - The Revelation and Pentecost scenes are strictly aniconic. Nothing
+//    stands for the one among the lampstands (Rev 1:13); the disciples are
 //    not modelled at all, only the house and the tongues of fire.
 
 export type PaulShipVariant = 'hull-cutaway' | 'melita-reef';
@@ -732,19 +732,6 @@ function buildChurchLampstand(gold: THREE.MeshStandardMaterial, fire: THREE.Mate
   return l;
 }
 
-function buildStarCrystal(mat: THREE.Material, seed: number): THREE.Group {
-  const s = new THREE.Group();
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat);
-  core.userData.ember = seed;
-  s.add(core);
-  for (let k = 0; k < 4; k++) {
-    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.36, 4), mat);
-    spike.rotation.z = (k * Math.PI) / 4;
-    s.add(spike);
-  }
-  return s;
-}
-
 /**
  * 3. The seven golden lampstands (Rev 1:12-20).
  *    'seven-churches' — seven separate lampstands in an open arc, with only light in
@@ -755,12 +742,11 @@ function buildStarCrystal(mat: THREE.Material, seed: number): THREE.Group {
  *    Built to a 3.0 m display height (top star); no dimension is stated.
  */
 export function buildSevenLampstands(C: number, variant: SevenLampstandsVariant = 'seven-churches'): THREE.Group {
-  void C; // Unmeasured: display scale from assumedHeight = 3.0 m
+  void C; // Unmeasured: display scale from assumedHeight = 1.5 m
   const g = new THREE.Group();
   const gold = goldMat();
   const fire = flameMat();
   const stoneMat = std(0x2a2f3a, { roughness: 0.75, metalness: 0.1 });
-  const starMat = std(0xf2f8ff, { emissive: 0xbfe0ff, emissiveIntensity: 1.2, roughness: 0.1, metalness: 0.3 });
 
   if (variant === 'compare-menorah') {
     const platH = 0.12;
@@ -812,48 +798,7 @@ export function buildSevenLampstands(C: number, variant: SevenLampstandsVariant 
     g.add(ls);
   }
 
-  // Light in the midst of the lampstands (1:13, 16): sun-bright sphere and rays only
-  const lightY = 1.6;
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.38, 28, 20), std(0xfffef2, {
-    emissive: 0xfff3b0, emissiveIntensity: 1.6, roughness: 0.1,
-  }));
-  sun.position.y = lightY;
-  sun.userData.ember = 1;
-  const corona = new THREE.Mesh(new THREE.SphereGeometry(0.72, 28, 20), std(0xffe28a, {
-    emissive: 0xffb81c, emissiveIntensity: 1.0, transparent: true, opacity: 0.28, roughness: 0.2, depthWrite: false,
-  }));
-  corona.position.y = lightY;
-  corona.userData.ember = 2;
-  g.add(sun, corona);
-  const rayMat = std(0xfff6cf, { emissive: 0xffd24a, emissiveIntensity: 1.3, roughness: 0.2, transparent: true, opacity: 0.8 });
-  const dirs: THREE.Vector3[] = [];
-  for (let i = 0; i < 20; i++) {
-    // golden-angle spiral for evenly spread rays in 3D
-    const yy = 1 - (i + 0.5) * (2 / 20);
-    const rr = Math.sqrt(1 - yy * yy);
-    const th = i * 2.399963;
-    dirs.push(new THREE.Vector3(Math.cos(th) * rr, yy, Math.sin(th) * rr));
-  }
-  const up = new THREE.Vector3(0, 1, 0);
-  for (const d of dirs) {
-    const len = 0.7;
-    const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.035, len, 6), rayMat);
-    ray.quaternion.setFromUnitVectors(up, d.clone().multiplyScalar(-1));
-    ray.position.set(d.x * (0.45 + len / 2), lightY + d.y * (0.45 + len / 2), d.z * (0.45 + len / 2));
-    g.add(ray);
-  }
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.02, 8, 64), rayMat);
-  ring.position.y = lightY;
-  ring.userData.orbitGlow = 1;
-  g.add(ring);
-
-  // Seven stars (1:16, 20): a small arc of star-crystals above, top at 3.0 m
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * 0.15 + (i / 6) * Math.PI * 0.7;
-    const star = buildStarCrystal(starMat, i + 3);
-    star.position.set(Math.cos(a) * 0.9, 2.93 - Math.sin(a) * 0.25, 0.15);
-    g.add(star);
-  }
+  // Nothing stands for the one among the lampstands (1:13): the place is left empty, and the seven stars (1:16) are only counted.
 
   return seatOnGround(g);
 }
@@ -1087,15 +1032,7 @@ export function buildPentecostRoom(C: number, variant: PentecostRoomVariant = 'c
     tongue.position.set(-3.9 + col * 2.6 + (row % 2) * 0.6, upperFloorY + 1.55 + ((i * 7) % 5) * 0.08, -2.6 + row * 2.4);
     g.add(tongue);
   }
-  // The sound "like the blowing of a violent wind" filling the house (2:2): faint swirling bands
-  const windMat = std(0xf6f1e4, { emissive: 0xfff2d0, emissiveIntensity: 0.45, transparent: true, opacity: 0.22, roughness: 0.4, depthWrite: false });
-  for (let k = 0; k < 3; k++) {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(2.4 + k * 1.1, 0.03, 6, 64, Math.PI * 1.4), windMat);
-    band.rotation.x = Math.PI / 2;
-    band.position.set(0, upperFloorY + 2.15 + k * 0.08, -0.2);
-    band.userData.orbitGlow = k + 1;
-    g.add(band);
-  }
+  // The sound "like the blowing of a violent wind" (2:2) was heard, not seen: nothing is drawn for it.
 
   // --- Courtyard of the house ---
   if (!cut) {
@@ -1220,7 +1157,7 @@ export const NT_VISION_SPECS: NtVisionSpec[] = [
     ],
     kind: 'sevenLampstands',
     walk: undefined,
-    assumedHeight: 3.0,
+    assumedHeight: 1.5,
     unit: undefined,
     variants: {
       key: 'lampstandView',
@@ -1229,10 +1166,10 @@ export const NT_VISION_SPECS: NtVisionSpec[] = [
       options: [
         {
           id: 'seven-churches',
-          zh: '七灯台围成弧形 · 当中只有光',
-          en: 'Seven lampstands in an arc · only light in their midst',
-          note: '七个各自独立的金灯台排成弧形，当中「面貌如同烈日放光」（1:16），所以这里看见的是光，不是脸；上方是七颗星。',
-          noteEn: 'Seven separate golden lampstands in an arc; in their midst a face "like the sun shining in all its brilliance" (1:16), so what is shown is the light, not a face. Seven stars hang above.',
+          zh: '七个灯台排成弧形',
+          en: 'Seven lampstands in an arc',
+          note: '七个各自独立的金灯台排成弧形，各有自己的灯火。「灯台中间有一位好像人子」（1:13）：这里只引经文，不作任何表示。',
+          noteEn: 'Seven separate golden lampstands in an arc, each with its own flame. "And among the lampstands was One like the Son of Man" (1:13): the verse is only quoted, and nothing is shown for it.',
         },
         {
           id: 'compare-menorah',
@@ -1245,12 +1182,12 @@ export const NT_VISION_SPECS: NtVisionSpec[] = [
     },
     unstated: [
       {
-        zh: '**灯台的高度与样式，经文都没有说。** 这里每座约 1.5 米、单盏灯，3.0 米是星顶的展示参照高度。灯台排成弧形也是展示安排，经文只说那一位在「灯台中间」（1:13）。',
-        en: '**Neither height nor form of the lampstands is given.** Each is shown about 1.5 m tall with a single lamp; 3.0 m is a display height for the stars. The arc is a display choice; the text says only "among the lampstands" (1:13).',
+        zh: '**灯台的高度与样式，经文都没有说。** 这里每座约 1.5 米、单盏灯；七星只列数目，没有画出来。灯台排成弧形也是展示安排，经文没有说它们怎样排列。',
+        en: '**Neither height nor form of the lampstands is given.** Each is shown about 1.5 m tall with a single lamp; the seven stars are counted, not drawn. The arc is a display choice; the text does not say how they stood.',
       },
       {
-        zh: '1:13–16 描写了「一位好像人子」的衣着、头发、眼目、脚和口中的利剑。模型一概不塑人形，只用光来表示。',
-        en: 'Revelation 1:13–16 describes one like a son of man, his robe, hair, eyes, feet and the sharp sword from his mouth. None of this is sculpted; the model shows only light.',
+        zh: '1:13–16 描写的那一位，模型里没有人形，也没有光来代表。',
+        en: 'The one described in Revelation 1:13–16 is not in the model, neither as a figure nor as a light.',
       },
     ],
     punchZh: '出埃及记 25 章是**一个**灯台上点七盏灯；启示录 1 章是**七个**灯台，各是一个教会，各自可以「从原处挪去」（2:5）。',

@@ -152,7 +152,7 @@ export const STRUCTURES_LITE: readonly StructureLite[] = [
   },
   {
     "id": "ezekiel-altar",
-    "zh": "以西结的祭坛",
+    "zh": "以西结殿的祭坛",
     "en": "The altar of Ezekiel's temple",
     "ref": "Ezekiel 43:13–15",
     "walk": "ezekiel"

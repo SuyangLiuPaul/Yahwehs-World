@@ -77,7 +77,7 @@ export function installTourUi(opts: TourUiOptions) {
   prompt.setAttribute('aria-hidden', 'true');
   document.body.append(card, prompt);
   if (hud && typeof ResizeObserver !== 'undefined') {
-    const measure = () => { if (hud.offsetHeight) root.style.setProperty('--walk-hud-h', `${hud.offsetHeight}px`); };
+    const measure = () => { if (hud.offsetHeight) root.style.setProperty('--walk-hud-h', `${Math.round(innerHeight - hud.getBoundingClientRect().top)}px`); };
     new ResizeObserver(measure).observe(hud);
   }
   const placeEl = card.querySelector('.wc-place') as HTMLElement;
@@ -171,12 +171,25 @@ export function installTourUi(opts: TourUiOptions) {
   // that width no stray dot is left behind it.
   const menu = document.getElementById('tour-stop') as HTMLSelectElement | null, ink = document.createElement('canvas').getContext?.('2d');
   let menuShown = '';
+  // A closed native menu cannot wrap, so a phone shows the stop's whole name in a box of its own under the menu, which lies
+  // over it unseen and still takes the tap (style.css).
+  const full = menu?.parentElement ? document.createElement('div') : null;
+  if (menu && full) {
+    const pick = document.createElement('div');
+    pick.className = 'stop-pick';
+    full.id = 'tour-stop-name';
+    full.setAttribute('aria-hidden', 'true');
+    menu.before(pick);
+    pick.append(full, menu);
+  }
   void document.fonts?.ready.then(() => { menuShown = ''; });   // measure again in the real face
   const fitMenu = () => {
-    const text = menu?.selectedOptions?.[0]?.textContent ?? '', wide = typeof matchMedia === 'function' && matchMedia('(min-width: 768px)').matches;
+    // A phone on its side is wide, but there the menu lies unseen over the name's box (style.css) and keeps that box's width.
+    const text = menu?.selectedOptions?.[0]?.textContent ?? '', wide = typeof matchMedia === 'function' && matchMedia('(min-width: 768px) and (min-height: 481px)').matches;
     const key = `${wide}|${text}|${menu?.offsetParent ? 1 : 0}`;
     if (!menu || !ink || key === menuShown) return;
     menuShown = key;
+    if (full) full.textContent = text;
     if (!wide || !text) { menu.style.width = ''; return; }
     const css = getComputedStyle(menu), px = (v: string) => parseFloat(v) || 0;
     ink.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;

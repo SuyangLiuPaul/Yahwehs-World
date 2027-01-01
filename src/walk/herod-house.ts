@@ -166,8 +166,13 @@ export function buildHouse(w: Works, root: THREE.Group, M: HerodMaterials, light
   slope.setAttribute('position', new THREE.Float32BufferAttribute([[0, 2, 1], [1, 2, 3], [0, 4, 2], [1, 3, 5]].flat().flatMap((i) => R[i]!), 3));
   slope.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(24).fill(0), 2)); slope.computeVertexNormals();
   inner.group.add(new THREE.Mesh(slope, M.altar));
-  for (let i = 0; i < 38; i++) w.stand(-21, P, -48 + (i / 38) * 34, -5, P + ((i + 1) / 38) * (A - 0.1 - P), -48 + ((i + 1) / 38) * 34 + 0.3);
-  w.stand(-27, P, -15, 1, A, 14);
+  for (let i = 0; i < 38; i++) {
+    const z = -48 + (i / 38) * 34, top = P + ((i + 1) / 38) * (A - 0.1 - P);
+    w.stand(-21, P, z, -5, top, z + 0.3);
+    // the ramp is solid: from beside it nobody walks in under its slope
+    if (top - 0.3 > P) w.solid(-21, P, z, -5, top - 0.3, z + 34 / 38);
+  }
+  w.stand(-27, P, -14, 1, A, 14);
   // The laver, between the porch and the altar, toward the south (Middot 3:6); twelve spouts (Yoma 3:10)
   inner.wall(M.dressed, -37.2, P, -30.2, -30.8, P + 0.6, -23.8, 0.08); w.solid(-36.4, P, -29.4, -31.6, P + 6, -24.6);
   inner.turned(M.basin, [[1.9, 0], [1.95, 0.3], [1.3, 0.7], [1.05, 1.6], [1.2, 2.4], [1.7, 2.7], [2.5, 3.1], [2.95, 3.9], [3.05, 4.7], [3.25, 4.95], [3.1, 5.05], [2.8, 4.9], [2.7, 4.2], [0, 3.9]], -34, P + 0.6, -27, light ? 18 : 40);
@@ -210,6 +215,7 @@ export function buildHouse(w: Works, root: THREE.Group, M: HerodMaterials, light
   const colH = 64, colR = 2.7, tall = [-41, -18.6, 18.6, 41];
   colonnade(w, root, 'front of the house', M.dressed, light, colH, colR, tall.map((z) => [F + 0.5, H, z] as [number, number, number]), { solid: false }); for (const z of tall) w.solid(F, H, z - 3.6, F + 4, H + colH, z + 3.6);
   front.floor(M.white, FRONT - 0.2, P, 22.4, FRONT + 5, H, 50); front.floor(M.white, FRONT - 0.2, P, -50, FRONT + 5, H, -22.4);
+  for (const [z0, z1] of [[22.4, 50], [-50, -22.4]] as const) front.solidOnly(FRONT - 0.2, P, z0, FRONT + 5, H - 0.7, z1);
   for (const [y0, y1, reach] of [[64, 65.6, 4.4], [65.6, 67.2, 4.7], [67.2, 68.4, 5.1]] as const) front.draw(M.dressed, F, H + y0, -46, F + reach, H + y1, 46);
   front.draw(M.gold, F, H + 68.4, -45.5, F + 4.6, H + 72, 45.5);
   const boss: THREE.Matrix4[] = []; for (let z = -43.5; z <= 43.6; z += 2.9) boss.push(at(F + 4.75, H + 70.2, z, Math.PI / 2));

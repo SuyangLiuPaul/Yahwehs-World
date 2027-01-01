@@ -10,7 +10,7 @@ export const RU_CARDS_EZEKIEL: Record<string, CardRu> = {
       "thresh": "Глубина порога (одна трость)",
       "guardroom": "Боковая комната, сторона (одна трость)",
       "pier": "Стена между комнатами",
-      "passage": "Ширина прохода",
+      "passage": "Ширина входа",
       "porch": "Глубина притвора"
     },
     "counts": [

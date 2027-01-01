@@ -10,8 +10,8 @@ import { WALK_PAGES, PUBLISH_INCLUDE, LITE, isExcluded } from '../../scripts/lib
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-test('the gallery ships its ten open walks, and the build and the pages agree', () => {
-  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing']);
+test('the gallery ships its twelve open walks, and the build and the pages agree', () => {
+  assert.deepEqual(WALKS.map((w) => w.id), ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem']);
   assert.deepEqual(WALK_PAGES.map((w: { id: string }) => w.id), WALKS.map((w) => w.id));
   for (const w of WALKS) {
     assert.equal(w.href, `/${w.id}.html`);
@@ -20,7 +20,7 @@ test('the gallery ships its ten open walks, and the build and the pages agree', 
     assert.match(w.read, /^\/bible\.html#ref=/);
     for (const l of ['en', 'zh', 'ru'] as const) assert.ok(w.title[l] && w.ref[l], `${w.id} has a ${l} title and reference`);
   }
-  for (const banned of ['new-jerusalem']) assert.ok(!WALKS.some((w) => w.href.includes(banned)), `${banned} is not in this release`);
+  assert.deepEqual([...OPEN_WALKS], WALKS.map((w) => w.id), 'every walk in the table is open');
 });
 
 test('every picture a walk names exists, and no picture points into two walks', () => {

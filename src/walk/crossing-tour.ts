@@ -6,7 +6,7 @@ export interface CrossingStop extends Stop { note: { en: string; zh: string; ru:
 export const CROSSING_TOUR: CrossingStop[] = [
   {
     x: -262, z: -30, y: 21, at: { x: -150, z: 30 }, atY: 20, ask: { x: -146, y: 24, z: 60 }, travel: 0, dwell: 9,
-    en: 'The camp by the sea — the wilderness had shut them in', zh: '海边的营 — 旷野把他们困住了', ru: 'Стан у моря — пустыня заперла их',
+    en: 'The camp by the sea — Pharaoh would say the wilderness had boxed them in', zh: '海边的营 — 法老必说，旷野把他们困住了', ru: 'Стан у моря — фараон скажет, что пустыня заперла их',
     ref: '出 14:2–3、9 · Ex 14:2–3, 9',
     note: { en: 'Written: a camp by the sea, near Pi-hahiroth. Which sea this was, and which place, is debated; no real shore is copied here.', zh: '经文写明：靠近海边、比哈希录前安营。究竟是哪一片海、哪一处地方，至今仍有争议；这里没有照任何一处海岸画。', ru: 'Написано: стан у моря, при Пи-Гахирофе. Какое это море и какое место — спорно; ни один настоящий берег здесь не повторён.' },
   },

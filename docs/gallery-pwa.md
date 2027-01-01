@@ -222,6 +222,14 @@ downloads a little more in total, and reads its first words much sooner. Home,
 scenes and Bible pages use the whole faces as before. "YW Names" is a 5 KB face
 for the dozen Chinese characters in the foot of an English or Russian home page, which
 used to fetch a whole megabyte face for them.
+A face still downloading when the worker first takes over is handed to it when
+it arrives (`adopt` in `src/gallery/pwa.ts`). `tests/gallery/font-first.test.ts`
+fails when an opening screen has a character the lists lack.
+
+**繁體 pages** ask for the conversion table (`data/zh-hant.js`, the same content
+as `zh-hant.json`, 147 KB compressed) from the head, as a deferred script that
+runs before the modules, so no word is drawn in 简体 first. No other language
+requests it. On a slow line their first app-drawn words wait for it.
 
 The grid uses 16:9 plates, matching the served 1672×941 pictures within
 rounding, with content visibility and layout/paint containment per card.

@@ -1984,22 +1984,9 @@ export function buildActsCoastalRelief(_C: number, variant: string): THREE.Group
       addLocalShortPerson(g, -1.6 + m * 0.72, 0.22, 2.15, m === 0 ? 0x8f4338 : 0x6b5c49, 0xd1b36b, Math.PI);
     }
 
-    // Descending four-cornered sheet held by 4 golden corner cords from a radiant aniconic sky ring (Acts 10:11)
+    // Descending four-cornered sheet let down by its four corners (Acts 10:11); what holds it is not told and not drawn
     const skyY = 0.22 + wallH + 2.45;
     const sheetY = 0.22 + wallH + 1.45;
-    const haloMat = new THREE.MeshStandardMaterial({
-      color: 0xffeba8,
-      emissive: 0xe6a832,
-      emissiveIntensity: 0.75,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const skyRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.05, 8, 24), haloMat);
-    skyRing.rotation.x = Math.PI / 2;
-    skyRing.position.set(-0.55, skyY, -0.35);
-    skyRing.userData.shimmer = 1;
-    g.add(skyRing);
-
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.35, 4, 4), linenMat);
     sheet.rotation.x = -Math.PI / 2 + 0.14;
     sheet.position.set(-0.55, sheetY, -0.35);
@@ -2009,7 +1996,7 @@ export function buildActsCoastalRelief(_C: number, variant: string): THREE.Group
       [-1.3, -1.0], [0.2, -1.0], [-1.3, 0.3], [0.2, 0.3],
     ];
     for (const [cx, cz] of corners) {
-      const topPt = new THREE.Vector3(-0.55, skyY, -0.35);
+      const topPt = new THREE.Vector3(-0.55 + (cx + 0.55) * 0.7, skyY + 0.5, -0.35 + (cz + 0.35) * 0.7);
       const botPt = new THREE.Vector3(cx, sheetY + 0.05, cz);
       const mid = topPt.clone().add(botPt).multiplyScalar(0.5);
       const len = topPt.distanceTo(botPt);

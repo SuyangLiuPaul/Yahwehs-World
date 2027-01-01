@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
 import type { SkyResult } from './sky.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'voyage' | 'new-jerusalem';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -47,7 +47,7 @@ export interface Look {
      *  lit gold wall at 55-62 % HSV saturation against the spec's 66-77 %; the rooms of the two sanctuaries are graded up to the spec) */
     interiorSaturation?: number;
     /** contrast inside the rooms instead of `slope`: a room of gold under one level of light sits in the middle of the scale, and at the court's slope it was one mustard */
-    interiorSlope?: number;
+    interiorSlope?: number; shadowLift?: number;
     /** the same at the bright end (display-linear luminance 0.45 and above, eased in from 0.18; round 6 A2b): AgX desaturates as it brightens, so a lamp-lit wall and a
      *  burnished lampstand went to cream; undefined = interiorSaturation at both ends */
     interiorSaturationHi?: number;
@@ -71,8 +71,8 @@ export interface Look {
 // shadowTint at roadmap §3.6's '#8f9bad' class (saturation ≤ 20 %), not the old '#7f9ab8'
 const neutralGrade = { slope: 1.10, shadowTint: '#8f9bad', highlightTint: '#ffd9a8', tint: 0.04, saturation: 0.96, vignette: 0.08 };
 
-/** The crossing brings its look with it (crossing-look.ts), so that the other walks need not load it. */
-export const LOOKS: Record<Exclude<WalkId, 'crossing'>, Look> & { crossing?: Look } = {
+/** The crossing and the voyage bring their looks with them (crossing-look.ts, voyage-look.ts), so that the other walks need not load them. */
+export const LOOKS: Record<Exclude<WalkId, 'crossing' | 'voyage'>, Look> & { crossing?: Look; voyage?: Look } = {
   tabernacle: {
     palette: { gravel: '#b89a7c', granite: '#8c6a57', linen: '#e9e2d0', goatHair: '#3a2f29', bronze: '#9a6b40', skyShadow: '#8fa3b8' },
     accent: '#3d4f8a',
@@ -167,6 +167,21 @@ export const LOOKS: Record<Exclude<WalkId, 'crossing'>, Look> & { crossing?: Loo
     grade: { ...neutralGrade, slope: 1.24, tint: 0.035 },
     ev: -0.25,
     hour: { en: 'Morning', zh: '上午', ru: 'Утро' },
+    far: 9000,
+  },
+  // Revelation 21:23, 25; 22:5: no sun, no moon, no lamp, no night. No light has a direction here, no shadow points to one, and the sky is one even brightness
+  // on every side (new-jerusalem-surfaces.ts draws it in place of this one's).
+  'new-jerusalem': {
+    palette: { jasper: '#b9cbb8', gold: '#d8b777', pearl: '#ece5da', leaf: '#5d7c36', water: '#7fa9a2' },
+    accent: '#c9a227',
+    sun: { elevation: 88, azimuth: 90, color: '#ffffff', intensity: 0, on: false },
+    sky: { turbidity: 3, rayleigh: 1, mie: 0.0001, mieG: 0.1, clouds: 0, ground: '#c9bfa4', desat: 0.6 },
+    ratio: 2,
+    weather: { cirrus: 0, heaps: 0, seed: 1 },
+    fog: { density: 0.00005, halfHeight: 400 },
+    grade: { ...neutralGrade, slope: 1.44, shadowLift: 0.05, tint: 0.02, vignette: 0.04, saturation: 1.12 },
+    ev: 0.3,
+    hour: { en: 'There will be no night there', zh: '在那里没有黑夜', ru: 'Ночи там не будет' },
     far: 9000,
   },
   nehemiah: {

@@ -44,6 +44,11 @@ export const VIEWS = {
       'P-B': { x: 0, z: 29.5, at: { x: 0, z: -40 }, y: EYE },
     },
   },
+  voyage: {
+    page: 'voyage.html', handle: '__voyage',   // metres
+    stops: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    free: {},
+  },
   crossing: {
     page: 'crossing.html', handle: '__crossing',   // metres
     stops: [1, 2, 3, 4, 5, 6, 7],

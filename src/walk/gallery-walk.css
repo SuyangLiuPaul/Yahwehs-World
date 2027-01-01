@@ -156,6 +156,9 @@ html[data-walk] #tour-stop {
   min-height: 44px; border-radius: var(--r-2); border: 1px solid var(--edge); background-color: var(--field); color: var(--ink);
   -webkit-backdrop-filter: none; backdrop-filter: none; font: var(--fs-300) var(--ui); padding: 0 34px 0 var(--sp-3);
 }
+html[data-walk] #hud #tour-stop-name {   /* with #hud, to win over the phone rule in style.css */
+  border-radius: var(--r-2); border-color: var(--edge); background-color: var(--field); color: var(--ink); font: var(--fs-300)/1.35 var(--ui);
+}
 html[data-walk] #tour-stop option { background: var(--ground); color: var(--ink); }
 html[data-walk] .hud-side { gap: var(--sp-2); }
 html[data-walk] .hud-side button, html[data-walk] #tour-toggle {
