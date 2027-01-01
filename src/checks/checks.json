@@ -4108,6 +4108,295 @@
   ]
  },
  {
+  "id": "samaritan.p1",
+  "game": "samaritan",
+  "stage": "p1",
+  "ref": {
+   "en": "Luke 10:30",
+   "zh-Hans": "路加福音 10:30",
+   "zh-Hant": "路加福音 10:30",
+   "ru": "Луки 10:30"
+  },
+  "verse": {
+   "en": "Jesus took up this question and said, “A man was going down from Jerusalem to Jericho when he fell into the hands of robbers. They stripped him, beat him, and went away, leaving him half dead.",
+   "zh-Hans": "耶稣回答说：“有一个人从耶路撒冷下耶利哥去，落在强盗手中。他们剥去他的衣裳，把他打个半死，就丢下他走了。",
+   "zh-Hant": "耶穌回答説：「有一個人從耶路撒冷下耶利哥去，落在強盜手中。他們剝去他的衣裳，把他打個半死，就丟下他走了。",
+   "ru": "На это сказал Иисус: некоторый человек шел из Иерусалима в Иерихон и попался разбойникам, которые сняли с него одежду, изранили его и ушли, оставив его едва живым."
+  },
+  "ask": {
+   "en": "To which city was the man going?",
+   "zh-Hans": "那个人要下到哪座城去？",
+   "zh-Hant": "那個人要下到哪座城去？",
+   "ru": "В какой город шёл человек?"
+  },
+  "mark": {
+   "en": [
+    "Jericho"
+   ],
+   "zh-Hans": [
+    "耶利哥"
+   ],
+   "zh-Hant": [
+    "耶利哥"
+   ],
+   "ru": [
+    "Иерихон"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Jericho",
+    "zh-Hans": "耶利哥",
+    "zh-Hant": "耶利哥",
+    "ru": "Иерихон"
+   },
+   {
+    "en": "Bethlehem",
+    "zh-Hans": "伯利恒",
+    "zh-Hant": "伯利恆",
+    "ru": "Вифлеем"
+   },
+   {
+    "en": "Nazareth",
+    "zh-Hans": "拿撒勒",
+    "zh-Hant": "拿撒勒",
+    "ru": "Назарет"
+   }
+  ]
+ },
+ {
+  "id": "samaritan.p2",
+  "game": "samaritan",
+  "stage": "p2",
+  "ref": {
+   "en": "Luke 10:33",
+   "zh-Hans": "路加福音 10:33",
+   "zh-Hant": "路加福音 10:33",
+   "ru": "Луки 10:33"
+  },
+  "verse": {
+   "en": "But a Samaritan on a journey came upon him, and when he saw him, he had compassion.",
+   "zh-Hans": "惟有一个撒玛利亚人行路来到那里，看见他就动了慈心，",
+   "zh-Hant": "惟有一個撒瑪利亞人行路來到那裏，看見他就動了慈心，",
+   "ru": "Самарянин же некто, проезжая, нашел на него и, увидев его, сжалился"
+  },
+  "ask": {
+   "en": "What did the Samaritan have when he saw the man?",
+   "zh-Hans": "撒玛利亚人看见他，就动了什么？",
+   "zh-Hant": "撒瑪利亞人看見他，就動了什麼？",
+   "ru": "Что сделал самарянин, увидев его?"
+  },
+  "mark": {
+   "en": [
+    "compassion"
+   ],
+   "zh-Hans": [
+    "慈心"
+   ],
+   "zh-Hant": [
+    "慈心"
+   ],
+   "ru": [
+    "сжалился"
+   ]
+  },
+  "choices": [
+   {
+    "en": "compassion",
+    "zh-Hans": "慈心",
+    "zh-Hant": "慈心",
+    "ru": "сжалился"
+   },
+   {
+    "en": "anger",
+    "zh-Hans": "怒气",
+    "zh-Hant": "怒氣",
+    "ru": "рассердился"
+   },
+   {
+    "en": "doubt",
+    "zh-Hans": "疑心",
+    "zh-Hant": "疑心",
+    "ru": "усомнился"
+   }
+  ]
+ },
+ {
+  "id": "samaritan.p3",
+  "game": "samaritan",
+  "stage": "p3",
+  "ref": {
+   "en": "Luke 10:34",
+   "zh-Hans": "路加福音 10:34",
+   "zh-Hant": "路加福音 10:34",
+   "ru": "Луки 10:34"
+  },
+  "verse": {
+   "en": "He went to him and bandaged his wounds, pouring on oil and wine. Then he put him on his own animal, brought him to an inn, and took care of him.",
+   "zh-Hans": "上前用油和酒倒在他的伤处，包裹好了，扶他骑上自己的牲口，带到店里去照应他。",
+   "zh-Hant": "上前用油和酒倒在他的傷處，包裹好了，扶他騎上自己的牲口，帶到店裏去照應他。",
+   "ru": "и, подойдя, перевязал ему раны, возливая масло и вино; и, посадив его на своего осла, привез его в гостиницу и позаботился о нем;"
+  },
+  "ask": {
+   "en": "What did he pour on the wounds?",
+   "zh-Hans": "他把什么倒在伤处？",
+   "zh-Hant": "他把什麼倒在傷處？",
+   "ru": "Что он возливал на раны?"
+  },
+  "mark": {
+   "en": [
+    "oil",
+    "wine"
+   ],
+   "zh-Hans": [
+    "油",
+    "酒"
+   ],
+   "zh-Hant": [
+    "油",
+    "酒"
+   ],
+   "ru": [
+    "масло",
+    "вино"
+   ]
+  },
+  "choices": [
+   {
+    "en": "oil and wine",
+    "zh-Hans": "油和酒",
+    "zh-Hant": "油和酒",
+    "ru": "масло и вино"
+   },
+   {
+    "en": "milk and honey",
+    "zh-Hans": "奶和蜜",
+    "zh-Hant": "奶和蜜",
+    "ru": "молоко и мёд"
+   },
+   {
+    "en": "water and salt",
+    "zh-Hans": "水和盐",
+    "zh-Hant": "水和鹽",
+    "ru": "воду и соль"
+   }
+  ]
+ },
+ {
+  "id": "samaritan.p4",
+  "game": "samaritan",
+  "stage": "p4",
+  "ref": {
+   "en": "Luke 10:34",
+   "zh-Hans": "路加福音 10:34",
+   "zh-Hant": "路加福音 10:34",
+   "ru": "Луки 10:34"
+  },
+  "verse": {
+   "en": "He went to him and bandaged his wounds, pouring on oil and wine. Then he put him on his own animal, brought him to an inn, and took care of him.",
+   "zh-Hans": "上前用油和酒倒在他的伤处，包裹好了，扶他骑上自己的牲口，带到店里去照应他。",
+   "zh-Hant": "上前用油和酒倒在他的傷處，包裹好了，扶他騎上自己的牲口，帶到店裏去照應他。",
+   "ru": "и, подойдя, перевязал ему раны, возливая масло и вино; и, посадив его на своего осла, привез его в гостиницу и позаботился о нем;"
+  },
+  "ask": {
+   "en": "Where did he bring the man?",
+   "zh-Hans": "他把那人带到哪里去照应？",
+   "zh-Hant": "他把那人帶到哪裏去照應？",
+   "ru": "Куда он привёз раненого?"
+  },
+  "mark": {
+   "en": [
+    "an inn"
+   ],
+   "zh-Hans": [
+    "店里"
+   ],
+   "zh-Hant": [
+    "店裏"
+   ],
+   "ru": [
+    "в гостиницу"
+   ]
+  },
+  "choices": [
+   {
+    "en": "an inn",
+    "zh-Hans": "店里",
+    "zh-Hant": "店裏",
+    "ru": "в гостиницу"
+   },
+   {
+    "en": "a palace",
+    "zh-Hans": "王宫里",
+    "zh-Hant": "王宮裏",
+    "ru": "во дворец"
+   },
+   {
+    "en": "the temple",
+    "zh-Hans": "圣殿里",
+    "zh-Hant": "聖殿裏",
+    "ru": "в храм"
+   }
+  ]
+ },
+ {
+  "id": "samaritan.p5",
+  "game": "samaritan",
+  "stage": "p5",
+  "ref": {
+   "en": "Luke 10:37",
+   "zh-Hans": "路加福音 10:37",
+   "zh-Hant": "路加福音 10:37",
+   "ru": "Луки 10:37"
+  },
+  "verse": {
+   "en": "“The one who showed him mercy,” replied the expert in the law. Then Jesus told him, “Go and do likewise.”",
+   "zh-Hans": "他说：“是怜悯他的。”耶稣说：“你去照样行吧。”",
+   "zh-Hant": "他説：「是憐憫他的。」耶穌説：「你去照樣行吧。」",
+   "ru": "Он сказал: оказавший ему милость. Тогда Иисус сказал ему: иди, и ты поступай так же."
+  },
+  "ask": {
+   "en": "What did Jesus tell the expert in the law to do?",
+   "zh-Hans": "耶稣叫律法师去做什么？",
+   "zh-Hant": "耶穌叫律法師去做什麼？",
+   "ru": "Что Иисус велел законнику?"
+  },
+  "mark": {
+   "en": [
+    "do likewise"
+   ],
+   "zh-Hans": [
+    "照样行"
+   ],
+   "zh-Hant": [
+    "照樣行"
+   ],
+   "ru": [
+    "поступай так же"
+   ]
+  },
+  "choices": [
+   {
+    "en": "do likewise",
+    "zh-Hans": "照样行",
+    "zh-Hant": "照樣行",
+    "ru": "поступай так же"
+   },
+   {
+    "en": "go home",
+    "zh-Hans": "回家去",
+    "zh-Hant": "回家去",
+    "ru": "иди домой"
+   },
+   {
+    "en": "ask a priest",
+    "zh-Hans": "问祭司",
+    "zh-Hant": "問祭司",
+    "ru": "спроси священника"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

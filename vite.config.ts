@@ -173,6 +173,7 @@ const fullInput = (): Record<string, string> => existing({
   gameEsther:resolve(__dirname,'game-esther.html'),
   gameVoyage:resolve(__dirname,'game-voyage.html'),
   gameSower:resolve(__dirname,'game-sower.html'),
+  gameSamaritan:resolve(__dirname,'game-samaritan.html'),
   bible: resolve(__dirname, 'bible.html'),
   scenes: resolve(__dirname, 'scenes.html'),
   tabernacle: resolve(__dirname, 'tabernacle.html'),

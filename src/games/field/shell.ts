@@ -188,7 +188,8 @@ export function play(spec: GameSpec) {
 
     // ── the page ─────────────────────────────────────────────────────────
     function header() {
-        const top = el('header', 'g-top'); home.className = 'g-sign game-home'; home.setAttribute('aria-label', label('home')); home.replaceChildren(ico('home'), el('b', '', words(spec.title)));
+        const top = el('header', 'g-top'); home.className = 'g-sign game-home'; home.setAttribute('aria-label', label('home')); const sign = el('b', '', words(spec.title)); home.replaceChildren(ico('home'), sign);
+        requestAnimationFrame(() => sign.classList.toggle('two', sign.scrollWidth > sign.clientWidth));   // a long name takes two lines, as in the other games
         const prog = el('button', 'g-plate g-prog'); prog.type = 'button'; prog.dataset.k = 'stages'; const pips = el('span', 'g-pips');
         spec.stages.forEach((_, i) => { const p = el('i', i < save.at || mode === 'finish' ? 'done' : i === save.at ? 'now' : ''); pips.append(p); });
         prog.append(pips, el('span', 'f-at', `${mode === 'finish' ? spec.stages.length : save.at + 1} / ${spec.stages.length}`)); prog.setAttribute('aria-label', `${words(F.stages)}: ${Math.min(save.at + 1, spec.stages.length)} / ${spec.stages.length}`); prog.addEventListener('click', openStages);

@@ -13,7 +13,7 @@ test('Explore has every open walk and game once, in passage order, including Cam
     assert.deepEqual(cards.map(c => c.id).sort(), [...ids].sort());
     assert.deepEqual(cards.map(c => c.id), kind === 'places'
       ? 'ark crossing sinai tabernacle jericho temple palace nehemiah babylon ezekiel capernaum herod voyage new-jerusalem'.split(' ')
-      : 'ark joseph manna tabernacle camp ruth david temple elijah nehemiah esther daniel jonah sower voyage'.split(' '));
+      : 'ark joseph manna tabernacle camp ruth david temple elijah nehemiah esther daniel jonah sower samaritan voyage'.split(' '));
     for (const c of cards) {
       assert.ok(existsSync('.' + c.href) && existsSync('public' + c.still), c.href);
       assert.ok(c.line.length === 3 && c.line.every(s => s.trim().length));
