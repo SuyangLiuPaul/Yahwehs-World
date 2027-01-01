@@ -6,9 +6,9 @@ import { EZEKIEL_PHONE, EZEKIEL_SUBJECTS } from './ezekiel-views.ts';
 import { NEW_JERUSALEM_PHONE, NEW_JERUSALEM_SUBJECTS } from './new-jerusalem-views.ts';
 import { JERICHO_PHONE, JERICHO_SUBJECTS } from './jericho-views.ts';
 import { SINAI_PHONE, SINAI_SUBJECTS } from './sinai-views.ts';
-export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'babylon' | 'capernaum' | 'voyage' | 'new-jerusalem';
+export type WalkName = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'voyage' | 'new-jerusalem';
 type Envelope = readonly [number, number, number, number, number, number]; // centre x, y, z; width, height, depth
-export const SUBJECTS: Record<Exclude<WalkName, 'crossing' | 'babylon' | 'capernaum' | 'voyage'>, readonly Envelope[]> & { crossing?: readonly Envelope[]; babylon?: readonly Envelope[]; capernaum?: readonly Envelope[]; voyage?: readonly Envelope[] } = {
+export const SUBJECTS: Record<Exclude<WalkName, 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'voyage'>, readonly Envelope[]> & { crossing?: readonly Envelope[]; babylon?: readonly Envelope[]; capernaum?: readonly Envelope[]; bethlehem?: readonly Envelope[]; voyage?: readonly Envelope[] } = {
   sinai: SINAI_SUBJECTS,
   tabernacle: [
     [0,2.5,0,100,5,50], [-20,5,0,30,10,10], [50,2.5,0,1,5,20], [28,1.5,0,5,3,5],
@@ -98,7 +98,7 @@ function phoneFov(fov: number, aspect: number, widest = 78) { return Math.min(wi
 /** Out of doors: wide for the mountain, close for the tablets. */
 const WIDE: Partial<Record<WalkName, readonly number[]>> = { sinai: [62, 50, 62, 50, 58, 44, 56, 40], 'new-jerusalem': [40] };
 /** A walk that brings its own cameras (crossing-views.ts, babylon-views.ts, capernaum-views.ts), so that the other walks need not load them. */
-export function bringFraming(walk: 'crossing' | 'babylon' | 'capernaum' | 'voyage', subjects: readonly Envelope[], phone: Record<number, PhoneStop>, wide: readonly number[]) { SUBJECTS[walk] = subjects; PHONE[walk] = phone; WIDE[walk] = wide; }
+export function bringFraming(walk: 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'voyage', subjects: readonly Envelope[], phone: Record<number, PhoneStop>, wide: readonly number[]) { SUBJECTS[walk] = subjects; PHONE[walk] = phone; WIDE[walk] = wide; }
 export const FRAME_MARGIN = 0.88; // 6% at each edge: leaves room for the tour's 0.22 m parallax and breathing.
 export function tourFov(aspect: number, walk: WalkName, index: number) {
   const phone = phoneStop(walk, index, aspect);

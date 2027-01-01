@@ -13,7 +13,7 @@ Three pages from one build flag (`VITE_SURFACE=gallery`, the default of `tools/r
 `/scenes.html#p=<id>`), Bible `/bible.html` (the reader module, `#ref=`). Plus `/p/<id>` (1,443 share stubs), `_redirects`, `sitemap.xml`, `robots.txt`,
 `version.json`, and **one Netlify Function**, `/api/feedback` (the feedback button on every picture). Since 2026-11-22 also the **five 3D walks** the owner
 approved for 1.0.0, in the gallery's bar: `/tabernacle.html`, `/temple.html`, `/ark.html`, `/palace.html`, `/nehemiah.html` (entry: Home's "Walk inside" shelf
-and a link on the pictures of the same places, `src/gallery/walks.ts`), and since 2027-01-01 nine more, `/herod.html`, `/jericho.html`, `/sinai.html`, `/ezekiel.html`, `/crossing.html`, `/babylon.html`, `/capernaum.html`, `/voyage.html` and `/new-jerusalem.html`. Nothing else is built: the globe,
+and a link on the pictures of the same places, `src/gallery/walks.ts`), and since 2027-01-01 ten more, `/herod.html`, `/jericho.html`, `/sinai.html`, `/ezekiel.html`, `/crossing.html`, `/babylon.html`, `/capernaum.html`, `/bethlehem.html`, `/voyage.html` and `/new-jerusalem.html`. Nothing else is built: the globe,
 the figures, the panorama and the labs stay in the repo and in the full surface (`VITE_SURFACE=full`).
 
 Editions (six, Words' bytes pinned in `src/reader/sources.lock.json`; KJV and ASV (Yahweh) were cut on 2026-11-20, see `docs/store-listing/world-editions-decision-2026-11-20.md`): `bsb-yhwh`, `web-yhwh`, `cuvs-yhwh`, `cuvs-yhwh-tr`,

@@ -3,12 +3,14 @@ import { WALKS, isOpenWalk, type Walk } from './walks.ts';
 import { GAMES, isOpenGame } from './games.ts';
 
 type Line = [en: string, zh: string, ru: string];
-const places: Record<Walk['id'], Line> = {
+/** read by the build too: the page of a walk that is not open yet has its line already */
+export const places: Record<Walk['id'], Line> = {
   ark: ['Explore all three decks.', '走进方舟，看看三层船舱。', 'Осмотрите три палубы.'],
   crossing: ['Walk through the sea.', '从两道水墙之间走过。', 'Пройдите сквозь море.'],
   sinai: ['Look up from the camp.', '站在营中仰望西乃山。', 'Взгляните на гору из стана.'],
   tabernacle: ['Walk past the altar.', '走过祭坛，进入帐幕。', 'Войдите в шатёр.'],
   jericho: ['Follow the wall to the gate.', '沿着城墙走到城门。', 'Дойдите до ворот.'],
+  bethlehem: ['From Ruth’s field to the manger.', '从路得的麦田走到马槽旁。', 'От поля Руфи до яслей.'],
   temple: ['See the carvings in gold.', '进殿看金饰和雕刻。', 'Рассмотрите резьбу.'],
   palace: ['Walk among cedar pillars.', '在香柏木柱之间穿行。', 'Идите между колоннами.'],
   nehemiah: ['Find the city gates.', '在修好的城墙上找城门。', 'Найдите городские ворота.'],
@@ -25,6 +27,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   manna: ['Gather manna for everyone.', '按人数收取吗哪。', 'Соберите манну для всех.'],
   tabernacle: ['Set up the tent and court.', '支起帐幕，围好院子。', 'Поставьте шатёр и ограду.'],
   camp: ['Place the tribes in camp.', '把各支派安置在会幕四周。', 'Разбейте стан у скинии.'],
+  gideon: ['Lead the three companies around the camp.', '带三队人围住营地。', 'Проведите три отряда вокруг стана.'],
   ruth: ['Gather leftover grain.', '跟在收割的人身后捡麦穗。', 'Подберите колосья.'],
   david: ['Pick stones for the sling.', '为大卫的机弦挑选石子。', 'Найдите камни для пращи.'],
   temple: ['Lay the temple stones.', '用石头建起圣殿。', 'Возведите храм из камней.'],

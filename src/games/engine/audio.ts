@@ -22,11 +22,27 @@ export function createSound() {
         void fetch(`/games/sound/${id}.m4a`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).then(b => { buffers.set(id, b); }).catch(() => { buffers.set(id, null); }).finally(() => pending.delete(id));
     };
     return { setEnabled(on: boolean) { enabled = on; if (!on) void context?.suspend(); }, stop() { void context?.suspend(); },
-        play(id: SoundId, rate = 1) {
+        play(id: SoundId | 'horn', rate = 1) {
             if (!enabled) return;
             try {
                 context ??= new AudioContext();
                 void context.resume();
+                // A breath on a ram’s horn, made here without a recording. The mouth settles onto one pitch.
+                if (id === 'horn') {
+                    const now = context.currentTime;
+                    for (const [partial, level] of [[1, .065], [2, .035], [3, .014], [5, .006]] as const) {
+                        const osc = context.createOscillator(), gain = context.createGain(), hz = 207 * partial * rate;
+                        osc.frequency.setValueAtTime(hz * .88, now);
+                        osc.frequency.exponentialRampToValueAtTime(hz, now + .14);
+                        gain.gain.setValueAtTime(0, now);
+                        gain.gain.linearRampToValueAtTime(level, now + .12);
+                        gain.gain.linearRampToValueAtTime(level * .85, now + .79);
+                        gain.gain.linearRampToValueAtTime(0, now + 1);
+                        osc.connect(gain).connect(context.destination);
+                        osc.start(now); osc.stop(now + 1.01);
+                    }
+                    return;
+                }
                 const buffer = buffers.get(id);
                 if (buffer) { const src = context.createBufferSource(), gain = context.createGain(); src.buffer = buffer; src.playbackRate.value = rate; gain.gain.value = .9; src.connect(gain).connect(context.destination); src.start(); return; }
                 if (buffer === undefined) { for (const other of SOUND_IDS) load(other); return; }   /* first gesture: fetch all fourteen files; nothing beeps while they load */

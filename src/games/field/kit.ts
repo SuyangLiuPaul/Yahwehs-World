@@ -43,7 +43,7 @@ export interface Run {
 export interface Kit {
     scene: FieldScene;
     say(words: Words, kind?: 'ok' | 'no'): void;
-    sound(id: SoundId, rate?: number): void;
+    sound(id: SoundId | 'horn', rate?: number): void;
     /** Something changed: write the line, the count and the save again. */
     changed(): void;
     done(): void;
@@ -58,7 +58,7 @@ export interface StageDef {
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan' | 'gideon'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

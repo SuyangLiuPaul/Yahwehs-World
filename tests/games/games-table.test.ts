@@ -29,6 +29,6 @@ test('gallery transformation retains the full game document and executable entry
     const html = transformGalleryHtml(readFileSync(g.href.slice(1), 'utf8'), g.href.slice(1));
     assert.match(html, /<!doctype html>/i);
     assert.match(html, /<html[^>]+data-game=/);
-    assert.match(html, /<script type="module" src="\/src\/games\/(games\/(joseph|ruth|david|jonah|nehemiah|daniel|elijah|manna|esther|voyage|sower|samaritan)\/)?main.ts"/);
+    assert.match(html, /<script type="module" src="\/src\/games\/(games\/(joseph|ruth|david|jonah|nehemiah|daniel|elijah|manna|esther|voyage|sower|samaritan|gideon)\/)?main.ts"/);
     assert.match(html, /<\/html>/);
 } });

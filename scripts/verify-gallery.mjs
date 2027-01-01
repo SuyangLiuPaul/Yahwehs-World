@@ -45,7 +45,7 @@ const rel = (f) => f.slice(DIR.length);
 
 // ── 1 surface ──────────────────────────────────────────────────────────
 // The five 3D walks the owner approved for 1.0.0 (2026-11-22) and, since 2027-01-01, Herod's temple, Jericho, Mount Sinai, Ezekiel's temple, the crossing of the sea, Babylon, Capernaum, Paul's voyage and the New Jerusalem ship (src/gallery/walks.ts, OPEN_WALKS).
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'];
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem'];
 const HIDDEN_PAGES = ['figures', 'figures-springs', 'plan', 'video', 'scene-assembly', 'crowd-test', 'voxel', 'lowpoly', 'rig-test'];
 check(WALKS.every((p) => existsSync(join(DIR, `${p}.html`))), `the ${WALKS.length} walks are built (${WALKS.join(', ')})`, `walks missing: ${WALKS.filter((p) => !existsSync(join(DIR, `${p}.html`)))}`);
 check(WALKS.every((p) => { const h = readFileSync(join(DIR, `${p}.html`), 'utf8'); return h.includes(`data-walk="${p}"`) && h.includes('data-surface="gallery"') && !/class="lang-switch"|id="walkmenu"|id="allmenu"/.test(h); }), 'each walk carries the gallery bar, not the old one');
@@ -191,7 +191,7 @@ check(!sm.includes('404.html'), 'the 404 page is not in the sitemap');
 
 // ── 5 links ────────────────────────────────────────────────────────────
 const HIDE = /["'`(](?:\/(?:figures|figures-springs|plan|video|scene-assembly)\.html|\/previews\/)/;
-const gallery = jsAndHtml.filter((f) => /^\/(index|explore|scenes|bible|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$|^\/assets\//.test(rel(f)));
+const gallery = jsAndHtml.filter((f) => /^\/(index|explore|scenes|bible|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|bethlehem|voyage|new-jerusalem)\.html$|^\/assets\//.test(rel(f)));
 const linking = gallery.filter((f) => HIDE.test(readFileSync(f, 'utf8')));
 check(!linking.length, 'no gallery page or script links to a hidden page', `links to hidden pages in: ${linking.map(rel)}`);
 // the walks' own "This passage on the globe" is the full surface's: in this build it is the passage in the Bible reader

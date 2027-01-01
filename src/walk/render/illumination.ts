@@ -11,11 +11,12 @@ import { CARVE_CUT } from '../textures.ts';
 // Irradiance (scene-linear), not emissive output or an extra source. For cedar
 // albedo ~0.10, 0.9 / pi gives ~0.029 diffuse before exposure. The previous 0.06
 // gave ~0.002: below the capture's 20/255 black threshold even after adaptation.
-export const INDIRECT_FLOORS: Record<WalkId, number> = {
-  tabernacle: .6, temple: .3, ark: .42, palace: 0.38, nehemiah: .8, herod: .8, jericho: .8, sinai: .8, ezekiel: .8, crossing: .1, babylon: .8, capernaum: .4, voyage: .1, 'new-jerusalem': .8,
+// A walk that is not named here has the common floor: .8 in its rooms, .35 outside them.
+export const INDIRECT_FLOORS: Partial<Record<WalkId, number>> & { palace: number } = {
+  tabernacle: .6, temple: .3, ark: .42, palace: .38, crossing: .1, capernaum: .4, bethlehem: .4, voyage: .1,
 };
 /** The floor under surfaces outside the rooms: the ark's hull is dark timber seen in shade. */
-export const EXTERIOR_FLOORS: Record<WalkId, number> = { tabernacle: .35, temple: .35, ark: .95, palace: .35, nehemiah: .35, herod: .35, jericho: .35, sinai: .35, ezekiel: .35, crossing: .04, babylon: .35, capernaum: .23, voyage: .08, 'new-jerusalem': .35 };
+export const EXTERIOR_FLOORS: Partial<Record<WalkId, number>> = { ark: .95, crossing: .04, capernaum: .23, bethlehem: .23, voyage: .08 };
 export function roomDust(walk: WalkId, zone: string): number | undefined {
   if (walk === 'temple' && zone === 'hekhal') return .005;   // .018 laid a yellow veil over the whole hall (2026-12-22)
   if (walk === 'tabernacle' && zone === 'holy') return .038;
@@ -37,8 +38,8 @@ export function prepareIllumination(roots: readonly THREE.Object3D[], walk: Walk
       if (!(mat instanceof THREE.MeshStandardMaterial) || seen.has(mat)) continue;
       seen.add(mat);
       const inside = mat.name.startsWith('Interior');
-      mat.defines = { ...mat.defines, WALK_INDIRECT_FLOOR: (inside ? INDIRECT_FLOORS[walk] : EXTERIOR_FLOORS[walk]).toFixed(3) };
-      if (inside) mat.defines.WALK_INTERIOR_FILL = INDIRECT_FLOORS[walk].toFixed(3);
+      mat.defines = { ...mat.defines, WALK_INDIRECT_FLOOR: (inside ? INDIRECT_FLOORS[walk] ?? .8 : EXTERIOR_FLOORS[walk] ?? .35).toFixed(3) };
+      if (inside) mat.defines.WALK_INTERIOR_FILL = (INDIRECT_FLOORS[walk] ?? .8).toFixed(3);
       if (mat.name.includes('veil')) mat.defines.WALK_CLOTH = '';
       // Bronze still reflects its surroundings, with a low broad reflection
       // floor when its baked visibility is zero. Never a bright spot or halo.

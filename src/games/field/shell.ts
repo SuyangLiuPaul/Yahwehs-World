@@ -220,7 +220,7 @@ export function play(spec: GameSpec) {
         ui.dataset.mode = mode;
         if (mode === 'title') {
             const c = el('section', 'g-plate g-start'); c.setAttribute('aria-label', words(spec.title));
-            c.append(el('div', 'g-eyebrow', words(spec.chapter)), el('h2', '', words(spec.title)), el('p', '', gameIntro(spec.id)));
+            c.append(el('div', 'g-eyebrow', words(spec.chapter)), el('h2', '', words(spec.title)), el('p', '', gameIntro(spec.id) || words(spec.intro)));
             const row = el('div', 'g-row'), begun = save.at > 0 || !!save.run;
             const go = gbtn('go', 'next', words(begun && !save.finished ? F.goOn : F.start), () => { if (save.finished) { save.at = 0; save.run = undefined; save.finished = false; } open(save.run !== undefined && save.run !== null); }, '', true); go.dataset.k = 'start'; row.append(go);
             if (begun && !save.finished) { const a = gbtn('', 'again', words(F.afresh), () => { save.at = 0; save.run = undefined; open(false); }); a.dataset.k = 'afresh'; row.append(a); }

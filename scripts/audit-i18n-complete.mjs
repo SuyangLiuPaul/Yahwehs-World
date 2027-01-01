@@ -23,6 +23,7 @@ const titles = [
   'как повелел ему Господь Бог', 'день сей свят Господу нашему', '«Господь»',
   'Услышь меня, Господи, услышь меня ныне в огне', 'веяние тихого ветра, и там Господь',   // 1 Kings 18:36, 19:12, the Synodal edition itself
   'повиноваться мужьям, как Господу', // Eph 5:22, 'as to the Lord'; the Synodal has «как Господу»
+  'услышав рассказ сна и толкование его, поклонился Господу', // Judges 7:15, verbatim rst-yhwh. Gideon's speech in the same verse uses Яхве.
   'В ту ночь Господь отнял сон от царя',   // Esther 6:1, the Synodal edition itself, after the Greek
 ];
 const categories = ['homeLabel', 'missing', 'identical', 'literal', 'placeholders', 'simplified', 'divineName', 'creedal', 'review', 'lengthRisk'];

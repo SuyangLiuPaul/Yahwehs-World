@@ -1,4 +1,4 @@
-// Plays a hands-on game (joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan) with a real finger: it does what the game's own hint shows, from the first screen to the last.
+// Plays a hands-on game (joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan, gideon) with a real finger: it does what the game's own hint shows, from the first screen to the last.
 //   GAMES_URL=http://127.0.0.1:5232 node scripts/play-field.mjs --game=joseph [--size=375x667] [--lang=zh-Hans] [--shots=dir] [--still] [--stage=j2]
 // --still takes one picture of every stage's opening and the finish through the capture route instead of playing.
 import { mkdirSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { launch, locked, phone, ready } from './lib/touch.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) ?? '').split('=')[1] ?? d, has = k => process.argv.includes(`--${k}`);
 const base = process.env.GAMES_URL ?? 'http://127.0.0.1:5232', game = arg('game', 'joseph'), sizes = arg('size', '375x667').split(',').map(s => s.split('x').map(Number)), langs = arg('lang', 'zh-Hans').split(','), shots = arg('shots');
 if (shots) mkdirSync(shots, { recursive: true });
-const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'], david: ['d1', 'd2', 'd3', 'd4', 'd5'], jonah: ['o1', 'o2', 'o3', 'o4', 'o5'], nehemiah: ['n1', 'n2', 'n3', 'n4', 'n5'], daniel: ['b1', 'b2', 'b3', 'b4', 'b5'], elijah: ['e1', 'e2', 'e3', 'e4', 'e5'], manna: ['m1', 'm2', 'm3', 'm4', 'm5'], esther: ['s1', 's2', 's3', 's4', 's5'], voyage: ['v1', 'v2', 'v3', 'v4', 'v5'], sower: ['w1', 'w2', 'w3', 'w4', 'w5'], samaritan: ['p1', 'p2', 'p3', 'p4', 'p5'] }[game], only = arg('stage');
+const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'], david: ['d1', 'd2', 'd3', 'd4', 'd5'], jonah: ['o1', 'o2', 'o3', 'o4', 'o5'], nehemiah: ['n1', 'n2', 'n3', 'n4', 'n5'], daniel: ['b1', 'b2', 'b3', 'b4', 'b5'], elijah: ['e1', 'e2', 'e3', 'e4', 'e5'], manna: ['m1', 'm2', 'm3', 'm4', 'm5'], esther: ['s1', 's2', 's3', 's4', 's5'], voyage: ['v1', 'v2', 'v3', 'v4', 'v5'], sower: ['w1', 'w2', 'w3', 'w4', 'w5'], samaritan: ['p1', 'p2', 'p3', 'p4', 'p5'], gideon: ['g1', 'g2', 'g3', 'g4', 'g5'] }[game], only = arg('stage');
 await locked(`play-field ${game}`, async () => {
   const browser = await launch(), fails = [];
   try {

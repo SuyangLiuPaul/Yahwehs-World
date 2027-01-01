@@ -11,7 +11,7 @@ export const slimShaderText = (code) => code
 // The same for the pages: the indentation, and the long inline scripts unminified (the short ones have fixed hashes in the CSP) (a line break or a space is all a browser sees between two tags,
 // and no page has a <pre>). The comments go too, but for the shell's own markers.
 export function slimPage(html) {
-  return html.replace(/<script>([\s\S]*?)<\/script>/g, (all, js) => (js.length < 2000 ? all : `<script>${transformSync(js, { minify: true }).code.trim()}</script>`))
+  return html.replace(/<script>([\s\S]*?)<\/script>/g, (all, js) => (js.length < 2000 ? all : `<script>${transformSync(js, { minify: true, charset: 'utf8' }).code.trim()}</script>`))
     .replace(/<!--(?! *\/?shell:)[\s\S]*?-->/g, '').replace(/\n[ \t]+/g, '\n').replace(/\n{2,}/g, '\n');
 }
 export function shaderSlim() {

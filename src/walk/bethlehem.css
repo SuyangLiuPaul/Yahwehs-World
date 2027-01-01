@@ -1,0 +1,8 @@
+/* Evening / Morning stands in the one row of the phone's panel (2027-01-01). The shared rule below the row's break would give it a
+   row of its own; on a screen too narrow for it (320) it waits under More with the other tools. The ! answers the inline display. */
+@media (max-width: 767px) {
+  html.walk-ui[data-walk="bethlehem"] .hud-side #state-toggle { order: 0; flex: none; min-width: 44px; padding: 0 8px; }
+}
+@media (max-width: 359px) {
+  html.walk-ui[data-walk="bethlehem"] #hud:not(.more) #state-toggle { display: none !important; }
+}

@@ -118,7 +118,7 @@ if (want('build')) {
   // Check each role independently of the worker's inventory parser.
   const shellAssets = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
   const late = new Set();
-  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem']) {
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem']) {
     const page = readFileSync(join(DIR, walk + '.html'), 'utf8');
     for (const role of ['guide', 'contact', 'bake-export', 'ru', 'ru-common', 'ru-page']) {
       const path = page.match(new RegExp(`<meta name="walk-${role}" content="([^"]+)"`))?.[1];
@@ -131,11 +131,11 @@ if (want('build')) {
   const pre = list.filter((p) => p.startsWith('/assets/'));
   check(reach.length > 10 && reach.every((p) => pre.includes(p)) && pre.length === reach.length, `every script and style the shell pages reach is precached (${pre.length})`);
   const walkOnly = readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`).filter((p) => !pre.includes(p));
-  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
+  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
   check(walkOnly.length > 0 && walkOnly.every((p) => byWalks.includes(p)), `what is not precached is the walks' and games' own code, left to the network (${walkOnly.length} files, ${(walkOnly.reduce((a, p) => a + statSync(join(DIR, p)).size, 0) / 1024).toFixed(0)} KiB)`, `not precached and not walk code: ${walkOnly.filter((p) => !byWalks.includes(p))}`);
-  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
+  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|bethlehem|voyage|new-jerusalem)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
   {
-    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
+    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
     check(walkPages.every((h) => id(h) === [...ids][0]), 'the five walk pages carry the same build id (they register the same worker)');
   }
   check(!list.some((p) => p.startsWith('/pictures/') || p.startsWith('/p/')), 'no picture and no share stub is precached (they are cached on use, with a budget)');
@@ -253,7 +253,7 @@ if (want('offline')) {
   check(await page.locator('#hm-books').count() === 0, 'offline: no book list on Home');
   await go('/explore');
   await page.waitForSelector('#ex-games a');
-  check(await page.locator('#ex-places a').count() === 14 && await page.locator('#ex-games a').count() === 16, 'offline: Explore and Camp');
+  check(await page.locator('#ex-places a').count() === 15 && await page.locator('#ex-games a').count() === 17, 'offline: Explore and Camp');
   await go('/scenes.html');
   await page.click('#hm-browse-h');
   await page.waitForSelector('#hm-books a');

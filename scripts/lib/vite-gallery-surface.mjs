@@ -1,5 +1,5 @@
 import { checkedId } from '../../src/imported.ts';
-import { activities } from '../../src/gallery/activities.ts';
+import { places } from '../../src/gallery/activities.ts';
 import { isOpenWalk } from '../../src/gallery/walks.ts';
 import { GAMES, isOpenGame } from '../../src/gallery/games.ts';
 import { writeWebCsp } from './web-csp.mjs';
@@ -89,6 +89,8 @@ export const WALK_PAGES = [
     read: ['Daniel%201:1', 'Read Daniel 1', '读但以理书 1 章', 'Читать: Даниил 1'], scene: 'psalms-137-1' },
   { id: 'capernaum', file: 'capernaum.html', pg: ['Capernaum by the lake', '湖边的迦百农', 'Капернаум у озера'], load: ['Walking down to the lake…', '正在走到湖边…', '正在走到湖邊…', 'Спускаемся к озеру…'],
     read: ['Mark%201:16', 'Read Mark 1', '读马可福音 1 章', 'Читать: От Марка 1'], scene: 'mark-1-16' },
+  { id: 'bethlehem', file: 'bethlehem.html', pg: ['Bethlehem', '伯利恒', 'Вифлеем'], load: ['Going up to Bethlehem…', '正在上伯利恒去…', '正在上伯利恆去…', 'Поднимаемся в Вифлеем…'],
+    read: ['Ruth%201:22', 'Read Ruth 1', '读路得记 1 章', 'Читать: Руфь 1'], scene: 'ruth-2-1' },
   { id: 'voyage', file: 'voyage.html', pg: ['Paul’s voyage', '保罗的航程', 'Плавание Павла'], load: ['Making the ship ready…', '正在预备船…', '正在預備船…', 'Готовим корабль…'],
     read: ['Acts%2027:14', 'Read Acts 27', '读使徒行传 27 章', 'Читать: Деяния 27'], scene: 'acts-27-13' },
   { id: 'new-jerusalem', file: 'new-jerusalem.html', pg: ['The New Jerusalem', '新耶路撒冷', 'Новый Иерусалим'], load: ['Opening the New Jerusalem…', '正在展开新耶路撒冷…', '正在展開新耶路撒冷…', 'Открываем Новый Иерусалим…'],
@@ -312,7 +314,7 @@ export function transformGalleryHtml(html, file) {
     const back = /<a class="gate-back"[^>]*>[\s\S]*?<\/a>/;
     if (!back.test(html)) throw new Error(`${file}: no gate-back link to point at the Bible reader`);
     html = html.replace(back, walkLinks(page.walk));
-    const [en, zh, ru] = activities.find(a => a.kind === 'places' && a.id === page.walk.id).line;
+    const [en, zh, ru] = places[page.walk.id];
     // Keep the evidence, measurements and links in the DOM with their IDs and handlers.
     html = html.replace(/(<p class="lede"[\s\S]*?)<div class="gate-go">[\s\S]*?<\/button>\s*<button id="enter"[\s\S]*?<\/button>([\s\S]*?<\/p>)\s*<\/div>/,
       (_, notes, links) => `<p class="gx-intro" data-en="${esc(en)}" data-zh="${zh}" data-ru="${ru}">${esc(en)}</p>

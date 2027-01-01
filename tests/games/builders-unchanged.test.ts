@@ -120,7 +120,12 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Moved the same day to 1356787c: the turns round a person stop at a right angle (room-to-see.ts alone).
 // Moved 2027-01-01 to 755a626c: past a person the walker comes back to the line they were walking (room-to-see.ts alone, and its test).
 // Moved 2027-01-01 to a58e8a8f: public/walks/temple.webp at 800 px (37 to 28 KB, the same picture at its drawn size); nothing else in the four paths.
-const PIN = 'a58e8a8f';
+// Moved 2027-01-01 to 0db636bb (world/jan1-bethlehem). Read before moving it, 755a626c to 0db636bb over the four paths: Bethlehem's own files and still, its
+// name in the shared lists (looks, far-data, lightmap, tour-framing); illumination.ts keeps the same floors but names only those that differ from the
+// common one; ru.ts reads "Micah" as it read "Mic". Nothing in src/structures, the bakes or bake-walk.mjs.
+// Moved the same day to 2ddc2be1: bethlehem-main.ts and bethlehem-plan.ts alone (the jumps' hours, the fire's light by day, one station).
+// Moved the same day to 3e22de2e, the merge of world/jan1-bethlehem with the lighter temple poster.
+const PIN = '3e22de2e';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.

@@ -4397,6 +4397,291 @@
   ]
  },
  {
+  "id": "gideon.g1",
+  "game": "gideon",
+  "stage": "g1",
+  "ref": {
+   "en": "Judges 7:2",
+   "zh-Hans": "士师记 7:2",
+   "zh-Hant": "士師記 7:2",
+   "ru": "Судей 7:2"
+  },
+  "verse": {
+   "en": "Then Yahweh said to Gideon, “You have too many men for Me to deliver Midian into their hands, lest Israel glorify themselves over Me, saying, ‘My own hand has saved me.’",
+   "zh-Hans": "雅伟对基甸说：“跟随你的人过多，我不能将米甸人交在他们手中，免得以色列人向我夸大，说：‘是我们自己的手救了我们。’",
+   "zh-Hant": "雅偉對基甸説：「跟隨你的人過多，我不能將米甸人交在他們手中，免得以色列人向我誇大，説：『是我們自己的手救了我們。』",
+   "ru": "И сказал Яхве Гедеону: народа с тобою слишком много, не могу Я предать Мадианитян в руки их, чтобы не возгордился Израиль предо Мною и не сказал: “моя рука спасла меня”;"
+  },
+  "ask": {
+   "en": "What did Yahweh say Israel might boast?",
+   "zh-Hans": "雅伟说以色列人恐怕会怎样夸口？",
+   "zh-Hant": "雅偉說以色列人恐怕會怎樣誇口？",
+   "ru": "Чем мог возгордиться Израиль, по словам Яхве?"
+  },
+  "mark": {
+   "en": [
+    "My own hand has saved me"
+   ],
+   "zh-Hans": [
+    "是我们自己的手救了我们"
+   ],
+   "zh-Hant": [
+    "是我們自己的手救了我們"
+   ],
+   "ru": [
+    "моя рука спасла меня"
+   ]
+  },
+  "choices": [
+   {
+    "en": "My own hand has saved me",
+    "zh-Hans": "是我们自己的手救了我们",
+    "zh-Hant": "是我們自己的手救了我們",
+    "ru": "моя рука спасла меня"
+   },
+   {
+    "en": "Our walls are high",
+    "zh-Hans": "我们的城墙高",
+    "zh-Hant": "我們的城牆高",
+    "ru": "наши стены высоки"
+   },
+   {
+    "en": "Our horses are swift",
+    "zh-Hans": "我们的马快",
+    "zh-Hant": "我們的馬快",
+    "ru": "наши кони быстры"
+   }
+  ]
+ },
+ {
+  "id": "gideon.g2",
+  "game": "gideon",
+  "stage": "g2",
+  "ref": {
+   "en": "Judges 7:6",
+   "zh-Hans": "士师记 7:6",
+   "zh-Hant": "士師記 7:6",
+   "ru": "Судей 7:6"
+  },
+  "verse": {
+   "en": "And the number of those who lapped the water with their hands to their mouths was three hundred men; all the others knelt to drink.",
+   "zh-Hans": "于是用手捧着舔水的有三百人，其余的都跪下喝水。",
+   "zh-Hant": "於是用手捧着舔水的有三百人，其餘的都跪下喝水。",
+   "ru": "И было число лакавших ртом своим с руки триста человек; весь же остальной народ наклонялся на колени свои пить воду."
+  },
+  "ask": {
+   "en": "How many men lapped water from their hands?",
+   "zh-Hans": "用手捧着舔水的有多少人？",
+   "zh-Hant": "用手捧着舔水的有多少人？",
+   "ru": "Сколько человек лакали воду с руки?"
+  },
+  "mark": {
+   "en": [
+    "three hundred"
+   ],
+   "zh-Hans": [
+    "三百人"
+   ],
+   "zh-Hant": [
+    "三百人"
+   ],
+   "ru": [
+    "триста человек"
+   ]
+  },
+  "choices": [
+   {
+    "en": "three hundred",
+    "zh-Hans": "三百人",
+    "zh-Hant": "三百人",
+    "ru": "триста человек"
+   },
+   {
+    "en": "thirty",
+    "zh-Hans": "三十人",
+    "zh-Hant": "三十人",
+    "ru": "тридцать человек"
+   },
+   {
+    "en": "three thousand",
+    "zh-Hans": "三千人",
+    "zh-Hant": "三千人",
+    "ru": "три тысячи человек"
+   }
+  ]
+ },
+ {
+  "id": "gideon.g3",
+  "game": "gideon",
+  "stage": "g3",
+  "ref": {
+   "en": "Judges 7:13",
+   "zh-Hans": "士师记 7:13",
+   "zh-Hant": "士師記 7:13",
+   "ru": "Судей 7:13"
+  },
+  "verse": {
+   "en": "And as Gideon arrived, a man was telling his friend about a dream. “Behold, I had a dream,” he said, “and I saw a loaf of barley bread come tumbling into the Midianite camp. It struck the tent so hard that the tent overturned and collapsed.”",
+   "zh-Hans": "基甸到了，就听见一人将梦告诉同伴说：“我做了一梦，梦见一个大麦饼滚入米甸营中，到了帐幕，将帐幕撞倒，帐幕就翻转倾覆了。”",
+   "zh-Hant": "基甸到了，就聽見一人將夢告訴同伴説：「我做了一夢，夢見一個大麥餅滾入米甸營中，到了帳幕，將帳幕撞倒，帳幕就翻轉傾覆了。」",
+   "ru": "Гедеон пришел. И вот, один рассказывает другому сон и говорит: снилось мне, будто круглый ячменный хлеб катился по стану Мадиамскому и, прикатившись к шатру, ударил в него так, что он упал, опрокинул его, и шатер распался."
+  },
+  "ask": {
+   "en": "What struck the tent in the dream?",
+   "zh-Hans": "梦里什么撞倒了帐幕？",
+   "zh-Hant": "夢裏甚麼撞倒了帳幕？",
+   "ru": "Что ударило в шатёр во сне?"
+  },
+  "mark": {
+   "en": [
+    "a loaf of barley bread"
+   ],
+   "zh-Hans": [
+    "大麦饼"
+   ],
+   "zh-Hant": [
+    "大麥餅"
+   ],
+   "ru": [
+    "круглый ячменный хлеб"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a loaf of barley bread",
+    "zh-Hans": "大麦饼",
+    "zh-Hant": "大麥餅",
+    "ru": "круглый ячменный хлеб"
+   },
+   {
+    "en": "a stone",
+    "zh-Hans": "石头",
+    "zh-Hant": "石頭",
+    "ru": "камень"
+   },
+   {
+    "en": "a cart",
+    "zh-Hans": "车",
+    "zh-Hant": "車",
+    "ru": "повозка"
+   }
+  ]
+ },
+ {
+  "id": "gideon.g4",
+  "game": "gideon",
+  "stage": "g4",
+  "ref": {
+   "en": "Judges 7:16",
+   "zh-Hans": "士师记 7:16",
+   "zh-Hant": "士師記 7:16",
+   "ru": "Судей 7:16"
+  },
+  "verse": {
+   "en": "And he divided the three hundred men into three companies and gave each man a ram’s horn in one hand and a large jar in the other, containing a torch.",
+   "zh-Hans": "于是基甸将三百人分作三队，把角和空瓶交在各人手里；瓶内都藏着火把。",
+   "zh-Hant": "於是基甸將三百人分作三隊，把角和空瓶交在各人手裏；瓶內都藏着火把。",
+   "ru": "И разделил триста человек на три отряда и дал в руки всем им трубы и пустые кувшины и в кувшины светильники."
+  },
+  "ask": {
+   "en": "What did Gideon put inside each jar?",
+   "zh-Hans": "基甸把什么藏在瓶内？",
+   "zh-Hant": "基甸把甚麼藏在瓶內？",
+   "ru": "Что Гедеон положил в кувшины?"
+  },
+  "mark": {
+   "en": [
+    "a torch"
+   ],
+   "zh-Hans": [
+    "火把"
+   ],
+   "zh-Hant": [
+    "火把"
+   ],
+   "ru": [
+    "светильники"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a torch",
+    "zh-Hans": "火把",
+    "zh-Hant": "火把",
+    "ru": "светильники"
+   },
+   {
+    "en": "a loaf",
+    "zh-Hans": "饼",
+    "zh-Hant": "餅",
+    "ru": "хлеб"
+   },
+   {
+    "en": "water",
+    "zh-Hans": "水",
+    "zh-Hant": "水",
+    "ru": "воду"
+   }
+  ]
+ },
+ {
+  "id": "gideon.g5",
+  "game": "gideon",
+  "stage": "g5",
+  "ref": {
+   "en": "Judges 7:21",
+   "zh-Hans": "士师记 7:21",
+   "zh-Hant": "士師記 7:21",
+   "ru": "Судей 7:21"
+  },
+  "verse": {
+   "en": "Each Israelite took his position around the camp, and the entire Midianite army fled, crying out as they ran.",
+   "zh-Hans": "他们在营的四围各站各的地方；全营的人都乱窜。三百人呐喊，使他们逃跑。",
+   "zh-Hant": "他們在營的四圍各站各的地方；全營的人都亂竄。三百人吶喊，使他們逃跑。",
+   "ru": "И стоял всякий на своем месте вокруг стана; и стали бегать во всем стане, и кричали, и обратились в бегство."
+  },
+  "ask": {
+   "en": "What did each Israelite do around the camp?",
+   "zh-Hans": "三百人在营的四围怎样？",
+   "zh-Hant": "三百人在營的四圍怎樣？",
+   "ru": "Что делал каждый вокруг стана?"
+  },
+  "mark": {
+   "en": [
+    "took his position"
+   ],
+   "zh-Hans": [
+    "各站各的地方"
+   ],
+   "zh-Hant": [
+    "各站各的地方"
+   ],
+   "ru": [
+    "стоял всякий на своем месте"
+   ]
+  },
+  "choices": [
+   {
+    "en": "took his position",
+    "zh-Hans": "各站各的地方",
+    "zh-Hant": "各站各的地方",
+    "ru": "стоял всякий на своем месте"
+   },
+   {
+    "en": "went home",
+    "zh-Hans": "各自回家去",
+    "zh-Hant": "各自回家去",
+    "ru": "ушёл домой"
+   },
+   {
+    "en": "went to sleep",
+    "zh-Hans": "各自躺下睡觉",
+    "zh-Hant": "各自躺下睡覺",
+    "ru": "лёг спать"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

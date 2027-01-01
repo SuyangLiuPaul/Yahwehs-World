@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-game="gideon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title data-en="Gideon’s three hundred" data-zh="基甸的三百人" data-ru="Триста воинов Гедеона">Gideon’s three hundred</title>
+  <link rel="preload" href="/fonts/Inter-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/Spectral-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/fonts/fonts-first.css">
+  <link rel="stylesheet" href="/src/nav.css">
+  <!-- shell:head --><meta name="theme-color" content="#0e2b4b"><link rel="icon" type="image/png" href="/favicon.png"><style>:root{color-scheme:dark}html,body{background:#0a1e36;margin:0}#loading{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:clamp(12px,2.2vmin,28px);padding:0 20px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,#18426e 0,#0a1e36 72%);text-align:center;transition:opacity .6s ease,visibility 0s linear .6s}.ld-walk{width:min(86vw,560px);aspect-ratio:16/10;overflow:hidden;border-radius:18px;border:1px solid rgba(248,214,109,.24);box-shadow:0 24px 80px #0005;background:#0a1e36}.ld-walk img{width:100%;height:100%;object-fit:cover;display:block}#loading-progress{order:1;appearance:none;-webkit-appearance:none;display:block;border:0;border-radius:4px;overflow:hidden;width:min(72vw,320px);height:4px;background:#b6cbe322;color:#f8d66d}#loading-progress::-webkit-progress-bar{background:#b6cbe322}#loading-progress::-webkit-progress-value{background:linear-gradient(90deg,#80b9d9,#f8d66d)}#loading-progress::-moz-progress-bar{background:linear-gradient(90deg,#80b9d9,#f8d66d)}html[data-capture-loading] #loading{display:none}#loading.done{opacity:0;visibility:hidden;pointer-events:none}
+.walk-leave,#walk-opening-cancel{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.walk-leave:active,#walk-opening-cancel:active{background:#2a4d72;transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.walk-leave:hover,#walk-opening-cancel:hover{background:#17334e}}
+.walk-leave{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px);z-index:1001;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:10px 16px;border:1px solid #b8cce0;border-radius:10px;background:#0a1e36;color:#fff;text-decoration:none;font:600 16px/1.3 system-ui;cursor:pointer;pointer-events:auto}
+@media not all and (min-width:768px) and (pointer:fine){html[data-walk-navigation] .sitenav .brand{visibility:hidden}}
+html[data-walk-navigation]:has(#loading:not(.done)) :is(.sitenav,.tabbar){z-index:55}
+#loading-cancel{top:auto;left:auto;position:relative;order:2;z-index:auto}
+.walk-leave:focus-visible,#walk-opening-cancel:focus-visible{outline:3px solid #f8d66d;outline-offset:3px}
+html[data-capture-loading] .walk-leave,html.walk-capture .walk-leave{display:none!important}
+@media (min-width:768px) and (pointer:fine){#walk-home{display:none}}
+/* Where Home shows, an open dialog holds it (keepReachable): both dialogs give it a row of its own beside Close, above the title. */
+@media not all and (min-width:768px) and (pointer:fine){
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head{padding-top:8px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head-top{position:relative;padding-top:52px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .mp-head-top .dialog-close{position:absolute;top:0;right:0;width:44px;height:44px}
+html[data-walk-navigation] #measures-panel:has(#walk-home-nav) .walk-leave{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 16px)}
+html[data-walk-navigation] #assumptions[open]:has(#walk-home-nav){display:grid;grid-template-columns:auto 1fr;padding-top:0}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>*{grid-column:1/-1;min-width:0}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>form{grid-row:1;position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;padding:12px 0;background:var(--surface,#102d4d)}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav)>#walk-home-nav{grid-row:1;grid-column:1;position:sticky;top:12px;z-index:2;align-self:start;margin-top:12px}
+html[data-walk-navigation] #assumptions:has(#walk-home-nav) .walk-leave{position:static;color:#fff}
+}
+#walk-opening{position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:#0a1e36;color:#f1f6ff;text-align:center;overflow-y:auto}
+#walk-opening[open]{display:grid;place-items:center}
+.walk-opening-content{display:grid;justify-items:center;gap:16px;width:min(100%,520px);margin:auto}
+#walk-opening img{display:block;width:100%;height:auto;max-height:40dvh;object-fit:cover;border-radius:12px;aspect-ratio:16/9;background:#17334e}
+#walk-opening h2,#walk-opening p{margin:0;font:600 clamp(20px,5vw,28px)/1.4 system-ui;overflow-wrap:anywhere}
+#walk-opening p{font-size:18px;color:#c6d8ec}
+#walk-opening-cancel{min-width:44px;min-height:44px;padding:10px 24px;border:1px solid #b8cce0;border-radius:10px;background:#17334e;color:#fff;font:600 16px/1.3 system-ui;cursor:pointer}
+a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menuitemradio],[role=option]{touch-action:manipulation}@media (hover:none),(pointer:coarse){a[href]:active,button:not(:disabled):active,summary:active,label:active,[role=button]:active,[role=tab]:active,[role=menuitemradio]:active,[role=option]:active{opacity:.68;transition:opacity 0s}}#loading-bar{position:fixed;left:0;top:0;height:2px;width:0;background:linear-gradient(90deg,#3ba3f8,#f8d66d);transition:width .35s ease;z-index:51}.tri i{font-style:normal;display:none}html[lang="en"] .tri .l-en,html[lang="zh-Hans"] .tri .l-hans,html[lang="zh-Hant"] .tri .l-hant,html[lang="ru"] .tri .l-ru{display:inline}.ld-sk{position:relative;overflow:hidden;background:rgba(198,216,236,.09)}.ld-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(248,214,109,.16) 50%,transparent 70%);transform:translateX(-100%);animation:ld-sh 2.2s ease-in-out infinite}@keyframes ld-sh{to{transform:translateX(100%)}}.ld-art{position:relative;width:min(46vw,34vh,240px);aspect-ratio:1}.ld-mark img{display:block;width:clamp(84px,22vw,112px);height:auto;border-radius:24%;box-shadow:0 10px 30px rgba(10,20,40,.22)}.ld-sphere{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#2b6199,#144070 52%,#0b2745);box-shadow:0 12px 28px rgba(0,0,0,.45),inset -10px -14px 28px rgba(4,14,28,.5),0 0 0 1px rgba(248,214,109,.28);transition:opacity .5s ease}.ld-art.ready .ld-sphere{opacity:0}#loading-globe{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s ease;filter:drop-shadow(0 12px 28px rgba(0,0,0,.45))}.ld-art.ready #loading-globe{opacity:1}.ld-cards{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px;width:min(88vw,490px)}.ld-card{border-radius:12px;aspect-ratio:16/9}.ld-card:nth-child(n+4){display:none}@media(max-width:520px){.ld-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-card:nth-child(3){display:none}}.ld-lines{display:grid;gap:10px;width:min(80vw,380px)}.ld-line{height:12px;border-radius:6px}.ld-line:nth-child(1){width:55%;height:18px}.ld-line:nth-child(3){width:92%}.ld-line:nth-child(5){width:70%}#loading-title{margin:0;font:600 clamp(18px,4.6vw,26px)/1.2 Spectral,Georgia,"Songti SC","Noto Serif SC",serif;color:#f8d66d;letter-spacing:.06em}#loading-text{margin:0;font:500 clamp(15px,3.8vw,21px)/1.4 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;letter-spacing:.04em;color:#c6d8ec}#loading-error{display:none;gap:14px;justify-items:center;max-width:min(88vw,420px);margin:0;font:500 clamp(15px,3.8vw,18px)/1.5 Inter,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:#c6d8ec}#loading.failed #loading-error{display:grid}#loading.failed #loading-text{display:none}#loading.failed .ld-sk::after{animation:none}#loading-retry{font:inherit;min-height:44px;padding:10px 28px;border:0;border-radius:999px;background:#f8d66d;color:#0a1e36;cursor:pointer}#loading-retry:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ld-sk::after{animation:none}#loading,#loading-bar,.ld-sphere,#loading-globe{transition-duration:.01s}}html[data-surf="light"] #loading{background:radial-gradient(circle at 50% 42%,#ffffff 0,#f8f9fb 72%)}html[data-surf="paper"] #loading{background:radial-gradient(circle at 50% 42%,#fbf8f1 0,#f4efe4 72%)}html[data-surf="light"] #loading-title,html[data-surf="paper"] #loading-title{color:#7c5409}html[data-surf="light"] #loading-text,html[data-surf="light"] #loading-error{color:#34455a}html[data-surf="paper"] #loading-text,html[data-surf="paper"] #loading-error{color:#3a4a5e}html[data-surf="light"] .ld-sk,html[data-surf="paper"] .ld-sk{background:rgba(21,33,47,.07)}html[data-surf="light"] .ld-sk::after,html[data-surf="paper"] .ld-sk::after{background:linear-gradient(105deg,transparent 30%,rgba(21,33,47,.08) 50%,transparent 70%)}html[data-surf="light"] #loading-retry,html[data-surf="paper"] #loading-retry{background:#8a5d0c;color:#fffaf0}</style><script>(function(){if(new URLSearchParams(location.search).get("capture")==="1")document.documentElement.setAttribute("data-capture-loading","");try{var l=localStorage.getItem("ydh.locale");if(l!=="en"&&l!=="zh-Hans"&&l!=="zh-Hant"&&l!=="ru"){l="en";var t=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];for(var i=0;i<t.length;i++){var g=(t[i]||"").toLowerCase();if(g==="zh"||g.indexOf("zh-")===0){l=/hant|tw|hk|mo/.test(g)?"zh-Hant":"zh-Hans";break}if(g==="ru"||g.indexOf("ru-")===0){l="ru";break}if(g==="en"||g.indexOf("en-")===0){l="en";break}}}document.documentElement.lang=l}catch(e){document.documentElement.lang="en"}})()</script><!-- /shell:head -->
+</head>
+<body class="game-page">
+  <!-- shell:start — written by scripts/build-shell.mjs. Edit that, not this. -->
+  <a id="game-home" class="game-home walk-leave" href="/"><span class="tri"><i class="l-en">Home</i><i class="l-hans">首页</i><i class="l-hant">首頁</i><i class="l-ru">Главная</i></span></a>
+  <div id="loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="ld-walk" aria-hidden="true"><img src="/games/gideon.webp" alt="" width="960" height="540" fetchpriority="high"></div>
+    <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>
+    <p id="loading-text" class="tri"><i class="l-en">Opening the game…</i><i class="l-hans">正在打开游戏…</i><i class="l-hant">正在打開遊戲…</i><i class="l-ru">Открываем игру…</i></p>
+    <a id="loading-cancel" class="walk-leave" href="/"><span class="tri"><i class="l-en">Cancel</i><i class="l-hans">取消</i><i class="l-hant">取消</i><i class="l-ru">Отмена</i></span></a>
+    <div id="loading-error" role="alert"><p class="tri"><i class="l-en">Loading did not finish. Check your connection and try again.</i><i class="l-hans">加载没有完成。请检查网络后重试。</i><i class="l-hant">載入沒有完成。請檢查網路後重試。</i><i class="l-ru">Загрузка не завершилась. Проверьте подключение и попробуйте снова.</i></p><button type="button" id="loading-retry" class="tri"><i class="l-en">Try again</i><i class="l-hans">重试</i><i class="l-hant">重試</i><i class="l-ru">Повторить</i></button></div>
+  </div>
+  <script>(function(){var L=document.getElementById("loading");if(!L)return;var t=setTimeout(fail,180000);document.addEventListener("walk-load-progress",function(){if(!L.classList.contains("done")){clearTimeout(t);t=setTimeout(fail,180000)}});function fail(){if(L.classList.contains("done"))return;L.classList.add("failed");L.setAttribute("aria-busy","false")}var o=new MutationObserver(function(){if(L.classList.contains("done")){o.disconnect();L.classList.remove("failed");L.setAttribute("aria-busy","false");clearTimeout(t)}});o.observe(L,{attributes:true,attributeFilter:["class"]});addEventListener("error",function(e){var n=e.target;if(n&&n.tagName==="SCRIPT"&&!n.hasAttribute("data-optional"))fail()},true);addEventListener("unhandledrejection",fail);var art=document.getElementById("loading-globe");if(art){function ready(){if(art.naturalWidth)art.parentNode.classList.add("ready")}art.addEventListener("load",ready,{once:true});if(art.complete)ready()}document.getElementById("loading-retry").addEventListener("click",function(){location.reload()})})()</script>
+  <script>(function installWalkNavigation(walks) {
+  // iOS gives :active (the pressed state, build-shell.mjs TOUCH) only to a page that listens for touchstart.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+  const capture = new URLSearchParams(location.search).get('capture') === '1';
+  if (capture) return;
+  const own = walks.find((w) => w.href === location.pathname);
+  const source = location.href;
+  const sourceUrl = new URL(source);
+  // Custom WKWebView schemes can have an opaque URL.origin. Compare protocol + host, never two "null" origins.
+  const sameApp = (url) => url.protocol === sourceUrl.protocol && url.host === sourceUrl.host;
+  const key = 'ydh.walk-entry';
+  // A Cancel pressed on the "opening…" overlay after the navigation began. window.stop() does not reliably cancel a
+  // provisional navigation in a WKWebView (the app's custom scheme): the walk page may commit anyway. It reads this and
+  // goes straight back, so Cancel holds wherever the navigation had got to.
+  const cancelKey = 'ydh.walk-cancelled';
+  const text = (en, hans, hant, ru) => ({ en, 'zh-Hans': hans, 'zh-Hant': hant, ru });
+  const homeLabel = text('Home', '首页', '首頁', 'Главная');
+  const cancelLabel = text('Cancel', '取消', '取消', 'Отмена');
+  const openingLabel = text('Opening…', '正在打开…', '正在打開…', 'Открываем…');
+  const labels = [];
+  const localized = (el, readings, attribute = null) => {
+    labels.push([el, readings, attribute]);
+    const value = readings[document.documentElement.lang] || readings.en;
+    if (attribute) el.setAttribute(attribute, value);
+    else el.textContent = value;
+    return el;
+  };
+  const makeLink = (id, readings) => {
+    const a = localized(document.createElement('a'), readings);
+    a.id = id;
+    a.href = '/';
+    a.className = 'walk-leave';
+    return a;
+  };
+  const forget = () => { try { sessionStorage.removeItem(key); } catch { /* storage may be disabled */ } };
+  if (own) {
+    let cancelled = null;
+    try { cancelled = JSON.parse(sessionStorage.getItem(cancelKey) || 'null'); sessionStorage.removeItem(cancelKey); } catch { /* none */ }
+    const age = Date.now() - (cancelled?.at ?? 0);
+    if (cancelled?.to === location.pathname && age >= 0 && age < 60000) {
+      forget();
+      window.stop();
+      let back = '/';
+      try { const from = new URL(cancelled.from, source); if (sameApp(from) && !walks.some((w) => w.href === from.pathname)) back = from.href; } catch { /* Home */ }
+      location.replace(back);
+      return;
+    }
+  }
+  const leave = (back) => {
+    window.stop();
+    if (document.pointerLockElement) document.exitPointerLock();
+    let from = null;
+    try {
+      const entry = JSON.parse(sessionStorage.getItem(key) || 'null');
+      const age = Date.now() - entry?.at;
+      if (entry?.to === location.pathname && age >= 0 && age < 120000) from = new URL(entry.from, source);
+    } catch { /* direct entry */ }
+    if (!from && document.referrer) {
+      try { from = new URL(document.referrer); } catch { /* absent/invalid referrer */ }
+    }
+    forget();
+    // A referrer/entry does not prove what is immediately behind us in session history. Go deterministically. Cancel
+    // replaces the walk's history entry: a walk the reader cancelled must not reopen from the Back button.
+    const go = (url) => (back ? location.replace(url) : location.assign(url));
+    if (back && from && sameApp(from) && !walks.some((w) => w.href === from.pathname)) go(from.href);
+    else go('/');
+  };
+
+  if (own) {
+    const gameHome = document.getElementById('game-home');
+    document.documentElement.setAttribute('data-walk-navigation', '');
+    const home = gameHome || makeLink('walk-home', homeLabel);
+    home.addEventListener('click', (e) => { e.preventDefault(); leave(false); });
+    // A game page brings its own #game-home link and loading Cancel; walk pages get the labelled nav and button.
+    const homeNav = gameHome ? null : localized(document.createElement('nav'), homeLabel, 'aria-label');
+    if (homeNav) {
+      homeNav.id = 'walk-home-nav';
+      homeNav.append(home);
+      document.body.prepend(homeNav);
+    }
+    const loading = document.getElementById('loading');
+    if (loading) {
+      const cancel = document.getElementById('loading-cancel') || localized(document.createElement('button'), cancelLabel);
+      cancel.id = 'loading-cancel';
+      if (!cancel.className) cancel.className = 'walk-leave';
+      if (cancel.tagName.toLowerCase() === 'button') cancel.type = 'button';
+      cancel.addEventListener('click', (e) => { e.preventDefault(); leave(true); });
+      if (!cancel.parentNode) loading.append(cancel);
+      const loaded = () => { if (loading.classList.contains('done')) forget(); };
+      new MutationObserver(loaded).observe(loading, { attributes: true, attributeFilter: ['class'] });
+      loaded();
+    }
+    // Modal dialogs live above z-index and make the rest of the document inert. Keep the SAME Home link in the
+    // active dialog's top layer, returning its labelled nav just after the site nav when it closes.
+    const keepReachable = () => {
+      // only the two dialogs that keep a row for it: on any other it would sit on what the dialog holds
+      const dialogs = [...document.querySelectorAll('#measures-panel[open], #assumptions[open]')];
+      const dialog = dialogs[dialogs.length - 1];
+      // On a game page the sign lives in the game's own top bar (.g-top) and is never re-parented.
+      if (!homeNav) return;
+      const siteNav = document.querySelector('.sitenav');
+      if (dialog) { if (homeNav.parentNode !== dialog) dialog.append(homeNav); }
+      else if (siteNav) { if (homeNav.previousElementSibling !== siteNav) siteNav.after(homeNav); }
+      else if (homeNav.parentNode !== document.body) document.body.prepend(homeNav);
+      // Where a header with a Home link of its own shows, a second Home floating over it is one too many.
+      const header = !dialog && [...document.querySelectorAll('.sitenav a[href="/"], .tabbar a[href="/"]')]
+        .some((a) => a.getBoundingClientRect().width > 0 && getComputedStyle(a).visibility !== 'hidden');
+      if (homeNav.hidden !== header) homeNav.hidden = header;
+    };
+    // The first-paint script runs before the parser reaches .sitenav; childList observes its arrival too.
+    new MutationObserver(keepReachable).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden'] });
+    keepReachable();
+    window.addEventListener('resize', keepReachable);
+    window.addEventListener('load', keepReachable);
+    new MutationObserver(keepReachable).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('pagehide', forget);
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !loading || loading.classList.contains('done') || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      leave(true);
+    }, true);
+  }
+
+  const OPEN_DELAY = 120;
+  let overlay = null, cancel = null, title = null, image = null, status = null;
+  let pending = false, started = false, generation = 0, trigger = null, target = null;
+  const dismiss = () => {
+    generation++;
+    pending = false;
+    if (started) {
+      try { sessionStorage.setItem(cancelKey, JSON.stringify({ to: target, from: source, at: Date.now() })); } catch { /* best effort */ }
+      window.stop();
+    }
+    started = false;
+    forget();
+    overlay?.close();
+    trigger?.focus();
+    // Usually the old document's URL never changed. Restore it if a provisional navigation already changed it.
+    if (location.href !== source) location.replace(source);
+  };
+  const createOverlay = () => {
+    overlay = document.createElement('dialog');
+    overlay.id = 'walk-opening';
+    overlay.setAttribute('aria-labelledby', 'walk-opening-title');
+    const content = document.createElement('div');
+    content.className = 'walk-opening-content';
+    image = document.createElement('img');
+    image.alt = '';
+    image.width = 960; image.height = 540;
+    title = document.createElement('h2');
+    title.id = 'walk-opening-title';
+    status = localized(document.createElement('p'), openingLabel);
+    status.setAttribute('role', 'status');
+    cancel = localized(document.createElement('button'), cancelLabel);
+    cancel.type = 'button';
+    cancel.id = 'walk-opening-cancel';
+    cancel.addEventListener('click', dismiss);
+    overlay.addEventListener('cancel', (e) => { e.preventDefault(); dismiss(); });
+    content.append(image, title, status, cancel);
+    overlay.append(content);
+    document.body.append(overlay);
+  };
+  // Delegation also covers pc-walk, dynamically drawn menus, reader bridges and future links to the five walks.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    const url = new URL(a.href, source);
+    const walk = sameApp(url) && walks.find((w) => w.href === url.pathname);
+    if (!walk) return;
+    e.preventDefault();
+    if (pending) return;
+    if (!overlay) createOverlay();
+    trigger = a;
+    image.src = walk.still;
+    title.textContent = walk.title[document.documentElement.lang] || walk.title.en;
+    status.textContent = openingLabel[document.documentElement.lang] || openingLabel.en;
+    cancel.textContent = cancelLabel[document.documentElement.lang] || cancelLabel.en;
+    pending = true;
+    overlay.showModal(); // visible synchronously, within this click's frame; native focus trap and Escape
+    cancel.focus();
+    const ticket = ++generation;
+    target = url.pathname;
+    try { sessionStorage.removeItem(cancelKey); } catch { /* none */ }
+    // Paint the overlay, then hold the navigation a moment (~150 ms in all) so a Cancel pressed straight away never
+    // races a navigation at all; only a later Cancel has to undo one (cancelKey above).
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      if (!pending || ticket !== generation) return;
+      try { sessionStorage.setItem(key, JSON.stringify({ to: url.pathname, from: source, at: Date.now() })); } catch { /* referrer fallback */ }
+      started = true;
+      location.assign(url.href);
+    }, OPEN_DELAY)));
+  });
+  window.addEventListener('pageshow', () => {
+    // BFCache restores the source DOM exactly as it was when navigation began, including an open entry dialog.
+    if (pending || overlay?.open) dismiss();
+  });
+  new MutationObserver(() => {
+    for (const [el, readings, attribute] of labels) {
+      const value = readings[document.documentElement.lang] || readings.en;
+      if (attribute) el.setAttribute(attribute, value);
+      else el.textContent = value;
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})([{"href":"/tabernacle.html","still":"/walks/tabernacle.webp","title":{"en":"The tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/temple.html","still":"/walks/temple.webp","title":{"en":"Solomon's temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/ark.html","still":"/walks/ark.webp","title":{"en":"Noah's ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/palace.html","still":"/walks/palace.webp","title":{"en":"Solomon's royal precinct","zh-Hans":"所罗门的王宫","zh-Hant":"所羅門的王宮","ru":"Дворец Соломона"}},{"href":"/nehemiah.html","still":"/walks/nehemiah.webp","title":{"en":"Nehemiah's Jerusalem","zh-Hans":"尼希米的耶路撒冷","zh-Hant":"尼希米的耶路撒冷","ru":"Иерусалим Неемии"}},{"href":"/herod.html","still":"/walks/herod.webp","title":{"en":"Herod's temple","zh-Hans":"希律的圣殿","zh-Hant":"希律的聖殿","ru":"Храм Ирода"}},{"href":"/jericho.html","still":"/walks/jericho.webp","title":{"en":"Jericho","zh-Hans":"耶利哥","zh-Hant":"耶利哥","ru":"Иерихон"}},{"href":"/sinai.html","still":"/walks/sinai.webp","title":{"en":"Mount Sinai","zh-Hans":"西乃山","zh-Hant":"西乃山","ru":"Гора Синай"}},{"href":"/ezekiel.html","still":"/walks/ezekiel.webp","title":{"en":"Ezekiel's temple","zh-Hans":"以西结圣殿","zh-Hant":"以西結聖殿","ru":"Храм Иезекииля"}},{"href":"/crossing.html","still":"/walks/crossing.webp","title":{"en":"The crossing of the sea","zh-Hans":"过海","zh-Hant":"過海","ru":"Переход через море"}},{"href":"/babylon.html","still":"/walks/babylon.webp","title":{"en":"Babylon of the exiles","zh-Hans":"被掳之地巴比伦","zh-Hant":"被擄之地巴比倫","ru":"Вавилон времён плена"}},{"href":"/capernaum.html","still":"/walks/capernaum.webp","title":{"en":"Capernaum by the lake","zh-Hans":"湖边的迦百农","zh-Hant":"湖邊的迦百農","ru":"Капернаум у озера"}},{"href":"/bethlehem.html","still":"/walks/bethlehem.webp","title":{"en":"Bethlehem","zh-Hans":"伯利恒","zh-Hant":"伯利恆","ru":"Вифлеем"}},{"href":"/voyage.html","still":"/walks/voyage.webp","title":{"en":"Paul’s voyage","zh-Hans":"保罗的航程","zh-Hant":"保羅的航程","ru":"Плавание Павла"}},{"href":"/new-jerusalem.html","still":"/walks/new-jerusalem.webp","title":{"en":"The New Jerusalem","zh-Hans":"新耶路撒冷","zh-Hant":"新耶路撒冷","ru":"Новый Иерусалим"}},{"href":"/game-ark.html","still":"/games/ark.webp","title":{"en":"Noah's Ark","zh-Hans":"挪亚方舟","zh-Hant":"挪亞方舟","ru":"Ноев ковчег"}},{"href":"/game-tabernacle.html","still":"/games/tabernacle.webp","title":{"en":"The Tabernacle","zh-Hans":"会幕","zh-Hant":"會幕","ru":"Скиния"}},{"href":"/game-temple.html","still":"/games/temple.webp","title":{"en":"Solomon’s Temple","zh-Hans":"所罗门的圣殿","zh-Hant":"所羅門的聖殿","ru":"Храм Соломона"}},{"href":"/game-joseph.html","still":"/games/joseph.webp","title":{"en":"Joseph’s Storehouses","zh-Hans":"约瑟的粮仓","zh-Hant":"約瑟的糧倉","ru":"Житницы Иосифа"}},{"href":"/game-ruth.html","still":"/games/ruth.webp","title":{"en":"Ruth in the Field","zh-Hans":"路得在田间","zh-Hant":"路得在田間","ru":"Руфь на поле"}},{"href":"/game-david.html","still":"/games/david.webp","title":{"en":"David in the Valley","zh-Hans":"大卫在以拉谷","zh-Hant":"大衛在以拉谷","ru":"Давид в долине дуба"}},{"href":"/game-jonah.html","still":"/games/jonah.webp","title":{"en":"Jonah and Nineveh","zh-Hans":"约拿与尼尼微","zh-Hant":"約拿與尼尼微","ru":"Иона и Ниневия"}},{"href":"/game-nehemiah.html","still":"/games/nehemiah.webp","title":{"en":"Nehemiah’s Wall","zh-Hans":"尼希米与城墙","zh-Hant":"尼希米與城牆","ru":"Стена Неемии"}},{"href":"/game-daniel.html","still":"/games/daniel.webp","title":{"en":"Daniel in Babylon","zh-Hans":"但以理在巴比伦","zh-Hant":"但以理在巴比倫","ru":"Даниил в Вавилоне"}},{"href":"/game-elijah.html","still":"/games/elijah.webp","title":{"en":"Elijah on Carmel","zh-Hans":"以利亚在迦密山","zh-Hant":"以利亞在迦密山","ru":"Илия на Кармиле"}},{"href":"/game-manna.html","still":"/games/manna.webp","title":{"en":"Bread from heaven","zh-Hans":"天降吗哪","zh-Hant":"天降嗎哪","ru":"Хлеб с неба"}},{"href":"/game-esther.html","still":"/games/esther.webp","title":{"en":"Esther the queen","zh-Hans":"王后以斯帖","zh-Hant":"王后以斯帖","ru":"Царица Есфирь"}},{"href":"/game-voyage.html","still":"/games/voyage.webp","title":{"en":"Paul’s voyage","zh-Hans":"保罗的航程","zh-Hant":"保羅的航程","ru":"Плавание Павла"}},{"href":"/game-sower.html","still":"/games/sower.webp","title":{"en":"The sower","zh-Hans":"撒种的人","zh-Hant":"撒種的人","ru":"Сеятель"}},{"href":"/game-samaritan.html","still":"/games/samaritan.webp","title":{"en":"The good Samaritan","zh-Hans":"好撒玛利亚人","zh-Hant":"好撒瑪利亞人","ru":"Добрый самарянин"}},{"href":"/game-gideon.html","still":"/games/gideon.webp","title":{"en":"Gideon’s three hundred","zh-Hans":"基甸的三百人","zh-Hant":"基甸的三百人","ru":"Триста воинов Гедеона"}}])</script>
+  <noscript><style>#loading{display:none}</style><a href="/" class="tri"><i class="l-en">Home</i><i class="l-hans">首页</i><i class="l-hant">首頁</i><i class="l-ru">Главная</i></a></noscript>
+  <!-- shell:end -->
+  <script type="module" src="/src/games/games/gideon/main.ts"></script>
+</body>
+</html>

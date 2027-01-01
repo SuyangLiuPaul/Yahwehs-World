@@ -174,6 +174,7 @@ const fullInput = (): Record<string, string> => existing({
   gameVoyage:resolve(__dirname,'game-voyage.html'),
   gameSower:resolve(__dirname,'game-sower.html'),
   gameSamaritan:resolve(__dirname,'game-samaritan.html'),
+  gameGideon:resolve(__dirname,'game-gideon.html'),
   bible: resolve(__dirname, 'bible.html'),
   scenes: resolve(__dirname, 'scenes.html'),
   tabernacle: resolve(__dirname, 'tabernacle.html'),
@@ -186,6 +187,7 @@ const fullInput = (): Record<string, string> => existing({
   crossing: resolve(__dirname, 'crossing.html'),
   babylon: resolve(__dirname, 'babylon.html'),
   capernaum: resolve(__dirname, 'capernaum.html'),
+  bethlehem: resolve(__dirname, 'bethlehem.html'),
   voyage: resolve(__dirname, 'voyage.html'),
   herod: resolve(__dirname, 'herod.html'),
   newJerusalem: resolve(__dirname, 'new-jerusalem.html'),
@@ -203,7 +205,7 @@ function walkParts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$/.exec(ctx.path)?.[1];
+        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|bethlehem|voyage|new-jerusalem)\.html$/.exec(ctx.path)?.[1];
         if (!id) return;
         const chunks = Object.values(ctx.bundle ?? {});
         const parts = {

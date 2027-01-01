@@ -163,6 +163,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'Exodus 14 — the camp by the sea, the pillar between the camps & the walls of water', refZh: '出埃及记 14 —— 海边的营、两营中间的云柱与左右的水墙' },
   { href: '/babylon.html', en: 'Babylon of the exiles', zh: '被掳之地巴比伦',
     refEn: '2 Kings 24–25; Psalm 137; Jeremiah 29; Daniel 1–6 — the blue gate, the court, the river, the gardens & the upper room', refZh: '列王纪下 24–25；诗篇 137；耶利米书 29；但以理书 1–6 —— 蓝色的城门、王宫的院子、河边、田园与楼上的房间' },
+  { href: '/bethlehem.html', en: 'Bethlehem', zh: '伯利恒',
+    refEn: 'Ruth 1–4; 1 Samuel 16; 2 Samuel 23; Luke 2 — the barley field, the gate & well, and the manger', refZh: '路得记 1–4；撒母耳记上 16；撒母耳记下 23；路加福音 2 —— 大麦田、城门与水井、马槽' },
   { href: '/capernaum.html', en: 'Capernaum by the lake', zh: '湖边的迦百农',
     refEn: 'Mark 1–2, 4 — fishing boats, the tax office and a roof opened', refZh: '马可福音 1–2、4 —— 渔船、税关和拆通的房顶' },
   { href: '/voyage.html', en: 'Paul’s voyage', zh: '保罗的航程',

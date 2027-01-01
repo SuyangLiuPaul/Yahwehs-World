@@ -135,6 +135,10 @@ const CAPERNAUM_WALK_ANCHORS = [
   'Mark 1:16', 'Mark 1:21', 'Mark 2:1', 'Mark 4:1',
 ].map(refKey).filter((k): k is number => k !== null);
 
+const BETHLEHEM_WALK_ANCHORS = [
+  'Ruth 1:22', 'Ruth 2:3', 'Ruth 4:1', '1 Samuel 16:11', 'Luke 2:7',
+].map(refKey).filter((k): k is number => k !== null);
+
 const VOYAGE_WALK_ANCHORS = [
   'Acts 27:1', 'Acts 27:14', 'Acts 27:41',
 ].map(refKey).filter((k): k is number => k !== null);
@@ -190,6 +194,9 @@ export function bridgesFor(ev: TrackEvent, journeys: readonly Journey[]): Bridge
   if (CAPERNAUM_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
     out.push({ kind: 'walk', id: 'capernaum', zh: '走进迦百农', en: 'Walk into Capernaum' });
   }
+  if (BETHLEHEM_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'bethlehem', zh: '走进伯利恒', en: 'Walk into Bethlehem' });
+  }
   if (VOYAGE_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
     out.push({ kind: 'walk', id: 'voyage', zh: '同保罗航行', en: 'Sail with Paul' });
   }
@@ -226,6 +233,7 @@ const WALK_PAGES: Record<string, string> = {
   crossing: '/crossing.html',
   babylon: '/babylon.html',
   capernaum: '/capernaum.html',
+  bethlehem: '/bethlehem.html',
   voyage: '/voyage.html',
 };
 

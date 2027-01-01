@@ -17,9 +17,10 @@ export const GAMES = [
   {id:'voyage',href:'/game-voyage.html',still:'/games/voyage.webp',title:{en:'Paul’s voyage',zh:'保罗的航程',ru:'Плавание Павла'},ref:{en:'Acts 27–28:10',zh:'使徒行传 27–28:10',ru:'Деяния 27–28:10'},read:'/bible.html#ref=Acts%2027:1',walk:'/voyage.html'},
   {id:'sower',href:'/game-sower.html',still:'/games/sower.webp',title:{en:'The sower',zh:'撒种的人',ru:'Сеятель'},ref:{en:'Matthew 13:3–23',zh:'马太福音 13:3–23',ru:'Матфея 13:3–23'},read:'/bible.html#ref=Matthew%2013:3',walk:'/game-sower.html'},
   {id:'samaritan',href:'/game-samaritan.html',still:'/games/samaritan.webp',title:{en:'The good Samaritan',zh:'好撒玛利亚人',ru:'Добрый самарянин'},ref:{en:'Luke 10:25–37',zh:'路加福音 10:25–37',ru:'Луки 10:25–37'},read:'/bible.html#ref=Luke%2010:25',walk:'/game-samaritan.html'},
+  {id:'gideon',href:'/game-gideon.html',still:'/games/gideon.webp',title:{en:'Gideon’s three hundred',zh:'基甸的三百人',ru:'Триста воинов Гедеона'},ref:{en:'Judges 7:1–22',zh:'士师记 7:1–22',ru:'Судей 7:1–22'},read:'/bible.html#ref=Judges%207:1',walk:'/game-gideon.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);
