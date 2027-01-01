@@ -283,14 +283,14 @@ export function play(spec: GameSpec) {
         save.at++; save.run = undefined; if (save.at >= spec.stages.length) { save.finished = true; save.at = spec.stages.length - 1; } store();
         const next = () => { if (mine !== serial) return; if (save.finished) finish(); else between(); };
         if (capture) { next(); return; }
-        setTimeout(() => { if (mine === serial) askCheck(`${spec.id}.${s.id}`, next); }, reduced() ? 400 : 1700);
+        setTimeout(() => { if (mine === serial) askCheck(`${spec.id}.${s.id}`, next, s.reading?.map(r => ({ ref: refName(r), text: cardOf(r).text }))); }, reduced() ? 400 : 1700);
     }
     function finish() { leave(); mode = 'finish'; const sub = spec.finish.draw(kit()); paint(); void scene.frame(sub, true); }
     function title() { leave(); mode = 'title'; const sub = spec.title_(kit()); paint(); void scene.frame(sub, true); }
 
     // ── sheets ───────────────────────────────────────────────────────────
     function openNotes() {
-        const s = stage()!, c = el('div', 'f-note'); for (const [h, w] of [[F.says, s.says], [F.likely, s.likely], [F.ours, s.ours]] as const) c.append(el('h3', '', words(h)), el('p', '', words(w)));
+        const s = stage()!, c = el('div', 'f-note'); for (const [h, w] of [[F.says, s.says], [F.finds, s.finds], [F.likely, s.likely], [F.ours, s.ours]] as const) if (w) c.append(el('h3', '', words(h)), el('p', '', words(w)));
         sheet.open(words(F.notes), c); audio.play('page');
     }
     function openStages() {

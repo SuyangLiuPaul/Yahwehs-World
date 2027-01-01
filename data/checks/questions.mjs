@@ -182,6 +182,28 @@ export default [
   q('gideon', 'g5', 7, 7, 21, ['What did each Israelite do around the camp?', '三百人在营的四围怎样？', '三百人在營的四圍怎樣？', 'Что делал каждый вокруг стана?'],
      ['took his position', '各站各的地方', '各站各的地方', 'стоял всякий на своем месте'], ['went home', '各自回家去', '各自回家去', 'ушёл домой'], ['went to sleep', '各自躺下睡觉', '各自躺下睡覺', 'лёг спать']),
 
+  q('lost', 'l1', 42, 15, 4, ['How many sheep did he have at first?', '他原来有多少只羊？', '他原來有多少隻羊？', 'Сколько овец было у него сначала?'],
+    ['a hundred', '一百只', '一百隻', 'сто овец'], ['ten', '十只', '十隻', 'десять овец'], ['fifty', '五十只', '五十隻', 'пятьдесят овец']),
+  q('lost', 'l2', 42, 15, 4, ['How long does he look for the sheep?', '他找羊要找到什么时候？', '他找羊要找到甚麼時候？', 'До каких пор он ищет овцу?'],
+    ['until he finds it', '直到找着', '直到找着', 'пока не найдет ее'], ['until sunrise', '直到日出', '直到日出', 'до восхода солнца'], ['until sunset', '直到日落', '直到日落', 'до заката']),
+  q('lost', 'l3', 42, 15, 6, ['Whom does he call together?', '他请谁来？', '他請誰來？', 'Кого он созывает?'],
+    ['his friends and neighbors', '朋友邻舍', '朋友鄰舍', 'друзей и соседей'], ['the fishermen', '渔夫', '漁夫', 'рыбаков'], ['the merchants', '商人', '商人', 'купцов']),
+  q('lost', 'l4', 42, 15, 8, ['How does the woman search?', '妇人怎样找钱？', '婦人怎樣找錢？', 'Как женщина ищет драхму?'],
+    ['carefully', '细细的找', '細細的找', 'тщательно'], ['in haste', '匆匆地找', '匆匆地找', 'наспех'], ['from the doorway', '站在门口找', '站在門口找', 'от порога']),
+  // Choose a whole verse. The builder draws all three from the same edition as the scroll.
+  { ...q('lost', 'l5', 42, 15, 4, ['Why did he leave the ninety-nine?', '他为什么撇下那九十九只羊？', '他為甚麼撇下那九十九隻羊？', 'Почему он оставил девяносто девять овец?']), verses: [4, 5, 6] },
+
+  q('rebekah', 'k1', 1, 24, 10, ['How many camels did the servant take?', '仆人带了几匹骆驼？', '僕人帶了幾匹駱駝？', 'Сколько верблюдов взял слуга?'],
+    ['ten', '十匹', '十匹', 'десять'], ['five', '五匹', '五匹', 'пять'], ['twelve', '十二匹', '十二匹', 'двенадцать']),
+  q('rebekah', 'k2', 1, 24, 15, ['Who came out before he finished praying?', '仆人的话还没说完，谁就出来了？', '僕人的話還沒説完，誰就出來了？', 'Кто вышел, пока слуга ещё молился?'],
+    ['Rebekah', '利百加', '利百加', 'Ревекка'], ['Rachel', '拉结', '拉結', 'Рахиль'], ['Leah', '利亚', '利亞', 'Лия']),
+  q('rebekah', 'k3', 1, 24, 18, ['What did she lower to give him a drink?', '她拿下什么给仆人喝水？', '她拿下甚麼給僕人喝水？', 'Что она опустила, чтобы напоить его?'],
+    ['her jar', '瓶', '瓶', 'кувшин'], ['a cup', '杯子', '杯子', 'чашу'], ['a waterskin', '皮袋', '皮袋', 'мех']),
+  q('rebekah', 'k4', 1, 24, 20, ['Where did she pour the water?', '她把水倒在哪里？', '她把水倒在哪裏？', 'Куда она вылила воду?'],
+    ['into the trough', '槽里', '槽裏', 'в поило'], ['on the ground', '地上', '地上', 'на землю'], ['into a bowl', '碗里', '碗裏', 'в миску']),
+  q('rebekah', 'k5', 1, 24, 58, ['Which words did Rebekah answer when they asked if she would go?', '家人问利百加愿不愿意同去，她怎么回答？', '家人問利百加願不願意同去，她怎麼回答？', 'Что ответила Ревекка, когда её спросили, пойдёт ли она с этим человеком?'],
+    ['I will go', '我去', '我去', 'пойду'], ['I will stay', '我留下', '我留下', 'останусь'], ['Ask me tomorrow', '明天再问我', '明天再問我', 'спросите меня завтра']),
+
   q('camp', 'tribes', 4, 2, 3, ['On which side did the camp of Judah stay?', '犹大营安在哪一边？', '猶大營安在哪一邊？', 'С какой стороны ставил стан Иуда?'],
     ['east side', '东边', '東邊', 'к востоку'], ['west side', '西边', '西邊', 'к западу'], ['north side', '北边', '北邊', 'к северу']),
   q('camp', 'houses', 4, 3, 38, ['Who camped to the east, in front of the tabernacle?', '谁在帐幕前东边安营？', '誰在帳幕前東邊安營？', 'Кто ставил стан перед скиниею, к востоку?'],

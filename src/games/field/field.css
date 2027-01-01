@@ -90,4 +90,4 @@ html[lang=ru] .f-ui .g-row .g-btn{font-size:15px}
 @media(min-width:768px) and (orientation:portrait){.f-task{left:calc(var(--sal) + 24px)}}
 
 /* Keep plaques out of the stamp and the question, including the translucent frames of their entrance. */
-html[data-game="gideon"] body:has(.g-stamp,dialog[open]) .f-pins{visibility:hidden}
+html:is([data-game="gideon"],[data-game="lost"],[data-game="rebekah"]) body:has(.g-stamp,dialog[open]) .f-pins{visibility:hidden}

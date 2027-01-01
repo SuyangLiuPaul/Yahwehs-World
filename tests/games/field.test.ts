@@ -14,6 +14,8 @@ import { voyage } from '../../src/games/games/voyage/game.ts';
 import { sower } from '../../src/games/games/sower/game.ts';
 import { samaritan } from '../../src/games/games/samaritan/game.ts';
 import { gideon } from '../../src/games/games/gideon/game.ts';
+import { lost } from '../../src/games/games/lost/game.ts';
+import { rebekah } from '../../src/games/games/rebekah/game.ts';
 import { esther } from '../../src/games/games/esther/game.ts';
 import * as J from '../../src/games/games/joseph/rules.ts';
 import * as R from '../../src/games/games/ruth/rules.ts';
@@ -25,7 +27,7 @@ import * as JW from '../../src/games/games/joseph/world.ts';
 import * as RW from '../../src/games/games/ruth/world.ts';
 import { folkBoxes } from '../../src/games/field/people.ts';
 /** Made and registered, not yet open to visitors. */ const WAITING: GameSpec[] = [];
-const GAMES: GameSpec[] = [joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan, gideon, ...WAITING], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+const GAMES: GameSpec[] = [joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan, gideon, lost, rebekah, ...WAITING], read = (p: string) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
 /** A stand-in for the picture: it remembers where things are, and every walk and flight ends at once. */
 function stand() {
     const at = new Map<string, unknown>(), calls: string[] = []; let live = true, finished = 0; const said: string[] = [];

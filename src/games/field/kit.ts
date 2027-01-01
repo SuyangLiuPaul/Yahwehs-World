@@ -54,11 +54,12 @@ export interface Kit {
 export interface StageDef {
     id: string; title: Words; ref: Ref; strong?: Words;
     /** What the player will do, said before the stage opens. */ lead: Words;
-    says: Words; likely: Words; ours: Words;
+    /** Verses to read together before the question. */ reading?: Ref[];
+    says: Words; finds?: Words; likely: Words; ours: Words;
     make(kit: Kit, saved?: unknown): Run;
 }
 export interface GameSpec {
-    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan' | 'gideon'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
+    id: 'joseph' | 'ruth' | 'david' | 'jonah' | 'nehemiah' | 'daniel' | 'elijah' | 'manna' | 'esther' | 'voyage' | 'sower' | 'samaritan' | 'gideon' | 'lost' | 'rebekah'; title: Words; book: string; chapter: Words; intro: Words; how: Words;
     look: Look; coast: [number, number, number, number]; stages: StageDef[];
     title_(kit: Kit): Subject;
     finish: { title: Words; line: Words; ref: Ref; draw(kit: Kit): Subject };

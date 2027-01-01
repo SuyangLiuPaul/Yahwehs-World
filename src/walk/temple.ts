@@ -844,13 +844,15 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   }
 
   // ── Jachin and Boaz, 1 Kgs 7:15–22 ────────────────────────────────────
-  // Before the porch; the right pillar (Jachin) north of one facing the
-  // house from the east, Boaz south. Kings' 18 cubits and 200 pomegranates.
+  // Before the porch; the right pillar (Jachin) on the south, the left
+  // (Boaz) on the north: Kings counts right and left as the house itself
+  // faces, east, for its "right side" is the south (7:39). Kings' 18 cubits and 200 pomegranates.
   const pillarX = frontX + wall + porchD + wall + C(4);
-  const jachinZ = C(5.5), boazZ = -C(5.5);
-  for (const z of [jachinZ, boazZ]) {
+  const jachinZ = -C(5.5), boazZ = C(5.5);
+  for (const z of [boazZ, jachinZ]) {
     const { group: p, pomegranates } = buildPillar({ cubit, height: 18, girth: 12, capital: 5, pomegranates: 200, lily: 'both' }, bronze);
     p.position.set(pillarX, 0, z);
+    p.userData.pillar = z === jachinZ ? 'Jachin' : 'Boaz';
     g.add(p);
     addCollider(p.children[0]!);
     counts.pillars++;
@@ -858,7 +860,7 @@ export function buildTemple(cubit: number, opts: { time?: () => number } = {}): 
   }
 
   // ── the molten sea, 1 Kgs 7:23–26 ─────────────────────────────────────
-  // On the south-east, to the right of one entering (7:39; 2 Chr 4:10).
+  // On the south-east (7:39; 2 Chr 4:10): on the left of one who goes in.
   const { group: sea, oxen, gourds } = buildSea({ cubit, diameter: 10, height: 5, girth: 30 }, bronze);
   sea.position.set(frontX + C(12), 0, -halfW - C(14));
   g.add(sea);

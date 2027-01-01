@@ -1,6 +1,7 @@
 // One look per walk — palette, value key, hour of the sun, haze and grade (walks spec §2.0, §2.1, §2.4, §2.9).
 //
-// World axes are the walks' own: +x east, +z north, +y up. A sun "from" azimuth is the compass bearing the light comes
+// World axes are the walks' own: +x east, +z north, +y up, in the four walks named in compass.ts (and the ark); where +z is south an azimuth
+// here is 180 less the compass bearing. A sun "from" azimuth is the compass bearing the light comes
 // from (0 = north, 90 = east), so the vector toward the sun is (sin az, ·, cos az) in (east, ·, north) = (x, ·, z).
 import * as THREE from 'three';
 import { METAL } from './interior-env.ts';

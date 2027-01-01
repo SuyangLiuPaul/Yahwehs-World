@@ -18,7 +18,7 @@ function marked(verse: string, words: readonly string[]) {
 }
 
 /** Shows the question of `id` ("ark.a1") if there is one; `then` runs once, when the player has answered or skipped. */
-export function askCheck(id: string, then: () => void = () => {}) {
+export function askCheck(id: string, then: () => void = () => {}, reading?: { ref: string; text: string }[]) {
   const q = data.find((x) => x.id === id);
   if (!q || document.querySelector('dialog.ck')) { then(); return; }
   const lang = fullLocale() as Lang;
@@ -51,8 +51,22 @@ export function askCheck(id: string, then: () => void = () => {}) {
   }
   skip.addEventListener('click', finish);
   next.addEventListener('click', finish);
-  dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish(); });
-  dialog.append(ask, list, say, next, skip);
+  function question() {
+    dialog.replaceChildren(ask, list, say, next, skip);
+    if (dialog.open) list.querySelector('button')?.focus();
+  }
+  const turn = el('button', 'ck-next ck-reading', next.textContent!);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); if (turn.isConnected) question(); else finish(); });
+  if (reading?.length) {
+    reading.forEach(({ ref, text }, i) => {
+      const h = el('h2', 'ck-ask', ref);
+      if (!i) h.id = ask.id;
+      dialog.append(h, el('p', 'ck-verse', text));
+    });
+    turn.type = 'button';
+    turn.addEventListener('click', question);
+    dialog.append(turn);
+  } else question();
   document.body.append(dialog);
   dialog.showModal();
 }

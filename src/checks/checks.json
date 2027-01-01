@@ -4682,6 +4682,576 @@
   ]
  },
  {
+  "id": "lost.l1",
+  "game": "lost",
+  "stage": "l1",
+  "ref": {
+   "en": "Luke 15:4",
+   "zh-Hans": "路加福音 15:4",
+   "zh-Hant": "路加福音 15:4",
+   "ru": "Луки 15:4"
+  },
+  "verse": {
+   "en": "“What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the pasture and go after the one that is lost, until he finds it?",
+   "zh-Hans": "“你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野、去找那失去的羊，直到找着呢？",
+   "zh-Hant": "「你們中間誰有一百隻羊失去一隻，不把這九十九隻撇在曠野、去找那失去的羊，直到找着呢？",
+   "ru": "кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдет за пропавшею, пока не найдет ее?"
+  },
+  "ask": {
+   "en": "How many sheep did he have at first?",
+   "zh-Hans": "他原来有多少只羊？",
+   "zh-Hant": "他原來有多少隻羊？",
+   "ru": "Сколько овец было у него сначала?"
+  },
+  "mark": {
+   "en": [
+    "a hundred"
+   ],
+   "zh-Hans": [
+    "一百只"
+   ],
+   "zh-Hant": [
+    "一百隻"
+   ],
+   "ru": [
+    "сто овец"
+   ]
+  },
+  "choices": [
+   {
+    "en": "a hundred",
+    "zh-Hans": "一百只",
+    "zh-Hant": "一百隻",
+    "ru": "сто овец"
+   },
+   {
+    "en": "ten",
+    "zh-Hans": "十只",
+    "zh-Hant": "十隻",
+    "ru": "десять овец"
+   },
+   {
+    "en": "fifty",
+    "zh-Hans": "五十只",
+    "zh-Hant": "五十隻",
+    "ru": "пятьдесят овец"
+   }
+  ]
+ },
+ {
+  "id": "lost.l2",
+  "game": "lost",
+  "stage": "l2",
+  "ref": {
+   "en": "Luke 15:4",
+   "zh-Hans": "路加福音 15:4",
+   "zh-Hant": "路加福音 15:4",
+   "ru": "Луки 15:4"
+  },
+  "verse": {
+   "en": "“What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the pasture and go after the one that is lost, until he finds it?",
+   "zh-Hans": "“你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野、去找那失去的羊，直到找着呢？",
+   "zh-Hant": "「你們中間誰有一百隻羊失去一隻，不把這九十九隻撇在曠野、去找那失去的羊，直到找着呢？",
+   "ru": "кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдет за пропавшею, пока не найдет ее?"
+  },
+  "ask": {
+   "en": "How long does he look for the sheep?",
+   "zh-Hans": "他找羊要找到什么时候？",
+   "zh-Hant": "他找羊要找到甚麼時候？",
+   "ru": "До каких пор он ищет овцу?"
+  },
+  "mark": {
+   "en": [
+    "until he finds it"
+   ],
+   "zh-Hans": [
+    "直到找着"
+   ],
+   "zh-Hant": [
+    "直到找着"
+   ],
+   "ru": [
+    "пока не найдет ее"
+   ]
+  },
+  "choices": [
+   {
+    "en": "until he finds it",
+    "zh-Hans": "直到找着",
+    "zh-Hant": "直到找着",
+    "ru": "пока не найдет ее"
+   },
+   {
+    "en": "until sunrise",
+    "zh-Hans": "直到日出",
+    "zh-Hant": "直到日出",
+    "ru": "до восхода солнца"
+   },
+   {
+    "en": "until sunset",
+    "zh-Hans": "直到日落",
+    "zh-Hant": "直到日落",
+    "ru": "до заката"
+   }
+  ]
+ },
+ {
+  "id": "lost.l3",
+  "game": "lost",
+  "stage": "l3",
+  "ref": {
+   "en": "Luke 15:6",
+   "zh-Hans": "路加福音 15:6",
+   "zh-Hant": "路加福音 15:6",
+   "ru": "Луки 15:6"
+  },
+  "verse": {
+   "en": "comes home, and calls together his friends and neighbors to tell them, ‘Rejoice with me, for I have found my lost sheep!’",
+   "zh-Hans": "就请朋友邻舍来，对他们说：‘我失去的羊已经找着了，你们和我一同欢喜吧！’",
+   "zh-Hant": "就請朋友鄰舍來，對他們説：『我失去的羊已經找着了，你們和我一同歡喜吧！』",
+   "ru": "и, придя домой, созовет друзей и соседей и скажет им: порадуйтесь со мною: я нашел мою пропавшую овцу."
+  },
+  "ask": {
+   "en": "Whom does he call together?",
+   "zh-Hans": "他请谁来？",
+   "zh-Hant": "他請誰來？",
+   "ru": "Кого он созывает?"
+  },
+  "mark": {
+   "en": [
+    "his friends and neighbors"
+   ],
+   "zh-Hans": [
+    "朋友邻舍"
+   ],
+   "zh-Hant": [
+    "朋友鄰舍"
+   ],
+   "ru": [
+    "друзей и соседей"
+   ]
+  },
+  "choices": [
+   {
+    "en": "his friends and neighbors",
+    "zh-Hans": "朋友邻舍",
+    "zh-Hant": "朋友鄰舍",
+    "ru": "друзей и соседей"
+   },
+   {
+    "en": "the fishermen",
+    "zh-Hans": "渔夫",
+    "zh-Hant": "漁夫",
+    "ru": "рыбаков"
+   },
+   {
+    "en": "the merchants",
+    "zh-Hans": "商人",
+    "zh-Hant": "商人",
+    "ru": "купцов"
+   }
+  ]
+ },
+ {
+  "id": "lost.l4",
+  "game": "lost",
+  "stage": "l4",
+  "ref": {
+   "en": "Luke 15:8",
+   "zh-Hans": "路加福音 15:8",
+   "zh-Hant": "路加福音 15:8",
+   "ru": "Луки 15:8"
+  },
+  "verse": {
+   "en": "Or what woman who has ten silver coins and loses one of them does not light a lamp, sweep her house, and search carefully until she finds it?",
+   "zh-Hans": "“或是一个妇人有十块钱，若失落一块，岂不点上灯，打扫屋子，细细的找，直到找着吗？",
+   "zh-Hant": "「或是一個婦人有十塊錢，若失落一塊，豈不點上燈，打掃屋子，細細的找，直到找着嗎？",
+   "ru": "Или какая женщина, имея десять драхм, если потеряет одну драхму, не зажжет свечи и не станет мести комнату и искать тщательно, пока не найдет,"
+  },
+  "ask": {
+   "en": "How does the woman search?",
+   "zh-Hans": "妇人怎样找钱？",
+   "zh-Hant": "婦人怎樣找錢？",
+   "ru": "Как женщина ищет драхму?"
+  },
+  "mark": {
+   "en": [
+    "carefully"
+   ],
+   "zh-Hans": [
+    "细细的找"
+   ],
+   "zh-Hant": [
+    "細細的找"
+   ],
+   "ru": [
+    "тщательно"
+   ]
+  },
+  "choices": [
+   {
+    "en": "carefully",
+    "zh-Hans": "细细的找",
+    "zh-Hant": "細細的找",
+    "ru": "тщательно"
+   },
+   {
+    "en": "in haste",
+    "zh-Hans": "匆匆地找",
+    "zh-Hant": "匆匆地找",
+    "ru": "наспех"
+   },
+   {
+    "en": "from the doorway",
+    "zh-Hans": "站在门口找",
+    "zh-Hant": "站在門口找",
+    "ru": "от порога"
+   }
+  ]
+ },
+ {
+  "id": "lost.l5",
+  "game": "lost",
+  "stage": "l5",
+  "ref": {
+   "en": "Luke 15:4",
+   "zh-Hans": "路加福音 15:4",
+   "zh-Hant": "路加福音 15:4",
+   "ru": "Луки 15:4"
+  },
+  "verse": {
+   "en": "“What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the pasture and go after the one that is lost, until he finds it?",
+   "zh-Hans": "“你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野、去找那失去的羊，直到找着呢？",
+   "zh-Hant": "「你們中間誰有一百隻羊失去一隻，不把這九十九隻撇在曠野、去找那失去的羊，直到找着呢？",
+   "ru": "кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдет за пропавшею, пока не найдет ее?"
+  },
+  "ask": {
+   "en": "Why did he leave the ninety-nine?",
+   "zh-Hans": "他为什么撇下那九十九只羊？",
+   "zh-Hant": "他為甚麼撇下那九十九隻羊？",
+   "ru": "Почему он оставил девяносто девять овец?"
+  },
+  "mark": {
+   "en": [
+    "“What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the pasture and go after the one that is lost, until he finds it?"
+   ],
+   "zh-Hans": [
+    "“你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野、去找那失去的羊，直到找着呢？"
+   ],
+   "zh-Hant": [
+    "「你們中間誰有一百隻羊失去一隻，不把這九十九隻撇在曠野、去找那失去的羊，直到找着呢？"
+   ],
+   "ru": [
+    "кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдет за пропавшею, пока не найдет ее?"
+   ]
+  },
+  "choices": [
+   {
+    "en": "“What man among you, if he has a hundred sheep and loses one of them, does not leave the ninety-nine in the pasture and go after the one that is lost, until he finds it?",
+    "zh-Hans": "“你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野、去找那失去的羊，直到找着呢？",
+    "zh-Hant": "「你們中間誰有一百隻羊失去一隻，不把這九十九隻撇在曠野、去找那失去的羊，直到找着呢？",
+    "ru": "кто из вас, имея сто овец и потеряв одну из них, не оставит девяноста девяти в пустыне и не пойдет за пропавшею, пока не найдет ее?"
+   },
+   {
+    "en": "And when he finds it, he joyfully puts it on his shoulders,",
+    "zh-Hans": "找着了，就欢欢喜喜的扛在肩上，回到家里，",
+    "zh-Hant": "找着了，就歡歡喜喜的扛在肩上，回到家裏，",
+    "ru": "А найдя, возьмет ее на плечи свои с радостью"
+   },
+   {
+    "en": "comes home, and calls together his friends and neighbors to tell them, ‘Rejoice with me, for I have found my lost sheep!’",
+    "zh-Hans": "就请朋友邻舍来，对他们说：‘我失去的羊已经找着了，你们和我一同欢喜吧！’",
+    "zh-Hant": "就請朋友鄰舍來，對他們説：『我失去的羊已經找着了，你們和我一同歡喜吧！』",
+    "ru": "и, придя домой, созовет друзей и соседей и скажет им: порадуйтесь со мною: я нашел мою пропавшую овцу."
+   }
+  ]
+ },
+ {
+  "id": "rebekah.k1",
+  "game": "rebekah",
+  "stage": "k1",
+  "ref": {
+   "en": "Genesis 24:10",
+   "zh-Hans": "创世记 24:10",
+   "zh-Hant": "創世記 24:10",
+   "ru": "Бытие 24:10"
+  },
+  "verse": {
+   "en": "Then the servant took ten of his master’s camels and departed with all manner of good things from his master in hand. And he set out for Nahor’s hometown in Aram-naharaim.",
+   "zh-Hans": "那仆人从他主人的骆驼里取了十匹骆驼，并带些他主人各样的财物，起身往米所波大米去，到了拿鹤的城。",
+   "zh-Hant": "那僕人從他主人的駱駝裏取了十匹駱駝，並帶些他主人各樣的財物，起身往米所波大米去，到了拿鶴的城。",
+   "ru": "И взял раб из верблюдов господина своего десять верблюдов и пошел. В руках у него были также всякие сокровища господина его. Он встал и пошел в Месопотамию, в город Нахора,"
+  },
+  "ask": {
+   "en": "How many camels did the servant take?",
+   "zh-Hans": "仆人带了几匹骆驼？",
+   "zh-Hant": "僕人帶了幾匹駱駝？",
+   "ru": "Сколько верблюдов взял слуга?"
+  },
+  "mark": {
+   "en": [
+    "ten"
+   ],
+   "zh-Hans": [
+    "十匹"
+   ],
+   "zh-Hant": [
+    "十匹"
+   ],
+   "ru": [
+    "десять"
+   ]
+  },
+  "choices": [
+   {
+    "en": "ten",
+    "zh-Hans": "十匹",
+    "zh-Hant": "十匹",
+    "ru": "десять"
+   },
+   {
+    "en": "five",
+    "zh-Hans": "五匹",
+    "zh-Hant": "五匹",
+    "ru": "пять"
+   },
+   {
+    "en": "twelve",
+    "zh-Hans": "十二匹",
+    "zh-Hant": "十二匹",
+    "ru": "двенадцать"
+   }
+  ]
+ },
+ {
+  "id": "rebekah.k2",
+  "game": "rebekah",
+  "stage": "k2",
+  "ref": {
+   "en": "Genesis 24:15",
+   "zh-Hans": "创世记 24:15",
+   "zh-Hant": "創世記 24:15",
+   "ru": "Бытие 24:15"
+  },
+  "verse": {
+   "en": "Before the servant had finished praying, Rebekah came out with her jar on her shoulder. She was the daughter of Bethuel son of Milcah, the wife of Abraham’s brother Nahor.",
+   "zh-Hans": "话还没有说完，不料，利百加肩头上扛着水瓶出来。利百加是彼土利所生的，彼土利是亚伯拉罕兄弟拿鹤妻子密迦的儿子。",
+   "zh-Hant": "話還沒有説完，不料，利百加肩頭上扛着水瓶出來。利百加是彼土利所生的，彼土利是亞伯拉罕兄弟拿鶴妻子密迦的兒子。",
+   "ru": "Еще не перестал он говорить в уме своем, и вот, вышла Ревекка, которая родилась от Вафуила, сына Милки, жены Нахора, брата Авраамова, и кувшин ее на плече ее;"
+  },
+  "ask": {
+   "en": "Who came out before he finished praying?",
+   "zh-Hans": "仆人的话还没说完，谁就出来了？",
+   "zh-Hant": "僕人的話還沒説完，誰就出來了？",
+   "ru": "Кто вышел, пока слуга ещё молился?"
+  },
+  "mark": {
+   "en": [
+    "Rebekah"
+   ],
+   "zh-Hans": [
+    "利百加"
+   ],
+   "zh-Hant": [
+    "利百加"
+   ],
+   "ru": [
+    "Ревекка"
+   ]
+  },
+  "choices": [
+   {
+    "en": "Rebekah",
+    "zh-Hans": "利百加",
+    "zh-Hant": "利百加",
+    "ru": "Ревекка"
+   },
+   {
+    "en": "Rachel",
+    "zh-Hans": "拉结",
+    "zh-Hant": "拉結",
+    "ru": "Рахиль"
+   },
+   {
+    "en": "Leah",
+    "zh-Hans": "利亚",
+    "zh-Hant": "利亞",
+    "ru": "Лия"
+   }
+  ]
+ },
+ {
+  "id": "rebekah.k3",
+  "game": "rebekah",
+  "stage": "k3",
+  "ref": {
+   "en": "Genesis 24:18",
+   "zh-Hans": "创世记 24:18",
+   "zh-Hant": "創世記 24:18",
+   "ru": "Бытие 24:18"
+  },
+  "verse": {
+   "en": "“Drink, my lord,” she replied, and she quickly lowered her jar to her hands and gave him a drink.",
+   "zh-Hans": "女子说：“我主请喝。”就急忙拿下瓶来，托在手上给他喝。",
+   "zh-Hant": "女子説：「我主請喝。」就急忙拿下瓶來，托在手上給他喝。",
+   "ru": "Она сказала: пей, господин мой. И тотчас спустила кувшин свой на руку свою и напоила его."
+  },
+  "ask": {
+   "en": "What did she lower to give him a drink?",
+   "zh-Hans": "她拿下什么给仆人喝水？",
+   "zh-Hant": "她拿下甚麼給僕人喝水？",
+   "ru": "Что она опустила, чтобы напоить его?"
+  },
+  "mark": {
+   "en": [
+    "her jar"
+   ],
+   "zh-Hans": [
+    "瓶"
+   ],
+   "zh-Hant": [
+    "瓶"
+   ],
+   "ru": [
+    "кувшин"
+   ]
+  },
+  "choices": [
+   {
+    "en": "her jar",
+    "zh-Hans": "瓶",
+    "zh-Hant": "瓶",
+    "ru": "кувшин"
+   },
+   {
+    "en": "a cup",
+    "zh-Hans": "杯子",
+    "zh-Hant": "杯子",
+    "ru": "чашу"
+   },
+   {
+    "en": "a waterskin",
+    "zh-Hans": "皮袋",
+    "zh-Hant": "皮袋",
+    "ru": "мех"
+   }
+  ]
+ },
+ {
+  "id": "rebekah.k4",
+  "game": "rebekah",
+  "stage": "k4",
+  "ref": {
+   "en": "Genesis 24:20",
+   "zh-Hans": "创世记 24:20",
+   "zh-Hant": "創世記 24:20",
+   "ru": "Бытие 24:20"
+  },
+  "verse": {
+   "en": "And she quickly emptied her jar into the trough and ran back to the well to draw water, until she had drawn water for all his camels.",
+   "zh-Hans": "她就急忙把瓶里的水倒在槽里，又跑到井旁打水，就为所有的骆驼打上水来。",
+   "zh-Hant": "她就急忙把瓶裏的水倒在槽裏，又跑到井旁打水，就為所有的駱駝打上水來。",
+   "ru": "И тотчас вылила воду из кувшина своего в поило и побежала опять к колодезю почерпнуть воды, и начерпала для всех верблюдов его."
+  },
+  "ask": {
+   "en": "Where did she pour the water?",
+   "zh-Hans": "她把水倒在哪里？",
+   "zh-Hant": "她把水倒在哪裏？",
+   "ru": "Куда она вылила воду?"
+  },
+  "mark": {
+   "en": [
+    "into the trough"
+   ],
+   "zh-Hans": [
+    "槽里"
+   ],
+   "zh-Hant": [
+    "槽裏"
+   ],
+   "ru": [
+    "в поило"
+   ]
+  },
+  "choices": [
+   {
+    "en": "into the trough",
+    "zh-Hans": "槽里",
+    "zh-Hant": "槽裏",
+    "ru": "в поило"
+   },
+   {
+    "en": "on the ground",
+    "zh-Hans": "地上",
+    "zh-Hant": "地上",
+    "ru": "на землю"
+   },
+   {
+    "en": "into a bowl",
+    "zh-Hans": "碗里",
+    "zh-Hant": "碗裏",
+    "ru": "в миску"
+   }
+  ]
+ },
+ {
+  "id": "rebekah.k5",
+  "game": "rebekah",
+  "stage": "k5",
+  "ref": {
+   "en": "Genesis 24:58",
+   "zh-Hans": "创世记 24:58",
+   "zh-Hant": "創世記 24:58",
+   "ru": "Бытие 24:58"
+  },
+  "verse": {
+   "en": "They called Rebekah and asked her, “Will you go with this man?” “I will go,” she replied.",
+   "zh-Hans": "就叫了利百加来，问她说：“你和这人同去吗？”利百加说：“我去。”",
+   "zh-Hant": "就叫了利百加來，問她説：「你和這人同去嗎？」利百加説：「我去。」",
+   "ru": "И призвали Ревекку и сказали ей: пойдешь ли с этим человеком? Она сказала: пойду."
+  },
+  "ask": {
+   "en": "Which words did Rebekah answer when they asked if she would go?",
+   "zh-Hans": "家人问利百加愿不愿意同去，她怎么回答？",
+   "zh-Hant": "家人問利百加願不願意同去，她怎麼回答？",
+   "ru": "Что ответила Ревекка, когда её спросили, пойдёт ли она с этим человеком?"
+  },
+  "mark": {
+   "en": [
+    "I will go"
+   ],
+   "zh-Hans": [
+    "我去"
+   ],
+   "zh-Hant": [
+    "我去"
+   ],
+   "ru": [
+    "пойду"
+   ]
+  },
+  "choices": [
+   {
+    "en": "I will go",
+    "zh-Hans": "我去",
+    "zh-Hant": "我去",
+    "ru": "пойду"
+   },
+   {
+    "en": "I will stay",
+    "zh-Hans": "我留下",
+    "zh-Hant": "我留下",
+    "ru": "останусь"
+   },
+   {
+    "en": "Ask me tomorrow",
+    "zh-Hans": "明天再问我",
+    "zh-Hant": "明天再問我",
+    "ru": "спросите меня завтра"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",

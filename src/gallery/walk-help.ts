@@ -2,6 +2,7 @@ import './walk-help.css';
 import { t, onLocale } from '../locale.ts';
 import { openSheet } from './sheet.ts';
 import { walkSession as session } from './walk-session.ts';
+import { compass } from '../walk/compass.ts';
 import { reached, stopLabel } from './walk-progress.ts';
 import { beganActivity } from './last-activity.ts';
 
@@ -120,7 +121,7 @@ function label() {
 action.onclick = () => {
   const walker = session.walker;
   if (!walker || !free()) return;
-  if (step === 0) walker.yaw.rotation.y -= .2;
+  if (step === 0) walker.yaw.rotation.y -= .2 * compass.side;
   else if (step === 1) walker.stepForward();
   else {
     const thing = session.visible?.();

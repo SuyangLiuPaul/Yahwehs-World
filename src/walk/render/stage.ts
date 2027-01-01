@@ -1,3 +1,4 @@
+import { compass } from '../compass.ts';
 import { guardContext, showLost } from './lost.ts';
 import { fetchPart } from '../late.ts';
 import { OPENING } from '../tour-framing.ts';
@@ -130,6 +131,7 @@ export class Stage {
     walkProgress('assets', 0, 1);
     installChunks();
     this.walk = opts.walk;
+    compass.set(opts.walk);
     this.variant = opts.variant ?? null;
     this.look = resolveLook(opts.walk, this.variant, opts.look);
     // The bake's atlases start downloading now, beside the models, not after them: they are needed before anyone can walk,

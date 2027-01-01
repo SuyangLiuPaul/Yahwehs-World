@@ -11,7 +11,11 @@ export const parts = (s) => s.split('|');
 const JOIN = [' and ', '和', '和', ' и '];
 
 export function build(read = (ed, b) => JSON.parse(readFileSync(new URL(`../public/data/reader/text/${ed}/${b}.json`, import.meta.url), 'utf8'))) {
-  return questions.map((x) => ({
+  return questions.map((x) => {
+    if (!x.verses) return x;
+    const [right, ...wrong] = x.verses.map(v => LANGS.map(([, ed]) => read(ed, x.b)[x.c - 1][v - 1]));
+    return { ...x, right, wrong };
+  }).map((x) => ({
     id: x.id, game: x.game, stage: x.stage,
     ref: byLang(BOOK[x.b].map((name) => `${name} ${x.c}:${x.v}`)),
     verse: Object.fromEntries(LANGS.map(([l, ed]) => [l, read(ed, x.b)[x.c - 1][x.v - 1]])),

@@ -14,6 +14,7 @@
 // to settle, <body data-capture="settled">.
 //
 // It is never on by default and nothing in the interface links to it: only a URL carrying capture=1 turns it on.
+import { acrossScreen } from './compass.ts';
 import * as THREE from 'three';
 import type { Stop, Tour } from './tour.ts';
 
@@ -57,7 +58,7 @@ export function idPass(scene: THREE.Object3D, camera: THREE.Camera): number {
   const black = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   const ids = [200, 255].map(v => new THREE.MeshBasicMaterial({ color: new THREE.Color(v / 255, v / 255, v / 255), toneMapped: false }));
   scene.traverse(o => { if ((o as THREE.Mesh).isMesh && o.userData.cherub) figures.push(o as THREE.Mesh); });
-  const x = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).project(camera as THREE.PerspectiveCamera).x;
+  const x = (o: THREE.Object3D) => acrossScreen(o.getWorldPosition(new THREE.Vector3()).project(camera as THREE.PerspectiveCamera).x);
   figures.sort((a, b) => x(a) - x(b));
   scene.traverse(o => {
     const m = o as THREE.Mesh;

@@ -125,13 +125,17 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // common one; ru.ts reads "Micah" as it read "Mic". Nothing in src/structures, the bakes or bake-walk.mjs.
 // Moved the same day to 2ddc2be1: bethlehem-main.ts and bethlehem-plan.ts alone (the jumps' hours, the fire's light by day, one station).
 // Moved the same day to 3e22de2e, the merge of world/jan1-bethlehem with the lighter temple poster.
-const PIN = '3e22de2e';
+// Moved the same day to 5245363d (world/jan1-compass). Read before moving it, 3e22de2e to 5245363d over the four paths: the picture of the tabernacle,
+// the temple, the palace and Nehemiah's city is turned left for right where it is drawn, and input, taps, labels, sound, little maps and people with it
+// (compass.ts and its users); Jachin south and Boaz north in temple.ts; the tabernacle guide's way round the altar and the table (tour.ts); the four
+// tiles. Nothing in src/structures, the bakes or bake-walk.mjs.
+const PIN = '5245363d';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.
 // The rendering, geometry, routes, stops, models and baked assets still compare against the original merge.
 const phoneGuide = {
-    'src/walk/controls.ts': '01f1e1a1a39cdf602e4378df9e36634fc28b523d',
+    'src/walk/controls.ts': '2b89b2668ed6dd2d1ee173fe909c2234bb607bd5',   // 2027-01-01: the sign of compass.ts on every turn and side step
     'src/walk/gallery-walk.ts': '3ee7633ade9cee7a64c6adadc4f2992272d7dc72',
     'src/walk/guide-loader.ts': '03e5f1f05fb1107aedfd648258f1afc9232b3ec4',
     'src/walk/takeover.ts': '525da778b5665d50d9bc758445fb9e0eb5ed923d',

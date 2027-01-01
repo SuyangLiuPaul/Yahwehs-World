@@ -23,6 +23,7 @@ export const places: Record<Walk['id'], Line> = {
 };
 const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   ark: ['Build the ark plank by plank.', '一块块铺上木板，造出方舟。', 'Соберите ковчег из досок.'],
+  rebekah: ['Draw water for the servant and his ten camels.', '为仆人和十匹骆驼打水。', 'Напоите слугу и десять верблюдов.'],
   joseph: ['Store grain for the famine.', '为荒年储存粮食。', 'Сделайте запас зерна.'],
   manna: ['Gather manna for everyone.', '按人数收取吗哪。', 'Соберите манну для всех.'],
   tabernacle: ['Set up the tent and court.', '支起帐幕，围好院子。', 'Поставьте шатёр и ограду.'],
@@ -38,6 +39,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   jonah: ['Follow Jonah to Nineveh.', '跟约拿从船上一路到尼尼微。', 'Идите с Ионой в Ниневию.'],
   sower: ['Sow seed on four soils.', '跟着撒种的人，看种子落在哪里。', 'Посейте на четырёх землях.'],
   samaritan: ['Help a wounded traveller.', '在路边照应一个受伤的人。', 'Помогите раненому в пути.'],
+  lost: ['Find the lost sheep and the silver coin.', '找回迷失的羊和失落的银币。', 'Найдите пропавшую овцу и серебряную монету.'],
   voyage: ['Help the crew in the storm.', '在风暴中帮水手们脱险。', 'Помогите морякам в бурю.'],
 };
 const camp = {

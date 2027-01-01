@@ -8,6 +8,7 @@ import { installWalkPassage } from './passage.ts';
 import { placeLine, refFor } from './tour-ui.ts';
 import { onRussianReady } from '../ru-static/load.ts';
 import { shown } from '../shown.ts';
+import { acrossScreen } from '../compass.ts';
 
 export interface Thing { stop: Stop; at: THREE.Vector3 }
 
@@ -37,7 +38,7 @@ export function pick(list: readonly Thing[], camera: THREE.PerspectiveCamera, x:
     const far = eye.distanceTo(thing.at);
     p.copy(thing.at).project(camera);
     if (far > REACH || p.z > 1 || p.z < -1) continue;
-    const off = Math.hypot((p.x + 1) / 2 * w - x, (1 - p.y) / 2 * h - y);
+    const off = Math.hypot((acrossScreen(p.x) + 1) / 2 * w - x, (1 - p.y) / 2 * h - y);
     if (off >= nearest) continue;
     ray.direction.copy(thing.at).sub(eye).normalize();
     if (colliders.some((c) => !c.containsPoint(thing.at) && !c.containsPoint(eye) && ray.intersectBox(c, hit) && hit.distanceTo(eye) < far - SKIN)) continue;
@@ -47,7 +48,7 @@ export function pick(list: readonly Thing[], camera: THREE.PerspectiveCamera, x:
   const now = shown.at(), subject = now && things([now.stop], now.cubit)[0];
   if (!subject) return null;
   p.copy(subject.at).project(camera);
-  return p.z <= 1 && p.z >= -1 && Math.hypot((p.x + 1) / 2 * w - x, (1 - p.y) / 2 * h - y) < radius ? subject : null;
+  return p.z <= 1 && p.z >= -1 && Math.hypot((acrossScreen(p.x) + 1) / 2 * w - x, (1 - p.y) / 2 * h - y) < radius ? subject : null;
 }
 
 export function installAsk() {

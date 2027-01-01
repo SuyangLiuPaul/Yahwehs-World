@@ -92,7 +92,7 @@ export const TOUR: Stop[] = [
     en: 'The four coverings — linen, goats\' hair, rams\' skins, and a fourth',
     ru: 'Четыре покрывала — льняное, из козьей шерсти, из бараньих кож и четвёртое',
     ref: '出 26:1–14 · Ex 26:1–14' },
-  { x: 74, z: 0, at: { x: 50, z: 0 }, pitch: 0, travel: 4.5, dwell: 3, via: [{ x: 38, z: -2 }, { x: 58, z: 0 }],
+  { x: 74, z: 0, at: { x: 50, z: 0 }, pitch: 0, travel: 4.5, dwell: 3, via: [{ x: 38, z: -2 }, { x: 46, z: 0 }, { x: 58, z: 0 }],
     zh: '院门之外 — 门帘宽二十肘', en: 'Outside the gate — a screen twenty cubits wide',
     ru: 'У ворот двора — завеса в двадцать локтей',
     ref: '出 27:16 · Ex 27:16' },
@@ -109,7 +109,7 @@ export const TOUR: Stop[] = [
   // phone completely, which is a tour of a wall.
   // Back-lit (spec §2.4): from the south-west, toward the sun's side, so the altar's smoke and the east linen are
   // lit from behind.
-  { x: 21, z: -9, at: {x:14,z:0}, atY:1.4, travel:4,dwell:3.5, via: [{ x: 22, z: -6 }],
+  { x: 21, z: -9, at: {x:14,z:0}, atY:1.4, travel:5,dwell:3.5, via: [{ x: 34.5, z: -5.5 }, { x: 28, z: -8.5 }],   // round the altar's east and south sides, not over its corner
     zh:'洗濯盆 — 铜盆与铜座，尺寸未记载',en:'The bronze basin — its dimensions are not recorded',
     ru: 'Медный умывальник — его размеры не указаны',
     ref:'出 30:18、38:8 · Ex 30:18, 38:8'},
@@ -117,7 +117,8 @@ export const TOUR: Stop[] = [
     zh: '帐幕门口 — 五根柱子与门帘', en: 'The door of the tent — five pillars and its screen',
     ru: 'Вход в скинию — пять столбов и завеса',
     ref: '出 26:36–37 · Ex 26:36–37' },
-  { x: -9, z: 1.2, at: LAMP, atY: 1.7, travel: 5.5, dwell: 4,
+  // In by the middle of the bay, between two of the door's pillars.
+  { x: -9, z: 1.2, at: LAMP, atY: 1.7, travel: 5.5, dwell: 4, via: [{ x: -2, z: 1.25 }, { x: -7, z: 1.25 }],
     zh: '圣所南面 — 金灯台', en: 'The south side — the lampstand',
     ru: 'Южная сторона — светильник',
     ref: '出 25:31、26:35 · Ex 25:31, 26:35' },
@@ -125,11 +126,12 @@ export const TOUR: Stop[] = [
     zh: '圣所北面 — 陈设饼的桌子', en: 'The north side — the table of the Presence',
     ru: 'Северная сторона — стол для хлебов предложения',
     ref: '出 25:23、26:35 · Ex 25:23, 26:35' },
-  { x: -18, z: 2.8, at: INCENSE, atY: 2, travel: 4.5, dwell: 3.5,
+  // Up the middle of the room and round the table's west end, and back the same way.
+  { x: -18.4, z: 2.8, at: INCENSE, atY: 2, travel: 5, dwell: 3.5, via: [{ x: -12, z: -.4 }, { x: -18.4, z: -.4 }],
     zh: '香坛 — 一肘见方，高二肘', en: 'The altar of incense — a cubit square, two high',
     ru: 'Жертвенник для курений — локоть в длину и в ширину, два в высоту',
     ref: '出 30:1–6 · Ex 30:1–6' },
-  { x: -13, z: 1.5, at: VEIL, atY: 3.2, travel: 3.5, dwell: 4,
+  { x: -12, z: 1.2, at: VEIL, atY: 3.2, travel: 4.5, dwell: 4, via: [{ x: -18.4, z: -.2 }, { x: -12, z: -.2 }],
     zh: '幔子之前 — 蓝色紫色朱红色细麻，绣着基路伯',
     en: 'Before the veil — blue, purple, scarlet, with cherubim worked in it',
     ru: 'Перед завесой — голубая, пурпуровая и червлёная, с херувимами',

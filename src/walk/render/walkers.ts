@@ -8,6 +8,7 @@ import { angleDelta, blocked, cornerLead, headYaw, newVisit, patrolHits, stepRou
 import type { Dressed } from './cast.ts';
 import { conformModel, loadModel } from './life.ts';
 import { optionalPart } from '../late.ts';
+import { acrossScreen } from '../compass.ts';
 import { abroad, offDeck } from '../room-to-see.ts';
 import type { Stage } from './stage.ts';
 import './walkers.css';
@@ -245,7 +246,7 @@ export function addWalkers(stage: Stage, options: WalkerOptions) {
       bubble.hidden = point.z < -1 || point.z > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
       if (!bubble.hidden) {
         const bounds = overlay.getBoundingClientRect();
-        const x = (point.x + 1) * innerWidth / 2 - bounds.left, y = (1-point.y) * innerHeight / 2 - bounds.top;
+        const x = (acrossScreen(point.x) + 1) * innerWidth / 2 - bounds.left, y = (1-point.y) * innerHeight / 2 - bounds.top;
         bubble.style.left = `${Math.max(0, Math.min(bounds.width - bubble.offsetWidth, x - bubble.offsetWidth / 2))}px`;
         bubble.style.top = `${Math.max(0, Math.min(bounds.height - bubble.offsetHeight, y - bubble.offsetHeight))}px`;
       }

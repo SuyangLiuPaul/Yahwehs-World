@@ -1,5 +1,6 @@
 import { walkSession } from '../gallery/walk-session.ts';
 import * as THREE from 'three';
+import { compass } from './compass.ts';
 import { around, crowds, setback } from './room-to-see.ts';
 
 // First-person walking. Pointer lock for the look, WASD for the move, and
@@ -161,7 +162,7 @@ export class Walker {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag = { x: e.clientX, y: e.clientY };
       if (dx || dy) { this.setMode('key'); this.onManualInput?.(); }
-      this.yaw.rotation.y -= dx * 0.0042;
+      this.yaw.rotation.y -= dx * 0.0042 * compass.side;
       this.pitch.rotation.x = THREE.MathUtils.clamp(this.pitch.rotation.x - dy * 0.0042, -Math.PI / 2.1, Math.PI / 2.1);
     });
     const endDrag = () => { drag = null; };
@@ -174,7 +175,7 @@ export class Walker {
     document.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
       if (e.movementX || e.movementY) { this.setMode('key'); this.onManualInput?.(); }
-      this.yaw.rotation.y -= e.movementX * 0.0022;
+      this.yaw.rotation.y -= e.movementX * 0.0022 * compass.side;
       this.pitch.rotation.x = THREE.MathUtils.clamp(
         this.pitch.rotation.x - e.movementY * 0.0022, -Math.PI / 2.1, Math.PI / 2.1);
     });
@@ -242,7 +243,7 @@ export class Walker {
         }
         const l = look.get(t.identifier);
         if (l) {
-          this.yaw.rotation.y -= (t.clientX - l.x) * 0.005;
+          this.yaw.rotation.y -= (t.clientX - l.x) * 0.005 * compass.side;
           this.pitch.rotation.x = THREE.MathUtils.clamp(
             this.pitch.rotation.x - (t.clientY - l.y) * 0.005, -Math.PI / 2.1, Math.PI / 2.1);
           l.x = t.clientX; l.y = t.clientY;
@@ -315,7 +316,7 @@ export class Walker {
     if (jump && !this.padJumped) this.jump();
     this.padJumped = jump;
     if (rx || ry) {
-      this.yaw.rotation.y -= rx * PAD_LOOK * dt;
+      this.yaw.rotation.y -= rx * PAD_LOOK * dt * compass.side;
       this.pitch.rotation.x = THREE.MathUtils.clamp(
         this.pitch.rotation.x - ry * PAD_LOOK * dt, -Math.PI / 2.1, Math.PI / 2.1);
     }
@@ -475,7 +476,7 @@ export class Walker {
     // Left and right arrows turn, as they do in the game this is measured
     // against, so a laptop with no mouse is not stuck facing one way.
     const turn = (this.keys.has('ArrowLeft') ? 1 : 0) - (this.keys.has('ArrowRight') ? 1 : 0);
-    if (turn) this.yaw.rotation.y += turn * TURN * dt;
+    if (turn) this.yaw.rotation.y += turn * TURN * dt * compass.side;
 
     const fwd = (this.stepTime > 0 || this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0)
       - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) - this.stick.y;
@@ -492,7 +493,7 @@ export class Walker {
     // (1 − DAMP·dt): the old SPEED of 3.2 m/s measured 2.67 on the floor, and
     // scripts/audit-walk.mjs is what noticed.
     this.velocity.multiplyScalar(Math.max(0, 1 - (this.grounded ? DAMP : 0.6) * dt));
-    const wish = new THREE.Vector3(side, 0, -fwd);
+    const wish = new THREE.Vector3(side * compass.side, 0, -fwd);
     if (wish.lengthSq() > 0) {
       wish.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw.rotation.y);
       const control = this.grounded ? 1 : AIR_CONTROL;

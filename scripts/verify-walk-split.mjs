@@ -113,7 +113,8 @@ async function delayed(walk, mode) {
           camera.updateWorldMatrix(true, false);
           const p = new THREE.Vector3(50 * .445, 2 * .445, 0).project(camera);
           const r = document.querySelector('#stage').getBoundingClientRect();
-          return [r.left + (1 + p.x) * r.width / 2, r.top + (1 - p.y) * r.height / 2];
+          return [r.left + (1 - p.x) * r.width / 2,   // the tabernacle's picture is turned (src/walk/compass.ts)
+            r.top + (1 - p.y) * r.height / 2];
         });
         await page.touchscreen.tap(...point);
         assert.equal(await page.locator('#walk-ask').count(), 0);

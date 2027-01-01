@@ -1,4 +1,4 @@
-// Plays a hands-on game (joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan, gideon) with a real finger: it does what the game's own hint shows, from the first screen to the last.
+// Plays a hands-on game (joseph, ruth, david, jonah, nehemiah, daniel, elijah, manna, esther, voyage, sower, samaritan, gideon, lost, rebekah) with a real finger: it does what the game's own hint shows, from the first screen to the last.
 //   GAMES_URL=http://127.0.0.1:5232 node scripts/play-field.mjs --game=joseph [--size=375x667] [--lang=zh-Hans] [--shots=dir] [--still] [--stage=j2]
 // --still takes one picture of every stage's opening and the finish through the capture route instead of playing.
 import { mkdirSync } from 'node:fs';
@@ -6,7 +6,7 @@ import { launch, locked, phone, ready } from './lib/touch.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) ?? '').split('=')[1] ?? d, has = k => process.argv.includes(`--${k}`);
 const base = process.env.GAMES_URL ?? 'http://127.0.0.1:5232', game = arg('game', 'joseph'), sizes = arg('size', '375x667').split(',').map(s => s.split('x').map(Number)), langs = arg('lang', 'zh-Hans').split(','), shots = arg('shots');
 if (shots) mkdirSync(shots, { recursive: true });
-const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'], david: ['d1', 'd2', 'd3', 'd4', 'd5'], jonah: ['o1', 'o2', 'o3', 'o4', 'o5'], nehemiah: ['n1', 'n2', 'n3', 'n4', 'n5'], daniel: ['b1', 'b2', 'b3', 'b4', 'b5'], elijah: ['e1', 'e2', 'e3', 'e4', 'e5'], manna: ['m1', 'm2', 'm3', 'm4', 'm5'], esther: ['s1', 's2', 's3', 's4', 's5'], voyage: ['v1', 'v2', 'v3', 'v4', 'v5'], sower: ['w1', 'w2', 'w3', 'w4', 'w5'], samaritan: ['p1', 'p2', 'p3', 'p4', 'p5'], gideon: ['g1', 'g2', 'g3', 'g4', 'g5'] }[game], only = arg('stage');
+const STAGES = { joseph: ['j1', 'j2', 'j3', 'j4', 'j5'], ruth: ['r1', 'r2', 'r3', 'r4', 'r5'], david: ['d1', 'd2', 'd3', 'd4', 'd5'], jonah: ['o1', 'o2', 'o3', 'o4', 'o5'], nehemiah: ['n1', 'n2', 'n3', 'n4', 'n5'], daniel: ['b1', 'b2', 'b3', 'b4', 'b5'], elijah: ['e1', 'e2', 'e3', 'e4', 'e5'], manna: ['m1', 'm2', 'm3', 'm4', 'm5'], esther: ['s1', 's2', 's3', 's4', 's5'], voyage: ['v1', 'v2', 'v3', 'v4', 'v5'], sower: ['w1', 'w2', 'w3', 'w4', 'w5'], samaritan: ['p1', 'p2', 'p3', 'p4', 'p5'], gideon: ['g1', 'g2', 'g3', 'g4', 'g5'], lost: ['l1', 'l2', 'l3', 'l4', 'l5'], rebekah: ['k1', 'k2', 'k3', 'k4', 'k5'] }[game], only = arg('stage');
 await locked(`play-field ${game}`, async () => {
   const browser = await launch(), fails = [];
   try {
@@ -23,7 +23,8 @@ await locked(`play-field ${game}`, async () => {
         for (;;) {
           const st = await page.evaluate(() => { const f = window.__field; return { mode: f.mode, at: f.save.at, busy: f.scene.busy, ask: !!document.querySelector('dialog.ck'), next: f.mode === 'play' ? f.next() : null, count: f.run?.count() }; });
           if (st.mode === 'finish') break;
-          if (st.ask) { await page.waitForSelector('.ck-choice'); if (stage === 0 && !at.wrong) at.wrong = true; await shot(`${stage + 1}-q`); 
+          if (st.ask) { if (await page.locator('.ck-reading').isVisible()) { await shot('reading'); await page.locator('.ck-reading').tap(); continue; }
+            await page.waitForSelector('.ck-choice'); if (stage === 0 && !at.wrong) at.wrong = true; await shot(`${stage + 1}-q`);
             for (let i = 0; i < 3; i++) { const b = page.locator('.ck-choice:not([aria-disabled=true])').first(); if (!await page.locator('.ck-next').isVisible()) { await b.tap(); await wait(80); } }
             await page.locator('.ck-next').tap(); await wait(400); continue; }
           if (st.mode === 'between') { await wait(300); await shot(`${st.at}-between`); await p.tapOn('[data-k=next]'); await wait(1100); continue; }

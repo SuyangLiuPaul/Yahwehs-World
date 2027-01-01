@@ -1,6 +1,7 @@
 // A few people close to a tour camera for scale (art review 2026-11-23 §3.1): the robed procedural figures stay at
 // least 10 m from every camera, and where a stop needs people nearer, these are the tailored people of the patrols
 // (render/cast.ts), standing and breathing at 6.5–8.5 m, facing the activity at the stop. Illustrative, unnamed.
+import { compass } from './compass.ts';   // where the picture is turned, each of them is turned back: his right hand stays his right
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { HEIGHT } from './figures.ts';
@@ -56,7 +57,7 @@ export async function addStanding(stage: Stage, people: Standing[], parent?: THR
       const source = models.get(CAST_FILE[name])!, model = clone(source.scene), dressed = dressCast(model, name);
       castShadows(stage, dressed);
       standUp(model, (WEAR.woman.includes(name) ? 1.63 : 1.72) * HEIGHT[n % HEIGHT.length]!);
-      const person = new THREE.Group(); person.add(model); person.position.set(x, y, z); person.rotation.y = yaw;
+      const person = new THREE.Group(), own = new THREE.Group(); own.scale.x = compass.side; own.add(model); person.add(own); person.position.set(x, y, z); person.rotation.y = yaw;
       const mixer = new THREE.AnimationMixer(model); mixer.clipAction(source.animations.find((c) => c.name === 'idle')!).play(); mixer.setTime(1.1 + n * 2.3);
       person.traverse((o) => { o.userData.dynamic = true; });
       crowd.push({ person, mixer, dressed, level: 0, n });

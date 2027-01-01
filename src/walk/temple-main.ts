@@ -403,7 +403,7 @@ let lastZone = '';
 function updateHud() {
   const { x, z } = walker.position;
   const u = (x + COURT_L / 2) / COURT_L;
-  const v = (z + COURT_W / 2) / COURT_W;
+  const v = (COURT_W / 2 - z) / COURT_W;   // north, +z here (compass.ts), at the top
   you.setAttribute('cx', String(PLAN.x0 + PLAN.w * Math.max(-0.12, Math.min(1.12, u))));
   you.setAttribute('cy', String(PLAN.y0 + PLAN.h * Math.max(-0.12, Math.min(1.12, v))));
   if (tourCaption) return;

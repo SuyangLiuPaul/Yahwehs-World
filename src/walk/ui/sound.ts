@@ -3,6 +3,7 @@
 // follows the hardware mute switch where the platform allows it (navigator.audioSession 'ambient'); it goes silent when
 // the app is hidden. Files: public/walks/sound/*.m4a, all CC0 (public/walks/sound/SOURCES.json, credits sheet).
 import * as THREE from 'three';
+import { compass } from '../compass.ts';
 
 export interface SoundSource { url: string; position: THREE.Vector3; radius: number; gain?: number }
 export interface SoundOptions {
@@ -66,7 +67,7 @@ export class WalkSound {
       const p = ctx.createPanner();
       p.panningModel = 'equalpower'; p.distanceModel = 'inverse';
       p.refDistance = Math.max(1, s.radius * 0.25); p.maxDistance = s.radius * 4; p.rolloffFactor = 1.4;
-      p.positionX.value = s.position.x; p.positionY.value = s.position.y; p.positionZ.value = s.position.z;
+      p.positionX.value = s.position.x; p.positionY.value = s.position.y; p.positionZ.value = s.position.z * compass.side;   // the two ears hear the picture's own right and left (compass.ts)
       const g = ctx.createGain(); g.gain.value = s.gain ?? 1;
       g.connect(p).connect(this.master);
       this.panners.push(p);
@@ -101,11 +102,11 @@ export class WalkSound {
     const f = new THREE.Vector3(0, 0, -1).transformDirection(m);
     const u = new THREE.Vector3(0, 1, 0).transformDirection(m);
     if (L.positionX) {
-      L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z;
-      L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z;
-      L.upX.value = u.x; L.upY.value = u.y; L.upZ.value = u.z;
+      L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z * compass.side;
+      L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z * compass.side;
+      L.upX.value = u.x; L.upY.value = u.y; L.upZ.value = u.z * compass.side;
     } else {
-      (L as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(p.x, p.y, p.z);
+      (L as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(p.x, p.y, p.z * compass.side);
     }
   }
 }

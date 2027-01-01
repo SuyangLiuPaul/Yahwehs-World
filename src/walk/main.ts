@@ -423,15 +423,15 @@ function updateHud() {
   // While the tour is speaking, the caption is its own; the plan still tracks.
   if (tourCaption) {
     const u0 = (x + COURT_L / 2) / COURT_L;
-    const v0 = (z + COURT_W / 2) / COURT_W;
+    const v0 = (COURT_W / 2 - z) / COURT_W;
     you.setAttribute('cx', String(PLAN.x0 + PLAN.w * Math.max(-0.12, Math.min(1.12, u0))));
     you.setAttribute('cy', String(PLAN.y0 + PLAN.h * Math.max(-0.12, Math.min(1.12, v0))));
     return;
   }
 
-  // World +x is the court's eastern end, which the plan draws on the right.
+  // World +x is the court's eastern end, which the plan draws on the right; +z is its north (compass.ts), drawn at the top.
   const u = (x + COURT_L / 2) / COURT_L;
-  const v = (z + COURT_W / 2) / COURT_W;
+  const v = (COURT_W / 2 - z) / COURT_W;
   you.setAttribute('cx', String(PLAN.x0 + PLAN.w * Math.max(-0.12, Math.min(1.12, u))));
   you.setAttribute('cy', String(PLAN.y0 + PLAN.h * Math.max(-0.12, Math.min(1.12, v))));
 

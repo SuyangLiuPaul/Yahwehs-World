@@ -56,8 +56,8 @@ export const TEMPLE_TOUR: Stop[] = [
     ru: 'Вниз, во двор — притвор и столбы перед домом',
     ref: '王上 6:3、7:21 · 1 Kgs 6:3, 7:21' },
   // Back far enough for one pillar to stand full height at pitch 8° (spec §3.2: the framing wins over "14 cubits"), and
-  // north of the altar's corner: from (70, 16) the line to the pillars ran through the twenty-cubit altar. Jachin in the
-  // left third, Boaz nearer the middle and partly behind, the porch door beyond.
+  // north of the altar's corner: from (70, 16) the line to the pillars ran through the twenty-cubit altar. Boaz, the
+  // north one (1 Kgs 7:21), stands near; Jachin, the south one, nearer the middle and partly behind, the porch door beyond.
   { x: 66, z: 28, at: { x: 51, z: 2 }, atY: 7.9, travel: 3, dwell: 3,
     zh: '雅斤与波阿斯 — 铜柱十八肘，柱顶五肘',
     en: 'Jachin and Boaz — eighteen cubits of bronze, capitals five',

@@ -11,6 +11,7 @@ import { CONTACT } from '../quality.ts';
 import { bindCavity } from '../figures.ts';
 import { FootContacts } from './shadows.ts';
 import { DISTANCE, type Look } from './looks.ts';
+import { compass } from '../compass.ts';
 
 export class FinalPass extends Pass {
   readonly material: THREE.RawShaderMaterial;
@@ -35,6 +36,7 @@ export class FinalPass extends Pass {
         vignette: { value: 0.08 },
         aspect: { value: 1 },
         frame: { value: 0 },
+        side: { value: compass.side },   // -1: the plan has its north at +z, and the picture is turned (compass.ts)
       },
       defines: { AGX_TONE_MAPPING: '', SRGB_TRANSFER: '' },
       vertexShader: /* glsl */`
@@ -45,14 +47,14 @@ export class FinalPass extends Pass {
       fragmentShader: /* glsl */`
         precision highp float;
         uniform sampler2D tDiffuse;
-        uniform float exposure, shadowLift, slope, saturation, saturationHi, greenHi, tintAmount, shadowTintAmount, vignette, aspect, frame;
+        uniform float exposure, shadowLift, slope, saturation, saturationHi, greenHi, tintAmount, shadowTintAmount, vignette, aspect, frame, side;
         uniform vec3 shadowTint, highlightTint;
         #include <tonemapping_pars_fragment>
         #include <colorspace_pars_fragment>
         varying vec2 vUv;
         float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
         void main() {
-          vec3 c = max( texture2D( tDiffuse, vUv ).rgb, 0.0 ) * exposure;
+          vec3 c = max( texture2D( tDiffuse, vec2( 0.5 + ( vUv.x - 0.5 ) * side, vUv.y ) ).rgb, 0.0 ) * exposure;
           // contrast about scene-linear 0.18 (in log space, so it does not shift mid-grey)
           c = 0.18 * pow( c / 0.18 + 1e-6, vec3( slope ) );
           c = AgXToneMapping( c );

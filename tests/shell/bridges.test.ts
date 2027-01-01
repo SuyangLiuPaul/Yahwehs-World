@@ -6,7 +6,7 @@ import { WALKS } from '../../src/gallery/walks.ts';
 
 test('every walk on the shelf can be reached from an event about its passage', () => {
   const ids = new Set<string>();
-  for (const b of ['Genesis', 'Exodus', 'Joshua', '1 Kings', 'Nehemiah', 'Jeremiah', 'Ezekiel', 'Daniel', 'Mark', 'John', 'Acts', 'Revelation']) {
+  for (const b of ['Genesis', 'Exodus', 'Joshua', 'Ruth', '1 Kings', 'Nehemiah', 'Jeremiah', 'Ezekiel', 'Daniel', 'Mark', 'John', 'Acts', 'Revelation']) {
     const s = refKey(`${b} 1:1`), e = refKey(`${b} 150:200`);
     assert.ok(s !== null && e !== null, b);
     for (const bridge of bridgesFor({ s, e } as never, [])) if (bridge.kind === 'walk') { ids.add(bridge.id); assert.equal(href(bridge), `/${bridge.id}.html`); }

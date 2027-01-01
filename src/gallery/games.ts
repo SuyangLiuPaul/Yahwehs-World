@@ -18,9 +18,11 @@ export const GAMES = [
   {id:'sower',href:'/game-sower.html',still:'/games/sower.webp',title:{en:'The sower',zh:'撒种的人',ru:'Сеятель'},ref:{en:'Matthew 13:3–23',zh:'马太福音 13:3–23',ru:'Матфея 13:3–23'},read:'/bible.html#ref=Matthew%2013:3',walk:'/game-sower.html'},
   {id:'samaritan',href:'/game-samaritan.html',still:'/games/samaritan.webp',title:{en:'The good Samaritan',zh:'好撒玛利亚人',ru:'Добрый самарянин'},ref:{en:'Luke 10:25–37',zh:'路加福音 10:25–37',ru:'Луки 10:25–37'},read:'/bible.html#ref=Luke%2010:25',walk:'/game-samaritan.html'},
   {id:'gideon',href:'/game-gideon.html',still:'/games/gideon.webp',title:{en:'Gideon’s three hundred',zh:'基甸的三百人',ru:'Триста воинов Гедеона'},ref:{en:'Judges 7:1–22',zh:'士师记 7:1–22',ru:'Судей 7:1–22'},read:'/bible.html#ref=Judges%207:1',walk:'/game-gideon.html'},
+  {id:'lost',href:'/game-lost.html',still:'/games/lost.webp',title:{en:'Lost and found',zh:'失而又得',ru:'Пропали и нашлись'},ref:{en:'Luke 15:3–10',zh:'路加福音 15:3–10',ru:'Луки 15:3–10'},read:'/bible.html#ref=Luke%2015:3',walk:'/game-lost.html'},
+  {id:'rebekah',href:'/game-rebekah.html',still:'/games/rebekah.webp',title:{en:'Rebekah at the well',zh:'井旁的利百加',ru:'Ревекка у колодца'},ref:{en:'Genesis 24:10–27, 58',zh:'创世记 24:10–27、58',ru:'Бытие 24:10–27, 58'},read:'/bible.html#ref=Genesis%2024:10',walk:'/game-rebekah.html'},
 ] as const;
 
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
-export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon'];
+export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage', 'sower', 'samaritan', 'gideon', 'lost', 'rebekah'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);

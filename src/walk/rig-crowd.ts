@@ -1,5 +1,6 @@
 // The same tailored people as render/walkers.ts, each as one mesh whose colours are painted on it (scripts/pack-cast.mjs, crowd-*.glb), frozen at varied moments of their authored clips and instanced.
 // Crowds do not need hundreds of skeleton mixers; snapshotting preserves faces, robes and grounded bind poses.
+import { compass } from './compass.ts';
 import * as THREE from 'three';
 import { bindCavity } from './figures.ts';
 import { CONTACT } from './quality.ts';
@@ -164,6 +165,9 @@ function template(kind: Rig, clip: string, phase: number, activity: FigureSpec) 
   }));
   return templates.get(key)!;
 }
+/** In a walk whose picture is turned (compass.ts) each of them is turned back, on his own feet, or a guard would hold his spear in the left hand:
+ *  the mesh is reflected across x, and each place in it is given reflected too, so he stands and faces where the plan puts him. */
+const turnBack = (m: THREE.Matrix4) => { if (compass.side < 0) { const e = m.elements; for (const i of [1, 2, 4, 8, 12]) e[i] = -e[i]!; } return m; };
 export class RigCrowd extends THREE.Group {
   readonly ready: Promise<void>;
   readonly specs: readonly FigureSpec[];
@@ -224,7 +228,7 @@ export class RigCrowd extends THREE.Group {
           mesh.userData.contactFeet = part.feet;
           if(clip==='walk'){const pace=paceOf(specs[0]!);mesh.userData.contactStep=(dye: THREE.Color,side: number,scale: number)=>footOf(side,ownNumber(dye),pace,scale);}
         }
-        mesh.name=key; mesh.userData.dynamic=true;mesh.userData.bakeIgnore=true;
+        mesh.scale.x=compass.side; mesh.name=key; mesh.userData.dynamic=true;mesh.userData.bakeIgnore=true;
         mesh.castShadow=mesh.receiveShadow=true; mesh.customDepthMaterial=shadowOf(part.material); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         // a basket is not dyed with its bearer's coat
         mesh.userData.plain=!part.feet; specs.forEach((s,i)=>mesh.setColorAt(i,part.feet?clothTint(s):WHITE));
@@ -244,7 +248,7 @@ export class RigCrowd extends THREE.Group {
       if(uv&&g.index){if(weave.has(key))g.setAttribute('uv',weave.get(key)!);else weave.set(key,uv);}
       b.tiers=[...PICTURE.map((_,i)=>[i,null] as const),...SHADOW.map((s)=>[null,s[1]] as const)].map(([picture,shadow])=>{
         const m=new THREE.InstancedMesh(b.mesh.geometry,b.mesh.material,b.specs.length);
-        m.name=b.mesh.name;m.customDepthMaterial=b.mesh.customDepthMaterial;m.userData={...b.mesh.userData};m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        m.scale.x=compass.side;m.name=b.mesh.name;m.customDepthMaterial=b.mesh.customDepthMaterial;m.userData={...b.mesh.userData};m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         m.setColorAt(0,new THREE.Color());m.instanceColor!.setUsage(THREE.DynamicDrawUsage);m.count=0;m.visible=false;
         // Only the visible copy supplies the soles. A second copy casts into the sun maps.
         if (picture === null) { delete m.userData.contactPerson; delete m.userData.contactFeet; }
@@ -258,7 +262,7 @@ export class RigCrowd extends THREE.Group {
     const put=(m: THREE.InstancedMesh, s: FigureSpec)=>{m.setMatrixAt(m.count,matrix);m.setColorAt(m.count,m.userData.plain?WHITE:clothTint(s));m.count++;};
     for(const m of tiers)m.count=0;
     for(const s of specs) {
-      const st=states.get(s)!;q.setFromAxisAngle(up,st.yaw);matrix.compose(st.position,q,size.setScalar(st.k));
+      const st=states.get(s)!;q.setFromAxisAngle(up,st.yaw);turnBack(matrix.compose(st.position,q,size.setScalar(st.k)));
       const d=eye.distanceTo(st.position)/metre*lens; at.copy(st.position).applyMatrix4(this.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       put(tiers[PICTURE.length+Math.max(0,SHADOW.findIndex(([to])=>d<to))]!,s);
       if(at.z<2&&Math.abs(at.x)<-at.z/e[0]!+2.5)put(tiers[PICTURE.findIndex(to=>d<to)]!,s);
@@ -342,7 +346,7 @@ export class RigCrowd extends THREE.Group {
       const {mesh,specs}=b;
       if(eye&&mesh.boundingSphere) {
         const sphere=mesh.boundingSphere;
-        mesh.visible=eye.distanceTo(sphere.center)-sphere.radius<(this.options.animateRadius??90)*this.options.unitsPerMetre;
+        mesh.visible=Math.hypot(eye.x*compass.side-sphere.center.x,eye.y-sphere.center.y,eye.z-sphere.center.z)-sphere.radius<(this.options.animateRadius??90)*this.options.unitsPerMetre;
         if(!mesh.visible)for(const m of b.tiers??[])m.visible=false;
       }
       if(!mesh.visible)continue;
@@ -365,7 +369,7 @@ export class RigCrowd extends THREE.Group {
       if(tiers&&eye){this.sort(tiers,specs,states,eye,camera!);continue;}
       specs.forEach((s,i)=>{
         const st=states.get(s)!;
-        rotation.setFromAxisAngle(up,st.yaw);scale.setScalar(st.k);matrix.compose(st.position,rotation,scale);mesh.setMatrixAt(i,matrix);
+        rotation.setFromAxisAngle(up,st.yaw);scale.setScalar(st.k);mesh.setMatrixAt(i,turnBack(matrix.compose(st.position,rotation,scale)));
       });
       mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
     }

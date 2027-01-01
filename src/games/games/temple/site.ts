@@ -3,8 +3,8 @@ import type { Fig } from '../ark/world.ts';
 import { Dress, herdSpots, rng } from '../../engine/props.ts';
 import { solidRects } from '../../engine/motion.ts';
 import { chance } from './masonry.ts';
-/** The place around the house: Mount Moriah's terraces under the court, Jerusalem on its hill to the west, the Kidron brook and the
- *  Mount of Olives to the north, with the quarry, the Lebanon timber and the working crowds. Pure scenery: nothing here is a quest object.
+/** The place around the house: Mount Moriah's terraces under the court, Jerusalem on its hill to the west, a brook that runs down to
+ *  the Kidron and a hill of olive groves to the north (the Kidron and the Mount of Olives lie EAST of the house, Zech 14:4, outside the picture), with the quarry, the Lebanon timber and the working crowds. Pure scenery: nothing here is a quest object.
  *  Ground is x -88..108, z -78..78 and the camera looks towards -x, -z, so west and north are *behind* the house. */
 export const KIDRON: number[][] = [[-92, -60], [-55, -63], [-10, -60], [40, -65], [112, -58]];
 type Put = (dest: Box[], x: number, y: number, z: number, a: number, b: number, c: number, k: string) => void;
@@ -44,7 +44,7 @@ export function templeSite(d: Dress, figs: Fig[], stage: number, at: string, mom
     for (let z = -78; z < 32; z += 3) add(S, -68.3 - 0, 0, z, 1.4, z % 6 ? 5.4 : 6.2, 3, z % 6 ? 'ashlar' : 'ashlar@1');
     for (const z of [-62, -30, 0, 28]) { add(S, -70, 0, z - 2.5, 5, 9, 5, 'ashlar@1'); add(S, -69.6, 9, z - 2.9, 5.8, .8, 5.8, 'ashlar'); }
     add(S, -69, 0, -3.8, 2, 4, 7.6, 'gap');
-    // ---- the Kidron valley and the Mount of Olives across it: a bank, then slopes of terraced olive groves with sheep
+    // ---- the northern brook and the hill across it: a bank, then slopes of terraced olive groves with sheep
     hill(S, 4, -82, 112, -69, 2.2, 7, 3.6, 'north', ['bushL', 'tentB', 'bush', 'stoneL']);
     const grove = new Dress(), northY = (z: number) => 2.2 * Math.max(0, Math.min(7, Math.floor((-69 - z) / 3.6) + 1));
     for (let i = 0; i < 30; i++) {
