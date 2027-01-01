@@ -30,3 +30,17 @@ test('the ark family is not drawn from another deck or from outside, and is from
   assert.equal(offDeck({ y: feet + 1.6 + 4.45, z: 0 }, feet, half), true);
   assert.equal(offDeck({ y: feet + 1.6, z: 40 }, feet, half), true);
 });
+
+test('someone in the way is walked round, never into', async () => {
+  const { around } = await import('../../src/walk/room-to-see.ts');
+  const people = [{ position: { x: 3, y: 0, z: 0.1 } }] as never;
+  let x = 0, z = 0, near = Infinity;
+  for (let i = 0; i < 200 && x < 6; i++) {
+    const [dx, dz] = around(x, z, 0.08, 0, 0, () => true, people); x += dx; z += dz;
+    assert.ok(Math.abs(Math.hypot(dx, dz) - 0.08) < 1e-9, 'the stride is kept');
+    near = Math.min(near, Math.hypot(x - 3, z - 0.1));
+  }
+  assert.ok(x >= 6, `got past (${x.toFixed(2)}, ${z.toFixed(2)})`);
+  assert.ok(near >= ELBOW_ROOM - 1e-9, `never nearer than elbow room (${near})`);
+  assert.deepEqual(around(0, 0, 0.08, 0, 0, () => true, [] as never), [0.08, 0]);
+});

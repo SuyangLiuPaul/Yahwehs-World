@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 
 const C = .445;
-const { MAN, WING_MARK, FEATHER_SECTION, featherWing, standingCherubGeometry, kneelingCherubGeometry, ROOT_DEPTH, KNEELING_HEIGHT, standCherubim, seatCherubim, coverGold } = await import('../../src/walk/cherubim.ts');
+const { MAN, WING_MARK, FEATHER_SECTION, featherWing, standingCherubGeometry, kneelingCherubGeometry, ROOT_DEPTH, KNEELING_HEIGHT, standCherubim, seatCherubim, coverGold, bringSculpt } = await import('../../src/walk/cherubim.ts');
+await bringSculpt();   // these tests build the coded bodies straight from man.glb, without the loader that brings their shapes
 const { buildTemple } = await import('../../src/walk/temple.ts');
 const { buildArkChest } = await import('../../src/structures/ark-chest.ts');
 const { applyArkGold } = await import('../../src/walk/render/illumination.ts');

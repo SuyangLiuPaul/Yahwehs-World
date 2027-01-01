@@ -136,7 +136,7 @@ export class ReaderView implements ReaderHandle {
     this.off.push(s.onChange((k) => { void this.onSessionChange(k); }));
     this.off.push(s.onToast((m, kd) => this.toastFn(m, kd)));
     if (this.kind === 'chapter' && this.opts.route === 'hash') {
-      const pop = (e: PopStateEvent) => { void this.fromHash(e.state?.yrScroll as number | undefined); };
+      const pop = (e: PopStateEvent) => { this.sheet.close(); void this.fromHash(e.state?.yrScroll as number | undefined); };
       addEventListener('popstate', pop);
       addEventListener('hashchange', () => { /* popstate covers history moves; a typed hash fires both */ });
       this.off.push(() => removeEventListener('popstate', pop));
@@ -167,7 +167,10 @@ export class ReaderView implements ReaderHandle {
       const r = parseHash(location.hash);
       if (r.lang || r.ed || r.par || r.mode) { this.session.applyLink(r); applyChrome(this.el, this.session); this.renderTools(); }
       if (r.ref) this.ref = r.ref;
+      // a link that names no such place opens where the reader was, and says so
+      const lost = !r.ref && new URLSearchParams(location.hash.slice(1)).has('ref');
       await this.show(this.ref, { history: 'replace' });
+      if (lost) this.session.toast(this.session.tr('noSuchRef'), 'warn');
     } else {
       await this.show(this.ref, { history: 'none' });
     }

@@ -35,7 +35,7 @@ export function globeHashTarget(hash: string) {
 
 export interface Bridge {
   kind: 'journey' | 'structure' | 'walk';
-  /** Journey id, structure id, or 'tabernacle' / 'temple' for a walk. */
+  /** Journey id, structure id, or a walk's id. */
   id: string;
   zh: string;
   en: string;
@@ -115,6 +115,30 @@ const NEHEMIAH_WALK_ANCHORS = [
   'Nehemiah 2:17', 'Nehemiah 3:1', 'Nehemiah 3:8', 'Nehemiah 3:15', 'Nehemiah 12:31',
 ].map(refKey).filter((k): k is number => k !== null);
 
+const JERICHO_WALK_ANCHORS = [
+  'Joshua 2:1', 'Joshua 3:15', 'Joshua 6:1', 'Joshua 6:20',
+].map(refKey).filter((k): k is number => k !== null);
+
+const SINAI_WALK_ANCHORS = [
+  'Exodus 19:1', 'Exodus 19:18', 'Exodus 24:12', 'Exodus 32:1', 'Exodus 34:29',
+].map(refKey).filter((k): k is number => k !== null);
+
+const CROSSING_WALK_ANCHORS = [
+  'Exodus 14:2', 'Exodus 14:21', 'Exodus 14:29',
+].map(refKey).filter((k): k is number => k !== null);
+
+const BABYLON_WALK_ANCHORS = [
+  'Jeremiah 29:1', 'Daniel 3:1', 'Daniel 5:1',
+].map(refKey).filter((k): k is number => k !== null);
+
+const CAPERNAUM_WALK_ANCHORS = [
+  'Mark 1:16', 'Mark 1:21', 'Mark 2:1', 'Mark 4:1',
+].map(refKey).filter((k): k is number => k !== null);
+
+const VOYAGE_WALK_ANCHORS = [
+  'Acts 27:1', 'Acts 27:14', 'Acts 27:41',
+].map(refKey).filter((k): k is number => k !== null);
+
 const inEvent = (ev: TrackEvent, key: number) => ev.s <= key && key <= ev.e;
 
 /** Everywhere else in this app this event can take the reader. */
@@ -151,6 +175,24 @@ export function bridgesFor(ev: TrackEvent, journeys: readonly Journey[]): Bridge
   if (NEHEMIAH_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
     out.push({ kind: 'walk', id: 'nehemiah', zh: '巡行耶路撒冷城墙与十门', en: "Walk Nehemiah's wall & gates" });
   }
+  if (JERICHO_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'jericho', zh: '走进耶利哥', en: 'Walk into Jericho' });
+  }
+  if (SINAI_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'sinai', zh: '走到西乃山下', en: 'Walk at Mount Sinai' });
+  }
+  if (CROSSING_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'crossing', zh: '走过红海', en: 'Walk through the sea' });
+  }
+  if (BABYLON_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'babylon', zh: '走进被掳之地巴比伦', en: 'Walk in Babylon of the exiles' });
+  }
+  if (CAPERNAUM_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'capernaum', zh: '走进迦百农', en: 'Walk into Capernaum' });
+  }
+  if (VOYAGE_WALK_ANCHORS.some((k) => inEvent(ev, k))) {
+    out.push({ kind: 'walk', id: 'voyage', zh: '同保罗航行', en: 'Sail with Paul' });
+  }
   return out;
 }
 
@@ -179,6 +221,12 @@ const WALK_PAGES: Record<string, string> = {
   herod: '/herod.html',
   'new-jerusalem': '/new-jerusalem.html',
   ark: '/ark.html',
+  jericho: '/jericho.html',
+  sinai: '/sinai.html',
+  crossing: '/crossing.html',
+  babylon: '/babylon.html',
+  capernaum: '/capernaum.html',
+  voyage: '/voyage.html',
 };
 
 export const href = (b: Bridge) => {

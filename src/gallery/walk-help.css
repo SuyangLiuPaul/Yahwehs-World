@@ -9,6 +9,8 @@ html[data-walk] #gx-resume, .gx-lesson button {
   cursor: pointer; background: var(--ground); color: var(--ink); border-radius: var(--r-pill);
   border: 1px solid var(--edge); font: 600 var(--fs-400)/1.25 var(--ui); padding: var(--sp-2) var(--sp-3);
 }
+html[data-walk] #gx-resume.primary { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+@media (max-width: 767px) { html[data-walk] .gate-go #gx-resume { flex: 1 1 100%; } }
 html[data-walk] .gx-lesson {
   position: fixed; z-index: 32; inset: calc(var(--walk-nav) + var(--sp-2)) auto auto calc(var(--safe-left) + var(--sp-2));
   width: min(26rem, calc(100% - var(--safe-left) - var(--safe-right) - 76px)); max-height: 48dvh; overflow: auto;

@@ -15,7 +15,6 @@
 import * as THREE from 'three';
 import { METAL } from './render/interior-env.ts';
 import { loadCherubMesh, loadOracleCherub, shoulderRoot, plateFillet, type CarvedCherub, type ModelledBody } from './cherub-mesh.ts';
-import { codedHead, kneelingLap, standingRobe, footFront, sleeve } from './cherub-sculpt.ts';
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -233,7 +232,7 @@ function carvedHands(src: FigureSource) {
 }
 
 function bowedHead(angle: number) {
-  const parts = codedHead();
+  const parts = sculpt.codedHead();
   for (const part of parts) part.translate(0,-.867,0).rotateZ(-angle*Math.PI/180).translate(0,.867,0);
   return parts;
 }
@@ -247,9 +246,9 @@ function finishAttributes(parts: THREE.BufferGeometry[]) {
 
 /** Origin at the soles, face toward +x, wall tips along z. */
 function codedStandingBody(src: FigureSource, C: number, seed: number) {
-  const skin = carvedHands(src), robe = standingRobe(seed), head = bowedHead(0);
+  const skin = carvedHands(src), robe = sculpt.standingRobe(seed), head = bowedHead(0);
   const neckline = strip(new THREE.TorusGeometry(.038,.003,6,48)).rotateX(Math.PI/2).translate(0,.85,0);
-  const parts = [skin,robe,...head,neckline,sleeve(-1),sleeve(1),footFront(-1),footFront(1)];
+  const parts = [skin,robe,...head,neckline,sculpt.sleeve(-1),sculpt.sleeve(1),sculpt.footFront(-1),sculpt.footFront(1)];
   head[1]!.computeBoundingBox();
   const s = 10*C/head[1]!.boundingBox!.max.y;
   for (const part of parts) part.scale(s,s,s);
@@ -346,15 +345,15 @@ export const KNEELING_HEIGHT = 0.60;
  *  head bowed to the cover; its two wings raised and brought forward over the cover, reaching `reach` metres ahead of the origin. The robe flows
  *  into the cover with a fillet: no plinth and no seam (of one piece, Ex 25:19). */
 function codedKneelingBody(src: FigureSource, C: number) {
-  const head=bowedHead(24), torso=standingRobe(1,true);
+  const head=bowedHead(24), torso=sculpt.standingRobe(1,true);
   const upper=[torso,...head];
   for (const part of upper) part.translate(0,-.60,0).rotateZ(-Math.PI/12);
   head[1]!.computeBoundingBox();
   const upperScale=(KNEELING_HEIGHT-.24)/head[1]!.boundingBox!.max.y;
   for (const part of upper) part.scale(upperScale,upperScale,upperScale).translate(0,.24,0);
-  const parts=[kneelingLap(),...upper];
+  const parts=[sculpt.kneelingLap(),...upper];
   for (const side of [-1,1]) {
-    const arm=sleeve(side), p=arm.getAttribute('position');
+    const arm=sculpt.sleeve(side), p=arm.getAttribute('position');
     for(let i=0;i<p.count;i++) {
       const t=Math.min(1,Math.max(0,(.822-p.getY(i))/.33));
       p.setXYZ(i,.050+.124*t*t+p.getX(i)*.81,.445-.253*t+.010*p.getX(i),
@@ -422,10 +421,14 @@ export function kneelingCherubGeometry(src: CherubSource, C: number, reach: numb
 
 // ── loading and placing ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** the coded bodies' shapes are only for when both carved figures fail to arrive, so they come with the model they are built on, not with the page */
+let sculpt: typeof import('./cherub-sculpt.ts');
+export const bringSculpt = async () => sculpt ??= await import('./cherub-sculpt.ts');
+
 let source: Promise<FigureSource> | null = null;
 /** the sculptor's model, loaded once (it is already in the walks' published set: the ark's eight) */
 export function loadFigureSource(url = CHERUB_MODEL_URL): Promise<FigureSource> {
-  source ??= new GLTFLoader().loadAsync(url).then((gltf) => {
+  source ??= Promise.all([new GLTFLoader().loadAsync(url), bringSculpt()]).then(([gltf]) => {
     let geo: THREE.BufferGeometry | null = null;
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((o) => { if (!geo && (o as THREE.Mesh).isMesh) geo = (o as THREE.Mesh).geometry.clone().applyMatrix4((o as THREE.Mesh).matrixWorld); });

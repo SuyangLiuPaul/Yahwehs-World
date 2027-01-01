@@ -85,10 +85,10 @@ html[data-walk] #tour, html[data-walk] #enter, html[data-walk] #gate-measures {
   font: 600 var(--fs-400)/1.15 var(--ui); letter-spacing: 0; box-shadow: none; transform: none;
 }
 html[data-walk] #tour.primary { background: var(--gold); border: 1px solid var(--gold); color: var(--on-gold); }
-html[data-walk] #enter, html[data-walk] #gate-measures { background: none; border: 1px solid var(--edge); color: var(--ink); }
+html[data-walk] #tour:not(.primary), html[data-walk] #enter, html[data-walk] #gate-measures { background: none; border: 1px solid var(--edge); color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
   html[data-walk] #tour.primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--on-gold); }
-  html[data-walk] #enter:hover, html[data-walk] #gate-measures:hover { background: var(--gold-wash); border-color: var(--line-gold); color: var(--ink); }
+  html[data-walk] #tour:not(.primary):hover, html[data-walk] #enter:hover, html[data-walk] #gate-measures:hover { background: var(--gold-wash); border-color: var(--line-gold); color: var(--ink); }
 }
 html[data-walk] .gate-back {
   min-height: 44px; padding: 0 var(--sp-2); color: var(--gold-text); font: 500 var(--fs-300)/1.2 var(--ui); white-space: normal; letter-spacing: 0;

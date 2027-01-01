@@ -34,15 +34,33 @@ enter.after(resume);
 function restore() {
   const saved = reached(id, menu.options.length);
   if (!saved || !hud.hidden) return;
-  // The walk's own picker restores the right zone, floor and scene as well as the camera.
+  // The walk's own picker restores the right zone, floor and scene as well as the camera. It leaves the guide waiting there,
+  // so the guide is told to go on, as after "Show me round". It may still be on its way: wait for the pause it makes.
+  const root = document.documentElement, toggle = document.getElementById('tour-toggle')!;
+  const pause = new MutationObserver(() => {
+    if (!root.classList.contains('walk-paused') || toggle.hidden) return;
+    stopWaiting();
+    toggle.click();
+  });
+  stopWaiting();
+  stopWaiting = () => pause.disconnect();
+  pause.observe(root, { attributes: true, attributeFilter: ['class'] });
   menu.value = String(saved.index);
   menu.dispatchEvent(new Event('change'));
   beganActivity();
 }
+// Leaving, or choosing to walk alone, before the guide arrives: nothing is pressed for the visitor later.
+let stopWaiting = () => {};
+for (const other of [enter, document.getElementById('walk-exit'), document.getElementById('tour')]) other?.addEventListener('click', () => stopWaiting());
 resume.onclick = restore;
 function updateResume() {
   const saved = reached(id, menu.options.length);
   resume.hidden = !saved;
+  // With something to go on with, that is the first button and the filled one.
+  const round = document.getElementById('tour')!;
+  if (saved && round.previousElementSibling !== resume) round.before(resume);
+  resume.classList.toggle('primary', !!saved);
+  round.classList.toggle('primary', !saved);
   if (saved) resume.textContent = t('Go on', '继续', 'Продолжить') + ' · ' + stopLabel(saved);
   if (saved && location.hash === '#resume') {
     history.replaceState(history.state, '', location.pathname + location.search);

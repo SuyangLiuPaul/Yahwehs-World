@@ -11,7 +11,7 @@ screens), as WebP:
 
   public/brand-logo.webp        96 px   nav mark (shown at 34 css px)
   public/loading-globe-sm.svg   384 px  same SVG and halo, emblem re-embedded
-  public/icon-sm.svg            128 px  tab icon
+  public/icon-sm.svg            64 px   tab icon (drawn at 16-32 px)
 
 scripts/build-shell.mjs points the pages at them. The originals stay for
 anything that still names them (the app stores, the video page).
@@ -33,7 +33,7 @@ def webp(img, size, q):
     img.resize((size, size), Image.LANCZOS).save(b, 'WEBP', quality=q, method=6)
     return b.getvalue()
 
-for src, dst, size, q in (('loading-globe.svg', 'loading-globe-sm.svg', 384, 82), ('icon.svg', 'icon-sm.svg', 128, 85)):
+for src, dst, size, q in (('loading-globe.svg', 'loading-globe-sm.svg', 384, 82), ('icon.svg', 'icon-sm.svg', 64, 82)):
     s, m, img = embedded(PUB / src)
     w = webp(img, size, q)
     (PUB / dst).write_text(s.replace(m.group(0), 'data:image/webp;base64,' + base64.b64encode(w).decode()))

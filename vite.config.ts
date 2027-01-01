@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { LITE, SURFACE, galleryInput, gallerySurface, isExcluded } from './scripts/lib/vite-gallery-surface.mjs';
+import { shaderSlim } from './scripts/lib/shader-slim.mjs';
 import { writeWebCsp } from './scripts/lib/web-csp.mjs';
 import { TARGET, OUT_DIR, isShellExcluded, isWebExcluded, shellTarget } from './scripts/lib/vite-shell-target.mjs';
 
@@ -230,7 +231,7 @@ function gameOwnership():Plugin {
 }
 
 export default defineConfig({
-  plugins: [recorder(), captureBuild(), walkParts(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload(),gameOwnership(), {
+  plugins: [recorder(), shaderSlim(), captureBuild(), walkParts(), ...gallerySurface({ root: __dirname }), ...shellTarget(), stagePublicPlugin(), geoPreload(),gameOwnership(), {
     name: 'web-csp', apply: 'build',
     closeBundle: { order: 'post', sequential: true, handler() {
       if (TARGET === 'web' && SURFACE !== 'gallery') writeWebCsp(resolve(__dirname, OUT_DIR), SURFACE);

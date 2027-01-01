@@ -1,6 +1,6 @@
 import { walkSession } from '../gallery/walk-session.ts';
 import * as THREE from 'three';
-import { crowds, setback } from './room-to-see.ts';
+import { around, crowds, setback } from './room-to-see.ts';
 
 // First-person walking. Pointer lock for the look, WASD for the move, and
 // swept-box collision against the structure's colliders so the walls are walls.
@@ -504,10 +504,13 @@ export class Walker {
 
     // Axis-separated so sliding along a wall works instead of stopping dead.
     const p = this.yaw.position;
-    const nx = p.x + this.velocity.x * dt;
-    if (!this.faceToWall(p.x, p.z, nx, p.z) && this.tryMove(nx, p.z)) p.x = nx; else this.velocity.x = 0;
-    const nz = p.z + this.velocity.z * dt;
-    if (!this.faceToWall(p.x, p.z, p.x, nz) && this.tryMove(p.x, nz)) p.z = nz; else this.velocity.z = 0;
+    // A person in the way is walked round (room-to-see.ts). The stride is kept, so the turned step does not become the walker's own heading.
+    const vx = this.velocity.x * dt, vz = this.velocity.z * dt, [dx, dz] = around(p.x, p.z, vx, vz, this.feet, (x, z) => !this.blocked(x, z, this.feet));
+    const turned = dx !== vx || dz !== vz;
+    const nx = p.x + dx;
+    if (!this.faceToWall(p.x, p.z, nx, p.z) && this.tryMove(nx, p.z)) p.x = nx; else if (!turned) this.velocity.x = 0;
+    const nz = p.z + dz;
+    if (!this.faceToWall(p.x, p.z, p.x, nz) && this.tryMove(p.x, nz)) p.z = nz; else if (!turned) this.velocity.z = 0;
 
     // Fall, land, or stay glued to a descending stair: without the last one,
     // walking down the altar ramp is a run of small hops.

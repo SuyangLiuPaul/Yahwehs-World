@@ -113,13 +113,18 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // paths: Capernaum's own files, still, look, framing and far-data registration; the five phone guide files pinned by blob below; one English quotation of
 // Deuteronomy 4:12 in sinai-tour.ts and the two Russian lookup keys of the ark and Jericho quotations. Nothing in src/structures, the bakes or bake-walk.mjs.
 // Moved 2027-01-01 to ff295107: one English quotation in src/walk/sinai-tour.ts now follows the BSB.
-const PIN = 'ff295107';
+// Moved 2027-01-01 to 01ba845a (world/jan1-ends). Read before moving it, ff295107 to 01ba845a over the four paths: walking by yourself goes round
+// people (controls.ts and room-to-see.ts, its blob below moved too); the coded cherub bodies are fetched only when needed (cherubim.ts, the same
+// bodies); Capernaum's Evening button joins the row on phones (capernaum.css, capernaum-main.ts); the sheet's second choice is readable
+// (gallery-walk.css). src/structures, scripts/bake-walk.mjs and public/walks are unchanged.
+// Moved the same day to 1356787c: the turns round a person stop at a right angle (room-to-see.ts alone).
+const PIN = '1356787c';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.
 // The rendering, geometry, routes, stops, models and baked assets still compare against the original merge.
 const phoneGuide = {
-    'src/walk/controls.ts': 'b037105a136069161d84b4cd33ae72b4b510a2ea',
+    'src/walk/controls.ts': '01f1e1a1a39cdf602e4378df9e36634fc28b523d',
     'src/walk/gallery-walk.ts': '3ee7633ade9cee7a64c6adadc4f2992272d7dc72',
     'src/walk/guide-loader.ts': '03e5f1f05fb1107aedfd648258f1afc9232b3ec4',
     'src/walk/takeover.ts': '525da778b5665d50d9bc758445fb9e0eb5ed923d',

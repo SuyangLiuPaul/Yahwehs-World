@@ -249,28 +249,18 @@ for (const line of specsSrc.split('\n')) {
   else if (!eventsAt(key)) corridors.push([`structure ${lastId}`, `${ref[1]} falls in no event`]);
 }
 
-const walkAnchors = [...(/const WALK_ANCHORS = \[([^\]]+)\]/
-  .exec(readFileSync('src/bridges.ts', 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
-if (!walkAnchors.length) corridors.push(['tabernacle', 'no anchors found in src/bridges.ts']);
-for (const a of walkAnchors) {
-  const key = refToKey(a);
-  if (key === null || !eventsAt(key)) corridors.push(['tabernacle', `${a} falls in no event`]);
-}
-
-const templeAnchorsSrc = /const TEMPLE_WALK_ANCHORS = \[([\s\S]*?)\]/.exec(readFileSync('src/bridges.ts', 'utf8'))?.[1] ?? '';
-const templeAnchors = [...templeAnchorsSrc.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-if (!templeAnchors.length) corridors.push(['temple', 'no anchors found in src/bridges.ts']);
-for (const a of templeAnchors) {
-  const key = refToKey(a);
-  if (key === null || !eventsAt(key)) corridors.push(['temple', `${a} falls in no event`]);
-}
-
-const ezekielAnchorsSrc = /const EZEKIEL_WALK_ANCHORS = \[([\s\S]*?)\]/.exec(readFileSync('src/bridges.ts', 'utf8'))?.[1] ?? '';
-const ezekielAnchors = [...ezekielAnchorsSrc.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-if (!ezekielAnchors.length) corridors.push(['ezekiel', 'no anchors found in src/bridges.ts']);
-for (const a of ezekielAnchors) {
-  const key = refToKey(a);
-  if (key === null || !eventsAt(key)) corridors.push(['ezekiel', `${a} falls in no event`]);
+// Every walk's anchors: each list in bridges.ts whose name ends in WALK_ANCHORS.
+const bridgeSrc = readFileSync('src/bridges.ts', 'utf8');
+const anchorLists = [...bridgeSrc.matchAll(/const (\w*?)_?WALK_ANCHORS = \[([\s\S]*?)\]/g)];
+if (anchorLists.length < 14) corridors.push(['walks', `${anchorLists.length} anchor lists in src/bridges.ts, not 14`]);
+for (const [, name, list] of anchorLists) {
+  const walk = name.toLowerCase().replaceAll('_', '-') || 'tabernacle';
+  const anchors = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (!anchors.length) corridors.push([walk, 'no anchors found in src/bridges.ts']);
+  for (const a of anchors) {
+    const key = refToKey(a);
+    if (key === null || !eventsAt(key)) corridors.push([walk, `${a} falls in no event`]);
+  }
 }
 
 // ── report ────────────────────────────────────────────────────────────────

@@ -73,7 +73,9 @@ test('B4R3: no Scripture text was touched: the card files and the reader are as 
     /* The reader's own code was re-pinned on 2026-12-27 to f9bd56d, this round's base. Between 352ea5e and f9bd56d two commits of the reader's
        work changed it on purpose — 2da34ef (F6: save a reader's explicit choice without persisting a shared link's settings) and 60d6f46
        (F8: retire the duplicate book cache) — and neither touches a word of Scripture. The games branch itself changes nothing here. */
-    assert.equal(execFileSync('git', ['diff', '--name-only', 'f9bd56d', '--', 'src/reader'], { encoding: 'utf8' }).trim(), '', 'the games round leaves the reader alone');
+    // Re-pinned 2027-01-01 to f5fb9390 (world/jan1-ends, navigation, not the games): view.ts closes an open sheet on going back and says when a
+    // link names no such place; strings.ts gains that one line. No word of Scripture is in either.
+    assert.equal(execFileSync('git', ['diff', '--name-only', 'f5fb9390', '--', 'src/reader'], { encoding: 'utf8' }).trim(), '', 'the games round leaves the reader alone');
     // the names are Yahweh, 雅伟, 雅偉, Яхве; none of the forbidden forms in what this round wrote
     for (const f of ['src/games/ui/strings.ts', 'src/games/games/tabernacle/furniture.ts', 'src/games/engine/water.ts', 'src/games/games/temple/parts.ts']) assert.doesNotMatch(read(f), /\bLORD\b|耶和华|耶和華|上帝|Господь|Jehovah|Trinity|位格|三位一体|Троиц/);
 });

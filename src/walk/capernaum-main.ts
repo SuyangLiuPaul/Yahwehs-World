@@ -1,6 +1,7 @@
 // The village is one continuous place. The last cut takes the eye out over the lake.
 import './style.css';
 import './sinai.css';   // the note under the verse
+import './capernaum.css';
 import { DoubleSide } from 'three';
 import { prepareGuide } from './guide-loader.ts';
 import type { Tour } from './tour.ts';

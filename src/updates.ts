@@ -18,9 +18,10 @@
 //     ".<commits since last tag>" for a dev build. It is shown to a reader
 //     and never compared — comparing it would make 0.1.0.7 look "greater"
 //     than the 0.1.0 release it was built from.
-import { isTauri } from '@tauri-apps/api/core';
-import { getVersion } from '@tauri-apps/api/app';
-import { openUrl } from '@tauri-apps/plugin-opener';
+// The app's own libraries load only inside the app: the website never fetches them.
+const isTauri = () => !!(globalThis as { isTauri?: boolean }).isTauri;
+const getVersion = async () => (await import('@tauri-apps/api/app')).getVersion();
+const openUrl = async (url: string) => (await import('@tauri-apps/plugin-opener')).openUrl(url);
 import { applyStatic, onLocale, t } from './locale.ts';
 
 const REPO = 'SuyangLiuPaul/Yahwehs-World';

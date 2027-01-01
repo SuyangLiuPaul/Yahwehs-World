@@ -63,6 +63,7 @@ export const STRINGS = {
   clear: r('Clear', '取消选择', '取消選擇', 'Снять выбор'),
   copied: r('Copied', '已复制', '已複製', 'Скопировано'),
   copiedLimited: r('Copied the first {n} verses (the limit)', '已复制前 {n} 节（以此为限）', '已複製前 {n} 節（以此為限）', 'Скопированы первые {n} стихов (это предел)'),
+  noSuchRef: r('That reference was not found', '找不到这处经文', '找不到這處經文', 'Такого места в Библии нет'),
   linkCopied: r('Link copied', '链接已复制', '連結已複製', 'Ссылка скопирована'),
   copyFailed: r('Copy failed. Select the text and copy it by hand.', '复制失败，请选取文字后手动复制。', '複製失敗，請選取文字後手動複製。', 'Не удалось скопировать. Выделите текст и скопируйте вручную.'),
   nothingToCopy: r('These verses are not in this edition', '这些节在本译本中没有', '這些節在本譯本中沒有', 'Этих стихов нет в этом переводе'),
