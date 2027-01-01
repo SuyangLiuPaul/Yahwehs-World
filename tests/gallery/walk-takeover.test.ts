@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './fixtures/walk-builders.ts';
 import * as THREE from 'three';
+import { WALK_PAGES } from '../../scripts/lib/vite-gallery-surface.mjs';
 
 // A touch on the scene used to end the tour and, from an overhead stop, set the visitor back at the start.
 const listeners = new Map<string, ((e: any) => void)[]>();
@@ -43,5 +44,44 @@ test('a drag hands over where one can stand, and only pauses where one cannot', 
     touch('touchstart', 300, 0); touch('touchmove', 340, 50); touch('touchend', 340, 100);
     assert.equal(ended.length, canStand ? 1 : 0);
     assert.equal(tour.paused, !canStand);
+  }
+});
+
+test('every gallery tour pauses and resumes after repeated stick and look drags', () => {
+  const root = document.documentElement;
+  try {
+    for (const { id } of WALK_PAGES) for (const canStand of [true, false]) for (const x of [60, 300]) {
+      Object.assign(document, { documentElement: { dataset: { walk: id } } });
+      const { tour, ended, touch } = setup(canStand);
+      const index = tour.currentIndex;
+      for (const at of [0, 200]) {
+        touch('touchstart', x, at); touch('touchmove', x + 40, at + 50); touch('touchend', x + 40, at + 100);
+        assert.equal(tour.paused, true, id);
+        assert.equal(tour.currentIndex, index, id);
+        assert.equal(ended.length, 0, id);
+      }
+      tour.resume();
+      assert.ok(tour.running && tour.update(.1), id);
+    }
+  } finally { Object.assign(document, { documentElement: root }); }
+});
+
+test('save arrival once, never the next caption during travel, including cuts, and restore a direct jump', () => {
+  for (const cut of [false, true]) {
+    const stops = TOUR.slice(0, 3).map((s, i) => ({ ...s, dwell: 1, travel: i ? 2 : 0, cut }));
+    const tour = new Tour(C, stops), arrivals: number[] = [], captions: number[] = [];
+    tour.onArrival = (i, n) => { assert.equal(n, 3); arrivals.push(i); };
+    tour.onStop = (_, i) => captions.push(i);
+    tour.start({ x: 0, z: 0, yaw: 0, pitch: 0 });
+    assert.deepEqual(arrivals, []);
+    tour.update(.5); tour.update(.5); tour.update(.8);
+    assert.deepEqual(captions, [0, 1]);
+    assert.deepEqual(arrivals, [0]);
+    tour.update(1.2); tour.update(.2);
+    assert.deepEqual(arrivals, [0, 1]);
+    tour.pause();
+    assert.deepEqual(tour.goTo(2), tour.poseOf(stops[2]!));
+    tour.update(.5);
+    assert.deepEqual(arrivals, [0, 1, 2]);
   }
 });

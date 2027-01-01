@@ -20,6 +20,4 @@ export const GAMES = [
 /** The games a visitor can open, the same rule as OPEN_WALKS (./walks.ts). With none open, Home has
  *  no Games shelf and the pages redirect to Home. To open one, add its id. */
 export const OPEN_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple', 'joseph', 'ruth', 'david', 'jonah', 'nehemiah', 'daniel', 'elijah', 'manna', 'esther', 'voyage'];
-/** The same as IMPROVING_WALKS, for the games. */
-export const IMPROVING_GAMES: readonly (typeof GAMES)[number]['id'][] = ['ark', 'tabernacle', 'temple'];
 export const isOpenGame = (id: string): boolean => (OPEN_GAMES as readonly string[]).includes(id);

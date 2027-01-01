@@ -1,5 +1,6 @@
 import { publicUrl } from '../config/site.ts';
 import './scenes-page.css';
+import { tabPosition } from './tabs.ts';
 import { applyStatic, brand, bindSwitch, fullLocale, onLocale, t } from '../locale.ts';
 import { loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
 import {
@@ -11,6 +12,7 @@ import { mountScenePassage } from './passage.ts';
 import { toast } from './sheet.ts';
 import { walkForScene } from './walks.ts';
 
+let initial = tabPosition();
 loadingSteps(1);
 bindSwitch(null); // the globe menu is wired by src/gallery/chrome.ts; this is here for <html lang>
 applyStatic();
@@ -20,6 +22,17 @@ pageReady(); // the page is standing as soon as its skeleton is
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const htmlLang = () => document.documentElement.lang || 'en';
 const BATCH = 60;
+const books = $<HTMLDetailsElement>('sc-books');
+let testament: 'ot' | 'nt' = 'ot';
+async function paintBooks() {
+  if (ix && books.open) (await import('./book-list.ts')).paintBrowse(ix, testament);
+}
+books.ontoggle = () => void paintBooks();
+books.addEventListener('click', e => {
+  const button = (e.target as Element).closest<HTMLElement>('[data-t]');
+  if (button) { testament = button.dataset.t === 'nt' ? 'nt' : 'ot'; void paintBooks(); }
+  if ((e.target as Element).closest('a')) { books.open = false; $('sc-title').focus(); }
+});
 
 type Scope = 'all' | 'ot' | 'nt';
 interface Route { p: string | null; b: number; scope: Scope }
@@ -92,7 +105,11 @@ function card(sc: Scene): HTMLElement {
   cap.textContent = sceneTitle(sc);
   const ref = document.createElement('span');
   ref.className = 'gx-mono';
-  ref.textContent = refText(sc);
+  const text = refText(sc);
+  const split = text.lastIndexOf(' ') + 1;
+  const range = document.createElement('span');
+  range.textContent = text.slice(split);
+  ref.append(text.slice(0, split), range);
   // the reference above the title (spec change 10): a one-line title then leaves no hole between the two
   a.append(ref, cap);
   return a;
@@ -128,6 +145,7 @@ function showBrowse(r: Route, restore?: { y: number; n: number } | null) {
   listNow = inScope(r);
   limit = Math.max(BATCH, restore?.n ?? 0);
   paintBrowseHead(r, listNow.length);
+  void paintBooks();
   paintGrid(true);
   if (restore) requestAnimationFrame(() => window.scrollTo(0, restore.y));
   else window.scrollTo(0, 0);
@@ -150,10 +168,14 @@ for (const id of ['sc-strip', 'sc-scope']) $(id).addEventListener('click', (e) =
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-h]');
   if (b) go(b.dataset.h!);
 });
-$('sc-grid').addEventListener('click', () => {
+$('sc-grid').addEventListener('click', e => {
+  const link = (e.target as Element).closest<HTMLAnchorElement>('a');
+  if (!link || e.button || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+  e.preventDefault();
   // remember where the grid was, so Back from a picture lands on the same card
   history.replaceState({ y: window.scrollY, n: limit }, '');
-  try { sessionStorage.setItem('gx.from', '1'); } catch { /* blocked storage: Back goes to the book instead */ }
+  history.pushState({ fromGrid: true }, '', link.href);
+  void route();
 });
 $('sc-more-btn').addEventListener('click', () => { limit += BATCH; paintGrid(false); });
 if ('IntersectionObserver' in window) {
@@ -281,9 +303,7 @@ $('pc-share').addEventListener('click', () => void doShare());
 // feedback: loaded on the first tap; nothing is sent until the reader presses Send inside the sheet
 $('pc-feedback').addEventListener('click', (e) => { const from = e.currentTarget as HTMLElement; if (scene) void import('./feedback.ts').then((m) => m.openFeedback(scene!, from)); });
 $('pc-back').addEventListener('click', () => {
-  let from = false;
-  try { from = sessionStorage.getItem('gx.from') === '1'; } catch { /* no storage */ }
-  if (from && history.length > 1) history.back(); else go(scene ? `#b=${scene.b}` : '#');
+  if (history.state?.fromGrid && history.length > 1) history.back(); else go(scene ? `#b=${scene.b}` : '#');
 });
 
 // ── full screen ─────────────────────────────────────────────────────────
@@ -329,7 +349,9 @@ async function route(restore = false) {
     scene = sc;
     window.scrollTo(0, 0);
     paintPicture(sc);
-    void paintPassage(sc);
+    const saved = initial;
+    initial = undefined;
+    void paintPassage(sc).then(() => { if (saved && scene === sc) window.scrollTo(0, saved.y); });
     syncLesson(); // the last picture's line goes at once
     // its own file too, asked for on the first picture (the grid never needs it); without it the page is as before
     if (!lessons) void loadLessons().then((l) => { lessons = l; syncLesson(); }).catch(() => {});
@@ -338,7 +360,8 @@ async function route(restore = false) {
     return;
   }
   scene = null;
-  showBrowse(r, restore ? (history.state as { y: number; n: number } | null) : null);
+  showBrowse(r, initial ? { y: initial.y, n: initial.n ?? BATCH } : restore ? history.state : null);
+  initial = undefined;
 }
 
 function failed() {
@@ -367,6 +390,6 @@ onLocale(() => {
   if (!ix) return;
   const r = parse();
   // the passage follows the language by itself (it shares the reader's session)
-  if (scene) { paintPicture(scene); syncLesson(); } else { listNow = inScope(r); paintBrowseHead(r, listNow.length); paintGrid(true); }
+  if (scene) { paintPicture(scene); syncLesson(); } else { listNow = inScope(r); paintBrowseHead(r, listNow.length); void paintBooks(); paintGrid(true); }
 });
 void start();

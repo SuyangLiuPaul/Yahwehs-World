@@ -5,9 +5,17 @@ const HAND = `<svg viewBox="0 0 48 56" width="48" height="56" aria-hidden="true"
 type P = { x: number; y: number };
 export class Coach {
     private root = el('div', 'g-coach');
+    private voice = el('span', 'g-coach-speech');
+    say(text: string) {
+        if (this.voice.textContent !== text) this.voice.textContent = text;
+    }
     private hand = el('span', 'g-coach-hand'); private ghost = el('span', 'g-fly g-coach-word'); private ring = el('span', 'g-coach-ring'); private dots = el('span', 'g-coach-dots');
     private runs: Animation[] = []; private key = '';
-    constructor() { this.hand.innerHTML = HAND; this.root.append(this.dots, this.ring, this.ghost, this.hand); this.root.setAttribute('aria-hidden', 'true'); this.root.hidden = true; document.body.append(this.root); }
+    constructor() { this.hand.innerHTML = HAND; this.root.append(this.dots, this.ring, this.ghost, this.hand); this.root.setAttribute('aria-hidden', 'true'); this.root.hidden = true; this.voice.setAttribute('role', 'status'); this.voice.setAttribute('aria-atomic', 'true'); document.body.append(this.root, this.voice); }
+    replay(text = this.voice.textContent ?? '') {
+        this.say('');
+        requestAnimationFrame(() => this.say(text));
+    }
     get shown() { return !this.root.hidden; }
     hide() { if (this.root.hidden) return; for (const a of this.runs) a.cancel(); this.runs = []; this.key = ''; this.root.hidden = true; }
     /** Pull `word` from one point to another. */

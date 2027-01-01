@@ -1,3 +1,4 @@
+import { walkSession } from '../gallery/walk-session.ts';
 import * as THREE from 'three';
 import { crowds, setback } from './room-to-see.ts';
 
@@ -107,6 +108,7 @@ export class Walker {
     private colliders: THREE.Box3[],
     options: { platforms?: THREE.Box3[]; floorY?: number | ((x: number, z: number) => number) } = {},
   ) {
+    if (document.documentElement?.dataset?.walk) walkSession.walker = this;
     this.platforms = options.platforms ?? [];
     this.floor = options.floorY ?? 0;
     this.yaw.add(this.pitch);
@@ -126,6 +128,11 @@ export class Walker {
     };
     dom.addEventListener('click', () => {
       if (this.locked || this.dragLook || this.mode !== 'key' || Walker.touchOnly) return;
+      // Keep Help reachable with a mouse. A tour owns its camera.
+      if (document.documentElement?.dataset?.walk) {
+        if (document.getElementById('tour-bar')?.hidden) fallBack();
+        return;
+      }
       let settled = false;
       const done = () => { settled = true; };
       document.addEventListener('pointerlockchange', done, { once: true });
@@ -172,6 +179,8 @@ export class Walker {
         this.pitch.rotation.x - e.movementY * 0.0022, -Math.PI / 2.1, Math.PI / 2.1);
     });
     addEventListener('keydown', (e) => {
+      if (e.target instanceof Element && e.target.closest('select,input,textarea,dialog') ||
+          e.code === 'Space' && e.target instanceof Element && e.target.closest('button,a')) return;
       if (WALK_KEYS.has(e.code)) { this.setMode('key'); this.onManualInput?.(); }
       this.keys.add(e.code);
       // Space jumps, and the arrows would otherwise scroll the page out from
@@ -458,6 +467,9 @@ export class Walker {
     return false;
   }
 
+  private stepTime = 0;
+  stepForward() { this.stepTime = .22; }
+
   update(dt: number) {
     if (this.mode !== 'touch') this.pollPad(dt);
     // Left and right arrows turn, as they do in the game this is measured
@@ -465,8 +477,9 @@ export class Walker {
     const turn = (this.keys.has('ArrowLeft') ? 1 : 0) - (this.keys.has('ArrowRight') ? 1 : 0);
     if (turn) this.yaw.rotation.y += turn * TURN * dt;
 
-    const fwd = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0)
+    const fwd = (this.stepTime > 0 || this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0)
       - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) - this.stick.y;
+    this.stepTime = Math.max(0, this.stepTime - dt);
     const side = (this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0) + this.stick.x;
     // Shift on a keyboard, a trigger on a pad, the run button or a thumb
     // pushed to the rim of the stick on a phone — where there is no Shift.
@@ -529,5 +542,5 @@ export class Walker {
   enterTouch() { this.onLockChange?.(true); }
   /** true while the walk runs without a pointer lock (drag to look); see the click handler in the constructor */
   dragLook = false;
-  exit(){this.dragLook=false;this.keys.clear();this.velocity.set(0,0,0);this.stick.set(0,0);this.runLatch=false;this.onStick?.({active:false,x:0,y:0,dx:0,dy:0});if(document.pointerLockElement)document.exitPointerLock();this.onLockChange?.(false);}
+  exit(){this.stepTime=0;this.dragLook=false;this.keys.clear();this.velocity.set(0,0,0);this.stick.set(0,0);this.runLatch=false;this.onStick?.({active:false,x:0,y:0,dx:0,dy:0});if(document.pointerLockElement)document.exitPointerLock();this.onLockChange?.(false);}
 }

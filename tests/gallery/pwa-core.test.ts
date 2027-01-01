@@ -110,6 +110,7 @@ test('root and index.html use the home shell', () => {
   for (const path of ['/', '/index.html', '/index.html/']) assert.equal(shellPage(path), '/index.html', path);
 });
 test('scenes and gallery aliases, including trailing slashes, use the scenes shell', () => {
+  for (const path of ['/explore', '/explore.html', '/explore/']) assert.equal(shellPage(path), '/explore.html');
   for (const path of ['/scenes', '/scenes.html', '/gallery', '/pictures']) {
     assert.equal(shellPage(path), '/scenes.html', path);
     assert.equal(shellPage(`${path}/`), '/scenes.html', `${path}/`);
@@ -292,8 +293,8 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
       assert.ok(statSync(join(root, 'public', src)).isFile(), src);
     };
     for (const icon of manifest.icons) existsInPublic(icon.src);
-    assert.equal(manifest.shortcuts.length, 3);
-    assert.deepEqual(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url), ['/', '/bible.html', '/scenes.html']);
+    assert.equal(manifest.shortcuts.length, 4);
+    assert.deepEqual(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url), ['/', '/explore.html', '/scenes.html', '/bible.html']);
     for (const shortcut of manifest.shortcuts) {
       assert.ok(shortcut.icons.some((icon: { sizes: string }) => icon.sizes === '96x96'));
       for (const icon of shortcut.icons) existsInPublic(icon.src);
@@ -307,7 +308,7 @@ for (const key of Object.keys(LANGS) as (keyof typeof shortNames)[]) {
 function precacheFixture(run: (dist: string) => void) {
   const dist = mkdtempSync(join(root, '.pwa-core-test-'));
   try {
-    for (const path of ['index.html', 'scenes.html', 'bible.html', 'camp.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index-pack.json', 'data/gallery/summaries.json', 'data/gallery/lessons.json']) {
+    for (const path of ['index.html', 'explore.html', 'scenes.html', 'bible.html', 'camp.html', 'offline.html', '404.html', 'privacy.html', 'brand-logo.webp', 'favicon.png', 'icon-sm.svg', 'apple-touch-icon.png', 'data/gallery/index-pack.json', 'data/gallery/summaries.json', 'data/gallery/lessons.json']) {
       const file = join(dist, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, path);
@@ -333,7 +334,7 @@ test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS
     assert.deepEqual(paths, [
       '/404.html', '/apple-touch-icon.png', '/assets/a.css', '/assets/lazy.js', '/assets/z.js', '/bible.html', '/brand-logo.webp', '/camp.html',
       '/data/gallery/index-pack.json', '/data/gallery/lessons.json', '/data/gallery/summaries.json', '/data/reader/catalogue.json',
-      '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/privacy.html', '/scenes.html',
+      '/explore.html', '/favicon.png', '/icon-sm.svg', '/index.html', '/offline.html', '/privacy.html', '/scenes.html',
     ]);
     let expectedBytes = 0;
     for (const [path, integrity] of list) {
@@ -349,7 +350,7 @@ test('collectPrecache sorts paths, hashes bytes and includes only the JS and CSS
 });
 test('collectPrecache permits an absent optional reader catalogue', () => {
   precacheFixture((dist) => {
-    assert.equal(collectPrecache(dist).list.length, 14);
+    assert.equal(collectPrecache(dist).list.length, 15);
     assert.ok(!collectPrecache(dist).list.some(([path]: [string, string]) => path === '/data/reader/catalogue.json'));
   });
 });

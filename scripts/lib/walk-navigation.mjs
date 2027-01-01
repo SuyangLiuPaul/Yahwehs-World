@@ -21,7 +21,7 @@ export function installWalkNavigation(walks) {
   // goes straight back, so Cancel holds wherever the navigation had got to.
   const cancelKey = 'ydh.walk-cancelled';
   const text = (en, hans, hant, ru) => ({ en, 'zh-Hans': hans, 'zh-Hant': hant, ru });
-  const homeLabel = text('Home', '首页', '首頁', 'Домой');
+  const homeLabel = text('Home', '首页', '首頁', 'Главная');
   const cancelLabel = text('Cancel', '取消', '取消', 'Отмена');
   const openingLabel = text('Opening…', '正在打开…', '正在打開…', 'Открываем…');
   const labels = [];
@@ -115,7 +115,7 @@ export function installWalkNavigation(walks) {
       if (homeNav.hidden !== header) homeNav.hidden = header;
     };
     // The first-paint script runs before the parser reaches .sitenav; childList observes its arrival too.
-    new MutationObserver(keepReachable).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    new MutationObserver(keepReachable).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'hidden'] });
     keepReachable();
     window.addEventListener('resize', keepReachable);
     window.addEventListener('load', keepReachable);

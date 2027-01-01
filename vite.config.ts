@@ -181,6 +181,8 @@ const fullInput = (): Record<string, string> => existing({
   jericho: resolve(__dirname, 'jericho.html'),
   sinai: resolve(__dirname, 'sinai.html'),
   crossing: resolve(__dirname, 'crossing.html'),
+  babylon: resolve(__dirname, 'babylon.html'),
+  capernaum: resolve(__dirname, 'capernaum.html'),
   voyage: resolve(__dirname, 'voyage.html'),
   herod: resolve(__dirname, 'herod.html'),
   newJerusalem: resolve(__dirname, 'new-jerusalem.html'),
@@ -198,7 +200,7 @@ function walkParts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html$/.exec(ctx.path)?.[1];
+        const id = /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$/.exec(ctx.path)?.[1];
         if (!id) return;
         const chunks = Object.values(ctx.bundle ?? {});
         const parts = {

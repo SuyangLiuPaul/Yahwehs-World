@@ -2,6 +2,8 @@
 // reading-surface theme. Injected into the home page, the gallery page AND the shipped reader by
 // scripts/lib/vite-gallery-surface.mjs, so it is small, touches no reader module, and loads the palette only on use.
 import { applyStatic, onLocale } from '../locale.ts';
+import { beganActivity } from './last-activity.ts';
+import { mountTabs } from './tabs.ts';
 import { mountLangMenu } from './lang.ts';
 
 // ── the reading surface ──────────────────────────────────────────────────
@@ -66,13 +68,17 @@ paintSurface(readTheme());
 SYSTEM_DARK?.addEventListener?.('change', () => { if (readTheme() === 'auto') paintSurface('auto'); });
 
 // ── search ────────────────────────────────────────────────────────────────
+if (document.documentElement.dataset.walk) void import('./walk-help.ts');
+
 let palette: Promise<typeof import('./search.ts')> | null = null;
 export function openSearch(initial = '', from?: HTMLElement | null) {
   palette ??= import('./search.ts');
   void palette.then((m) => m.openSearch(initial, from));
 }
 document.addEventListener('click', (e) => {
-  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-gx-search]');
+  const target = e.target as Element;
+  if (target.closest('#gate #tour, #gate #enter, .gx-camp [data-spot]')) beganActivity();
+  const el = target.closest<HTMLElement>('[data-gx-search]');
   if (el) { e.preventDefault(); openSearch('', el); }
 });
 document.addEventListener('gx:search', () => openSearch());
@@ -86,8 +92,9 @@ document.addEventListener('keydown', (e) => {
 // the bar's own words follow the language (data-en / data-zh); the pages re-apply theirs
 const nav = document.querySelector('.sitenav');
 if (nav) { applyStatic(nav); onLocale(() => applyStatic(nav)); }
-// the globe menu: one 44 px control for the four readings, wired here so all three pages get the same one
+// the Settings menu: one 44 px control for the four readings, wired here so all three pages get the same one
 mountLangMenu(nav?.querySelector<HTMLElement>('.lang-menu') ?? null);
+mountTabs();
 const bar = document.querySelector('.tabbar');
 if (bar) { applyStatic(bar); onLocale(() => applyStatic(bar)); }
 

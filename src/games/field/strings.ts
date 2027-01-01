@@ -1,7 +1,7 @@
 import { W } from './kit.ts';
 /** The words every hands-on game shares. */
 export const F = {
-    start: W('Start', '开始', 'Начать'), goOn: W('Go on', '继续', 'Продолжить'), afresh: W('Start again', '从头开始', 'Начать сначала'),
+    start: W('Play', '玩一玩', 'Играть'), goOn: W('Go on', '继续', 'Продолжить'), afresh: W('Start again', '从头开始', 'Начать сначала'),
     stage: W('Stage', '第', 'Этап'), notes: W('Notes', '说明', 'Пояснения'), says: W('What Scripture says', '经文怎么说', 'Что говорит Писание'),
     likely: W('What is only likely', '只是可能', 'Что лишь вероятно'), ours: W('What this game adds', '游戏自己的安排', 'Что добавила игра'),
     next: W('Next stage', '下一关', 'Дальше'), last: W('See the end', '看结局', 'К завершению'), done: W('Done', '完成', 'Готово'), hint: W('Hint', '提示', 'Совет'),

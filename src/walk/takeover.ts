@@ -23,6 +23,7 @@ export function installTakeover({ walker, tour, stops, holding, canStand, endTou
   walker.onTap = pause;
   walker.onManualInput = () => {
     if (!tour.running && !tour.paused && !holding?.()) return;
-    if (canStand()) endTour(); else pause();
+    // On the phone site only an explicit action can leave a guided walk.
+    if (document.documentElement?.dataset?.walk || !canStand()) pause(); else endTour();
   };
 }

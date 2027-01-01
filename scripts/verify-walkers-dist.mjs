@@ -29,7 +29,7 @@ const gate = async () => {
   }
 };
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const walks = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage'].filter(w => !only || w === only);
+const walks = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage'].filter(w => !only || w === only);
 
 const PLACE = `(c, x, y, z) => { c.parent?.updateMatrixWorld(true); const v = new c.position.constructor(x, y, z); c.parent?.worldToLocal(v); c.position.copy(v); c.updateMatrixWorld(true); }`;
 const results = [];

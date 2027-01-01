@@ -4,7 +4,7 @@
 //                                        [--sizes phone,ipad,mac] [--langs en,zh-Hans] [--shots-only]
 //
 // For each walk at iPhone 440x956 (touch), iPad 1032x1376 (touch) and Mac 1440x900, in English and 简体:
-//   the page loads and lifts its loading screen with no page error; the gallery bar is there (Home, Bible, Scenes and the
+//   the page loads and lifts its loading screen with no page error; the gallery bar is there (Home, Explore, Pictures, Bible and the
 //   four-language menu); no link on the page goes to a page this build does not ship; on a phone the intro leaves the 3D
 //   view visible; the guided tour starts and moves; every HUD control is at least 44 px and on screen; the measurements
 //   panel opens with cards and closes; on touch, a thumb on the left half walks (the plan's dot moves) and a drag on the
@@ -25,7 +25,7 @@ const arg = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DIR = resolve(ROOT, arg('--dir', 'dist'));
 const SHOTS = argv.includes('--shots') ? resolve(arg('--shots')) : null;
 const SHOTS_ONLY = argv.includes('--shots-only');
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'].filter((w) => argv.includes('--only') || isOpenWalk(w)).filter((w) => !argv.includes('--only') || arg('--only').split(',').includes(w));
 const SIZES = { phone: [440, 956, true], ipad: [1032, 1376, true], mac: [1440, 900, false] };
 const sizes = Object.entries(SIZES).filter(([k]) => !argv.includes('--sizes') || arg('--sizes').split(',').includes(k));
 const LANGS = argv.includes('--langs') ? arg('--langs').split(',') : ['en', 'zh-Hans'];
@@ -40,7 +40,7 @@ const check = (c, good, badMsg) => (c ? pass(good) : fail(badMsg ?? good));
 
 /** Where a link on a walk may go in this build. Everything else (the globe, the figures, the panorama, the three walks that
  *  are not in this release, a /#ref= that names the globe) is a link to a page the reader cannot open. */
-const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html)(?:[#?].*)?$/;
+const SHIPPED = /^\/(?:$|index\.html|explore\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html)(?:[#?].*)?$/;
 
 const { base, close } = argv.includes('--url') ? { base: arg('--url'), close: () => {} } : await serveDist(DIR);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
@@ -88,8 +88,8 @@ for (const [size, [w, h, touch]] of sizes) {
             links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
             lang: document.documentElement.lang,
           }));
-          check(chrome.surface === 'gallery' && chrome.walk === walk && chrome.tabs === '/,/bible.html,/scenes.html' && chrome.bar === '/,/bible.html,/scenes.html' && chrome.langs === 4 && !chrome.old,
-            `${tag}: the gallery bar (Home, Bible, Scenes, four readings) and none of the old one`, `${tag}: chrome ${JSON.stringify({ ...chrome, links: undefined })}`);
+          check(chrome.surface === 'gallery' && chrome.walk === walk && chrome.tabs === '/,/explore.html,/scenes.html,/bible.html' && chrome.bar === '/,/explore.html,/scenes.html,/bible.html' && chrome.langs === 4 && !chrome.old,
+            `${tag}: the gallery bar (Home, Explore, Pictures, Bible, four readings) and none of the old one`, `${tag}: chrome ${JSON.stringify({ ...chrome, links: undefined })}`);
           const stray = chrome.links.filter((u) => u.startsWith('/') && !SHIPPED.test(u));
           check(!stray.length, `${tag}: every link goes to a page this build ships (${chrome.links.filter((u) => u.startsWith('/')).length} links)`, `${tag}: links to unshipped pages: ${stray.join(' ')}`);
           check(chrome.links.some((u) => u.startsWith('/bible.html#ref=')), `${tag}: the intro links to the passage in the Bible reader`);
@@ -97,7 +97,9 @@ for (const [size, [w, h, touch]] of sizes) {
           const gate = await page.evaluate(() => { const r = document.querySelector('.gate-inner').getBoundingClientRect(); return { top: r.top, h: r.height, vh: innerHeight }; });
           if (size === 'phone') check(gate.h <= gate.vh * 0.62 && gate.top >= gate.vh * 0.3, `${tag}: the intro is a sheet over the lower part of the screen (${Math.round(gate.h)} of ${gate.vh} px), the model shows above it`, `${tag}: intro covers ${Math.round(gate.h)} of ${gate.vh} px from ${Math.round(gate.top)}`);
           else check(gate.h <= gate.vh, `${tag}: the intro card fits the screen (${Math.round(gate.h)} px)`);
-          const actions = await page.evaluate(() => ['#tour', '#enter', '#gate-measures'].filter((s) => document.querySelector(s)).map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, Math.round(r.height), r.top >= 0 && r.bottom <= innerHeight]; }));
+          await page.click('.gx-notes summary');
+          const actions = await page.evaluate(() => ['#tour', '#enter', '#gate-measures', '.gx-notes summary', '.sitenav .gx-help'].filter((s) => document.querySelector(s)).map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, Math.round(r.height), r.top >= 0 && r.bottom <= innerHeight]; }));
+          await page.click('.gx-notes summary');
           check(actions.every(([, hh]) => hh >= 44), `${tag}: the intro's ${actions.length} actions are 44 px or taller`, `${tag}: ${JSON.stringify(actions)}`);
         }
 
@@ -105,6 +107,7 @@ for (const [size, [w, h, touch]] of sizes) {
         await page.click('#tour');
         await page.waitForFunction(() => document.body.dataset.guide === 'ready' && document.documentElement.classList.contains('walk-ui') && !document.getElementById('hud').hidden, null, { timeout: 30000 });   // the tour is loaded after the walk
         await page.waitForTimeout(400);
+        if (!SHOTS_ONLY) check(!await page.locator('.gx-lesson').isVisible(), `${tag}: guided tour starts without a lesson`);
         const stop0 = await page.locator('#tour-stop').inputValue().catch(() => '');
         // frame rate over the opening of the tour
         const throttle = CPU > 1 ? await ctx.newCDPSession(page) : null;
@@ -165,6 +168,17 @@ for (const [size, [w, h, touch]] of sizes) {
           check(barsBack && await page.locator('#gate').isVisible(), `${tag}: Exit brings the intro and the bars back`);
           await page.click('#enter');
           await page.waitForTimeout(500);
+          const help = page.locator('.gx-help:visible');
+          const lesson = page.locator('.gx-lesson');
+          if (!await lesson.isVisible()) await help.click();
+          await lesson.locator('button').last().click();
+          check(!await lesson.isVisible(), `${tag}: Skip dismisses the lesson`);
+          await help.click();
+          const before = await lesson.locator('[role=status]').innerText();
+          await lesson.locator('button').first().click();
+          await page.waitForFunction(text => document.querySelector('.gx-lesson [role=status]').innerText !== text, before);
+          check(await lesson.isVisible(), `${tag}: Help replays Look and the turn button advances to Walk`);
+          await lesson.locator('button').last().click();
           const cdp = await ctx.newCDPSession(page);
           const dot = () => page.evaluate(() => { const p = document.getElementById('p-you'); return [Number(p.getAttribute('cx')), Number(p.getAttribute('cy'))]; });
           const a = await dot();

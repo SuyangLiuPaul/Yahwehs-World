@@ -9,14 +9,17 @@ const { ARK_TOUR } = await import('../../src/walk/ark-tour.ts');
 const { PALACE_TOUR } = await import('../../src/walk/palace-tour.ts');
 const { NEHEMIAH_TOUR } = await import('../../src/walk/nehemiah-tour.ts');
 const { JERICHO_TOUR } = await import('../../src/walk/jericho-tour.ts');
+const { BABYLON_TOUR } = await import('../../src/walk/babylon-tour.ts');
 const { SINAI_TOUR } = await import('../../src/walk/sinai-tour.ts');
 const { CROSSING_TOUR } = await import('../../src/walk/crossing-tour.ts');
 const { CROSSING_SUBJECTS, CROSSING_PHONE, CROSSING_WIDE } = await import('../../src/walk/crossing-views.ts');
 (await import('../../src/walk/tour-framing.ts')).bringFraming('crossing', CROSSING_SUBJECTS, CROSSING_PHONE, CROSSING_WIDE);
+const { BABYLON_SUBJECTS, BABYLON_PHONE, BABYLON_WIDE } = await import('../../src/walk/babylon-views.ts');
+(await import('../../src/walk/tour-framing.ts')).bringFraming('babylon', BABYLON_SUBJECTS, BABYLON_PHONE, BABYLON_WIDE);
 const { VOYAGE_TOUR } = await import('../../src/walk/voyage-tour.ts');
 const { VOYAGE_SUBJECTS, VOYAGE_PHONE, VOYAGE_WIDE } = await import('../../src/walk/voyage-views.ts');
 (await import('../../src/walk/tour-framing.ts')).bringFraming('voyage', VOYAGE_SUBJECTS, VOYAGE_PHONE, VOYAGE_WIDE);
-const tours={voyage:VOYAGE_TOUR,crossing:CROSSING_TOUR,sinai:SINAI_TOUR,tabernacle:TOUR,temple:TEMPLE_TOUR,ark:ARK_TOUR,palace:PALACE_TOUR,nehemiah:NEHEMIAH_TOUR,jericho:JERICHO_TOUR};
+const tours={babylon:BABYLON_TOUR,voyage:VOYAGE_TOUR,crossing:CROSSING_TOUR,sinai:SINAI_TOUR,tabernacle:TOUR,temple:TEMPLE_TOUR,ark:ARK_TOUR,palace:PALACE_TOUR,nehemiah:NEHEMIAH_TOUR,jericho:JERICHO_TOUR};
 const walks=await buildWalks();
 const viewports=[[390,844],[1440,900],[375,812],[768,1024]];
 for(const [walk,stops] of Object.entries(tours)) test(`${walk}: subjects fill at least 35% at the reader's actual FOV, with bounded collision-safe framing`,()=>{

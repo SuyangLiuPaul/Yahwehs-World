@@ -737,3 +737,16 @@ html[data-motion=reduced] .take.now .g-chip{animation:none;box-shadow:0 0 0 3px 
 /* the smallest phones: "Do a step" is whole in its button; on its side the card is narrower */
 @media(max-width:340px){.g-actions.n4 .g-btn.g-btn--gold span{font-size:13.5px}}
 @media(max-width:640px) and (max-height:540px) and (orientation:landscape){.g-card{width:232px}.g-actions{left:calc(var(--sal,0px) + 258px);right:calc(var(--sar,0px) + 66px)}.g-actions.n4{grid-template-columns:44px 1fr 1.15fr 44px;gap:6px}.g-actions.n4 .g-btn.g-btn--gold span{font-size:13px}.g-actions .g-btn--go small{display:none}.g-task{left:258px;max-width:calc(100% - 268px)}.g-start{padding:8px 12px 6px}.g-start .g-row{margin-top:6px;gap:0 10px}}
+
+.g-top .g-help { flex: none; font: 600 var(--fs-500)/1 var(--ui); color: var(--g-ink); }
+.g-top .g-help:focus-visible { outline: 3px solid var(--g-focus); outline-offset: 2px; }
+.g-coach-speech { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 420px) {
+  .g-top .g-sign.game-home { min-width: 44px; padding-right: 0; }
+  .g-top .g-prog .g-pips { display: none; }
+  .g-top .g-settings { flex: none; }
+}
+.g-ui.final-on .g-help { margin-inline-start: auto; }
+.g-ui .g-start { max-height: calc(100dvh - var(--sat) - var(--sab) - 88px); overflow: auto; overflow-wrap: anywhere; }
+.g-start .g-row .g-btn { min-height: 44px; height: auto; white-space: normal; max-width: 100%; }
+.g-start .g-row .g-btn span { white-space: normal; overflow-wrap: anywhere; }

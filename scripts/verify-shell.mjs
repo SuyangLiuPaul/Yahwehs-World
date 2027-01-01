@@ -13,7 +13,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PRODUCT_NAMES } from './lib/product-name.mjs';
 /** The 3D walks the gallery app ships. */
-const WALK_PAGES = ['tabernacle.html', 'temple.html', 'ark.html', 'palace.html', 'nehemiah.html', 'herod.html', 'jericho.html', 'sinai.html', 'ezekiel.html', 'crossing.html', 'voyage.html', 'new-jerusalem.html'];
+const WALK_PAGES = ['tabernacle.html', 'temple.html', 'ark.html', 'palace.html', 'nehemiah.html', 'herod.html', 'jericho.html', 'sinai.html', 'ezekiel.html', 'crossing.html', 'voyage.html', 'new-jerusalem.html', 'capernaum.html'];
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -259,7 +259,7 @@ check(mixedScript.length === 0, 'no Traditional name file carries the Simplified
   check(google.length === 0, 'no page fetches a font from Google (the fonts are self-hosted in public/fonts)', google.join(', '));
   // the pages that ship: the eight shell pages carry the link itself, the three gallery pages take it from a marker
   const shipped = ['index.html', 'bible.html', 'scenes.html', 'tabernacle.html', 'temple.html', 'ezekiel.html', 'ark.html', 'figures.html', 'plan.html',
-    'palace.html', 'nehemiah.html', 'herod.html', 'jericho.html', 'sinai.html', 'crossing.html', 'voyage.html', 'home.html', 'gallery-bible.html', 'gallery-scenes.html'];
+    'palace.html', 'nehemiah.html', 'herod.html', 'jericho.html', 'sinai.html', 'crossing.html', 'voyage.html', 'capernaum.html', 'home.html', 'gallery-bible.html', 'gallery-scenes.html'];
   const missing = shipped.filter((n) => !read(n).includes('/fonts/fonts.css') && !read(n).includes('<!-- gallery-fonts -->'));
   check(missing.length === 0, 'every shipped page loads the bundled font stylesheet', missing.join(', '));
   const css = read('public/fonts/fonts.css');
@@ -321,7 +321,7 @@ if (!existsSync(join(OUT, 'shell-sizes.json'))) {
   {
     const need = ['models/ark-animals.glb', 'models/laver.glb', 'models/ox.glb', 'models/camel.glb', 'models/dove.glb', 'models/raven.glb', 'models/man.glb', 'models/woman.glb',
       'materials/desert-ground-v1.webp', 'materials/desert-rock-v1.webp', 'materials/fine-linen-v1.webp', 'materials/screen-embroidery-v1.webp', 'materials/veil-embroidery-v1.webp',
-      'film/tabernacle-court-v1.mp4', 'film/tabernacle-court-v1.jpg', ...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'].map((w) => `walks/${w}.webp`)];
+      'film/tabernacle-court-v1.mp4', 'film/tabernacle-court-v1.jpg', ...['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'].map((w) => `walks/${w}.webp`)];
     const absent = need.filter((f) => !existsSync(join(OUT, f)));
     check(absent.length === 0, `the five walks' pages, models, textures, film and stills are inside the bundle (${WALK_PAGES.length} pages, ${need.length} files)`, absent.join(', '));
     const walkJs = readdirSync(join(OUT, 'assets')).filter((n) => /^walk-.*\.js$/.test(n));

@@ -15,13 +15,26 @@
 <!-- gallery-shell -->
 
   <main id="scenes-page">
-    <h1 class="gx-sr" data-en="Scenes" data-zh="画卷" data-ru="Сцены">Scenes</h1>
+    <h1 class="gx-sr" data-en="Pictures" data-zh="画卷" data-ru="Сцены">Pictures</h1>
     <!-- the browse view (a hash without p=) -->
     <section id="sc-browse" aria-label="">
       <header class="sc-head">
         <!-- One heading line: the book (or "All scenes") with its count beside it. The site-wide "1,444 scenes · 66 books"
              kicker lives on Home only (spec change 8). -->
-        <div class="sc-titlerow"><h2 class="gx-h2" id="sc-title"></h2><span class="sc-count" id="sc-count"></span></div>
+        <div class="sc-titlerow"><h2 class="gx-h2" id="sc-title" tabindex="-1"></h2><span class="sc-count" id="sc-count"></span></div>
+      <details class="hm-browse" id="sc-books">
+        <summary class="gx-h3" id="hm-browse-h" data-en="By book" data-zh="按书卷看" data-ru="По книгам">By book</summary>
+        <div class="hm-browse-head">
+          <div class="hm-seg" role="group" aria-label="Hebrew or Greek Bible" data-aria-en="Hebrew or Greek Bible" data-aria-zh="希伯来圣经与希腊圣经" data-aria-ru="Еврейская или Греческая Библия">
+            <button type="button" data-t="ot" aria-pressed="true"></button>
+            <button type="button" data-t="nt" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div class="hm-books" id="hm-books" aria-live="polite">
+          <span class="gx-sk line w92"></span><span class="gx-sk line w80"></span><span class="gx-sk line w55"></span>
+        </div>
+      </details>
+
         <!-- All / Old / New on their own, then the book chips in a row that fades at both edges -->
         <div class="sc-scope" id="sc-scope" role="group"></div>
         <div class="sc-strip" id="sc-strip" role="group"></div>

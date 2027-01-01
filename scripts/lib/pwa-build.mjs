@@ -24,30 +24,30 @@ export const { wordmark: NAME_WORDMARK, short: NAME_SHORT, store: NAME_STORE } =
 export const THEME_COLOR = '#0e2b4b';      // the bar: dark in every reading theme (only the reader's text surface turns light or paper)
 export const BACKGROUND_COLOR = '#0a1e36'; // the page ground, the colour the opening screen paints
 export const BUILD_PLACEHOLDER = '__YDH_BUILD__';
-export const PAGES = ['/index.html', '/scenes.html', '/bible.html', '/camp.html'];
+export const PAGES = ['/index.html', '/explore.html', '/scenes.html', '/bible.html', '/camp.html'];
 export const SHELL_MAX = 4 * 1024 * 1024;  // keep in step with src/pwa/core.ts
 
 /** One entry per reading: the store title as `name`, the icon label as `short_name`, and localised shortcuts. */
 export const LANGS = {
   en: {
     file: 'manifest.webmanifest', lang: 'en', short: NAME_SHORT.en, name: NAME_STORE['en-US'],
-    description: '1,443 scenes of the Bible, each one drawn and opening onto the verses it comes from. Pages you have opened work offline.',
-    shortcuts: [['Home', '/'], ['Bible', '/bible.html'], ['Scenes', '/scenes.html']],
+    description: '1,444 scenes of the Bible, each one drawn and opening onto the verses it comes from. Pages you have opened work offline.',
+    shortcuts: [['Home', '/'], ['Explore', '/explore.html'], ['Pictures', '/scenes.html'], ['Bible', '/bible.html']],
   },
   'zh-Hans': {
     file: 'manifest.zh-Hans.webmanifest', lang: 'zh-Hans', short: NAME_SHORT['zh-Hans'], name: NAME_STORE['zh-Hans'],
-    description: '圣经里的 1,443 个时刻，每一幕都画了出来，并打开它所出自的经文。看过的页面可离线阅读。',
-    shortcuts: [['首页', '/'], ['圣经', '/bible.html'], ['画卷', '/scenes.html']],
+    description: '圣经里的 1,444 个时刻，每一幕都画了出来，并打开它所出自的经文。看过的页面可离线阅读。',
+    shortcuts: [['首页', '/'], ['走进去', '/explore.html'], ['画卷', '/scenes.html'], ['圣经', '/bible.html']],
   },
   'zh-Hant': {
     file: 'manifest.zh-Hant.webmanifest', lang: 'zh-Hant', short: NAME_SHORT['zh-Hant'], name: NAME_STORE['zh-Hant'],
-    description: '聖經裡的 1,443 個時刻，每一幕都畫了出來，並打開它所出自的經文。看過的頁面可離線閱讀。',
-    shortcuts: [['首頁', '/'], ['聖經', '/bible.html'], ['畫卷', '/scenes.html']],
+    description: '聖經裡的 1,444 個時刻，每一幕都畫了出來，並打開它所出自的經文。看過的頁面可離線閱讀。',
+    shortcuts: [['首頁', '/'], ['走進去', '/explore.html'], ['畫卷', '/scenes.html'], ['聖經', '/bible.html']],
   },
   ru: {
     file: 'manifest.ru.webmanifest', lang: 'ru', short: NAME_SHORT.ru, name: NAME_STORE.ru,
-    description: '1 443 сцены Библии: каждая нарисована и открывает стихи, из которых она взята. Открытые страницы работают без сети.',
-    shortcuts: [['Домой', '/'], ['Библия', '/bible.html'], ['Сцены', '/scenes.html']],
+    description: '1 444 сцены Библии: каждая нарисована и открывает стихи, из которых она взята. Открытые страницы работают без сети.',
+    shortcuts: [['Главная', '/'], ['Места', '/explore.html'], ['Сцены', '/scenes.html'], ['Библия', '/bible.html']],
   },
 };
 
@@ -117,7 +117,7 @@ export function staticPage(root, name) {
 
 export function walkParts(dist) {
   const paths = new Set();
-  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem']) {
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem']) {
     const file = join(dist, walk + '.html');
     if (!existsSync(file)) continue;
     const tags = readFileSync(file, 'utf8').matchAll(/<meta name="walk-(?:guide|contact|bake-export|ru|ru-common|ru-page)" content="(\/assets\/[\w.-]+\.js)"/g);

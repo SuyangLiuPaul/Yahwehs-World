@@ -14,19 +14,17 @@
 // under test has loaded are answered 204 (the browser stays put) and counted as the effect.
 //
 // The page served is the shell build with the app's CSP (src-tauri/tauri.conf.json), as the WKWebView sees it.
-import { isOpenWalk } from '../src/gallery/walks.ts';
 import { webkit, chromium, devices } from 'playwright';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { serveDist } from './lib/dist-server.mjs';
-import { isOpenWalk } from '../src/gallery/walks.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const arg = (name, def) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? def : process.argv[i + 1]; };
 const flag = (name) => process.argv.includes(`--${name}`);
 const ENGINES = arg('engines', 'webkit,chrome,webkit-mac').split(',');
-const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'].filter(isOpenWalk);   // a closed walk's address answers with Home
-const PAGES = arg('pages', ['home', 'bible', 'scenes', ...WALK_IDS].join(',')).split(',');
+const WALK_IDS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'].filter(isOpenWalk);   // a closed walk's address answers with Home
+const PAGES = arg('pages', ['home', 'explore', 'bible', 'scenes', ...WALK_IDS].join(',')).split(',');
 // The Mac app's WKWebView (WebKit, mouse, no pointer lock granted): Home and one walk unless --pages says otherwise.
 const pagesFor = (engine) => (engine === 'webkit-mac' && !arg('pages', null) ? ['home', 'tabernacle'] : PAGES);
 const DIR = arg('dir', `${ROOT}dist-shell`);
@@ -371,7 +369,7 @@ async function auditWalk(s, id) {
   const gateShown = () => page.evaluate(() => !document.getElementById('gate').classList.contains('hidden') && !document.getElementById('gate').hidden);
 
   // the intro sheet
-  if (await visible(page, '#gate .gw-more')) await tapSel('intro More', '#gate .gw-more', async () => page.evaluate(() => document.querySelector('#gate .gw-more').getAttribute('aria-expanded') === 'true'), { optional: true });
+  await tapSel('intro More', '#gate .gx-notes summary', async () => page.evaluate(() => document.querySelector('#gate .gx-notes').open));
   if (await visible(page, '#gate-measures')) {
     await tapSel('intro "The measurements"', '#gate-measures', dialogOpen('#measures-panel'));
     await closeDialog('#measures-panel');
@@ -379,7 +377,7 @@ async function auditWalk(s, id) {
   for (const [label, q] of [['intro Read', '#gate a.gate-back[href^="/bible"]'], ['intro See the scene', '#gate a.gate-back[href^="/scenes"]']]) {
     await tapSel(label, q, async (b) => s.navs.length > b.navs, { optional: true });
   }
-  await tapSel('intro "Walk me through"', '#tour', async () => !(await gateShown()) && page.evaluate(() => !document.getElementById('hud').hidden));
+  await tapSel('intro "Show me round"', '#tour', async () => !(await gateShown()) && page.evaluate(() => !document.getElementById('hud').hidden));
   await page.waitForTimeout(400);
   // the tour HUD
   const stopIndex = () => page.evaluate(() => document.getElementById('tour-stop').value);
@@ -517,6 +515,7 @@ for (const engine of ENGINES) {
     try {
       if (name === 'home') { await auditHover(s, '/'); await auditMenus(s, '/'); await auditOpening(s); await auditGallery(s, '/'); }
       else if (name === 'bible') { await auditHover(s, '/bible.html'); await auditMenus(s, '/bible.html'); await auditGallery(s, '/bible.html'); }
+      else if (name === 'explore') { await auditHover(s, '/explore.html'); await auditGallery(s, '/explore.html'); }
       else if (name === 'scenes') { await auditHover(s, '/scenes.html'); await auditGallery(s, '/scenes.html'); }
       else if (WALK_IDS.includes(name)) { await auditHover(s, `/${name}.html`); await auditWalkLoading(s, name); await auditWalk(s, name); }
     } catch (e) {

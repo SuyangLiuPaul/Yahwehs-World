@@ -184,7 +184,7 @@ test('persistent Home survives intro/tour/free/finished and modal overlays; Esca
       const home = h.get('walk-home');
       assert.equal(home.parentNode, h.get('walk-home-nav'), `${w.id} ${lang} ${state}`);
       assert.equal(home.parentNode?.attrs['aria-label'], home.textContent);
-      assert.equal(home.textContent, { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Домой' }[lang]);
+      assert.equal(home.textContent, { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Главная' }[lang]);
       h.doc.pointerLockElement = h.doc.createElement('canvas');
       h.fire(home, 'click'); assert.deepEqual(h.assignments, ['/']); assert.equal(h.doc.unlocks, 1);
       const e = h.fire(h.win, 'keydown', h.event(undefined, { key: 'Escape' }));
@@ -200,7 +200,7 @@ test('persistent Home survives intro/tour/free/finished and modal overlays; Esca
   h.fire(h.get('walk-home'), 'click'); assert.deepEqual(h.assignments, ['/']);
   modal.close(); h.mutate(h.body); assert.equal(h.get('walk-home-nav').parentNode, h.body);
   h.root.lang = 'ru'; h.mutate(h.root);
-  assert.equal(h.get('walk-home').textContent, 'Домой'); assert.equal(h.get('loading-cancel').textContent, 'Отмена');
+  assert.equal(h.get('walk-home').textContent, 'Главная'); assert.equal(h.get('loading-cancel').textContent, 'Отмена');
 });
 
 test('capture suppresses navigation UI; critical styles guarantee safe-area/44px controls without idle fading', () => {
@@ -280,7 +280,7 @@ test('Home is in a localized nav immediately after the parsed site nav, also aft
   const modal = h.doc.createElement('dialog'); h.body.append(modal); modal.showModal(); h.mutate(h.body);
   assert.equal(nav.parentNode, modal);
   modal.close(); h.mutate(h.body); assert.equal(nav.previousElementSibling, site);
-  h.root.lang = 'ru'; h.mutate(h.root); assert.equal(nav.attrs['aria-label'], 'Домой');
+  h.root.lang = 'ru'; h.mutate(h.root); assert.equal(nav.attrs['aria-label'], 'Главная');
 });
 
 test('a walk page that commits after its opening was cancelled goes straight back, once', () => {
@@ -300,7 +300,7 @@ test('a walk page that commits after its opening was cancelled goes straight bac
   }
 });
 
-test('phone dialogs give Home a row of its own above the title, and the fold waits until the gate is laid out (GAPS P1-10, P1-11, P2-15 to 17)', () => {
+test('phone dialogs give Home a row of its own above the title, and native More works even before the gate is laid out (GAPS P1-10, P1-11, P2-15 to 17)', () => {
   const read = (f: string) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
   const phone = WALK_NAV_CSS.slice(WALK_NAV_CSS.indexOf('/* Where Home shows'));
   assert.match(phone, /#measures-panel:has\(#walk-home-nav\) \.mp-head-top\{position:relative;padding-top:52px\}/, '44 px control and 8 px of air');
@@ -308,6 +308,8 @@ test('phone dialogs give Home a row of its own above the title, and the fold wai
   assert.match(WALK_NAV_CSS, /@media not all and \(min-width:768px\) and \(pointer:fine\)\{html\[data-walk-navigation\] \.sitenav \.brand\{visibility:hidden\}\}/, 'the brand is hidden only where Home stands in its place');
   assert.match(read('src/gallery/chrome.css'), /\.gx-sr \{ position: absolute; width: 1px; height: 1px;/, 'screen-reader labels take no room in the header');
   const fold = read('src/walk/gallery-walk.ts');
-  assert.match(fold, /if \(open \|\| !lede\.offsetParent \|\| !lede\.clientWidth\) return;/); assert.match(fold, /new ResizeObserver\(/);
+  assert.match(fold, /new ResizeObserver\(measure\)\.observe\(nav\)/);
+  assert.doesNotMatch(fold, /lede\.clientWidth|is-folded/);
+  assert.match(read('scripts/lib/vite-gallery-surface.mjs'), /<details class="gx-notes"><summary data-en="More"/);
   assert.match(read('src/walk/ui/tour-ui.ts'), /classList\.toggle\('walk-card-up', a > 0\)/); assert.match(read('src/walk/style.css'), /walk-card-up #hud #where \{ opacity: 0; \}/);
 });

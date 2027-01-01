@@ -1,5 +1,6 @@
 import { checkedId } from '../../src/imported.ts';
-import { IMPROVING, IMPROVING_WALKS, isOpenWalk } from '../../src/gallery/walks.ts';
+import { activities } from '../../src/gallery/activities.ts';
+import { isOpenWalk } from '../../src/gallery/walks.ts';
 import { GAMES, isOpenGame } from '../../src/gallery/games.ts';
 import { writeWebCsp } from './web-csp.mjs';
 // The gallery surface: one build flag, three pages.
@@ -15,7 +16,7 @@ import { writeWebCsp } from './web-csp.mjs';
 //               replaced by gallery-scenes.html, written out as /scenes.html; gallery-bible.html (the reader module's chapter view, src/reader)
 //               is written out as /bible.html. The five 3D walks the owner approved for 1.0.0 (2026-11-22: tabernacle, temple, ark,
 //               palace, nehemiah) are built under their own names with the same bar (WALK_PAGES), and since
-//               2027-01-01 Herod's temple and Jericho; and the others since, the New Jerusalem last (OPEN_WALKS).
+//               2027-01-01 Herod's temple and Jericho; and the others since, the New Jerusalem and Capernaum last (OPEN_WALKS).
 //   NAV         the shell block of every page becomes the three-item gallery shell (首页 · 圣经 · 画卷);
 //               the head block, loading-screen guard and font link are the ones scripts/build-shell.mjs owns.
 //   PUBLISH     models, figures, materials, film, the geo files and the like are not copied into dist/, except the few files the seven
@@ -25,7 +26,7 @@ import { writeWebCsp } from './web-csp.mjs';
 //               link unfurls with its own title and image and then opens /scenes.html#p=<id>.
 //   INSTALL     dist/sw.js, dist/offline.html, dist/manifest*.webmanifest and a build id in the three pages (scripts/lib/pwa-build.mjs,
 //               docs/gallery-pwa.md); the head block below carries the manifest link, the Apple web-app tags and the standalone flag.
-//   CRAWL       dist/sitemap.xml and dist/robots.txt list the three pages and the 1,443 /p/<id> pages.
+//   CRAWL       dist/sitemap.xml and dist/robots.txt list the three pages and the 1,444 /p/<id> pages.
 //
 // The hash links the globe used to take (/#ref=, /#event=, /#journey=) cannot be redirected by a server;
 // home.html carries the forwarder that does it before first paint (tested by scripts/verify-redirects.mjs).
@@ -51,6 +52,7 @@ export const RENAME = { 'home.html': 'index.html', 'gallery-scenes.html': 'scene
 /** The pages a reader of the gallery build can reach, by input name. */
 export const galleryInput = (root) => ({
   main: join(root, 'home.html'),
+  explore: join(root, 'explore.html'),
   scenes: join(root, 'gallery-scenes.html'),
   bible: join(root, 'gallery-bible.html'),
   camp: join(root, 'camp.html'),   // the camp of Israel (src/camp): a flat board, no 3D
@@ -83,6 +85,10 @@ export const WALK_PAGES = [
     read: ['Ezekiel%2040:1', 'Read Ezekiel 40', '读以西结书 40 章', 'Читать: Иезекииль 40'], scene: 'ezekiel-40-1' },
   { id: 'crossing', file: 'crossing.html', pg: ['The crossing of the sea', '过海', 'Переход через море'], load: ['Going down to the sea…', '正在走到海边…', '正在走到海邊…', 'Идём к морю…'],
     read: ['Exodus%2014:21', 'Read Exodus 14', '读出埃及记 14 章', 'Читать: Исход 14'], scene: 'exodus-14-1' },
+  { id: 'babylon', file: 'babylon.html', pg: ['Babylon of the exiles', '被掳之地巴比伦', 'Вавилон времён плена'], load: ['Building Babylon…', '正在建造巴比伦…', '正在建造巴比倫…', 'Строим Вавилон…'],
+    read: ['Daniel%201:1', 'Read Daniel 1', '读但以理书 1 章', 'Читать: Даниил 1'], scene: 'psalms-137-1' },
+  { id: 'capernaum', file: 'capernaum.html', pg: ['Capernaum by the lake', '湖边的迦百农', 'Капернаум у озера'], load: ['Walking down to the lake…', '正在走到湖边…', '正在走到湖邊…', 'Спускаемся к озеру…'],
+    read: ['Mark%201:16', 'Read Mark 1', '读马可福音 1 章', 'Читать: От Марка 1'], scene: 'mark-1-16' },
   { id: 'voyage', file: 'voyage.html', pg: ['Paul’s voyage', '保罗的航程', 'Плавание Павла'], load: ['Making the ship ready…', '正在预备船…', '正在預備船…', 'Готовим корабль…'],
     read: ['Acts%2027:14', 'Read Acts 27', '读使徒行传 27 章', 'Читать: Деяния 27'], scene: 'acts-27-13' },
   { id: 'new-jerusalem', file: 'new-jerusalem.html', pg: ['The New Jerusalem', '新耶路撒冷', 'Новый Иерусалим'], load: ['Opening the New Jerusalem…', '正在展开新耶路撒冷…', '正在展開新耶路撒冷…', 'Открываем Новый Иерусалим…'],
@@ -134,25 +140,29 @@ const HIDDEN = [
 
 const ICON = {
   home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  explore: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
   scenes: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
   bible: '<path d="M4 5.5c2.7-1.2 5.3-1.2 8 .5 2.7-1.7 5.3-1.7 8-.5V19c-2.7-1.2-5.3-1.2-8 .5-2.7-1.7-5.3-1.7-8-.5z"/><path d="M12 6v13.5"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14 0 17M12 3.5c-2.6 2.6-2.6 14 0 17"/>',
+  // Same sliders as .i-settings in src/games/icons.css.
+  settings: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/>',
 };
 const svg = (name, cls = 'tb-i', size = 24) =>
   `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
 
 const TABS = [
-  { key: 'home', href: '/', icon: 'home', en: 'Home', zh: '首页', ru: 'Домой' },
+  { key: 'home', href: '/', icon: 'home', en: 'Home', zh: '首页', ru: 'Главная' },
+  { key: 'explore', href: '/explore.html', icon: 'explore', en: 'Explore', zh: '走进去', ru: 'Места' },
+  { key: 'scenes', href: '/scenes.html', icon: 'scenes', en: 'Pictures', zh: '画卷', ru: 'Сцены' },
   { key: 'bible', href: '/bible.html', icon: 'bible', en: 'Bible', zh: '圣经', ru: 'Библия' },
-  { key: 'scenes', href: '/scenes.html', icon: 'scenes', en: 'Scenes', zh: '画卷', ru: 'Сцены' },
 ];
 
 /** The page a source file stands for, and what its loading screen says. */
 const PAGES = {
   ...Object.fromEntries(GAME_PAGES.map(g=>[g.file,{key:'game',game:g,pg:g.title,load:g.load}])),
-  'home.html': { key: 'home', pg: ['Home', '首页', 'Домой'], load: ['Opening the scenes…', '正在展开画卷…', '正在展開畫卷…', 'Открываем сцены…'] },
-  'gallery-scenes.html': { key: 'scenes', pg: ['Scenes', '画卷', 'Сцены'], load: ['Opening the 1,443 scenes…', '正在展开 1,443 幅画卷…', '正在展開 1,443 幅畫卷…', 'Открываем 1 443 сцены…'] },
+  'home.html': { key: 'home', pg: ['Home', '首页', 'Главная'], load: ['Opening the scenes…', '正在展开画卷…', '正在展開畫卷…', 'Открываем сцены…'] },
+  'explore.html': { key: 'explore', pg: ['Explore', '走进去', 'Места'], load: ['Opening places…', '正在打开…', '正在打開…', 'Открываем места…'] },
+  'gallery-scenes.html': { key: 'scenes', pg: ['Pictures', '画卷', 'Сцены'], load: ['Opening the 1,444 scenes…', '正在展开 1,444 幅画卷…', '正在展開 1,444 幅畫卷…', 'Открываем 1 444 сцены…'] },
   'camp.html': { key: 'camp', pg: ['Camp', '以色列的营', 'Стан'], load: ['Opening the camp…', '正在展开以色列的营…', '正在展開以色列的營…', 'Открываем стан…'] },
   'gallery-bible.html': { key: 'bible', pg: ['Bible', '圣经', 'Библия'], load: ['Opening the Bible…', '正在展开圣经…', '正在展開聖經…', 'Открываем Библию…'] },
   // A walk is a place you go INTO from Home (its shelf) or from a picture, so it is none of the three tabs: no tab is
@@ -169,12 +179,14 @@ function slimFontCss(outDir) {
 
 export function galleryShell(file) {
   const page = PAGES[file];
-  if(page.game)return gameShell(page.game,{START,END,GUARD,WALK_NAVIGATION});
-  const tab = (t) => `      <li><a class="tab" href="${t.href}"${t.key === page.key ? ' aria-current="page"' : ''} data-en="${t.en}" data-zh="${t.zh}" data-ru="${t.ru}">${t.en}</a></li>`;
+  const tab = (t) => `      <li><a class="tab" href="${t.href}"${t.key === page.key ? ' aria-current="page"' : ''}>${svg(t.icon, "tb-i", 20)}<span data-en="${t.en}" data-zh="${t.zh}" data-ru="${t.ru}">${t.en}</span></a></li>`;
   const tb = (t) => `    <a class="tb" href="${t.href}"${t.key === page.key ? ' aria-current="page"' : ''}>${svg(t.icon)}<span data-en="${t.en}" data-zh="${t.zh}" data-ru="${t.ru}">${t.en}</span></a>`;
+  // Games reserve the whole screen for play. Their Settings sheet hosts the same two bars.
+  if (page.game) return gameShell(page.game, { START, END, GUARD, WALK_NAVIGATION }).replace(END,
+    `<template id="game-tabs"><nav class="game-tabs"><ol>${TABS.map(tab).join('')}</ol><div>${TABS.map(tb).join('')}</div></nav></template>${END}`);
   return `${START}
   <!-- Gallery surface (scripts/lib/vite-gallery-surface.mjs): the same loading screen and the same bar as the
-       full site, with three destinations instead of eight. -->
+       full site, with four destinations. -->
   <div id="loading" aria-busy="true">
 ${page.walk ? `    <div class="ld-walk" aria-hidden="true"><img src="/walks/${page.walk.id}.webp" alt="" width="960" height="540" fetchpriority="high"></div>
     <progress id="loading-progress" max="1" value="0" aria-labelledby="loading-text"></progress>` : `    <i id="loading-bar" aria-hidden="true"></i>
@@ -203,13 +215,16 @@ ${page.walk ? `    <div class="ld-walk" aria-hidden="true"><img src="/walks/${pa
 ${TABS.map(tab).join('\n')}
     </ol>
     <span class="spacer"></span>
-    <button type="button" class="gx-search" data-gx-search aria-haspopup="dialog">${svg('search', 'gx-i', 18)}<span class="gx-search-t" data-en="Book, reference, caption" data-zh="搜书卷、出处、画名" data-ru="Книга, место, название">Book, reference, caption</span><kbd aria-hidden="true">⌘K</kbd></button>
+    <button type="button" class="gx-search" aria-label="Search" data-aria-en="Search" data-aria-zh="搜索" data-aria-ru="Поиск" data-gx-search aria-haspopup="dialog">${svg('search', 'gx-i', 18)}<span class="gx-search-t" data-en="Chapter, picture, place or game" data-zh="搜经文、画卷、地点或游戏" data-ru="Глава, картина, место или игра">Chapter, picture, place or game</span><kbd aria-hidden="true">⌘K</kbd></button>
     <div class="lang-menu">
-      <button type="button" class="gx-iconbtn lang-btn" aria-haspopup="menu" aria-expanded="false">${svg('globe', 'gx-i', 22)}<span class="gx-sr" data-en="Language" data-zh="语言" data-ru="Язык">Language</span></button>
-      <div class="lang-pop" role="menu" aria-label="Language" data-aria-en="Language" data-aria-zh="语言" data-aria-ru="Язык" hidden>
+      <button type="button" class="gx-iconbtn lang-btn" aria-haspopup="menu" aria-expanded="false">${svg('settings', 'gx-i', 22)}<span class="gx-sr" data-en="Settings" data-zh="设置" data-ru="Настройки">Settings</span></button>
+      <div class="lang-pop" role="menu" aria-label="Settings" data-aria-en="Settings" data-aria-zh="设置" data-aria-ru="Настройки" hidden>
+        <div class="lp-heading" role="presentation"><span data-en="Language" data-zh="语言" data-ru="Язык">Language</span><span class="lp-current"></span></div>
 ${LANGS.map((l) => `        <button type="button" role="menuitemradio" aria-checked="false" data-locale="${l.id}" lang="${l.tag}"><span class="lp-n">${l.name}</span><svg class="lp-c" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('\n')}
+        <button type="button" role="menuitem" data-settings aria-haspopup="dialog" data-en="Reading settings" data-zh="阅读设置" data-ru="Настройки чтения">Reading settings</button>
       </div>
     </div>
+    ${page.walk || page.key === 'bible' || page.key === 'camp' ? '<button type="button" class="gx-iconbtn gx-help" data-aria-en="Help" data-aria-zh="帮助" data-aria-ru="Помощь" aria-label="Help">?</button>' : ''}
   </nav>
   <nav class="tabbar" aria-label="Sections" data-aria-en="Sections" data-aria-zh="栏目" data-aria-ru="Разделы">
 ${TABS.map(tb).join('\n')}
@@ -297,11 +312,19 @@ export function transformGalleryHtml(html, file) {
     const back = /<a class="gate-back"[^>]*>[\s\S]*?<\/a>/;
     if (!back.test(html)) throw new Error(`${file}: no gate-back link to point at the Bible reader`);
     html = html.replace(back, walkLinks(page.walk));
-    if (IMPROVING_WALKS.includes(page.walk.id)) {
-      const at = '<div class="gate-go">';
-      if (html.split(at).length !== 2) throw new Error(`${file}: no single ${at} to put the "still being improved" note before`);
-      html = html.replace(at, `<p class="gate-note" data-en="${IMPROVING.en}" data-zh="${IMPROVING.zh}" data-ru="${IMPROVING.ru}">${IMPROVING.en}</p>\n      ${at}`);
-    }
+    const [en, zh, ru] = activities.find(a => a.kind === 'places' && a.id === page.walk.id).line;
+    // Keep the evidence, measurements and links in the DOM with their IDs and handlers.
+    html = html.replace(/(<p class="lede"[\s\S]*?)<div class="gate-go">[\s\S]*?<\/button>\s*<button id="enter"[\s\S]*?<\/button>([\s\S]*?<\/p>)\s*<\/div>/,
+      (_, notes, links) => `<p class="gx-intro" data-en="${esc(en)}" data-zh="${zh}" data-ru="${ru}">${esc(en)}</p>
+      <div class="gate-go">
+        <button id="tour" type="button" class="primary" data-en="Show me round" data-zh="带我走一遍" data-ru="Показать мне всё">Show me round</button>
+        <button id="enter" type="button" data-en="Walk by myself" data-zh="自己走" data-ru="Гулять самому">Walk by myself</button>
+      </div>
+      <details class="gx-notes"><summary data-en="More" data-zh="更多" data-ru="Ещё">More</summary>
+        ${notes.replace('class="lede"', 'class="gx-evidence"')}<div class="gate-go">${links}</div>
+      </details>`);
+    if (!html.includes('class="gx-notes"')) throw Error(file + ': missing walk controls');
+
   }
   return html;
 }
@@ -330,6 +353,7 @@ function writeExtras(root, dist) {
     // walks and games still in the making (OPEN_WALKS in src/gallery/walks.ts, OPEN_GAMES in games.ts); Netlify also serves /temple for temple.html
     ...[...WALK_PAGES.filter((w) => !isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => !isOpenGame(g.id))].flatMap((w) => [`/${w.file}`, `/${w.file.replace('.html', '')}`]).map((p) => `${p.padEnd(26)} /   302!`),
     '# Short links for sharing.',
+    '/explore                   /explore.html  301!',
     '/gallery                   /scenes.html   301!',
     '/pictures                  /scenes.html   301!',
     '/privacy                   /privacy.html  301!',
@@ -340,7 +364,7 @@ function writeExtras(root, dist) {
     '',
   ].join('\n'));
 
-  const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
+  const SITE_PAGES = ['/', '/explore.html', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
   const urls = [...SITE_PAGES];
   idx.ev.forEach((row, i) => {
     const [id, b, s, e, zh, en, , served, , pv] = row;
@@ -388,6 +412,7 @@ export function gallerySurface({ root }) {
       server.middlewares.use((req, _res, next) => {
         const u = (req.url ?? '').split('?');
         if (u[0] === '/' || u[0] === '/index.html') req.url = `/home.html${u[1] ? `?${u[1]}` : ''}`;
+        else if (u[0] === '/explore') req.url = req.url.replace('/explore', '/explore.html');
         else if (u[0] === '/scenes.html') req.url = `/gallery-scenes.html${u[1] ? `?${u[1]}` : ''}`;
         else if (u[0] === '/bible.html') req.url = `/gallery-bible.html${u[1] ? `?${u[1]}` : ''}`;
         next();

@@ -29,109 +29,52 @@
 
     <div class="hm-notice" id="hm-notice" role="status" hidden></div>
 
+    <section class="hm-next" aria-labelledby="hm-go">
+      <h2 class="gx-sr" id="hm-go" data-en="Go on" data-zh="继续" data-ru="Продолжить">Go on</h2>
+      <a id="hm-chapter" href="/bible.html" hidden>
+        <strong data-en="Go on reading" data-zh="继续阅读" data-ru="Продолжить чтение">Go on reading</strong>
+        <span></span>
+      </a>
+      <a id="hm-activity" href="/tabernacle.html" class="hm-start">
+        <strong data-en="Start here" data-zh="从这里开始" data-ru="Начните здесь">Start here</strong>
+        <span data-en="Walk inside the tabernacle." data-zh="走进会幕看一看。" data-ru="Загляните в скинию.">Walk inside the tabernacle.</span>
+      </a>
+    </section>
     <section class="hm-hero" aria-labelledby="hm-title">
       <div class="hm-stage">
         <div class="hm-pic">
-          <a class="hm-plate" id="hm-plate" href="/scenes.html" aria-label=""><span class="gx-sk plate"></span></a>
+          <a class="hm-plate" id="hm-plate" href="/scenes.html"><span class="gx-sk plate"></span></a>
           <div id="hm-plate-note"></div>
         </div>
         <div class="hm-copy">
-          <div class="hm-kick">
-            <div class="gx-kicker" id="hm-kicker"><span class="gx-sk line w55"></span></div>
-            <span class="hm-days" role="group">
-              <button type="button" class="gx-iconbtn" id="hm-prev" aria-label=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-              <span class="gx-sr" id="hm-day"></span>
-              <button type="button" class="gx-iconbtn" id="hm-next" aria-label=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-            </span>
-          </div>
+          <div class="gx-kicker" id="hm-kicker"></div>
           <h2 class="hm-title" id="hm-title"><span class="gx-sk line w80"></span></h2>
-          <div class="gx-mono" id="hm-ref">&nbsp;</div>
-          <p class="gx-lede hm-lede hm-lede-desk" data-en="1,444 moments of the Bible, each one drawn, each one opening onto the verses it comes from." data-zh="圣经里的 1,444 个时刻，每一幕都画了出来，每一幅都打开它所出自的经文。" data-ru="1 444 момента Библии: каждый нарисован, и каждый открывает стихи, из которых он взят.">1,444 moments of the Bible, each one drawn, each one opening onto the verses it comes from.</p>
-          <div class="hm-row">
-            <a class="gx-btn primary" id="hm-read" href="/scenes.html" data-en="Read the passage" data-zh="读这段" data-ru="Читать отрывок">Read the passage</a>
-            <a class="gx-btn quiet" href="/scenes.html" data-en="Browse the scenes" data-zh="看画卷" data-ru="Все сцены">Browse the scenes</a>
-          </div>
+          <div class="gx-mono" id="hm-ref"></div>
+          <div class="hm-row"><a class="gx-btn primary" id="hm-read" href="/bible.html" data-en="Read" data-zh="阅读" data-ru="Читать">Read</a></div>
         </div>
       </div>
+      <div id="hm-error" role="status"></div>
     </section>
-
     <div class="hm-body">
-      <p class="gx-lede hm-lede hm-lede-phone" data-en="1,444 moments of the Bible, each one drawn, each one opening onto the verses it comes from." data-zh="圣经里的 1,444 个时刻，每一幕都画了出来，每一幅都打开它所出自的经文。" data-ru="1 444 момента Библии: каждый нарисован, и каждый открывает стихи, из которых он взят.">1,444 moments of the Bible, each one drawn, each one opening onto the verses it comes from.</p>
-
-      <!-- The 3D walks (2026-11-22). A section of Home rather than a fourth tab: a walk is something you go into from here
-           or from its picture, and the app keeps three destinations. Tiles are drawn by src/gallery/home.ts from src/gallery/walks.ts. -->
-      <section class="hm-walks" aria-labelledby="hm-walks-h">
-        <div class="hm-walks-head">
-          <h2 class="gx-h3" id="hm-walks-h" data-en="Walk inside" data-zh="走进去" data-ru="Войти внутрь">Walk inside</h2>
-          <p class="hm-walks-lede" data-en="Places the Bible describes, built from what it says of them, to its measurements and counts where it gives them. Take the guided tour or walk them yourself." data-zh="经文描述的地方，照经文所记的建成；有尺寸和数目的，就按那尺寸和数目。可以跟着导览走，也可以自己走。" data-ru="Места, описанные в Библии, построены по тому, что она о них говорит, а где даны размеры и числа, — по ним. Пройдите с экскурсией или сами.">Places the Bible describes, built from what it says of them, to its measurements and counts where it gives them.</p>
-        </div>
-        <ul class="hm-walk-row" id="hm-walks" role="list"></ul>
-      </section>
-
-      <section class="hm-browse" aria-labelledby="hm-browse-h">
-        <div class="hm-browse-head">
-          <h2 class="gx-h3" id="hm-browse-h" data-en="By book" data-zh="按书卷看" data-ru="По книгам">By book</h2>
-          <button type="button" class="gx-pill" id="hm-edition" aria-haspopup="dialog"></button>
-          <div class="hm-seg" role="group" aria-label="Hebrew or Greek Bible" data-aria-en="Hebrew or Greek Bible" data-aria-zh="希伯来圣经与希腊圣经" data-aria-ru="Еврейская или Греческая Библия">
-            <button type="button" data-t="ot" aria-pressed="true"></button>
-            <button type="button" data-t="nt" aria-pressed="false"></button>
-          </div>
-        </div>
-        <div class="hm-books" id="hm-books" aria-live="polite">
-          <span class="gx-sk line w92"></span><span class="gx-sk line w80"></span><span class="gx-sk line w55"></span>
-        </div>
-      </section>
-
-      <section class="hm-find" aria-labelledby="hm-find-h">
-        <h2 class="gx-h3" id="hm-find-h" data-en="Find a scene" data-zh="找一幕" data-ru="Найти сцену">Find a scene</h2>
-        <button type="button" class="gx-search hm-find-field" data-gx-search>
-          <svg class="gx-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="gx-search-t" data-en="Book, reference or caption, e.g. “Gen 12”, “Damascus”" data-zh="书卷、出处、画名，如「创 12」「大马色」" data-ru="Книга, место или название, например «Быт 12», «Дамаск»">Book, reference or caption</span>
-        </button>
-      </section>
-
-      <footer class="hm-footer">
-        <div>
-          <h3 data-en="About the pictures" data-zh="关于这些画" data-ru="О картинах">About the pictures</h3>
-          <p data-en="Artist's impressions drawn with AI tools and reviewed verse by verse; not reconstructions. The pictures carry no text; every word is on the page." data-zh="画家的想象，用 AI 工具绘制，逐节对照经文审核；不是考古复原。画里没有文字，说明都在页面上。" data-ru="Художественные образы, созданные с помощью ИИ-инструментов и проверенные стих за стихом; это не реконструкции. На картинах нет текста: все слова — на странице.">Artist's impressions drawn with AI tools and reviewed verse by verse; not reconstructions.</p>
-        </div>
-        <div>
-          <h3 data-en="Editions and licences" data-zh="译本与授权" data-ru="Издания и лицензии">Editions and licences</h3>
-          <div id="hm-licences"></div>
-          <button type="button" class="hm-link" id="hm-all-licences"></button>
-        </div>
-        <div>
-          <h3 data-en="Three doors to one Bible" data-zh="同一本圣经的三个入口" data-ru="Три входа в одну Библию">Three doors to one Bible</h3>
-          <!-- The sister apps' names follow the reading, like every other Chinese string on the page. Written as plain
-               text they stayed 雅伟 (Simplified) on the English and 繁體 pages, where the owner's rule wants 雅偉. -->
-          <a href="https://yahwehword.com/" rel="noopener" data-en="雅偉之言 · Yahweh's Words" data-zh="雅伟之言 · Yahweh's Words" data-ru="雅偉之言 · Yahweh's Words">雅偉之言 · Yahweh's Words</a>
-          <a href="https://sword.yahwehword.com/" rel="noopener" data-en="雅偉之劍 · Yahweh's Sword" data-zh="雅伟之剑 · Yahweh's Sword" data-ru="雅偉之劍 · Yahweh's Sword">雅偉之劍 · Yahweh's Sword</a>
-          <!-- P1-10: whose site this is. The footer named the editions and the apps and never the church. -->
-          <p class="hm-church" data-en="Published by Yahweh De Hua Ministry (Christian Disciples Church)." data-zh="由雅伟的话事工（基督徒教会）出品。" data-ru="Издано служением Yahweh De Hua Ministry (Christian Disciples Church).">Published by Yahweh De Hua Ministry (Christian Disciples Church).</p>
-        </div>
-        <!-- The reading surface: a setting, so it gets a heading like the three above, not a mono caption. -->
-        <div class="hm-theme" role="group" aria-labelledby="hm-theme-h">
-          <h3 id="hm-theme-h" data-en="Reading surface" data-zh="阅读面" data-ru="Чтение">Reading surface</h3>
-          <div class="hm-theme-pills">
-            <button type="button" class="gx-pill" data-read="auto" data-en="System" data-zh="跟随系统" data-ru="Системная">System</button>
-            <button type="button" class="gx-pill" data-read="dark" data-en="Dark" data-zh="深色" data-ru="Тёмная">Dark</button>
-            <button type="button" class="gx-pill" data-read="light" data-en="Light" data-zh="浅色" data-ru="Светлая">Light</button>
-            <button type="button" class="gx-pill" data-read="paper" data-en="Paper" data-zh="纸" data-ru="Бумага">Paper</button>
-          </div>
-          <div class="hm-install" id="hm-install" hidden></div>
-          <p class="hm-offline" id="hm-offline" hidden></p>
-        </div>
-        <!-- The last line: Privacy · Send feedback on the left in one colour, the version on the right; the language note
-             under it as a footnote (the Russian-review line stays until the owner decides). -->
-        <div class="hm-base">
-          <nav class="hm-base-links" aria-label="Site" data-aria-en="Site" data-aria-zh="网站" data-aria-ru="Сайт">
-            <a href="/privacy.html" class="hm-link" id="hm-privacy" data-en="Privacy" data-zh="隐私" data-ru="Конфиденциальность">Privacy</a>
-            <button type="button" class="hm-link" id="hm-feedback" data-en="Send feedback" data-zh="反馈意见" data-ru="Оставить отзыв">Send feedback</button>
-          </nav>
-          <div class="gx-mono hm-version" id="hm-version"></div>
-          <p class="hm-note" data-en="Languages: English, 中文 (Simplified and Traditional), Русский." data-zh="界面语言：中文（简体、繁体）、English、Русский。" data-ru="Языки: English, 中文 (упрощённый и традиционный), Русский. Русский текст ещё не прочитан носителем языка.">Languages: English, 中文, Русский.</p>
-        </div>
-      </footer>
+      <nav class="hm-doors" aria-label="Explore" data-aria-en="Explore" data-aria-zh="走进去" data-aria-ru="Места">
+        <a href="/explore.html#places"><img data-still="/walks/temple.webp" alt="" width="480" height="270" loading="lazy">
+          <strong data-en="Walk in" data-zh="走进去" data-ru="Войти">Walk in</strong>
+          <span data-en="Visit places described in the Bible." data-zh="走进圣经记载的地方。" data-ru="Побывайте в библейских местах.">Visit places described in the Bible.</span>
+        </a>
+        <a href="/explore.html#games"><img data-still="/games/ruth.webp" alt="" width="480" height="270" loading="lazy">
+          <strong data-en="Play" data-zh="玩游戏" data-ru="Играть">Play</strong>
+          <span data-en="Gather grain with Ruth and more." data-zh="跟路得捡麦穗，体验更多故事。" data-ru="Собирайте колосья вместе с Руфью.">Gather grain with Ruth and more.</span>
+        </a>
+        <a href="/scenes.html"><img data-still="/pictures/thumb/genesis-1-1.webp" alt="" width="480" height="270" loading="lazy">
+          <strong data-en="Look" data-zh="看画卷" data-ru="Смотреть">Look</strong>
+          <span data-en="See the pictures in Bible order." data-zh="按圣经顺序看画。" data-ru="Смотрите картины по порядку.">See the pictures in Bible order.</span>
+        </a>
+        <a href="/bible.html"><img data-still="/pictures/thumb/exodus-25-1.webp" alt="" width="480" height="270" loading="lazy">
+          <strong data-en="Read" data-zh="读圣经" data-ru="Читать">Read</strong>
+          <span data-en="Read a chapter with pictures." data-zh="对照画卷读经文。" data-ru="Читайте главы с картинами.">Read a chapter with pictures.</span>
+        </a>
+      </nav>
+      <footer><button type="button" id="hm-about" aria-haspopup="dialog" data-en="About" data-zh="关于" data-ru="О сайте">About</button></footer>
     </div>
   </main>
   <script type="module" src="/src/gallery/home.ts"></script>

@@ -73,3 +73,10 @@ test("Herod's temple: its flights are climbed, and the Antonia is closed from be
   const end = walk(w, -130 * C, -180 * C, -170 * C, -180 * C, 6, .3);
   assert.ok(end.x > -153 * C || end.feet > 7.5 * C, `at the Antonia's side the walker ends at ${(end.x / C).toFixed(1)}, feet ${(end.feet / C).toFixed(2)}`);
 });
+
+test('Capernaum: the outside stair is climbed to a roof that holds, and is closed from beside', async () => {
+  const { buildVillage } = await import('../../src/walk/capernaum-village.ts'), { shipStuffs } = await import('../../src/walk/voyage-kit.ts'), { walkFloor, ROOF } = await import('../../src/walk/capernaum-plan.ts');
+  const w = { colliders: buildVillage(shipStuffs(true), true).solids, platforms: [], floorY: walkFloor };
+  const up = walk(w, 2.9, 3, 2.9, -5.5, 12, .3); assert.ok(Math.abs(up.feet - ROOF) < .01, `after the stair at ${JSON.stringify(up)}`);
+  for (let z = 1.5; z > -3.4; z -= .7) for (const x of [.9, 5]) { const end = walk(w, x, z, 2.9, z, 3, .3); assert.ok(end.feet < .5 || end.feet > ROOF - .01, `beside the stair at z ${z.toFixed(1)} the walker stands at ${end.feet.toFixed(2)} m`); assert.ok(x < 2 ? end.x < 2.1 : end.x > 3.7, `through the stair from x ${x} at z ${z.toFixed(1)} to ${end.x.toFixed(2)}`); }
+});

@@ -1,0 +1,45 @@
+html[data-walk] .gx-intro, html[data-walk] .gx-evidence { margin: 0; font: var(--fs-400)/1.5 var(--ui); color: var(--ink-2); }
+html[data-walk] .gx-notes { min-width: 0; overflow-wrap: anywhere; }
+html[data-walk] .gx-notes summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--gold-text); }
+.gx-notes > * + * { margin-block-start: var(--sp-3); }
+html[data-walk] #gate .gate-go > button, html[data-walk] .gx-lesson button {
+  min-height: 44px; height: auto; white-space: normal; overflow-wrap: anywhere; max-width: 100%;
+}
+html[data-walk] #gx-resume, .gx-lesson button {
+  cursor: pointer; background: var(--ground); color: var(--ink); border-radius: var(--r-pill);
+  border: 1px solid var(--edge); font: 600 var(--fs-400)/1.25 var(--ui); padding: var(--sp-2) var(--sp-3);
+}
+html[data-walk] .gx-lesson {
+  position: fixed; z-index: 32; inset: calc(var(--walk-nav) + var(--sp-2)) auto auto calc(var(--safe-left) + var(--sp-2));
+  width: min(26rem, calc(100% - var(--safe-left) - var(--safe-right) - 76px)); max-height: 48dvh; overflow: auto;
+  display: flex; gap: var(--sp-2); flex-wrap: wrap; background: var(--ground); color: var(--ink);
+  border: 1px solid var(--edge); box-shadow: var(--e-3); border-radius: var(--r-2); padding: var(--sp-3);
+}
+.gx-lesson p { flex-basis: 100%; margin: 0; font: var(--fs-400)/1.4 var(--ui); overflow-wrap: anywhere; }
+html[data-walk] .gx-lesson button:first-of-type { background: var(--gold); color: var(--on-gold); }
+html[data-walk] :is(.gx-lesson[hidden], .gx-lesson button[hidden], #gx-resume[hidden], .gx-walk-help, #walk-ask-hint, #walk-prompt) { display: none; }
+@media (max-width: 767px) {
+  /* The existing Home link and Help own the two upper corners. */
+  html[data-walk] .gx-lesson { top: calc(var(--safe-top) + 60px); width: min(26rem, calc(100% - var(--safe-left) - var(--safe-right) - 16px)); }
+  html[data-walk]:has(#hud:not([hidden])) .gx-walk-help {
+    display: grid; position: fixed; z-index: 33; top: calc(var(--safe-top) + var(--sp-2)); right: calc(var(--safe-right) + var(--sp-2));
+    background: var(--ground); border: 1px solid var(--edge); color: var(--ink);
+  }
+}
+
+html[data-walk] .gate-inner > .gate-go { order: 0; }
+html[data-walk] .gx-notes { order: 1; }
+.gx-lesson .completed::before {
+  content: ''; display: inline-block; width: .7em; height: .35em; border: solid var(--gold-text);
+  border-width: 0 0 .14em .14em; transform: translateY(-.2em) rotate(-45deg); margin-right: .45em;
+}
+
+html[data-walk].walk-paused #hud #tour-toggle { background: var(--gold); color: var(--on-gold); }
+.gx-paused:not(:empty) {
+  position: fixed; z-index: 31; top: calc(var(--walk-nav) + var(--sp-2)); right: calc(var(--safe-right) + var(--sp-2));
+  pointer-events: none; padding: var(--sp-2) var(--sp-3); background: var(--ground); color: var(--ink);
+  border-radius: var(--r-2); font: 600 min(var(--fs-300), 18px)/1.4 var(--ui);
+}
+@media (max-width: 767px) {
+  .gx-paused:not(:empty) { top: calc(var(--safe-top) + var(--sp-2)); right: calc(var(--safe-right) + 60px); }
+}

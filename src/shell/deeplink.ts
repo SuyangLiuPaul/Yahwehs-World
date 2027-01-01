@@ -13,7 +13,7 @@ import { SITE_HOST } from '../config/site.ts';
 export type DeepLinkTarget = { kind: 'page'; href: string };
 
 const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
-const PAGES = new Set(['/', '/index.html', '/scenes.html', '/bible.html']);
+const PAGES = new Set(['/', '/index.html', '/explore.html', '/scenes.html', '/bible.html']);
 
 const withFragment = (base: string, frag: string) => (frag ? `${base}${base.includes('#') ? '&' : '#'}${frag}` : base);
 
@@ -24,6 +24,7 @@ export function routeForDeepLink(raw: string): DeepLinkTarget | null {
   if (url.protocol === 'https:' && url.origin === SITE_HOST) {
     const m = /^\/p\/([^/]+)\/?$/.exec(url.pathname);
     if (m) return ID.test(m[1]!) ? { kind: 'page', href: withFragment(`/scenes.html#p=${m[1]}`, frag) } : null;
+    if (url.pathname === '/explore') return { kind: 'page', href: withFragment('/explore.html', frag) };
     if (PAGES.has(url.pathname)) return { kind: 'page', href: `${url.pathname === '/index.html' ? '/' : url.pathname}${frag ? `#${frag}` : ''}` };
     return null;
   }

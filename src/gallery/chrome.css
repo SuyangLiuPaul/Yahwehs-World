@@ -133,6 +133,8 @@ html[data-surface="gallery"] .sitenav {
   border-bottom: 1px solid var(--line);
   pointer-events: auto;
 }
+/* A walk keeps its separate Home link only while the shared header is off screen. */
+html[data-surface="gallery"] .sitenav .brand { min-height: 44px; min-width: 44px; visibility: visible; }
 html[data-surface="gallery"] .sitenav .brand .en { font-size: var(--fs-100); }
 html[data-surface="gallery"] .sitenav ol { gap: var(--sp-5); margin-left: var(--sp-3); flex-wrap: nowrap; }
 html[data-surface="gallery"] .sitenav a.tab {
@@ -161,28 +163,28 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
 @media (hover: hover) and (pointer: fine) { .gx-search:hover { border-color: var(--line-gold); color: var(--ink-2); } }
 .gx-search:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-/* ── the tab bar (phone): three tabs ─────────────────────────────────── */
+/* ── the tab bar (phone): four tabs ─────────────────────────────────── */
 @media (max-width: 767px) {
-  html[data-surface="gallery"] .sitenav { padding: calc(var(--sp-2) + var(--safe-top)) calc(var(--sp-4) + var(--safe-right)) var(--sp-2) calc(var(--sp-4) + var(--safe-left)); gap: var(--sp-3); }
-  html[data-surface="gallery"] .tabbar { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ground) 94%, transparent); }
-  html[data-surface="gallery"] .tb { min-height: 44px; font-size: var(--fs-100); }
+  html[data-surface="gallery"] .sitenav { padding: calc(var(--sp-2) + var(--safe-top)) calc(var(--sp-2) + var(--safe-right)) var(--sp-2) calc(var(--sp-2) + var(--safe-left)); gap: var(--sp-1); }
+  html[data-surface="gallery"] .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ground) 94%, transparent); }
+  /* At 320px each tab has 80px. The widest word, Главная, takes 4.2em with tracking. */
+  html[data-surface="gallery"] .tb { min-height: 44px; font-size: min(var(--fs-100), 5vw); }
   html[data-surface="gallery"] .tb[aria-current] { font-weight: 600; }
   /* the field collapses to a 44 px icon button */
   .gx-search { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; border-color: transparent; background: none; }
   .gx-search .gx-search-t, .gx-search kbd { display: none; }
   .gx-search .gx-i { width: 22px; height: 22px; }
-  html[data-surface="gallery"] .sitenav .brand .pg { font-size: var(--fs-100); }
-  /* At 200% text on a 320 px phone the wordmark, the search button and the globe no longer fit one row and the bar made the whole page 382 px wide.
-     The brand is the one flexible item: it may shrink and its words wrap (a long word breaks), the two 44 px buttons keep their size. */
-  html[data-surface="gallery"] .sitenav .brand { flex: 0 1 auto; min-width: 0; }
-  html[data-surface="gallery"] .sitenav .brand-words { min-width: 0; }
-  html[data-surface="gallery"] .sitenav .brand .wm, html[data-surface="gallery"] .sitenav .brand .pg { overflow-wrap: anywhere; }
-  html[data-surface="gallery"] .sitenav .spacer { min-width: 0; }
-  html[data-surface="gallery"] .sitenav > * { min-width: 0; }
+  /* Give the name all space left by the fixed targets, with no extra spacer gaps. */
+  html[data-surface="gallery"] .sitenav .spacer { display: none; }
+  html[data-surface="gallery"] .sitenav .gx-search { margin-inline-start: auto; }
+  html[data-surface="gallery"] .sitenav .brand { flex: 0 1 auto; }
+  html[data-surface="gallery"] .sitenav .brand-words { min-width: 0; grid-template-columns: minmax(0,1fr); }
+  html[data-surface="gallery"] .sitenav .brand .wm { font-size: min(var(--fs-300), 5vw); overflow-wrap: normal; }
+  html[data-surface="gallery"] .sitenav .brand .pg { font-size: min(var(--fs-100), 16px); }
   html[data-surface="gallery"] .sitenav .gx-search, html[data-surface="gallery"] .sitenav .lang-menu { flex: none; }
 }
 
-/* between a phone and a wide desktop the bar is crowded (four languages, three tabs): the field collapses to its icon and the
+/* between a phone and a wide desktop the bar is crowded (four languages, four tabs): the field collapses to its icon and the
    wordmark's second line goes, so no tab is ever clipped */
 @media (min-width: 768px) and (max-width: 1099px) {
   .gx-search { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; border-color: transparent; background: none; }
@@ -192,7 +194,7 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
   html[data-surface="gallery"] .sitenav ol { overflow: visible; }
 }
 
-/* ── the language control: one globe, four readings ──────────────────────
+/* ── Settings and language ──────────────────────────────────────────────
    Four 24x26 px buttons (EN | 简 | 繁 | РУ) used to live here: the smallest targets on a four-language site, with no
    spacing between them (P1-1). One 44 px button and a menu whose rows name each reading in its own language. */
 .lang-menu { position: relative; flex: none; pointer-events: auto; }
@@ -212,7 +214,7 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
   transition: opacity .16s ease-in, scale .16s ease-in, display .16s allow-discrete;
 }
 @starting-style { .lang-pop:not([hidden]) { opacity: 0; scale: .96; } }
-.lang-pop [role="menuitemradio"] {
+.lang-pop [role^="menuitem"] {
   display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; width: 100%; padding: 0 10px;
   background: none; border: 0; border-radius: var(--r-1); color: var(--ink-2);
   font: var(--fs-400)/1.2 var(--ui); text-align: left; cursor: pointer;
@@ -221,10 +223,10 @@ html[data-surface="gallery"] .sitenav a.tab[aria-current="page"]::after {
 .lang-pop .lp-c { flex: none; opacity: 0; color: var(--gold-bright); }
 .lang-pop [aria-checked="true"] { color: var(--ink); font-weight: 600; background: var(--gold-wash); }
 .lang-pop [aria-checked="true"] .lp-c { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .lang-pop [role="menuitemradio"]:hover { background: var(--tab-hover); color: var(--ink); } }
+@media (hover: hover) and (pointer: fine) { .lang-pop [role^="menuitem"]:hover { background: var(--tab-hover); color: var(--ink); } }
 /* On a phone the bar is narrow and the menu is the width of the screen's gutter, anchored to the same corner. */
 @media (max-width: 480px) {
-  .lang-pop { position: fixed; top: calc(44px + var(--safe-top)); right: calc(var(--sp-2) + var(--safe-right)); left: auto; min-width: 200px; }
+  .lang-pop { position: fixed; top: calc(60px + var(--safe-top)); right: calc(var(--sp-2) + var(--safe-right)); left: auto; min-width: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lang-pop, .lang-pop[hidden] { scale: none !important; transition-property: opacity, display !important; transition-duration: .12s !important; }
@@ -250,7 +252,7 @@ html[lang^="zh"] .gx-kicker { text-transform: none; letter-spacing: var(--tr-cjk
 }
 .gx-btn.primary { background: var(--gold); color: #1a1405; }
 .gx-btn.quiet { border-color: var(--edge); }
-.gx-btn.sm { min-height: 36px; padding: 0 14px; font-size: var(--fs-300); }
+.gx-btn.sm { min-height: 44px; padding: 0 14px; font-size: var(--fs-300); }
 @media (hover: hover) and (pointer: fine) {
   .gx-btn.primary:hover { background: var(--gold-bright); }
   .gx-btn.quiet:hover { border-color: var(--line-gold); }
@@ -379,11 +381,13 @@ dialog.gx-sheet.gx-pal { padding-top: 12px; }
 .gx-pal-field input::placeholder { color: var(--ink-4); }
 .gx-pal-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
 .gx-pal-list li { margin: 0; }
-.gx-pal-row { display: grid; grid-template-columns: 72px 1fr; gap: var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-1); border-radius: var(--r-2); text-decoration: none; color: inherit; min-height: 56px; }
+.gx-pal-row { display: grid; grid-template-columns: 72px minmax(0,1fr); overflow-wrap: anywhere; gap: var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-1); border-radius: var(--r-2); text-decoration: none; color: inherit; min-height: 56px; }
 .gx-pal-row[aria-selected="true"] { background: var(--gold-wash); }
 @media (hover: hover) and (pointer: fine) { .gx-pal-row:hover { background: var(--gold-wash); } }
 .gx-pal-row .gx-plate { border-radius: var(--r-1); }
-.gx-pal-row .t { display: block; font: 600 var(--fs-300)/1.3 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-pal-row .t { display: block; font: 600 var(--fs-300)/1.3 var(--display); color: var(--ink); }
+.gx-pal-chapter { grid-template-columns: minmax(0,1fr); padding-inline: var(--sp-3); }
+.gx-pal-chapter .t { color: var(--gold-text); }
 .gx-pal-row .r { display: block; font: var(--fs-100)/1.4 var(--mono); color: var(--ink-3); }
 .gx-pal-hint { margin: var(--sp-3) 0 0; color: var(--ink-3); font-size: var(--fs-200); line-height: 1.6; }
 
@@ -430,3 +434,32 @@ html[data-display="standalone"] #hm-install { display: none; }
 /* iPhone Safari takes two quick taps on a button as a double-tap zoom and drops the second one (seen 31 Dec 2026: three quick taps on "Next
    stop" moved two stops). Element selectors on purpose: every rule that sets its own touch-action still wins. */
 button, a, summary, label, select, [role="button"] { touch-action: manipulation; }
+
+/* Size the bar from its words. ResizeObserver reports that height to fixed controls above it. */
+html[data-surface="gallery"] .tabbar { height: auto; min-height: calc(49px + var(--safe-bottom)); }
+html[data-surface="gallery"] .tb { grid-template-columns: minmax(0,1fr); text-align: center; }
+html[data-surface="gallery"] .tb span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: keep-all; }
+html[data-surface="gallery"] .sitenav a.tab { display: flex; align-items: center; min-height: 44px; min-width: 44px; gap: var(--sp-1); white-space: normal; overflow-wrap: anywhere; }
+.sitenav a.tab svg { flex: none; }
+html[data-surface="gallery"] .sitenav .gx-search { min-height: 44px; }
+@media (min-width: 768px) {
+  html[data-surface="gallery"] .sitenav ol { gap: var(--sp-3); margin: 0; min-width: 0; }
+  html[data-surface="gallery"] .sitenav li { min-width: 0; }
+  html[data-surface="gallery"] .sitenav .brand { flex-shrink: 1; }
+  html[data-surface="gallery"] .sitenav .brand-words { min-width: 0; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  html[data-surface="gallery"] .sitenav a.tab { flex-direction: column; text-align: center; }
+  html[data-surface="gallery"] .sitenav .brand .wm { font-size: min(var(--fs-400), 18px); }
+  html[data-surface="gallery"] .sitenav a.tab { font-size: min(var(--fs-400), 20px); overflow-wrap: normal; }
+}
+.lang-pop { overflow: auto; max-height: calc(100dvh - 80px - var(--safe-top)); max-width: calc(100vw - 32px); overflow-wrap: anywhere; }
+.lang-pop .lp-heading { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); justify-content: space-between; padding: var(--sp-2); color: var(--ink); font: 600 var(--fs-300)/1.4 var(--ui); }
+.lp-current { font-weight: 400; color: var(--ink-2); }
+.lang-pop [data-settings] { border-top: 1px solid var(--line); }
+.gx-settings .gx-pill { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; margin: var(--sp-1); }
+.game-tabs ol, .game-tabs div { display: flex; flex-wrap: wrap; list-style: none; padding: 0; justify-content: space-evenly; }
+.game-tabs :is(.tab,.tb) { display: flex; flex-direction: column; align-items: center; min-height: 44px; padding: var(--sp-2); color: inherit; text-decoration: none; }
+@media(max-width:767px) { .game-tabs ol { display: none; } }
+@media(min-width:768px) { .game-tabs div { display: none; } }
+.gx-iconbtn.gx-help { font: 600 var(--fs-500)/1 var(--ui); min-width: 44px; }

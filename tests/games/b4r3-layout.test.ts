@@ -154,7 +154,7 @@ test('B4R3 item 3: the final card is centred above Next, grows or scrolls with a
     const main = read('src/games/main.ts');
     assert.match(main, /parts: Node\[\] = finalOnly \? \[finalTop\(\)\] : \[top\(\)\]/); assert.match(main, /ui\.classList\.toggle\('final-on', finalOnly\)/);
     const bar = main.slice(main.indexOf('function finalTop()'), main.indexOf('function finishCard()'));
-    assert.match(bar, /bar\.append\(home\);/); assert.doesNotMatch(bar, /g-prog|settings/);
+    assert.match(bar, /bar\.append\(home, el\('span', 'sp'\), gameHelp\(replayHelp\)\);/); assert.doesNotMatch(bar, /g-prog|settings/);
     assert.match(main, /card\.classList\.toggle\('more', scroll\.scrollHeight - scroll\.scrollTop - scroll\.clientHeight > 2\)/);
     assert.doesNotMatch(read('src/games/game.css'), /\.g-final \.g-body/);
 });
@@ -182,12 +182,11 @@ test('B4R3 item 3: finalReport fails the three B4R2 faults (corner card, clipped
     assert.ok((await run(1440, 900, { card: [440, 300, 1000, 600], size: 19 })).some(m => /verse type/.test(m)));
 });
 
-test('B4R3 item 16 (R2-P2-14): Home\'s Games shelf sits in the page gutter; the check refuses a server that is not the gallery surface and shoots each shelf whole', () => {
-    const home = read('src/gallery/home.ts'), homeCss = read('src/gallery/home.css'), chrome = read('src/gallery/chrome.css'), plugin = read('scripts/lib/vite-gallery-surface.mjs'), check = read('scripts/check-home-collection.mjs');
-    // the shelf is a section of .hm-body, whose side padding is the gutter; the gutter is 16 px on a phone
-    assert.match(home, /document\.getElementById\('hm-walks'\)\?\.closest\('section'\)\?\.after\(shelf\);/);
-    assert.match(read('home.html'), /<div class="hm-body">[\s\S]*<section class="hm-walks" aria-labelledby="hm-walks-h">/);
-    assert.match(homeCss, /\.hm-body \{ padding: var\(--sp-5\) calc\(var\(--gutter\) \+ var\(--safe-right\)\) calc\(var\(--sp-5\) \+ var\(--safe-bottom\)\) calc\(var\(--gutter\) \+ var\(--safe-left\)\);/);
+test('B4R3 item 16: Explore games sit in the gallery gutter and Home has no game shelves', () => {
+    const home = read('src/gallery/home.ts'), homeCss = read('src/gallery/explore.css'), chrome = read('src/gallery/chrome.css'), plugin = read('scripts/lib/vite-gallery-surface.mjs'), check = read('scripts/check-home-collection.mjs');
+    assert.doesNotMatch(home + read('home.html'), /hm-games-shelf|hm-walks|hm-books/);
+    assert.match(read('explore.html'), /<main id="explore">[\s\S]*id="ex-games"/);
+    assert.match(homeCss, /#explore \{[^}]*calc\(var\(--gutter\) \+ var\(--safe-right\)\)[^}]*calc\(var\(--gutter\) \+ var\(--safe-left\)\)/);
     assert.match(chrome, /--gutter: 16px;/);
     // why the B4R2 shots had none: --gutter and the plates live in chrome.css, which only the gallery surface injects
     assert.doesNotMatch(homeCss + read('src/tokens.css'), /--gutter\s*:/, 'the token is defined in chrome.css alone');

@@ -1,5 +1,6 @@
 import '../game.css';
 import './field.css';
+import { beganActivity } from '../../gallery/last-activity.ts';
 import { applyStatic, bindSwitch, fullLocale, onLocale, setLocale, t } from '../../locale.ts';
 import { loadingSteps, loadingStep, pageReady } from '../../site-shell.ts';
 import { getPlatform } from '../../platform/index.ts';
@@ -11,6 +12,7 @@ import { parsed, SAVE_KEY, type Storage } from '../core/save.ts';
 import { createSound } from '../engine/audio.ts';
 import { el, gbtn, ibtn, ico, link } from '../ui/dom.ts';
 import { verse } from '../ui/card.ts';
+import { gameHelp, gameIntro } from '../ui/help.ts';
 import { Coach } from '../ui/coach.ts';
 import { Sheet } from '../ui/sheet.ts';
 import { label } from '../ui/strings.ts';
@@ -172,9 +174,14 @@ export function play(spec: GameSpec) {
         if (!run || mode !== 'play' || sheet.isOpen || document.querySelector('dialog[open]')) return;
         const h = run.hint(); if (!h) { coach.hide(); return; }
         coaching = true;
-        if (h.press) { coach.press(middle(h.press), reduced()); return; }
-        const o = h.own && run.own?.(); if (o) { if (o.kind === 'hold') coach.press(middle(o.at), reduced()); else coach.follow(way(o), reduced(), o.kind === 'swing' ? 3600 : 2600); return; }
+        const task = words(run.task());
+        if (h.press) { coach.say(task); coach.press(middle(h.press), reduced()); return; }
+        const o = h.own && run.own?.(); if (o) { coach.say(task + ' · ' + words(o.name)); if (o.kind === 'hold') coach.press(middle(o.at), reduced()); else coach.follow(way(o), reduced(), o.kind === 'swing' ? 3600 : 2600); return; }
         const p = run.pieces().find(x => x.id === h.piece), g = p && run.targets(p.id).find(x => x.id === h.target); if (!p) return;
+        const name = words(p.name);
+        coach.say(task + ' ' + (p.tap || !g
+            ? t(`Tap “${name}”.`, `点「${name}」。`, `Нажмите «${name}».`)
+            : t(`Move “${name}” to “${words(g.name)}”.`, `把「${name}」移到「${words(g.name)}」。`, `Перенесите «${name}» на «${words(g.name)}».`)));
         if (p.tap || !g) coach.press(middle(p.at), reduced()); else coach.pull(words(p.name), middle(p.at), middle(g.at), reduced());
     }
     function idle() { clearTimeout(idleTimer); if (capture && !query.get('teach')) return; idleTimer = setTimeout(show, 9000); }
@@ -186,7 +193,11 @@ export function play(spec: GameSpec) {
         spec.stages.forEach((_, i) => { const p = el('i', i < save.at || mode === 'finish' ? 'done' : i === save.at ? 'now' : ''); pips.append(p); });
         prog.append(pips, el('span', 'f-at', `${mode === 'finish' ? spec.stages.length : save.at + 1} / ${spec.stages.length}`)); prog.setAttribute('aria-label', `${words(F.stages)}: ${Math.min(save.at + 1, spec.stages.length)} / ${spec.stages.length}`); prog.addEventListener('click', openStages);
         const set = ibtn('settings', label('settings'), () => openSettings(), 'g-plate g-settings'); set.dataset.k = 'settings';
-        top.append(home, el('span', 'sp'), prog, set); return top;
+        const help = gameHelp(() => {
+            if (mode === 'play' && run?.hint()) { coach.hide(); show(); coach.replay(); }
+            else howToPlay(help);
+        });
+        top.append(home, el('span', 'sp'), prog, set, help); return top;
     }
     const refRow = (r: Ref, notes: boolean) => {
         const row = el('div', 'g-ref'), read = link('', readHref(r)); read.append(label('read'), ico('next')); read.setAttribute('aria-label', `${label('read')}: ${refName(r)}`);
@@ -208,7 +219,7 @@ export function play(spec: GameSpec) {
         ui.dataset.mode = mode;
         if (mode === 'title') {
             const c = el('section', 'g-plate g-start'); c.setAttribute('aria-label', words(spec.title));
-            c.append(el('div', 'g-eyebrow', words(spec.chapter)), el('h2', '', words(spec.title)), el('p', '', words(spec.intro)));
+            c.append(el('div', 'g-eyebrow', words(spec.chapter)), el('h2', '', words(spec.title)), el('p', '', gameIntro(spec.id)));
             const row = el('div', 'g-row'), begun = save.at > 0 || !!save.run;
             const go = gbtn('go', 'next', words(begun && !save.finished ? F.goOn : F.start), () => { if (save.finished) { save.at = 0; save.run = undefined; save.finished = false; } open(save.run !== undefined && save.run !== null); }, '', true); go.dataset.k = 'start'; row.append(go);
             if (begun && !save.finished) { const a = gbtn('', 'again', words(F.afresh), () => { save.at = 0; save.run = undefined; open(false); }); a.dataset.k = 'afresh'; row.append(a); }
@@ -259,6 +270,7 @@ export function play(spec: GameSpec) {
     }; };
     function leave() { serial++; run?.dispose?.(); run = undefined; chosen = ''; held = undefined; said = undefined; coach.hide(); clearTimeout(idleTimer); clearTimeout(sayTimer); scene.clear(); }
     function open(resume: boolean, quick = false) {
+        if (!capture) beganActivity();
         const saved = resume ? save.run : undefined; leave(); mode = 'play';
         run = stage()!.make(kit(), saved ?? undefined); run.begin(); save.run = run.state(); store(); paint(); void scene.frame(run.subject(), !quick);
         coaching = false; if (!capture || query.get('teach')) idleTimer = setTimeout(show, 900);
@@ -290,9 +302,14 @@ export function play(spec: GameSpec) {
         });
         sheet.open(words(F.stages), c); audio.play('page');
     }
+    function howToPlay(from?: HTMLElement) {
+        const p = el('div', 'f-note');
+        p.append(el('p', '', words(spec.intro)), el('p', '', words(spec.how)));
+        sheet.open(label('how'), p, from);
+    }
     function openSettings() {
         const c = el('div'), how = el('button', 'g-set g-set--link'); how.type = 'button'; how.append(el('span', '', label('how')), ico('next'));
-        how.addEventListener('click', () => { const p = el('div', 'f-note'); p.append(el('p', '', words(spec.how))); sheet.open(label('how'), p); }); c.append(how);
+        how.addEventListener('click', () => howToPlay()); c.append(how);
         const row = el('div', 'g-set'), sw = el('button', 'g-switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', label('sound')); sw.setAttribute('aria-checked', String(save.settings.sound));
         sw.addEventListener('click', () => { save.settings.sound = !save.settings.sound; sw.setAttribute('aria-checked', String(save.settings.sound)); audio.setEnabled(save.settings.sound); store(); }); row.append(el('span', '', label('sound')), sw); c.append(row);
         const seg = (text: string, values: [string, string][], value: string, change: (v: string) => void) => {
@@ -306,7 +323,9 @@ export function play(spec: GameSpec) {
         const LANGS: [string, string][] = [['en', 'English'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['ru', 'Русский']], lang = el('button', 'g-set g-set--link'); lang.type = 'button'; lang.dataset.k = 'language';
         lang.append(el('span', '', label('language')), el('span', 'g-set-value', LANGS.find(([v]) => v === fullLocale())?.[1] ?? ''), ico('next'));
         lang.addEventListener('click', () => { const list = el('div', 'g-lang-list'); for (const [v, name] of LANGS) { const b = el('button', `g-set g-set--link${v === fullLocale() ? ' on' : ''}`, name); b.type = 'button'; b.dataset.lang = v; b.setAttribute('aria-checked', String(v === fullLocale())); b.addEventListener('click', () => { setLocale(v as Parameters<typeof setLocale>[0]); sheet.close(); }); list.append(b); } sheet.open(label('language'), list, lang); });
-        c.append(lang); const note = link('', '/games/THIRD-PARTY-NOTICES.txt', 'g-link'); note.append(ico('next'), 'pixel-plays · pixelfx · MIT'); c.append(note);
+        c.prepend(lang); const note = link('', '/games/THIRD-PARTY-NOTICES.txt', 'g-link'); note.append(ico('next'), 'pixel-plays · pixelfx · MIT'); c.append(note);
+        const tabs = document.querySelector<HTMLTemplateElement>('#game-tabs');
+        if (tabs) { c.append(tabs.content.cloneNode(true)); applyStatic(c); }
         sheet.open(label('settings'), c, ui.querySelector<HTMLElement>('[data-k=settings]')); audio.play('page');
     }
     // the showing hand never lies over a sheet

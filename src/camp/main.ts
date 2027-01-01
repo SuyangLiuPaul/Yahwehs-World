@@ -2,6 +2,7 @@
 // (Numbers 3), then set the camp on the march in order. Words are dragged, or tapped and then their side tapped.
 import { askCheck } from '../checks/card.ts';
 import { applyStatic, fullLocale, onLocale, t } from '../locale.ts';
+import { openSheet } from '../gallery/sheet.ts';
 import { pageReady } from '../site-shell.ts';
 import { installWalkPassage, rememberRef } from '../walk/ui/passage.ts';
 import { refIn } from '../walk/ru.ts';
@@ -86,6 +87,18 @@ function chose(spot: Spot) {
   else if (spot !== 'tent') { verse = SIDES[spot].verse; message = () => `${say(SIDES[spot].name)} · ${t('choose a name below first', '先在下面选一个名字', 'сначала выберите имя внизу')}`; paint(); }
 }
 
+const instructions = () => t('Drag a name to a side, or tap the name and then the side.', '把名字拖到一边，或先点名字再点那一边。', 'Перетащите имя на сторону или нажмите имя, затем сторону.');
+const help = $<HTMLButtonElement>('.sitenav .gx-help');
+help?.addEventListener('click', () => openSheet({
+  title: t('How to play', '怎么玩', 'Как играть'), returnFocus: help,
+  render(body) {
+    const action = stage === 'done' ? $('#cp-again').textContent
+      : stage === 'march' ? t('Include the tent when the Levites set out.', '利未人起行时，点会幕。', 'Когда выступают левиты, нажмите на скинию.')
+      : instructions();
+    body.textContent = $('#cp-task').textContent + '. ' + action;
+  },
+}));
+
 function paint() {
   $('#cp-task').textContent = {
     tribes: t('Put each tribe on its side of the tent', '把各支派安在帐幕的哪一边', 'Поставьте каждое колено с нужной стороны'),
@@ -94,7 +107,7 @@ function paint() {
     done: t('The camp sets out', '全营起行', 'Стан выступает'),
   }[stage];
   $('#cp-count').textContent = stage === 'march' || stage === 'done' ? `${marched.length}/5` : `${placed.size}/${stage === 'tribes' ? TRIBES.length : TRIBES.length + HOUSES.length}`;
-  $('#cp-say').textContent = message?.() ?? t('Drag a name to a side, or tap the name and then the side.', '把名字拖到一边，或先点名字再点那一边。', 'Перетащите имя на сторону или нажмите имя, затем сторону.');
+  $('#cp-say').textContent = message?.() ?? instructions();
 
   for (const side of Object.keys(SIDES) as Side[]) {
     const el = $(`[data-spot="${side}"]`);

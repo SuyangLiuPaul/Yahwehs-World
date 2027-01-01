@@ -1,212 +1,98 @@
 import './home.css';
+import { tabPosition } from './tabs.ts';
 import { applyStatic, brand, bindSwitch, onLocale, t } from '../locale.ts';
 import { loadingStep, loadingSteps, pageReady } from '../site-shell.ts';
-import { loadIndex, type GalleryIndex } from './data.ts';
-import { BRIEFS, briefOf, choice, defaultFor } from './editions.ts';
-import { readTheme, setReadTheme, type ReadTheme } from './chrome.ts';
-import { WALKS, IMPROVING, IMPROVING_WALKS, isOpenWalk } from './walks.ts';
-import { GAMES, IMPROVING_GAMES, OPEN_GAMES, isOpenGame } from './games.ts';
-import type { GameDef, Save } from '../games/core/contracts.ts';
+import { lastChapter } from './chapter.ts';
+import { lastActivity } from './last-activity.ts';
 
+const restore = tabPosition();
+const $ = (id: string) => document.getElementById(id)!;
+const hash = new URLSearchParams(location.hash.slice(1));
+const journey = hash.get('journey');
 loadingSteps(1);
-bindSwitch(null); // the globe menu is wired by src/gallery/chrome.ts; this is here for <html lang>
+bindSwitch(null);
 applyStatic();
-// The page is standing as soon as its skeleton is: the plate and the lists arrive into shapes that are already there.
 loadingStep();
 pageReady();
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-let ix: GalleryIndex | null = null;
-let back = 0; // days before today
-let testament: 'ot' | 'nt' = 'ot';
+// Reserve the doors' aspect ratios immediately. Fetch each still only when it enters the viewport.
+const doors = document.querySelectorAll<HTMLImageElement>('.hm-doors img');
+if ('IntersectionObserver' in window) {
+  const visible = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      const img = entry.target as HTMLImageElement;
+      img.src = img.dataset.still!;
+      visible.unobserve(img);
+    }
+  });
+  doors.forEach(img => visible.observe(img));
+} else doors.forEach(img => { img.src = img.dataset.still!; });
 
-// ── an old globe link that has no home any more ─────────────────────────
-const hash = new URLSearchParams(location.hash.slice(1));
-const journey = hash.get('journey');
-const oldGlobe = journey !== null || hash.has('place');
-
-/** The reader module (its data tables and sheets) is loaded when a sheet is opened, not with the home page. */
-const reader = () => import('./reader-bridge.ts');
-
-/** The edition chip: the reader's remembered choice, read without loading the reader. */
-function editionLabel(): { text: string; aria: string } {
-  const c = choice();
-  const name = c.parallel ? t(`${c.parallel} editions`, `${c.parallel} 个译本`, `${c.parallel} издания`) : briefOf(c.id)?.label ?? c.id;
-  return { text: `${name} ▾`, aria: `${t('Edition', '译本', 'Издание')}: ${name}` };
-}
-function paintEdition() {
-  const l = editionLabel();
-  $('hm-edition').textContent = l.text;
-  $('hm-edition').setAttribute('aria-label', l.aria);
-}
-
-// ── walk inside: the 3D walks  ──────────────────────────────────────
-type ShelfCard = Pick<(typeof WALKS)[number], 'href' | 'still' | 'title' | 'ref'> & { progress?: string; closed?: boolean; improving?: boolean };
-function paintCards(host: string, entries: readonly ShelfCard[]) {
-  // DOM, not markup: the app's content-security policy refuses inline handlers, and the still fades in on its own load event
-  $(host).replaceChildren(...entries.map((w) => {
-    const li = document.createElement('li');
-    const a = document.createElement(w.closed ? 'div' : 'a');
-    a.className = w.closed ? 'hm-walk is-closed' : 'hm-walk';
-    if (a instanceof HTMLAnchorElement) a.href = w.href;
-    const plate = document.createElement('span');
-    plate.className = 'gx-plate hm-walk-still';
-    const img = new Image(960, 540);
-    img.alt = '';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.addEventListener('load', () => plate.classList.add('is-loaded'), { once: true });
-    img.src = w.still;
-    if (img.complete && img.naturalWidth) plate.classList.add('is-loaded');
-    plate.append(img);
-    const title = document.createElement('span');
-    title.className = 'hm-walk-t';
-    title.textContent = t(w.title.en, w.title.zh, w.title.ru);
-    const ref = document.createElement('span');
-    ref.className = 'hm-walk-r';
-    ref.textContent = t(w.ref.en, w.ref.zh, w.ref.ru);
-    a.append(plate, title, ref);
-    if (w.progress) { const progress = document.createElement('span'); progress.className = 'hm-walk-r'; progress.textContent = w.progress; a.append(progress); }
-    if (w.improving) { const note = document.createElement('span'); note.className = 'hm-walk-r hm-walk-note'; note.textContent = t(IMPROVING.en, IMPROVING.zh, IMPROVING.ru); a.append(note); }
-    li.append(a);
-    return li;
-  }));
-}
-
-function paintWalks() {
-  // the open ones first; the rest keep their tile, say so, and lead nowhere
-  const making = t('In the making', '制作中', 'В работе');
-  paintCards('hm-walks', [...WALKS.filter((w) => isOpenWalk(w.id)).map((w) => ({ ...w, improving: IMPROVING_WALKS.includes(w.id) })),
-    ...WALKS.filter((w) => !isOpenWalk(w.id)).map((w) => ({ ...w, closed: true, progress: making }))]);
-}
-
-// B4R4 item 16 (R3-P3-5): a game's tile is a still of the pixel game itself (public/games/<id>.webp, scripts/capture-game-stills.mjs), not of the
-// 3D walk; the collection below uses live pixel dioramas.
-let gamesSave: Save | null = null;
-/** Joseph and Ruth keep a save of their own each. */
-let fieldAt: Record<string, ReturnType<typeof import('../games/field/save.ts').standing>> = {};
-type Shelf = typeof import('../games/ui/collection.ts').collectionShelf;
-let collectionGames: GameDef[] = [], collectionShelves: ReturnType<Shelf>[] = [];
-/** The collection's code is fetched with the games' data: nothing of it is drawn before that data is here. */
-let collectionShelf: Shelf | null = null;
-function paintGames() {
-  if (!OPEN_GAMES.length) return;
-  for (const shelf of collectionShelves) shelf.dispose(); collectionShelves = [];
-  let shelf = document.getElementById('hm-games-shelf');
-  if (!shelf) {
-    shelf = document.createElement('section'); shelf.id = 'hm-games-shelf'; shelf.className = 'hm-walks';
-    document.getElementById('hm-walks')?.closest('section')?.after(shelf);
+const activity = $('hm-activity') as HTMLAnchorElement;
+const firstVisit = activity.cloneNode(true) as HTMLAnchorElement;
+let revision = 0;
+async function goOn() {
+  const token = ++revision;
+  const chapter = lastChapter();
+  const path = lastActivity();
+  const reader = $('hm-chapter') as HTMLAnchorElement;
+  reader.hidden = !chapter;
+  if (chapter) {
+    const { bookTitle } = await import('./data.ts');
+    if (token !== revision) return;
+    reader.querySelector('span')!.textContent = bookTitle(chapter.book) + ' ' + chapter.chapter;
+    reader.href = '/bible.html#ref=' + encodeURIComponent(bookTitle(chapter.book, 'en') + ' ' + chapter.chapter);
   }
-  const heading = document.createElement('h2'); heading.id = 'hm-games-h'; heading.className = 'gx-h3';
-  heading.textContent = t('Games', '游戏', 'Игры'); shelf.setAttribute('aria-labelledby', heading.id);
-  const list = document.createElement('ul'); list.id = 'hm-games'; list.className = 'hm-walk-row';
-  // the camp of Israel is a flat board of its own (camp.html), beside the three building games
-  const camp = document.createElement('a'); camp.id = 'hm-camp'; camp.className = 'hm-camp'; camp.href = '/camp.html';
-  camp.textContent = t('The camp of Israel · Numbers 2 ›', '以色列的营 · 民数记 2 章 ›', 'Стан Израиля · Числа 2 ›');
-  shelf.replaceChildren(heading, list, camp);
-  paintCards('hm-games', GAMES.filter((g) => isOpenGame(g.id)).map((game) => {
-    const own = fieldAt[game.id];
-    const p = (gamesSave?.games as Record<string, { replay: unknown[] } | undefined> | undefined)?.[game.id], achievements = gamesSave?.achievements;
-    const progress = own?.state === 'on' ? t(`Continue · stage ${own.stage} of ${own.of}`, `继续 · 第 ${own.stage} 关，共 ${own.of} 关`, `Продолжить · этап ${own.stage} из ${own.of}`)
-      : own?.state === 'done' ? t('Finished · Play again', '已完成 · 再玩一次', 'Завершено · Ещё раз')
-      : achievements?.[`${game.id}.finished`] ? t('Finished','已完成','Завершено') + (achievements[`${game.id}.cubit`] ? ` · ${t('To the cubit','精确到肘','До локтя')}` : '')
-      : p?.replay.length ? t(`${p.replay.length} steps complete`, `已完成 ${p.replay.length} 步`, `Завершено шагов: ${p.replay.length}`) : t('Start','开始','Начать');
-    return {...game, progress, improving: IMPROVING_GAMES.includes(game.id)};
-  }));
-  if (collectionShelf) for (const game of collectionGames.filter((g) => isOpenGame(g.id))) {
-    const collection = collectionShelf(game, gamesSave?.games[game.id], { row: true, reduced: () => gamesSave?.settings.motion === 'reduced' || gamesSave?.settings.motion !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches });
-    const name = document.createElement('h2'); name.className = 'gx-h3'; name.textContent = t(game.title.en, game.title.zh, game.title.ru);
-    shelf.append(name, collection.root); collectionShelves.push(collection);
+  const item = path && (await import('./activities.ts')).activities.find(a => a.href === path);
+  if (token !== revision) return;
+  if (!item) {
+    activity.hidden = !!chapter;
+    activity.href = firstVisit.href;
+    activity.classList.add('hm-start');
+    activity.replaceChildren(...Array.from(firstVisit.children, el => el.cloneNode(true)));
+    applyStatic(activity);
+    return;
   }
-}
-void refreshGameSave().catch(() => {});
-if (OPEN_GAMES.length) void Promise.all([import('../games/ui/collection.ts'), import('../games/data/ark.json'), import('../games/data/tabernacle.json'), import('../games/data/temple.json')]).then(([shelf, ...modules]) => { collectionShelf = shelf.collectionShelf; collectionGames = modules.map(m => m.default as unknown as GameDef); paintGames(); });
-// The home page may survive in bfcache while another page writes a game's save.
-async function refreshGameSave() {
-  const [platform, saves, field] = await Promise.all([import('../platform/index.ts'), import('../games/core/save.ts'), import('../games/field/save.ts')]);
-  const storage = (await platform.getPlatform()).storage;
-  gamesSave = await saves.load(storage);
-  fieldAt = Object.fromEntries(await Promise.all(Object.keys(field.FIELD_STAGES).map(async (id) => [id, field.standing(await storage.get(field.fieldKey(id)), id)] as const)));
-  paintGames();
-}
-window.addEventListener('pageshow', event => { if (event.persisted) void refreshGameSave(); });
-window.addEventListener('storage', event => { if (/^yw\.games\.(\w+\.)?v1$/.test(event.key ?? '')) void refreshGameSave(); });
-
-// ── the footer ──────────────────────────────────────────────────────────
-function paintLicences() {
-  const ids = [defaultFor(), 'bsb-yhwh', 'cuvs-yhwh', 'rst-yhwh'].filter((id, i, a) => a.indexOf(id) === i).slice(0, 3);
-  $('hm-licences').innerHTML = ids.map((id) => {
-    const e = briefOf(id)!;
-    const how = e.lic === '©' ? t('church edition, used with permission', '教会版，经授权使用', 'издание церкви, с разрешения') : e.lic === 'CC0' ? t('public domain (CC0)', '公有领域（CC0）', 'общественное достояние (CC0)') : t('public domain', '公有领域', 'общественное достояние');
-    return `<a href="#licences" data-lic>${e.label.replace(/&/g, '&amp;')} · ${how}</a>`;
-  }).join('');
-  const n = BRIEFS.length;
-  $('hm-all-licences').textContent = t(`All ${n} editions and licences ›`, `全部 ${n} 个译本与授权 ›`, `Все издания и лицензии (${n}) ›`);
+  const resume = item.kind === 'places' && (await import('./walk-progress.ts')).reached(item.id);
+  if (token !== revision) return;
+  activity.hidden = false;
+  activity.classList.remove('hm-start');
+  activity.href = item.href + (resume ? '#resume' : '');
+  const what = document.createElement('strong');
+  what.textContent = item.kind === 'places' ? t('Go on walking', '继续走', 'Продолжить прогулку') : t('Go on playing', '继续游戏', 'Продолжить игру');
+  const name = document.createElement('span');
+  name.textContent = t(item.title.en, item.title.zh, item.title.ru);
+  activity.replaceChildren(what, name);
+  const { readProgress } = await import('./progress.ts');
+  const status = (await readProgress())(item);
+  if (status) name.append(' · ' + status);
 }
 
-function paintTheme() {
-  const cur = readTheme();
-  document.querySelectorAll<HTMLButtonElement>('.hm-theme-pills [data-read]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.read === cur)));
-}
-
-/** The day's scene, the list of books and the line for an old globe link are drawn only once the index is here, so their
- *  code (and the picture code) is fetched beside it. */
-let painted: typeof import('./home-painted.ts') | null = null;
-function paintHero() { if (ix && painted) painted.paintHero(ix, back, paintEdition); }
-function paintLists() {
-  if (!ix || !painted) return;
-  painted.paintBrowse(ix, testament);
-  if (oldGlobe) painted.paintNotice(ix, journey);
-}
-function paintAll() { paintHero(); paintWalks(); paintGames(); paintLists(); paintLicences(); paintTheme(); }
-
-// ── wiring ──────────────────────────────────────────────────────────────
-$('hm-prev').addEventListener('click', () => { back++; paintHero(); });
-$('hm-next').addEventListener('click', () => { if (back > 0) { back--; paintHero(); } });
-const openLic = (from: HTMLElement) => void Promise.all([reader(), import('./licences.ts')]).then(([, m]) => m.openLicences(from));
-$('hm-edition').addEventListener('click', (e) => {
-  const from = e.currentTarget as HTMLElement;
-  void reader().then(async (m) => (await import('../reader/index.ts')).openEditionPicker(m.readerSession(), from));
-});
-$('hm-all-licences').addEventListener('click', (e) => openLic(e.currentTarget as HTMLElement));
-$('hm-licences').addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest('[data-lic]'); if (a) { e.preventDefault(); openLic(a as HTMLElement); } });
-document.querySelectorAll<HTMLButtonElement>('.hm-seg button').forEach((b) => b.addEventListener('click', () => { testament = b.dataset.t as 'ot' | 'nt'; paintLists(); }));
-document.querySelectorAll<HTMLButtonElement>('.hm-theme-pills [data-read]').forEach((b) => b.addEventListener('click', () => { setReadTheme(b.dataset.read as ReadTheme); paintTheme(); }));
-document.addEventListener('gx:read', paintTheme);
-// feedback about the site itself (P1-10): the same sheet the picture page opens, with no picture
-$('hm-feedback').addEventListener('click', (e) => {
-  const from = e.currentTarget as HTMLElement;
-  void import('./feedback.ts').then((m) => m.openFeedback(null, from));
-});
-document.addEventListener('gx:edition', paintEdition);
-onLocale(() => { applyStatic(); paintAll(); });
-window.addEventListener('hashchange', () => location.reload());
-
-function failed() {
-  const books = $('hm-books');
-  books.innerHTML = `<div class="gx-fail"><p></p><button type="button" class="gx-btn primary"></button></div>`;
-  books.querySelector('p')!.textContent = t('The list of scenes did not load. Check your connection and try again.', '画卷目录没有载入。请检查网络后重试。', 'Список сцен не загрузился. Проверьте соединение и попробуйте снова.');
-  const btn = books.querySelector('button')!;
-  btn.textContent = t('Try again', '重试', 'Повторить');
-  btn.addEventListener('click', () => { books.replaceChildren(); void start(); });
-  $('hm-title').textContent = brand();
-  $('hm-kicker').textContent = '';
-}
-
+$('hm-about').onclick = () => void import('./about.ts').then(m => m.openAbout($('hm-about')));
+let repaint = () => {};
 async function start() {
   try {
-    [ix, painted] = await Promise.all([loadIndex(), import('./home-painted.ts')]);
-  } catch { failed(); return; }
-  paintAll();
-  void fetch('/version.json').then((r) => r.json()).then((v: { version?: string }) => {
-    if (v.version) $('hm-version').textContent = `v${v.version}`;
-  }).catch(() => {});
+    const [ix, painted] = await Promise.all([import('./data.ts').then(m => m.loadIndex()), import('./home-painted.ts')]);
+    repaint = () => {
+      painted.paintHero(ix);
+      if (journey !== null || hash.has('place')) painted.paintNotice(ix, journey);
+    };
+    repaint();
+    if (restore) requestAnimationFrame(() => window.scrollTo(0, restore.y));
+  } catch {
+    const error = $('hm-error');
+    error.innerHTML = '<div class="gx-fail"><p></p><button type="button" class="gx-btn primary"></button></div>';
+    error.querySelector('p')!.textContent = t('The picture did not load.', '图片没有载入。', 'Картина не загрузилась.');
+    const btn = error.querySelector('button')!;
+    btn.textContent = t('Try again', '重试', 'Повторить');
+    btn.onclick = () => { error.replaceChildren(); void start(); };
+    $('hm-title').textContent = brand();
+  }
 }
-paintTheme();
-paintGames();
-paintWalks();
-paintLicences();
-paintEdition();
+const refresh = () => void goOn().catch(() => {});
+onLocale(() => { applyStatic(); repaint(); refresh(); });
+window.addEventListener('hashchange', () => location.reload());
+window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+window.addEventListener('storage', refresh);
+refresh();
 void start();
-// the install entry and the offline-storage line: not part of the first view, so they come after it
-void import('./install.ts').then((m) => { m.mountInstall($('hm-install')); void m.mountOffline($('hm-offline')); });

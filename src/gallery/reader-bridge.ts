@@ -24,6 +24,10 @@ export function readerSession(): Session {
     if (k === 'theme') setReadTheme(s.prefs.theme, false);
     if (k === 'edition' || k === 'parallel' || k === 'mode') document.dispatchEvent(new CustomEvent('gx:edition'));
   });
+  document.addEventListener('gx:read', e => {
+    const theme = (e as CustomEvent).detail;
+    if (theme !== s.prefs.theme) s.setTheme(theme);
+  });
   setReadTheme(s.prefs.theme, false);
   return s;
 }

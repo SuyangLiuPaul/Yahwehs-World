@@ -59,7 +59,10 @@ for (const path of OPENINGS) {
   if (from >= 0) for (const [, text] of html.slice(from, to).matchAll(/<i class="l-han[st]">([^<]*)<\/i>/g)) seen['sc-sans'] += text.match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/gu)?.join('') ?? '';
 }
 // an English page asks the Simplified face first, whichever script a name is written in
-out.names['cjk-sc-sans'] = sorted((await read('/', 'en-US'))['sc-sans']);
+// The short Home shows no Chinese until the Settings menu or the About sheet opens, so the names that stand there are given:
+// the product, its two sister apps, the edition and the languages. Without them this face would be empty, which is no font.
+const NAMES = '雅伟之界雅偉之界雅伟之言雅偉之言雅伟之剑雅偉之劍和合本雅伟版简体中文繁體中文';
+out.names['cjk-sc-sans'] = sorted((await read('/', 'en-US'))['sc-sans'] + NAMES);
 for (const script of ['sc', 'tc']) {
   out.first[`cjk-${script}-sans`] = sorted(seen[`${script}-sans`]);
   out.first[`cjk-${script}-serif`] = sorted(seen[`${script}-serif`]);

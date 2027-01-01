@@ -20,7 +20,7 @@ export interface Place { x: number; y: number; z: number; yaw: number; /** metre
 export interface Member {
   kind: Rig; clip: Clip; seed: number; scale: number; place: (t: number) => Place;
   reach?: Reach; /** which arm reaches: +1 the figure's left, −1 its right */ arm?: 1 | -1;
-  hold?: readonly ('spear' | 'shield' | 'sword' | 'horn')[]; tint?: THREE.Color; show?: () => boolean;
+  hold?: readonly ('spear' | 'shield' | 'sword' | 'horn')[]; tint?: THREE.Color; show?: (who: Member) => boolean;
 }
 interface Joints { hand: [THREE.Vector3, THREE.Vector3]; arm: [THREE.Vector3, THREE.Vector3]; fore: [THREE.Vector3, THREE.Vector3]; head: THREE.Vector3; feet: THREE.Vector3[] }
 interface Pose { geometry: THREE.BufferGeometry; joints: Joints }
@@ -92,7 +92,7 @@ function hornForm(): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
 /** A sleeve from (0,0,0) down +y for one metre; scaled to each arm's length. Wide at the wrist end, with folds. */
-function sleeveForm(): THREE.BufferGeometry {
+export function sleeveForm(): THREE.BufferGeometry {
   const g = new THREE.CylinderGeometry(1, 0.86, 1, 12, 5, true); g.translate(0, 0.5, 0); const p = g.attributes.position!;
   for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), y = p.getY(i), k = 1 + 0.09 * Math.sin(a * 4 + y * 5) + 0.10 * Math.sin(y * 13 + a); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
   g.computeVertexNormals(); return g;
@@ -107,7 +107,7 @@ const shieldForm = () => {
   g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.rotateX(Math.PI / 2); return g;
 };
 /** A closed hand, 9 cm: a palm along +y, four fingers curled over the front, a thumb across. */
-const handForm = () => {
+export const handForm = () => {
   const parts: THREE.BufferGeometry[] = [], add = (r: number, l: number, x: number, y: number, z: number, rx: number, rz: number) => { const g = new THREE.CapsuleGeometry(r, l, 3, 7); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1))); parts.push(g); };
   const palm = new THREE.SphereGeometry(1, 10, 8); palm.scale(0.040, 0.046, 0.022); palm.translate(0, 0, -0.012); parts.push(palm);
   for (let i = 0; i < 4; i++) { const x = -0.029 + i * 0.0195, y = 0.030 - 0.004 * Math.abs(i - 1.4); add(0.0095, 0.026, x, y, 0.002, 1.15, 0); add(0.0090, 0.022, x, y - 0.018, 0.020, 0.2, 0); }
@@ -189,7 +189,7 @@ export class Cast extends THREE.Group {
     for (const s of this.sets) {
       const n = s.flip.poses.length, all = s.tiers ? s.tiers.flat() : s.whole; for (const m of all) m.count = 0;
       for (const who of s.list) {
-        if (who.show && !who.show()) continue;
+        if (who.show && !who.show(who)) continue;
         const at = who.place(t), round = who.clip === 'walk' && at.gone !== undefined ? at.gone / (s.flip.stride * who.scale) + (who.seed * 0.618) % 1 : t / s.flip.seconds + (who.seed * 0.618) % 1;
         const f = (((round % 1) + 1) % 1) * n, i = Math.floor(f) % n, mix = f - Math.floor(f);
         Q.setFromAxisAngle(UP, at.yaw); M.compose(P.set(at.x, at.y, at.z), Q, S.setScalar(who.scale));

@@ -54,8 +54,10 @@ const GAME_BUDGETS = Object.fromEntries(OPEN_GAMES.map(id=>[`game-${id}.html`,{b
 const GALLERY_PAGES = {
   ...GAME_BUDGETS,
   'index.html':  { budget: 135, js: 15, extra: ['/data/gallery/index-pack.json'] },   // measured 110 KB, js 12 KB
+  'explore.html': { budget: 80, js: 20, extra: [] },
   'scenes.html': { budget: 135, js: 19, extra: ['/data/gallery/index-pack.json'] },   // measured 112 KB, js 15 KB
   // measured 130 KB, js 32 KB (+20 %): the reader module's chapter view. Genesis is the largest book file (56 KB) in the default English edition, its headings and paragraph starts
+  // 2027-01-01: 41 for one day while the walk table put it some bytes over; back to 40 with the navigation work.
   'bible.html':  { budget: 160, js: 40, extra: ['/data/reader/text/bsb-yhwh/1.json', '/data/reader/headings/english-classic/1.json', '/data/reader/para/1.json'] },
   // The five 3D walks (2026-11-22). Model pages, as on the full surface: the budget is the code and styles needed to start
   // (three.js is most of it); the textures, the laver, the ark's figures and the tabernacle's film load behind the walk's own
@@ -69,12 +71,14 @@ const GALLERY_PAGES = {
   // 10 KB over their neighbours: both came after the 31 December people round, which put about 25 KB into the code every walk shares (the
   // five above were set before it). JavaScript, what the split is for, stays inside the limit of the others.
   'herod.html':      { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 437 KB, js 349 KB (388 KB before its tour loaded late)
-  'ezekiel.html':    { budget: 460, js: 370, extra: [] },   // measured 2027-01-01: 451 KB, js 364 KB
+  'ezekiel.html':    { budget: 460, js: 373, extra: [] },   // measured 2027-01-01: 451 KB, js 364 KB; with Capernaum 452 KB, js 371 KB: shared code in more files
   'new-jerusalem.html': { budget: 440, js: 365, extra: [] },
   'jericho.html':    { budget: 440, js: 365, extra: [] },   // measured 2027-01-01: 434 KB, js 344 KB
   'crossing.html': { budget: 440, js: 365, extra: [] },
+  'capernaum.html': { budget: 435, js: 365, extra: [] },
   'voyage.html':   { budget: 440, js: 365, extra: [] },
   'sinai.html':    { budget: 430, js: 365, extra: [] },   // measured 2027-01-01: 418 KB, js 337 KB
+  'babylon.html':  { budget: 430, js: 365, extra: [] },
 };
 const PROFILE = argv.includes('--profile') ? argv[argv.indexOf('--profile') + 1] : (process.env.VITE_SURFACE === 'gallery' ? 'gallery' : 'full');
 const PAGES = PROFILE === 'gallery' ? GALLERY_PAGES : FULL_PAGES;

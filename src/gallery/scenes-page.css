@@ -49,7 +49,7 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 }
 
 .sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 14px calc(var(--gutter) + var(--safe-right)) var(--sp-5) calc(var(--gutter) + var(--safe-left)); align-content: start; min-height: 90vh; /* the skeleton and the cards fill the same box: nothing below moves when they swap */ }
-.sc-card { min-width: 0; content-visibility: auto; contain: layout paint; contain-intrinsic-size: auto 220px; display: grid; gap: 7px; text-decoration: none; color: inherit; align-content: start; }
+.sc-card { grid-template-columns: minmax(0, 1fr); min-width: 0; content-visibility: auto; contain: layout paint; contain-intrinsic-size: auto 220px; display: grid; gap: 7px; text-decoration: none; color: inherit; align-content: start; }
 .sc-card .gx-plate, .sc-grid > .gx-sk.plate { aspect-ratio: 16 / 9; }
 /* TWO lines, not one (P1-7): clamped to one, "The Fourth Day: Su…" gave back the point of moving the words out of the
    pixels. The reference now sits ABOVE the title (spec change 10), so a one-line title leaves its spare line at the
@@ -61,7 +61,10 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
   overflow: hidden; margin-top: -3px;
 }
 @media (max-width: 479px) { .sc-card .cap { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; } }
-.sc-card .gx-mono { font-size: var(--fs-100); color: var(--ink-3); line-height: 1.3; }
+/* Let the book and verse range wrap as units. Even Фессалоникийцам
+   fits a 138px column at 320px with the bundled mono face and its tracking. */
+.sc-card .gx-mono { font-size: min(var(--fs-100), 4.5vw, 18px); word-break: keep-all; overflow-wrap: normal; color: var(--ink-3); line-height: 1.3; }
+.sc-card .gx-mono span { white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .sc-card:hover .cap { color: var(--gold-bright); } .sc-card:hover .gx-plate { border-color: var(--line-gold); } }
 .sc-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: var(--r-2); }
 .sc-more { display: grid; justify-items: center; padding: 0 var(--sp-4) calc(var(--sp-6) + var(--safe-bottom)); }
@@ -214,3 +217,31 @@ dialog.gx-fs .fs-hint { position: fixed; left: 0; right: 0; bottom: calc(var(--g
 .sc-missing[hidden] { display: none; }
 
 .pc-arrow[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+
+.hm-browse { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.hm-browse summary { min-height: 44px; cursor: pointer; padding-block: var(--sp-2); }
+/* phone: the heading and the edition share the first row, the Old / New control spans the second */
+.hm-browse-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); }
+.hm-browse-head .gx-h3 { margin: 0; }
+.hm-browse-head #hm-edition { max-width: 100%; }
+.hm-seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 26px; padding: 3px; gap: 2px; }
+/* Two halves that sit side by side while the labels fit and stack when they do not (200% text, 320 px): never clipped. */
+.hm-seg button { flex: 1 1 9rem; white-space: normal; min-height: 44px; border-radius: var(--r-pill); padding: var(--sp-2) var(--sp-3); background: none; border: 0; color: var(--ink-3); font: var(--fs-300)/1.2 var(--ui); cursor: pointer; }
+.hm-seg button[aria-pressed="true"] { background: var(--gold-wash); color: var(--gold-text); font-weight: 600; }
+/* The book index: groups under small headings, each a grid of rectangular tiles (they go somewhere: --r-2, not a capsule).
+   Name left, count right. Tiles in one group share a row height; a name wraps rather than truncating. */
+.hm-books { display: grid; gap: var(--sp-5); align-content: start; }
+.hm-group { display: grid; gap: var(--sp-2); }
+.hm-group-h { margin: 0; font: 600 var(--fs-100)/1.4 var(--ui); letter-spacing: var(--tr-caps); text-transform: uppercase; color: var(--ink-3); }
+html[lang^="zh"] .hm-group-h { text-transform: none; letter-spacing: var(--tr-cjk); }
+.hm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); grid-auto-rows: 1fr; gap: var(--sp-2); }
+.hm-tiles a {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--sp-2); min-height: 3.5rem; padding: var(--sp-2) 12px;
+  border: 1px solid var(--edge, var(--line)); border-radius: var(--r-2); color: var(--ink-2); text-decoration: none; font-size: var(--fs-300); line-height: 1.25;
+  transition: border-color .16s, color .16s;
+}
+.hm-tiles a span { min-width: 0; }  /* a long name wraps at its spaces; if even one word is too wide for the tile the count drops under it: nothing is cut or broken */
+.hm-tiles a b { flex: none; font: 500 var(--fs-100) var(--mono); color: var(--ink-3); }
+@media (hover: hover) and (pointer: fine) { .hm-tiles a:hover { border-color: var(--line-gold); color: var(--ink); } }
+#hm-books { margin-block: var(--sp-4); }
+.sc-scope button { white-space: normal; overflow-wrap: anywhere; }

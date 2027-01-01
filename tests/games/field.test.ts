@@ -100,15 +100,19 @@ test('the six are open, any others wait; every open page has a picture for a sha
         assert.match(html, new RegExp(`property="og:image" content="https://world\\.yahwehword\\.com/games/${g.id}\\.webp"`)); assert.ok(html.indexOf('og:image') < html.indexOf('</head>'));
     }
 });
-test('Home says where a visitor stands from the game\'s own save', () => {
+test('Explore and Home say where a visitor stands from the game\'s own save', () => {
     assert.deepEqual(FIELD_STAGES, Object.fromEntries(GAMES.map(g => [g.id, g.stages.length])));
     const s = fresh(), at = (x: object) => standing(encode({ ...s, ...x }), 'ruth');
     assert.deepEqual(standing(null, 'ruth'), { state: 'new' }); assert.deepEqual(standing('{', 'ruth'), { state: 'new' }); assert.deepEqual(at({}), { state: 'new' });
     assert.deepEqual(at({ run: { n: 1 } }), { state: 'on', stage: 1, of: 5 }); assert.deepEqual(at({ at: 3 }), { state: 'on', stage: 4, of: 5 }); assert.deepEqual(at({ at: 4, finished: true }), { state: 'done' });
-    const home = readFileSync(new URL('../../src/gallery/home.ts', import.meta.url), 'utf8'), shell = readFileSync(new URL('../../src/games/field/shell.ts', import.meta.url), 'utf8');
+    const home = readFileSync(new URL('../../src/gallery/progress.ts', import.meta.url), 'utf8'), shell = readFileSync(new URL('../../src/games/field/shell.ts', import.meta.url), 'utf8');
     assert.match(shell, /const key = fieldKey\(spec\.id\);/); assert.equal(fieldKey('ruth'), 'yw.games.ruth.v1');
-    for (const line of ['Continue · stage', '继续 · 第', 'Продолжить · этап', 'Finished · Play again', '已完成 · 再玩一次', 'Завершено · Ещё раз']) assert.ok(home.includes(line), line);
-    assert.match(home, /event\.persisted\) void refreshGameSave/);
+    for (const line of ['Stage ${at.stage} of ${at.of}', '第 ${at.stage} 关', 'Этап ${at.stage} из ${at.of}', 'Done', '已完成', 'Завершено']) assert.ok(home.includes(line), line);
+    for (const file of ['home','explore']) {
+        const host = readFileSync(new URL(`../../src/gallery/${file}.ts`, import.meta.url), 'utf8');
+        assert.match(host, /readProgress/);
+        assert.match(host, /e\.persisted\) (refresh|update)\(\)/);
+    }
 });
 test('only Joseph wears the bright linen and the gold chain; Ruth\'s covering is not Naomi\'s, and her hair is dark', () => {
     const bright = (r: string) => ['linen', 'wool', 'tent', 'tentB', 'hairWhite'].includes(r.split('@')[0]!);

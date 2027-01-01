@@ -96,6 +96,7 @@ export function classify(url: URL, origin: string, req: RequestInfo, precache: R
 export function shellPage(pathname: string): string | null {
   const p = pathname.replace(/\/+$/, '') || '/';
   if (p === '/' || p === '/index.html') return '/index.html';
+  if (p === '/explore' || p === '/explore.html') return '/explore.html';
   if (p === '/scenes' || p === '/scenes.html' || p === '/gallery' || p === '/pictures') return '/scenes.html';
   if (p === '/bible' || p === '/bible.html') return '/bible.html';
   if (p === '/camp' || p === '/camp.html') return '/camp.html';

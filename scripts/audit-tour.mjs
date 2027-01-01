@@ -22,6 +22,8 @@ const PAGES = [
   { path: '/jericho.html', handle: '__jericho' },
   { path: '/sinai.html', handle: '__sinai' },
   { path: '/crossing.html', handle: '__crossing' },
+  { path: '/babylon.html', handle: '__babylon' },
+  { path: '/capernaum.html', handle: '__capernaum' },
   { path: '/voyage.html', handle: '__voyage' },
   { path: '/herod.html', handle: '__herod' },
   { path: '/new-jerusalem.html', handle: '__newjerusalem' },

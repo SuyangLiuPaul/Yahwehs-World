@@ -1,5 +1,6 @@
 import './game.css';
 import './games/temple/temple.css';
+import { beganActivity } from '../gallery/last-activity.ts';
 import { applyStatic, bindSwitch, fullLocale, onLocale, setLocale, t } from '../locale.ts';
 import { loadingSteps, loadingStep, pageReady } from '../site-shell.ts';
 import { getPlatform } from '../platform/index.ts';
@@ -12,6 +13,7 @@ import { emptyProgress, initial, quests, reduce, replay, correctChoice, handleSl
 import { slotFor, wrongSlots, remaining, wordsOf, placeOf, stepOf, fixedThings, DROP } from './core/guide.ts';
 import { bindWordDrag, LIFT } from './ui/drag.ts';
 import { steady } from './ui/steady.ts';
+import { gameHelp, gameIntro } from './ui/help.ts';
 import { Coach } from './ui/coach.ts';
 import { answer } from './core/validate.ts';
 import { ahead, freshSave, load, merge, parsed, writer, SAVE_KEY } from './core/save.ts';
@@ -250,6 +252,7 @@ let checkedAt = -1, asking = false;
 const questionCard = () => import('../checks/card.ts');
 setTimeout(() => void questionCard().catch(() => {}), 3000);
 function send(intent: Intent) {
+    if (intent.type === 'start' && !capture && !watchMode) beganActivity();
     // the end of a stage: its one question first, then on as before. Never in the watched demo or the capture route.
     if (asking && intent.type === 'next') return;
     if (intent.type === 'next' && state.phase === 'reveal' && !watchMode && !capture && checkedAt !== state.at) {
@@ -443,12 +446,13 @@ function nudge(only?: string) {
 function idle() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (state?.phase === 'playing' && !document.hidden && !document.querySelector('.g-scrim:not([hidden])') && !drag.active) nudge(); idle(); }, 8000); }
 /** Build was touched too early: it answers with the word that is missing. */
 function notYet() { nudge(); const line = ui.querySelector<HTMLElement>('.g-task'); if (line) { line.classList.remove('g-look'); void line.offsetWidth; line.classList.add('g-look'); } sound.play('stone', .7); }
-function startLesson() { teaching = true; lookAround = false; if (state.phase === 'title') { send({ type: 'start' }); frame(); } paint(); }
+function startLesson() { watchMode = false; clearTimeout(demoTimer); teaching = true; lookAround = false; if (state.phase === 'title') { send({ type: 'start' }); frame(); } paint(); }
 function endLesson() { teaching = false; coach.hide(); if (!capture) { record.achievements[demoKey()] ||= Date.now(); saveNow(); } }
 /** The hand's place for this moment: from the next word to where it belongs, then to Build. */
 function coachNow() {
     const current = q();
     if (!teaching || !current || state.phase !== 'playing' || momentOn || current.mech === 'watch' || drag.active || pending.size || document.querySelector('.g-scrim:not([hidden])')) { coach.hide(); return; }
+    coach.say(ui.querySelector('.g-task > span')?.textContent ?? '');
     const w = solved(current) ? undefined : nextWord();
     if (!w) { const r = ui.querySelector('[data-k=build]')?.getBoundingClientRect(); if (r) coach.press({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, reduced()); return; }
     const from = wordButton(w.key)?.querySelector('.g-chip')?.getBoundingClientRect(); if (!from) { coach.hide(); return; }
@@ -646,7 +650,7 @@ function top() {
     const set = ibtn('settings', label('settings'), () => openSettings(), 'g-plate g-settings');
     set.dataset.k = 'settings';
     const spacer = el('span', 'sp');
-    bar.append(home, spacer, chip, set);
+    bar.append(home, spacer, chip, set, gameHelp(replayHelp));
     return bar;
 }
 function counter(quest: Quest, done: boolean, now: boolean): string {
@@ -741,7 +745,10 @@ function openSettings() {
         for (const [v, name] of LANGS) { const b = el('button', `g-set g-set--link${v === fullLocale() ? ' on' : ''}`, name); b.type = 'button'; b.setAttribute('aria-checked', String(v === fullLocale())); b.addEventListener('click', () => { setLocale(v as Parameters<typeof setLocale>[0]); sheet.close(); openSettings(); }); list.append(b); }
         sheet.open(label('language'), list, lang);
     });
-    content.append(lang);
+    content.prepend(lang);
+    const collectionButton = gbtn('', 'next', collectionTitle(), () => { sheet.close(); openShelf(); }, 'g-collection-open');
+    collectionButton.dataset.k = 'collection';
+    content.append(collectionButton);
     const credits = el('div', 'g-credits'); credits.append(el('h3', 'g-readings-h', label('credits')));
     { const a = link('', '/games/THIRD-PARTY-NOTICES.txt', 'g-link'); a.append(ico('next'), 'pixel-plays · pixelfx · MIT'); credits.append(a); }
     /* B4R4 item 16 (R3-P3-4): the credits list what ships, in the screen's language. The line is built from SOURCES.json: every recording whose row
@@ -749,6 +756,8 @@ function openSettings() {
     const soundNote = el('p', 'g-credit-note'); credits.append(soundNote);
     void fetch('/games/sound/SOURCES.json').then(r => r.json()).then((d: { sounds: SoundRow[] }) => { soundNote.textContent = soundCredits(d.sounds, t); }).catch(() => {});
     content.append(credits);
+    const tabs = document.querySelector<HTMLTemplateElement>('#game-tabs');
+    if (tabs) { content.append(tabs.content.cloneNode(true)); applyStatic(content); }
     sheet.open(label('settings'), content, ui.querySelector<HTMLElement>('[data-k=settings]'));
     sound.play('page');
 }
@@ -966,13 +975,22 @@ function finalCard(ready: boolean) {
     next.append(go); wrap.append(card, next);
     return wrap;
 }
-/** The final screen keeps Home, top left, and nothing else of the bar. */
+function replayHelp() {
+    if (!momentOn && !timelapse && (state.phase === 'title' || state.phase === 'playing')) {
+        coach.hide();
+        startLesson();
+        coach.replay(ui.querySelector('.g-task > span')?.textContent || gameIntro(id));
+        return;
+    }
+    sheet.open(label('how'), el('p', '', gameIntro(id)), ui.querySelector<HTMLElement>('[data-k=help]'));
+}
+/** On the final screen keep Home and Help. */
 function finalTop() {
     const bar = el('header', 'g-top');
     home.className = 'game-home g-sign';
     home.setAttribute('aria-label', label('home'));
     home.replaceChildren(ico('home'), el('b', '', words(game.title)));
-    bar.append(home);
+    bar.append(home, el('span', 'sp'), gameHelp(replayHelp));
     return bar;
 }
 function finishCard() {
@@ -1005,7 +1023,7 @@ function openShelf() {
 function startCard() {
     const card = el('section', 'g-plate g-start');
     card.append(el('h2', '', words(game.title)));
-    if (quests(game).length) card.append(el('p', 'g-startref', referenceLine()));
+    if (quests(game).length) card.append(el('p', 'g-startref', referenceLine()), el('p', 'g-intro', gameIntro(id)));
     if (!quests(game).length) { card.append(el('p', '', label('pending')), link(label('home'), '/')); return card; }
     const row = el('div', 'g-row');
     row.append(gbtn('go', 'next', label(state.at ? 'continue' : 'start'), () => { if (!record.achievements[demoKey()]) teaching = true; send({ type: 'start' }); frame(); }, '', true));

@@ -1,0 +1,33 @@
+@import '../tokens.css';
+@import '../nav.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: var(--fs-400)/1.5 var(--ui); }
+#explore { max-width: 1200px; margin: auto; padding: 0 calc(var(--gutter) + var(--safe-right)) var(--section) calc(var(--gutter) + var(--safe-left)); overflow-wrap: anywhere; }
+/* Both bars can grow with text size. Keep hash targets and keyboard focus below them. */
+html[data-surface="gallery"]:has(#explore) { scroll-padding-top: calc(var(--ex-nav, 61px) + var(--ex-jumps, 60px) + var(--sp-2)); }
+.ex-links {
+  position: sticky; top: var(--ex-nav, 61px); z-index: 2; background: var(--ground);
+  display: flex; gap: var(--sp-2); padding-block: var(--sp-2); border-bottom: 1px solid var(--line);
+}
+.ex-links a.gx-btn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding-inline: var(--sp-2); white-space: normal; text-align: center; line-height: 1.2; }
+#explore h2 { margin: var(--sp-5) 0 var(--sp-3); }
+#explore ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); padding: 0; margin: 0; list-style: none; }
+@media (min-width: 768px) { #explore ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); } }
+@media (min-width: 1120px) { #explore ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#explore li a {
+  display: grid; grid-template-columns: min(35%, 112px) minmax(0, 1fr); align-items: center; gap: var(--sp-3);
+  min-height: 88px; height: 100%; padding: var(--sp-2); color: inherit; text-decoration: none;
+  border-radius: var(--r-2); border: 1px solid var(--line); background: var(--surface);
+}
+#explore li a:is(:hover,:focus-visible) { border-color: var(--gold); }
+#explore img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; background: var(--plate-mat); border-radius: var(--r-1); }
+.ex-copy { display: grid; gap: var(--sp-1); font: var(--fs-300)/1.3 var(--ui); color: var(--ink-2); }
+.ex-copy strong { color: var(--ink); font: 600 var(--fs-500)/1.25 var(--display); }
+.ex-copy span:first-of-type { color: var(--ink-3); font-size: var(--fs-200); }
+.ex-copy b { color: var(--gold-text); font-weight: 600; }
+.ex-copy b:empty { display: none; }
+@media (max-width: 374px) {
+  #explore li a { grid-template-columns: clamp(84px, 100vw - 236px, 112px) minmax(0, 1fr); gap: var(--sp-2); }
+  .ex-copy { font-size: var(--fs-200); }
+}

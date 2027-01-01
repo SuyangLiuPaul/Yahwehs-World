@@ -28,7 +28,7 @@ registerStaticRu({
     "Вероятно, но не написано",
   "That Rahab’s part of the wall still stood when the rest fell. She was brought out of her house after the wall fell (6:20–22), and her house was in the wall (2:15). Joshua does not say it in so many words.":
     "Что участок стены с домом Раав устоял. Её вывели из дома уже после падения стены (6:20–22), а дом был в стене (2:15). Прямо книга Иисуса Навина этого не говорит.",
-  "How the wall lay after it fell: brick heaped at the foot of the stone, low enough to walk up. That they went up “every man straight in front of him” is written (6:20, World English Bible); the heap is ours.":
+  "How the wall lay after it fell: brick heaped at the foot of the stone, low enough to walk up. That “all the people charged straight into the city” is written (6:20, Berean Standard Bible); the heap is ours.":
     "Как лежала упавшая стена: кирпич грудой у подножия камня, по нему можно взойти. Написано: «весь народ пошел в город, каждый с своей стороны» (6:20); вид груды — наш.",
   "From the digs":
     "Из раскопок",

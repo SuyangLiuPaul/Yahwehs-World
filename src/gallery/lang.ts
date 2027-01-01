@@ -1,18 +1,4 @@
-// The language control: one globe button that opens a menu of four readings, each written in its own language.
-//
-// It replaced four 24×26 px buttons (EN | 简 | 繁 | РУ) wedged into the right-hand end of the bar — the smallest
-// targets on the site and, in a four-language product, the ones a new visitor reaches for first (P1-1). A menu
-// costs one tap more and gives back: a 44 px target, the languages spelled the way a reader of each would
-// recognise them rather than as one glyph, and room in the bar at every width.
-//
-// Accessibility is the whole point of the control, so it is not optional here:
-//   · the button carries aria-haspopup="menu", aria-expanded, and an aria-label in the CURRENT language;
-//   · the popover is role="menu" and each row role="menuitemradio" with aria-checked, so the four readings are
-//     announced as one choice of four and not as four unrelated buttons;
-//   · Enter / Space / ArrowDown / ArrowUp open it (ArrowUp from the end), arrows and Home/End move inside it,
-//     Escape and Tab close it and focus returns to the button;
-//   · the chosen language applies at once — no reload — and <html lang>, the document title, the chrome, the
-//     captions and the Bible text all follow (src/locale.ts).
+// Settings opens on the four languages, each named in its own language.
 import { applyStatic, fullLocale, onLocale, setLocale, t, type Locale } from '../locale.ts';
 
 /** Each reading named in itself. A reader looking for 繁體 must not have to recognise the word in English. */
@@ -23,7 +9,7 @@ export const LANG_NAMES: { id: Locale; name: string; tag: string }[] = [
   { id: 'ru', name: 'Русский', tag: 'ru' },
 ];
 
-const label = () => t('Language', '语言', 'Язык');
+const label = () => t('Settings', '设置', 'Настройки');
 
 export function mountLangMenu(root: HTMLElement | null) {
   if (!root) return;
@@ -31,15 +17,16 @@ export function mountLangMenu(root: HTMLElement | null) {
   const pop = root.querySelector<HTMLElement>('.lang-pop');
   if (!btn || !pop) return;
 
-  const items = () => Array.from(pop.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+  const items = () => Array.from(pop.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]'));
 
   const mark = () => {
     const cur = fullLocale();
-    for (const el of items()) el.setAttribute('aria-checked', String(el.dataset.locale === cur));
-    // The button says which language is open, in that language, so a screen-reader user is not told only "Language".
-    const name = LANG_NAMES.find((l) => l.id === cur)?.name ?? 'English';
-    btn.setAttribute('aria-label', `${label()}: ${name}`);
-    btn.title = `${label()}: ${name}`;
+    for (const el of items()) if (el.dataset.locale) el.setAttribute('aria-checked', String(el.dataset.locale === cur));
+    const current = pop.querySelector<HTMLElement>('.lp-current')!;
+    current.textContent = LANG_NAMES.find(l => l.id === cur)!.name;
+    current.lang = cur;
+    btn.setAttribute('aria-label', label());
+    btn.title = label();
   };
 
   let openNow = false;
@@ -68,6 +55,11 @@ export function mountLangMenu(root: HTMLElement | null) {
   });
 
   pop.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-settings]')) {
+      close();
+      void import('./settings.ts').then(m => m.openSettings(btn));
+      return;
+    }
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-locale]');
     if (!el) return;
     close();

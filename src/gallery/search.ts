@@ -1,9 +1,7 @@
-// The search palette: one field for a reference ("创 12", "Gen 12:1"), a book, a title or the words of a summary.
-// Opened from the bar's field, from ⌘K / Ctrl+K, and from the home page's "find a scene" field. Results are
-// scenes; choosing one opens its picture page. Loaded on first use only (chrome.ts imports it dynamically).
-import { hant, onLocale, t } from '../locale.ts';
-import { bookTitle, loadIndex, loadSummaries, refText, sceneTitle, type GalleryIndex, type Scene, type Summaries } from './data.ts';
-import { parseRef } from './refs.ts';
+import { fullLocale, hant, onLocale, t } from '../locale.ts';
+import { bookTitle, loadIndex, loadSummaries, refText, sceneTitle, type GalleryIndex, type Summaries } from './data.ts';
+import { searchResults, type Result } from './search-results.ts';
+import { referenceLabel } from '../reader/books.ts';
 import { plate } from './media.ts';
 import { openSheet } from './sheet.ts';
 import { buildSearchIndex, searchIndex } from './search-index.ts';
@@ -21,25 +19,14 @@ function indexFor(ix: GalleryIndex, sums: Summaries | null) {
   return cached;
 }
 
-const MAX = 12;
-const keyOf = (b: number, ch: number, v: number) => b * 1_000_000 + ch * 1000 + v;
-
-/** Scenes that cover a chapter (or a verse) of a book; failing that, the first scene after it in that book. */
-function byReference(ix: GalleryIndex, b: number, ch: number, v: number | null): Scene[] {
-  const lo = keyOf(b, ch, v ?? 0), hi = keyOf(b, ch, v ?? 999);
-  const inBook = ix.scenes.filter((sc) => sc.b === b);
-  const hit = inBook.filter((sc) => sc.s <= hi && sc.e >= lo);
-  if (hit.length) return hit;
-  const after = inBook.find((sc) => sc.s > hi);
-  return after ? [after] : inBook.slice(-1);
-}
-
 let current: HTMLDialogElement | null = null;
+let refresh: (() => void) | undefined;
+onLocale(() => refresh?.());
 
 export function openSearch(initial = '', from?: HTMLElement | null) {
   if (current?.open) { current.querySelector<HTMLInputElement>('input')?.focus(); return; }
   current = openSheet({
-    title: t('Find a scene', '找一幕', 'Найти сцену'),
+    title: t('Search', '搜索', 'Поиск'),
     className: 'gx-pal center',
     // P2-3: hand the focus back to the control that opened the palette. openSheet falls back to whatever had focus,
     // and on macOS a click on a <button> does not give it focus, so that fallback was BODY and closing the palette
@@ -54,29 +41,47 @@ export function openSearch(initial = '', from?: HTMLElement | null) {
       const hint = body.querySelector<HTMLElement>('.gx-pal-hint')!;
       let ix: GalleryIndex | null = null;
       let sums: Summaries | null = cachedSums;
-      let rows: Scene[] = [];
+      let rows: Result[] = [];
       let at = 0;
 
       const setHint = (s: string) => { hint.textContent = s; hint.hidden = !s; };
       const labels = () => {
-        input.placeholder = t('Book, reference or caption, e.g. “Gen 12”, “Damascus”', '书卷、出处、画名，如「创 12」「大马色」', 'Книга, место или название, например «Быт 12», «Дамаск»');
-        input.setAttribute('aria-label', t('Find a scene', '找一幕', 'Найти сцену'));
+        input.placeholder = t('John 3, a picture, a place or a game', '约3、画名、地点或游戏', 'Ин 3, картина, место или игра');
+        input.setAttribute('aria-label', t('Search', '搜索', 'Поиск'));
       };
       const paint = () => {
-        list.replaceChildren(...rows.map((sc, n) => {
+        list.replaceChildren(...rows.map((row, n) => {
           const li = document.createElement('li');
           li.setAttribute('role', 'presentation');
           const a = document.createElement('a');
           a.className = 'gx-pal-row';
           a.id = `gx-pal-${n}`;
-          a.href = `/scenes.html#p=${sc.id}`;
+          a.href = row.href;
           a.setAttribute('role', 'option');
           a.setAttribute('aria-selected', String(n === at));
-          a.append(plate(sc, { kind: 'thumb' }));
           const txt = document.createElement('span');
-          txt.innerHTML = '<span class="t"></span><span class="r"></span>';
-          txt.querySelector('.t')!.textContent = sceneTitle(sc);
-          txt.querySelector('.r')!.textContent = refText(sc);
+          const title = document.createElement('span'), ref = document.createElement('span');
+          title.className = 't';
+          ref.className = 'r';
+          txt.append(title, ref);
+          if ('scene' in row) {
+            a.append(plate(row.scene, { kind: 'thumb' }));
+            title.textContent = sceneTitle(row.scene);
+            ref.textContent = refText(row.scene);
+          } else if ('chapter' in row) {
+            a.classList.add('gx-pal-chapter');
+            title.textContent = t('Read the chapter', '读这一章', 'Читать главу');
+            ref.textContent = referenceLabel(row.chapter, fullLocale());
+          } else {
+            const item = row.activity;
+            const image = new Image(72, 41);
+            image.src = item.still;
+            image.alt = '';
+            a.append(image);
+            title.textContent = t(item.title.en, item.title.zh, item.title.ru);
+            const kind = item.kind === 'games' ? t('Game', '游戏', 'Игра') : t('3D walk', '立体导览', 'Прогулка в 3D');
+            ref.textContent = kind + ' · ' + t(item.ref.en, item.ref.zh, item.ref.ru);
+          }
           a.append(txt);
           a.addEventListener('click', () => close());
           li.append(a);
@@ -84,16 +89,17 @@ export function openSearch(initial = '', from?: HTMLElement | null) {
         }));
         input.setAttribute('aria-activedescendant', rows.length ? `gx-pal-${at}` : '');
       };
+      let previous = '';
       const run = () => {
-        if (!ix) return;
         const q = input.value.trim();
+        const selected = q === previous ? rows[at]?.href : undefined;
+        previous = q;
         at = 0;
         if (!q) { rows = []; paint(); setHint(t('Try 创 12, Gen 12:1, John 3, or a word from a title.', '试试「创 12」、Gen 12:1、John 3，或画名里的一个词。', 'Попробуйте «Быт 12», Gen 12:1, Ин 3 или слово из названия.')); return; }
-        const ref = parseRef(q);
-        rows = ref ? byReference(ix, ref.b, ref.ch, ref.v).slice(0, MAX) : [];
-        if (!rows.length) rows = searchIndex(indexFor(ix, sums), q, MAX);
+        rows = searchResults(q, ix, () => searchIndex(indexFor(ix!, sums), q), hant);
+        if (selected) at = Math.max(0, rows.findIndex(r => r.href === selected));
         paint();
-        setHint(rows.length ? '' : t('No scene matches. Try a book name and chapter.', '没有找到这一幕。试试书卷名加章数。', 'Ничего не найдено. Попробуйте название книги и номер главы.'));
+        setHint(rows.length ? '' : t('No matches. Try a book name and chapter.', '没有找到。试试书卷名加章数。', 'Ничего не найдено. Попробуйте название книги и номер главы.'));
       };
 
       labels();
@@ -122,6 +128,7 @@ export function openSearch(initial = '', from?: HTMLElement | null) {
         timer = setTimeout(() => { timer = undefined; if (body.isConnected) { warm(); run(); } }, 70);
       });
       input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
         if (e.key === 'Enter' && timer !== undefined) { clearTimeout(timer); timer = undefined; run(); }
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           if (!rows.length) return;
@@ -132,13 +139,13 @@ export function openSearch(initial = '', from?: HTMLElement | null) {
           list.querySelector(`#gx-pal-${at}`)?.scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter' && rows[at]) {
           e.preventDefault();
-          close();
-          location.assign(`/scenes.html#p=${rows[at]!.id}`);
+          list.querySelector<HTMLAnchorElement>(`#gx-pal-${at}`)?.click();
         }
       });
-      onLocale(() => { if (current?.open) { labels(); run(); } });
+      // A locale event for a previous opening must never repaint a newer palette.
+      refresh = () => { labels(); run(); };
       queueMicrotask(() => input.focus());
     },
-    onClose() { current = null; },
+    onClose() { current = null; refresh = undefined; },
   });
 }

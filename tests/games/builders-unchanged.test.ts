@@ -95,11 +95,43 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // Moved the same day to 307aac8d: stage.ts asks for stored hills only where a walk has them.
 // Moved the same day to f806aa7d, the merge of world/jan1-load3.
 // Moved the same day to 2b5f3c30: wording of the crossing only (crossing-tour.ts, ru-static/crossing.ts).
+// Moved 2027-01-01 to 9c8e6acc for Capernaum. Reviewed a8e30d72..9c8e6acc over the four guarded paths.
+// Only the new walk, its Russian copy and still, framing and render registration changed.
+// No changes to src/structures, scripts/bake-walk.mjs or public/walks/bake.
+// Moved the same day to f5ae7582, the finished Capernaum. Read before moving: under src/walk only the walk's own files (capernaum-*.ts) and, since
+// its registration, its framing, look and Russian copy changed, and one Russian line of the crossing; nothing in src/structures or the bakes.
+// Moved the same day to f8c66b8c: tree trunks that stop a walker and two people's clothes, in capernaum-*.ts only.
 // Then to ab985ca0: the same note's key in ru-static/crossing.ts.
-const PIN = 'ab985ca0';
+// Moved 2027-01-01 to dbe23ec5, Babylon of the exiles (world/jan1-babylon), opened. Read before moving it, 2b5f3c30 to dbe23ec5 over the four paths: new files of
+// that walk alone (src/walk/babylon*, ru-static/babylon.ts, its far land and still); its name and settings in render/looks.ts, render/illumination.ts,
+// render/lightmap.ts and tour-framing.ts; "export" before neutralGrade (looks.ts) and before the drawn sleeve and hand (jericho-cast.ts), whose show() is now
+// given the figure it is asked about. No geometry of another walk; src/structures, scripts/bake-walk.mjs and public/walks/bake unchanged.
+// Moved the same day to 5c5311ae, the merge of world/dec31 (Russian note of the crossing) into it.
+// Moved the same day to b37a3a9d: the cups of Belshazzar's feast (babylon-things.ts alone).
+// Moved the same day to eed59dc2: Babylon's English quotations from the BSB (babylon-tour.ts, ru-static/babylon.ts), with world/dec31 merged.
+// Moved 2027-01-01 to 34fd3368: Babylon, Capernaum and the navigation work merged into the live line. Read before moving, eed59dc2 to 34fd3368 over the four
+// paths: Capernaum's own files, still, look, framing and far-data registration; the five phone guide files pinned by blob below; one English quotation of
+// Deuteronomy 4:12 in sinai-tour.ts and the two Russian lookup keys of the ark and Jericho quotations. Nothing in src/structures, the bakes or bake-walk.mjs.
+// Moved 2027-01-01 to ff295107: one English quotation in src/walk/sinai-tour.ts now follows the BSB.
+const PIN = 'ff295107';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
-test(`M4 protected paths are byte-unchanged since this branch left the pin ${PIN}`, () => { execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs']); });
+// Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.
+// The rendering, geometry, routes, stops, models and baked assets still compare against the original merge.
+const phoneGuide = {
+    'src/walk/controls.ts': 'b037105a136069161d84b4cd33ae72b4b510a2ea',
+    'src/walk/gallery-walk.ts': '3ee7633ade9cee7a64c6adadc4f2992272d7dc72',
+    'src/walk/guide-loader.ts': '03e5f1f05fb1107aedfd648258f1afc9232b3ec4',
+    'src/walk/takeover.ts': '525da778b5665d50d9bc758445fb9e0eb5ed923d',
+    'src/walk/tour-player.ts': '6091179853a7bb2412fba8bcbe66e21f37bd788f',
+};
+test(`M4 protected paths match ${PIN} and the reviewed phone guide blobs byte for byte`, () => {
+    for (const [path, expected] of Object.entries(phoneGuide)) {
+        assert.equal(execFileSync('git', ['hash-object', path], { encoding: 'utf8' }).trim(), expected, path);
+    }
+    execFileSync('git', ['diff', '--exit-code', base(), '--', 'src/structures', 'src/walk', 'public/walks', 'scripts/bake-walk.mjs',
+        ...Object.keys(phoneGuide).map(path => ':(exclude)' + path)]);
+});
 test('all three shipped bake manifests match the pinned merge byte for byte', () => { for (const id of ['ark', 'tabernacle', 'temple']) {
     const path = `public/walks/bake/${id}/manifest.json`;
     assert.ok(execFileSync('git', ['show', `${base()}:${path}`], { maxBuffer: 4 * 1024 * 1024 }).equals(readFileSync(path)));

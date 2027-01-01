@@ -1,10 +1,10 @@
-// The 3D walks of the gallery (owner, 2026-11-22; Herod's temple, Jericho, Mount Sinai, Ezekiel's temple, the crossing of the sea and the New Jerusalem joined them on 2027-01-01): what the home page's "Walk inside" shelf lists and which
+// The 3D walks of the gallery (owner, 2026-11-22; Herod's temple, Jericho, Mount Sinai, Ezekiel's temple, the crossing of the sea, Babylon, Capernaum, Paul's voyage and the New Jerusalem joined them on 2027-01-01): what the home page's "Walk inside" shelf lists and which
 // picture pages point into a walk. One table, so a tile, a link and the build's page list cannot name different walks.
-// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html, nehemiah.html, herod.html, jericho.html, sinai.html, ezekiel.html, crossing.html and new-jerusalem.html; the build side of the
+// The pages themselves are tabernacle.html, temple.html, ark.html, palace.html, nehemiah.html, herod.html, jericho.html, sinai.html, ezekiel.html, crossing.html, babylon.html, capernaum.html, voyage.html, new-jerusalem.html and capernaum.html; the build side of the
 // list is WALK_PAGES in scripts/lib/vite-gallery-surface.mjs (a test checks that the two agree).
 
 export interface Walk {
-  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'voyage' | 'new-jerusalem';
+  id: 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'babylon' | 'capernaum' | 'voyage' | 'new-jerusalem';
   href: string;
   /** the still on the tile: a frame rendered from the walk itself (public/walks/<id>.webp, 16:9) */
   still: string;
@@ -89,6 +89,20 @@ export const WALKS: readonly Walk[] = [
     scenes: ['exodus-14-1'],
   },
   {
+    id: 'babylon', href: '/babylon.html', still: '/walks/babylon.webp',
+    title: { en: 'Babylon of the exiles', zh: '被掳之地巴比伦', ru: 'Вавилон времён плена' },
+    ref: { en: 'Psalm 137; Jeremiah 29; Daniel 1–6', zh: '诗篇 137；耶利米书 29；但以理书 1–6', ru: 'Псалом 137; Иеремия 29; Даниил 1–6' },
+    read: '/bible.html#ref=Daniel%201:1',
+    scenes: ['2-kings-24-1', 'jeremiah-29-1', 'psalms-137-1', 'daniel-1-1', 'daniel-3-1', 'daniel-5-1', 'daniel-6-1'],
+  },
+  {
+    id: 'capernaum', href: '/capernaum.html', still: '/walks/capernaum.webp',
+    title: { en: 'Capernaum by the lake', zh: '湖边的迦百农', ru: 'Капернаум у озера' },
+    ref: { en: 'Mark 1–2, 4', zh: '马可福音 1–2、4', ru: 'От Марка 1–2, 4' },
+    read: '/bible.html#ref=Mark%201:16',
+    scenes: ['mark-1-16', 'mark-2-13', 'mark-4-35', 'luke-5-1'],
+  },
+  {
     id: 'voyage', href: '/voyage.html', still: '/walks/voyage.webp',
     title: { en: 'Paul’s voyage', zh: '保罗的航程', ru: 'Плавание Павла' },
     ref: { en: 'Acts 27', zh: '使徒行传 27', ru: 'Деяния 27' },
@@ -107,10 +121,7 @@ export const WALKS: readonly Walk[] = [
 /** THE ONE LIST of walks a visitor can open (Paul, 2026-12-26: everything that works, breaks no church rule and says nothing false).
  *  A walk left out: its page answers with a redirect to Home, it is not in the sitemap, no picture page points into it, and Home shows
  *  its tile as "In the making", without a link. To open one, add its id here and build; nothing else changes. */
-export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
-/** Open, but not yet as good as it should be: Home's tile and the page's first screen say so. Take an id out when its look is finished. */
-export const IMPROVING_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
-export const IMPROVING = { en: 'Still being improved', zh: '仍在完善', ru: 'Дорабатывается' } as const;
+export const OPEN_WALKS: readonly Walk['id'][] = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'];
 export const isOpenWalk = (id: string): boolean => (OPEN_WALKS as readonly string[]).includes(id);
 
 /** The walk a picture page points into, or null (also when that walk is not open yet). */

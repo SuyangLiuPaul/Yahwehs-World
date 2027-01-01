@@ -44,6 +44,11 @@ export const VIEWS = {
       'P-B': { x: 0, z: 29.5, at: { x: 0, z: -40 }, y: EYE },
     },
   },
+  capernaum: {
+    page: 'capernaum.html', handle: '__capernaum',
+    stops: [1, 2, 3, 4, 5, 6, 7, 8],
+    free: {},
+  },
   voyage: {
     page: 'voyage.html', handle: '__voyage',   // metres
     stops: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -56,6 +61,11 @@ export const VIEWS = {
   },
   sinai: {
     page: 'sinai.html', handle: '__sinai',   // metres
+    stops: [1, 2, 3, 4, 5, 6, 7, 8],
+    free: {},
+  },
+  babylon: {
+    page: 'babylon.html', handle: '__babylon',   // metres; +z is south
     stops: [1, 2, 3, 4, 5, 6, 7, 8],
     free: {},
   },

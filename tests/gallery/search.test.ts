@@ -27,3 +27,31 @@ test('title matches outrank book and summary matches; ties use scene index', () 
   ];
   assert.deepEqual(searchIndex(rows, 'hit').map((s) => s.i), [2, 1, 0]);
 });
+
+import { searchResults } from '../../src/gallery/search-results.ts';
+import { activities } from '../../src/gallery/activities.ts';
+const john = { ...scenes[0]!, b: 43, s: 43003001, e: 43003036, id: 'john-3-1' };
+const results = (q: string) => searchResults(q, { scenes: [john] } as GalleryIndex, () => scenes, s => s);
+test('references in all four languages open the chapter before matching pictures', () => {
+  for (const q of ['John 3', '约3', '約3', '約翰福音3', 'Ин 3']) {
+    assert.deepEqual(results(q).map(r => r.href), ['/bible.html#ref=John%203', '/scenes.html#p=john-3-1'], q);
+  }
+  assert.equal(results('John 3:16')[0]?.href, '/bible.html#ref=John%203%3A16');
+  assert.equal(results('1 Sam 3')[0]?.href, '/bible.html#ref=1%20Samuel%203');
+  assert.equal(results('John 99').some(r => 'chapter' in r), false);
+  assert.equal(searchResults('约3', null, () => [], s => s)[0]?.href, '/bible.html#ref=John%203');
+});
+test('matching pictures never crowd out any named walk, game or Camp', () => {
+  for (const a of activities) for (const name of Object.values(a.title)) {
+    const rows = results(name);
+    assert.ok(rows.length <= 12 && rows.some(r => r.href === a.href), name);
+  }
+  assert.deepEqual(results("Paul's voyage").slice(0, 2).map(r => r.href), ['/voyage.html', '/game-voyage.html']);
+});
+
+test('the kind printed in search disambiguates walks and games with the same name', () => {
+  for (const q of ['Noah’s Ark game', 'игра Ноев ковчег', '挪亚方舟游戏']) assert.equal(results(q)[0]?.href, '/game-ark.html', q);
+  for (const q of ['3D walk Noah’s ark', 'прогулка Ноев ковчег', '挪亚方舟立体导览']) assert.equal(results(q)[0]?.href, '/ark.html', q);
+  const convert = (s: string) => s.replaceAll('亚', '亞').replaceAll('游戏', '遊戲');
+  assert.equal(searchResults('挪亞方舟遊戲', null, () => [], convert)[0]?.href, '/game-ark.html');
+});

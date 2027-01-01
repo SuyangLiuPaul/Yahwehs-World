@@ -135,9 +135,9 @@ async function visit(label, vp, url, wait, act, theme = 'dark') {
   await ctx.close();
 }
 for (const vp of [[375, 812], [1440, 900]]) {
-  await visit('home', vp, '/', '#hm-books a');
-  await visit('home, edition sheet', vp, '/', '#hm-edition', async (p) => { await p.click('#hm-edition'); await p.waitForSelector('dialog.yr-sheet[open] .yr-opt'); });
-  await visit('home, licences sheet', vp, '/', '#hm-all-licences', async (p) => { await p.click('#hm-all-licences'); await p.waitForSelector('dialog.gx-sheet[open] .gx-lic'); });
+  await visit('home', vp, '/', '#hm-title:not(:has(.gx-sk))');
+  await visit('home, edition sheet', vp, '/', '#hm-about', async (p) => { await p.click('.lang-btn'); await p.click('[data-settings]'); await p.click('#hm-edition'); await p.waitForSelector('dialog.yr-sheet[open] .yr-opt'); });
+  await visit('home, licences sheet', vp, '/', '#hm-about', async (p) => { await p.click('#hm-about'); await p.click('#hm-all-licences'); await p.waitForSelector('dialog.gx-sheet[open] .gx-lic'); });
   await visit('gallery', vp, '/scenes.html#b=1', '.sc-card');
   await visit('gallery, one picture', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v');
   await visit('picture, light', vp, '/scenes.html#p=genesis-15-1', '.yr-passage .yr-v', null, 'light');
@@ -158,7 +158,8 @@ for (const vp of [[375, 812], [1440, 900]]) {
   await ctx.addInitScript(() => { try { localStorage.setItem('ydh.locale', 'ru'); } catch { /* */ } });
   const page = await ctx.newPage();
   await page.goto(`${base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
+  await page.click('#hm-about');
   check(/ещё не прочитан носителем языка/.test(await page.locator('.hm-note').innerText()), 'home: the Russian note says the text has not been read by a native speaker', 'home: no "not read by a native speaker" note in Russian');
   await page.goto(`${base}/bible.html#ref=Genesis%2015%3A5-6`);
   await page.waitForSelector('.yr-chapter .yr-v');

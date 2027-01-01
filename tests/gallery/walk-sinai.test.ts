@@ -43,9 +43,9 @@ test('every card says what is written and what is not; the place of the mountain
   assert.match(SINAI_TOUR[0]!.note.en, /debated/); assert.match(SINAI_TOUR[0]!.note.zh, /争议/); assert.match(SINAI_TOUR[0]!.note.ru, /спорно/);
   assert.match(SINAI_TOUR[2]!.note.en, /Only cloud, fire and smoke are shown.*Deut 4:12/);
   const text = (book: string, n: string) => readFileSync(new URL(`../../public/data/reader/text/${book}/${n}.json`, import.meta.url), 'utf8');
-  const quote = (s: string) => /[“«]([^”»]+)[”»]/.exec(s)![1]!, web = text('web-yhwh', '5'), cuv = text('cuvs-yhwh', '5'), rst = text('rst-yhwh', '5');
-  assert.ok(web.includes(quote(SINAI_TOUR[2]!.note.en))); assert.ok(cuv.includes(quote(SINAI_TOUR[2]!.note.zh))); assert.ok(rst.includes(quote(SINAI_TOUR[2]!.note.ru)));
-  assert.ok(text('web-yhwh', '2').includes('You cannot see my face')); assert.ok(text('cuvs-yhwh', '2').includes(quote(SINAI_TOUR[6]!.zh))); assert.ok(text('rst-yhwh', '2').includes(quote(SINAI_TOUR[6]!.ru)));
+  const quote = (s: string) => /[“«]([^”»]+)[”»]/.exec(s)![1]!, bsb = text('bsb-yhwh', '5'), cuv = text('cuvs-yhwh', '5'), rst = text('rst-yhwh', '5');
+  assert.ok(bsb.includes(quote(SINAI_TOUR[2]!.note.en))); assert.ok(cuv.includes(quote(SINAI_TOUR[2]!.note.zh))); assert.ok(rst.includes(quote(SINAI_TOUR[2]!.note.ru)));
+  assert.ok(text('bsb-yhwh', '2').includes('You cannot see My face')); assert.ok(text('cuvs-yhwh', '2').includes(quote(SINAI_TOUR[6]!.zh))); assert.ok(text('rst-yhwh', '2').includes(quote(SINAI_TOUR[6]!.ru)));
 });
 
 test('no calf, no letters on the tablets, no beam of light, and no one on the mountain for the second tablets', () => {

@@ -75,7 +75,7 @@ async function appWindow(base, init, arg) {
   if (init) await ctx.addInitScript(init, arg);
   const page = ctx.pages()[0] ?? await ctx.newPage();
   await page.goto(`${base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   return { ctx, page };
 }
 const track = (page) => { const errs = []; page.on('pageerror', (e) => errs.push(e.message)); return errs; };
@@ -100,7 +100,7 @@ if (want('build')) {
   console.log('\n── build output ──');
   const html = Object.fromEntries(PAGES.map((p) => [p, readFileSync(join(DIR, p), 'utf8')]));
   const ids = new Set(PAGES.map((p) => id(html[p])));
-  check(ids.size === 1 && [...ids][0] && [...ids][0] !== '__YDH_BUILD__', `the three pages carry one build id (${[...ids][0]})`);
+  check(ids.size === 1 && [...ids][0] && [...ids][0] !== '__YDH_BUILD__', `all shell pages carry one build id (${[...ids][0]})`);
   const sw = readFileSync(join(DIR, 'sw.js'), 'utf8');
   check(sw.includes([...ids][0]) && !/__PWA_(BUILD|PRECACHE)__/.test(sw), 'sw.js carries that id and no unfilled placeholder');
   const ENTRY = /\["(\/[^"]+)","(sha256-[A-Za-z0-9+/]{43}=)"\]/g;
@@ -113,12 +113,12 @@ if (want('build')) {
   check(entries.length > 0 && stale.length === 0, 'every precached file matches the integrity value in sw.js (nothing rewrote it after hashing)', stale.join(' '));
   const bytes = list.reduce((a, p) => a + statSync(join(DIR, p)).size, 0);
   check(bytes < SHELL_MAX, `the precache is ${(bytes / 1024).toFixed(0)} KiB, under the ${SHELL_MAX / MiB} MiB limit`);
-  check(list.includes('/index.html') && list.includes('/scenes.html') && list.includes('/bible.html') && list.includes('/offline.html'), 'home, scenes, Bible and the offline page are precached');
+  check(list.includes('/index.html') && list.includes('/explore.html') && list.includes('/scenes.html') && list.includes('/bible.html') && list.includes('/offline.html'), 'home, Explore, scenes, Bible and the offline page are precached');
   // Exact union: all shell dependencies plus every listed late walk module.
   // Check each role independently of the worker's inventory parser.
   const shellAssets = reachableAssets(DIR, [...PAGES, '/offline.html', '/404.html', '/privacy.html']);
   const late = new Set();
-  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem']) {
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem']) {
     const page = readFileSync(join(DIR, walk + '.html'), 'utf8');
     for (const role of ['guide', 'contact', 'bake-export', 'ru', 'ru-common', 'ru-page']) {
       const path = page.match(new RegExp(`<meta name="walk-${role}" content="([^"]+)"`))?.[1];
@@ -131,11 +131,11 @@ if (want('build')) {
   const pre = list.filter((p) => p.startsWith('/assets/'));
   check(reach.length > 10 && reach.every((p) => pre.includes(p)) && pre.length === reach.length, `every script and style the shell pages reach is precached (${pre.length})`);
   const walkOnly = readdirSync(join(DIR, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`).filter((p) => !pre.includes(p));
-  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
+  const byWalks = reachableAssets(DIR, ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem', ...OPEN_GAMES.map((g) => `game-${g}`)].map((w) => `/${w}.html`));
   check(walkOnly.length > 0 && walkOnly.every((p) => byWalks.includes(p)), `what is not precached is the walks' and games' own code, left to the network (${walkOnly.length} files, ${(walkOnly.reduce((a, p) => a + statSync(join(DIR, p)).size, 0) / 1024).toFixed(0)} KiB)`, `not precached and not walk code: ${walkOnly.filter((p) => !byWalks.includes(p))}`);
-  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
+  check(!list.some((p) => /^\/(models|materials|film|walks)\//.test(p) || /^\/(tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$/.test(p)), 'no walk page, model, texture or film is precached');
   {
-    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
+    const walkPages = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'].map((w) => readFileSync(join(DIR, `${w}.html`), 'utf8'));
     check(walkPages.every((h) => id(h) === [...ids][0]), 'the five walk pages carry the same build id (they register the same worker)');
   }
   check(!list.some((p) => p.startsWith('/pictures/') || p.startsWith('/p/')), 'no picture and no share stub is precached (they are cached on use, with a budget)');
@@ -152,7 +152,7 @@ if (want('build')) {
     check(man.name === WANT[k] && man.short_name === SHORT[k] && man.lang === k && man.display === 'standalone' && man.start_url === '/' && man.scope === '/' && man.id === '/', `${k}: name "${man.name}", short_name "${man.short_name}", lang, display, start_url, scope`);
     const purposes = man.icons.map((i) => `${i.purpose}:${i.sizes}`);
     check(['any:192x192', 'any:512x512', 'maskable:192x192', 'maskable:512x512', 'monochrome:512x512'].every((x) => purposes.includes(x)), `${k}: icons any 192/512, maskable 192/512, monochrome 512`);
-    check(man.shortcuts.length === 3 && man.shortcuts.map((s) => s.url).join() === '/,/bible.html,/scenes.html', `${k}: shortcuts Home, Bible, Scenes`);
+    check(man.shortcuts.length === 4 && man.shortcuts.map((s) => s.url).join() === '/,/explore.html,/scenes.html,/bible.html', `${k}: shortcuts Home, Explore, Pictures, Bible`);
   }
   for (const i of manifestFor('en').icons) {
     const f = join(DIR, i.src);
@@ -188,7 +188,7 @@ if (want('install')) {
     await ctx.addInitScript((l) => { try { localStorage.setItem('ydh.locale', l); } catch { /* */ } }, lang);
     const page = await ctx.newPage();
     await page.goto(`${srv.base}/`);
-    await page.waitForSelector('#hm-books a');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
     await controlled(page);
     await sleep(500);
     const cdp = await ctx.newCDPSession(page);
@@ -247,10 +247,17 @@ if (want('offline')) {
 
   srv.state.down = true; // the server is gone: every request fails, the page's and the worker's alike
   await go('/');
-  await page.waitForSelector('#hm-books a', { timeout: 10000 });
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
   check(await page.evaluate(() => document.title.length > 3 && !!document.querySelector('#hm-title') && !document.querySelector('#hm-title .gx-sk')), 'offline: home opens from the saved copy and paints its hero title');
   check(await page.evaluate(() => !!document.querySelector('#hm-plate .gx-plate.is-loaded')), "offline: today's picture (saved on the first visit) is on screen");
-  check(await page.locator('#hm-books a').count() > 20, 'offline: the book list (data/gallery/index-pack.json from the precache) is there');
+  check(await page.locator('#hm-books').count() === 0, 'offline: no book list on Home');
+  await go('/explore');
+  await page.waitForSelector('#ex-games a');
+  check(await page.locator('#ex-places a').count() === 14 && await page.locator('#ex-games a').count() === 14, 'offline: Explore and Camp');
+  await go('/scenes.html');
+  await page.click('#hm-browse-h');
+  await page.waitForSelector('#hm-books a');
+  check(await page.locator('#hm-books a').count() === 39, 'offline: the book list (data/gallery/index-pack.json from the precache) is there');
   await go(`/scenes.html#p=${picId}`);
   await page.waitForFunction(() => { const i = document.querySelector('#pc-plate img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 }).then(() => pass('offline: the picture page shows the picture it had seen (full size, from the picture cache)'), () => fail('offline: the visited picture did not show'));
   await page.waitForFunction(() => document.querySelectorAll('#pc-passage .yr-v').length > 0, null, { timeout: 10000 }).then(async () => { check((await page.locator('#pc-title').innerText()) === picTitle && (await page.locator('#pc-passage .yr-v').count()) === verses, `offline: its title and its ${verses} verses are there (Bible data cached on use)`); }, () => fail('offline: the passage of the visited picture did not show'));
@@ -266,8 +273,8 @@ if (want('offline')) {
   await page.goto(`${srv.base}/p/${picId}`);
   await page.waitForURL(/\/scenes\.html#p=/, { timeout: 8000 }).then(() => pass('offline: a shared /p/<id> link still lands on the picture'), () => fail(`offline: /p/${picId} ended at ${page.url()}`));
   await page.goto(`${srv.base}/tabernacle.html`);
-  check(/Offline|没有网络|沒有網路|Нет соединения/.test(await page.title()) && (await page.locator('h1').innerText()).length > 3, 'offline: a page that was never saved (a 3D walk: the web leaves walks to the network) gets the offline page (with links back to Home, Bible, Scenes)');
-  check(await page.locator('nav a').count() === 3, 'offline page: three links and a retry button');
+  check(/Offline|没有网络|沒有網路|Нет соединения/.test(await page.title()) && (await page.locator('h1').innerText()).length > 3, 'offline: a page that was never saved (a 3D walk: the web leaves walks to the network) gets the offline page (with links back to Home, Explore, Pictures, Bible)');
+  check(await page.locator('nav a').count() === 4, 'offline page: four links and a retry button');
   srv.state.down = false;
   check(errs.length === 0, 'no uncaught error on any of those pages', errs.join(' | '));
   await ctx.close();
@@ -294,7 +301,7 @@ if (want('offline')) {
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   // the home page: a game itself is a network page on the web and is not there offline
   await page.goto(`${srv.base}/`);
-  await page.waitForSelector('#hm-books a', { timeout: 10000 });
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
   // 嗉 (Leviticus 1:16, a bird's crop) is drawn by no page opened here
   const rare = await page.evaluate(async () => {
     const faces = await document.fonts.load('500 20px "Noto Serif SC"', '嗉').catch(() => []);
@@ -344,7 +351,7 @@ if (want('update') || want('never')) {
   const A = await ctx.newPage();
   const errs = track(A);
   await A.goto(`${srv.base}/`);
-  await A.waitForSelector('#hm-books a');
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))');
   await controlled(A);
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v1', 'tab A runs build 1 (its own scripts say so)');
   check((await askSW(A, { type: 'get-build' }))?.build === id1, 'the worker in control is build 1');
@@ -382,7 +389,7 @@ if (want('update') || want('never')) {
   await A.keyboard.press('Escape');
   srv.state.down = true;
   await A.reload();
-  await A.waitForSelector('#hm-books a', { timeout: 10000 });
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v1', 'offline between deploy and update: the page comes from build 1 completely (HTML and scripts agree)');
   srv.state.down = false;
 
@@ -390,7 +397,7 @@ if (want('update') || want('never')) {
   const B = await ctx.newPage();
   const errsB = track(B);
   await B.goto(`${srv.base}/`);
-  await B.waitForSelector('#hm-books a');
+  await B.waitForSelector('#hm-title:not(:has(.gx-sk))');
   check((await B.evaluate(() => window.__YDH_MARK)) === 'v2', 'a page opened after the deploy runs build 2 at once, although the old worker still controls it');
   const loaded = await B.evaluate(() => performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((p) => p.startsWith('/assets/')));
   const alien = loaded.filter((p) => !scripts2.has(p.slice('/assets/'.length)));
@@ -402,7 +409,7 @@ if (want('update') || want('never')) {
   // the swap: tab A presses Reload in the notice (nothing else makes the waiting worker take over while a tab is open)
   check((await askSW(A, { type: 'get-build' }))?.build === id1, 'before the press the worker in control is still build 1 (a new page opened above did not swap it)');
   await Promise.all([A.waitForNavigation({ timeout: 20000 }), A.click('.gx-update .u-go')]);
-  await A.waitForSelector('#hm-books a');
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))');
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v2', 'Reload in the notice reloads tab A into build 2');
   await controlled(A);
   let built = null;
@@ -415,21 +422,21 @@ if (want('update') || want('never')) {
   check((await A.locator('.gx-update').count()) === 0, 'no notice after the swap');
   srv.state.down = true;
   await A.reload();
-  await A.waitForSelector('#hm-books a', { timeout: 10000 });
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v2', 'offline after the update: build 2, complete');
   srv.state.down = false;
   // "applies on the next load": a lone tab that loads the next deploy is brought onto the new worker without a press
   const id3 = await makeVersion(DIR, join(TMP, 'v3'), 'v3');
   srv.setDir(join(TMP, 'v3'));
   await A.reload();
-  await A.waitForSelector('#hm-books a');
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))');
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v3', 'next deploy, one tab, plain reload: the page is build 3');
   let b3 = null;
   for (let i = 0; i < 60 && b3 !== id3; i++) { b3 = (await askSW(A, { type: 'get-build' }).catch(() => null))?.build ?? null; if (b3 !== id3) await sleep(250); }
   check(b3 === id3 && (await A.locator('.gx-update').count()) === 0, 'and the new worker took over by itself (a lone tab already on the new build), with no notice to press');
   srv.state.down = true;
   await A.reload();
-  await A.waitForSelector('#hm-books a', { timeout: 10000 });
+  await A.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
   check((await A.evaluate(() => window.__YDH_MARK)) === 'v3', 'offline after that: build 3');
   srv.state.down = false;
   check(errs.length === 0 && errsB.length === 0, 'no uncaught error during the whole deploy', [...errs, ...errsB].join(' | '));
@@ -444,7 +451,7 @@ if (want('never')) {
   const ctx = await newContext(srv.base);
   const page = await ctx.newPage();
   await page.goto(`${srv.base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   await controlled(page);
   const out = await page.evaluate(async () => {
     const r = [];
@@ -463,7 +470,8 @@ if (want('never')) {
   check(offlineGet === 'failed', 'offline, a GET of /api/feedback fails too');
   srv.state.down = false;
   let rangeUrl = '';
-  const rangeOk = await page.evaluate(async () => { const u = `/pictures/thumb/${(await (await fetch('/data/gallery/index.json')).json()).ev[0][0]}.webp`; const r = await fetch(u, { headers: { range: 'bytes=0-99' } }); return [r.status, new URL(u, location.href).href]; });
+  const rangeOk = await page.evaluate(async () => { const u = `/pictures/thumb/${(await (await fetch('/data/gallery/index.json')).json()).ev.at(-1)[0]}.webp`; const r = await fetch(u, { headers: { range: 'bytes=0-99' } }); return [r.status, new URL(u, location.href).href]; });
+  // the last picture of the index: Home's own doors show the first one's thumbnail, which is then saved as designed
   rangeUrl = rangeOk[1];
   check(rangeOk[0] === 206 || rangeOk[0] === 200, `a Range request goes through untouched (${rangeOk[0]})`);
   const urls2 = await page.evaluate(async () => { const o = []; for (const q of await (await caches.open('ydh-thumbs-v1')).keys()) o.push(q.url); return o; });
@@ -490,7 +498,7 @@ if (want('budget')) {
   const ctx = await newContext(srv.base);
   const page = await ctx.newPage();
   await page.goto(`${srv.base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   await controlled(page);
   const names = cacheNames('x');
   const pull = (kind, list, conc = 8) => page.evaluate(async ({ kind, list, conc }) => {
@@ -561,7 +569,8 @@ if (want('ui')) {
     const page = await ctx.newPage();
     const errs = track(page);
     await page.goto(`${srv.base}/`);
-    await page.waitForSelector('#hm-books a');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
+    await page.click('.lang-btn'); await page.click('[data-settings]'); await page.waitForSelector('#hm-edition');
     await sleep(900);
     return { ctx, page, errs };
   };
@@ -570,7 +579,8 @@ if (want('ui')) {
     const ctx = await newContext(srv.base, { lang: 'en' });
     const page = await ctx.newPage();
     await page.goto(`${srv.base}/`);
-    await page.waitForSelector('#hm-books a');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
+    await page.click('.lang-btn'); await page.click('[data-settings]'); await page.waitForSelector('#hm-edition');
     await sleep(800);
     check((await page.locator('#hm-install').isHidden()), 'Chromium without a prompt yet: no install entry');
     await page.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = (window.__prompted || 0) + 1; return Promise.resolve(); }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); });
@@ -592,11 +602,11 @@ if (want('ui')) {
     const hans = lang === 'zh-Hans', ru = lang === 'ru', en = lang === 'en';
     check(en ? btn === 'How to add it' : hans ? btn === '怎么添加' : ru ? btn === 'Как добавить' : btn.length > 2, `iPhone Safari, ${lang}: the entry reads "${btn}"`);
     await page.click('#hm-install-btn');
-    await page.waitForSelector('dialog.gx-sheet[open]');
-    const sheet = await page.locator('dialog.gx-sheet[open]').innerText();
-    const steps = await page.locator('dialog.gx-sheet[open] .in-steps li').count();
+    await page.waitForSelector('dialog.gx-sheet[open]:not(.gx-settings)');
+    const sheet = await page.locator('dialog.gx-sheet[open]:not(.gx-settings)').innerText();
+    const steps = await page.locator('dialog.gx-sheet[open]:not(.gx-settings) .in-steps li').count();
     const needle = en ? 'Add to Home Screen' : ru ? 'На экран' : lang === 'zh-Hans' ? '添加到主屏幕' : '添加';
-    check(steps === 3 && sheet.includes(needle) && (await page.locator('dialog.gx-sheet[open] svg.in-share').count()) === 1, `iPhone Safari, ${lang}: the sheet has the three steps and the Share icon`, `${lang}: steps ${steps}, ${sheet.slice(0, 120)}`);
+    check(steps === 3 && sheet.includes(needle) && (await page.locator('dialog.gx-sheet[open]:not(.gx-settings) svg.in-share').count()) === 1, `iPhone Safari, ${lang}: the sheet has the three steps and the Share icon`, `${lang}: steps ${steps}, ${sheet.slice(0, 120)}`);
     // the sheet names the app in THIS reader's language (owner, 2026-11-04): Latin for en and ru, Chinese for a Chinese page
     const named = { en: "Yahweh's World", 'zh-Hans': '雅伟之界', 'zh-Hant': '雅偉之界', ru: "Yahweh's World" }[lang];
     check(sheet.includes(named), `iPhone Safari, ${lang}: the sheet names the app "${named}"`, `${lang}: ${sheet.slice(0, 160)}`);
@@ -623,7 +633,7 @@ if (want('ui')) {
   { // an in-app browser
     const { ctx, page } = await open(UA.wechat, 'zh-Hans');
     await page.click('#hm-install-btn');
-    await page.waitForSelector('dialog.gx-sheet[open] .in-warn');
+    await page.waitForSelector('dialog.gx-sheet[open]:not(.gx-settings) .in-warn');
     check(true, 'inside WeChat the sheet says to open the page in Safari first');
     await ctx.close();
   }
@@ -631,9 +641,9 @@ if (want('ui')) {
     const { ctx, page } = await open(UA.macSafari, 'en', { viewport: { width: 1280, height: 800 } });
     await page.locator('#hm-install').scrollIntoViewIfNeeded();
     await page.click('#hm-install-btn');
-    await page.waitForSelector('dialog.gx-sheet[open]');
-    const sheet = await page.locator('dialog.gx-sheet[open]').innerText();
-    check(/Add to Dock/.test(sheet) && (await page.locator('dialog.gx-sheet[open] .in-steps li').count()) === 2, 'Safari on a Mac: the sheet says File > Add to Dock (two steps)');
+    await page.waitForSelector('dialog.gx-sheet[open]:not(.gx-settings)');
+    const sheet = await page.locator('dialog.gx-sheet[open]:not(.gx-settings)').innerText();
+    check(/Add to Dock/.test(sheet) && (await page.locator('dialog.gx-sheet[open]:not(.gx-settings) .in-steps li').count()) === 2, 'Safari on a Mac: the sheet says File > Add to Dock (two steps)');
     await ctx.close();
   }
   { // Firefox: no way to install
@@ -646,7 +656,8 @@ if (want('ui')) {
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
     const page = await ctx.newPage();
     await page.goto(`${srv.base}/`);
-    await page.waitForSelector('#hm-books a');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
+    await page.click('.lang-btn'); await page.click('[data-settings]'); await page.waitForSelector('#hm-edition');
     await sleep(800);
     check(await page.locator('#hm-install').isHidden() && (await page.evaluate(() => document.documentElement.dataset.display)) === 'standalone', 'launched from the iOS home screen (navigator.standalone): no entry, html[data-display=standalone]');
     await ctx.close();
@@ -662,6 +673,7 @@ if (want('standalone')) {
   check(await page.evaluate(() => matchMedia('(display-mode: standalone)').matches), 'the app window (--app) reports display-mode: standalone');
   check((await page.evaluate(() => document.documentElement.dataset.display)) === 'standalone', 'html[data-display="standalone"] is set before the page paints');
   check(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY) === 'none', 'pull-to-refresh and the rubber band are off in the installed app (overscroll-behavior-y: none)');
+  await page.click('.lang-btn'); await page.click('[data-settings]'); await page.waitForSelector('#hm-edition');
   check(await page.locator('#hm-install').isHidden(), 'no install entry when already installed');
   check(await page.evaluate(() => getComputedStyle(document.querySelector('.sitenav')).paddingTop) !== '', 'the bar pads itself with the safe-area inset (tokens --safe-top)');
   const pad = await page.evaluate(() => document.querySelector('.sitenav').outerHTML.length > 0 && /safe-top/.test([...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].map((r) => r.cssText); } catch { return []; } }).join('')));
@@ -683,11 +695,11 @@ if (want('standalone')) {
       await c.addInitScript(probeInit, { seedDays });
       p = await c.newPage();
       await p.goto(`${srv.base}/`);
-      await p.waitForSelector('#hm-books a');
+      await p.waitForSelector('#hm-title:not(:has(.gx-sk))');
     }
     await sleep(2500);
     const n = await p.evaluate(() => window.__persist);
-    await p.reload(); await p.waitForSelector('#hm-books a'); await sleep(1500);
+    await p.reload(); await p.waitForSelector('#hm-title:not(:has(.gx-sk))'); await sleep(1500);
     const n2 = await p.evaluate(() => window.__persist);
     await c.close();
     return [n, n2];
@@ -707,19 +719,19 @@ if (want('heal')) {
   const ctx = await newContext(srv.base);
   const page = await ctx.newPage();
   await page.goto(`${srv.base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   await controlled(page);
   const before = (await cacheKeys(page)).find((k) => k.startsWith('ydh-shell-'));
   await page.evaluate((k) => caches.delete(k), before); // storage pressure: the shell cache is gone
   await page.reload();
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   await page.waitForFunction(async (k) => (await caches.keys()).includes(k) && !!(await (await caches.open(k)).match('/index.html')), before, { timeout: 20000 })
     .then(() => pass('the worker noticed, stepped aside, and the page installed it again: the shell cache is whole'), () => fail('the shell cache was not rebuilt after being dropped'));
   for (let i = 0; i < 40; i++) { const st = await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.active?.state ?? null)); if (st === 'activated') break; await sleep(250); }
   await sleep(500);
   srv.state.down = true;
   await page.reload();
-  await page.waitForSelector('#hm-books a', { timeout: 10000 }).then(() => pass('and the app opens offline again'), () => fail('offline after the repair did not open'));
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 }).then(() => pass('and the app opens offline again'), () => fail('offline after the repair did not open'));
   srv.state.down = false;
   await ctx.close();
   srv.close();

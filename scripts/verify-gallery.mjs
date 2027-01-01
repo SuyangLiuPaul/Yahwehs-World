@@ -44,8 +44,8 @@ const files = [...walk(DIR)];
 const rel = (f) => f.slice(DIR.length);
 
 // ── 1 surface ──────────────────────────────────────────────────────────
-// The five 3D walks the owner approved for 1.0.0 (2026-11-22) and, since 2027-01-01, Herod's temple, Jericho, Mount Sinai, Ezekiel's temple, the crossing of the sea, Paul's voyage and the New Jerusalem ship (src/gallery/walks.ts, OPEN_WALKS).
-const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
+// The five 3D walks the owner approved for 1.0.0 (2026-11-22) and, since 2027-01-01, Herod's temple, Jericho, Mount Sinai, Ezekiel's temple, the crossing of the sea, Babylon, Capernaum, Paul's voyage and the New Jerusalem ship (src/gallery/walks.ts, OPEN_WALKS).
+const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'];
 const HIDDEN_PAGES = ['figures', 'figures-springs', 'plan', 'video', 'scene-assembly', 'crowd-test', 'voxel', 'lowpoly', 'rig-test'];
 check(WALKS.every((p) => existsSync(join(DIR, `${p}.html`))), `the ${WALKS.length} walks are built (${WALKS.join(', ')})`, `walks missing: ${WALKS.filter((p) => !existsSync(join(DIR, `${p}.html`)))}`);
 check(WALKS.every((p) => { const h = readFileSync(join(DIR, `${p}.html`), 'utf8'); return h.includes(`data-walk="${p}"`) && h.includes('data-surface="gallery"') && !/class="lang-switch"|id="walkmenu"|id="allmenu"/.test(h); }), 'each walk carries the gallery bar, not the old one');
@@ -73,7 +73,7 @@ check(HEAVY.every((d) => !existsSync(join(DIR, d))), 'no figures/scenes/cutouts/
   console.log(`     the walks add ${(walkBytes / 1048576).toFixed(1)} MB of models, textures, film, stills and walk code`);
 }
 for (const f of ['data/places.json', 'data/journeys.json', 'data/ne_50m_land.geojson', 'data/terrain-color.webp', 'data/events.json']) check(!existsSync(join(DIR, f)), `${f} is not published`, `${f} is published`);
-for (const f of ['index.html', 'scenes.html', 'bible.html', '_redirects', 'sitemap.xml', 'robots.txt', 'version.json']) check(existsSync(join(DIR, f)), `${f} is there`, `${f} is missing`);
+for (const f of ['index.html', 'explore.html', 'scenes.html', 'bible.html', '_redirects', 'sitemap.xml', 'robots.txt', 'version.json']) check(existsSync(join(DIR, f)), `${f} is there`, `${f} is missing`);
 const bytes = files.reduce((a, f) => a + statSync(f).size, 0);
 const byTop = {};
 for (const f of files) { const top = rel(f).split('/')[1] ?? '.'; byTop[top] = (byTop[top] ?? 0) + statSync(f).size; }
@@ -112,11 +112,11 @@ check(idx.ev.every((r) => r[8]), 'every scene has a Russian title', `${idx.ev.fi
 check(sums.ru.every((s) => s), 'every scene has a Russian summary', `${sums.ru.filter((s) => !s).length} scenes without a Russian summary`);
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
-const own = ['home.html', 'gallery-scenes.html', 'gallery-bible.html', ...[...walk(join(ROOT, 'src/gallery'))].map((f) => f.slice(ROOT.length + 1)),
+const own = ['home.html', 'explore.html', 'gallery-scenes.html', 'gallery-bible.html', ...[...walk(join(ROOT, 'src/gallery'))].map((f) => f.slice(ROOT.length + 1)),
   ...[...walk(join(ROOT, 'src/reader'))].map((f) => f.slice(ROOT.length + 1)).filter((f) => /\.(ts|css)$/.test(f))];
 const emoji = own.filter((f) => EMOJI.test(readFileSync(join(ROOT, f), 'utf8')));
 check(!emoji.length, 'no emoji in the gallery pages and sources', `emoji in: ${emoji}`);
-for (const f of ['index.html', 'scenes.html', 'bible.html']) {
+for (const f of ['index.html', 'explore.html', 'scenes.html', 'bible.html']) {
   const html = readFileSync(join(DIR, f), 'utf8');
   check(!EMOJI.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${f} markup has no emoji`, `${f} markup has emoji`);
 }
@@ -184,14 +184,14 @@ const stubBad = ids.filter((id) => {
 check(!stubBad.length, `/p/<id> exists for all ${ids.length} scenes and points at the picture page`, `${stubBad.length} /p/<id> pages missing or wrong (e.g. ${stubBad[0]})`);
 const sm = readFileSync(join(DIR, 'sitemap.xml'), 'utf8');
 // Twelve pages now: home, scenes, bible, the camp of Israel, the privacy page (P1-10) and the seven walks. 404.html is deliberately NOT in the sitemap.
-const SITE_PAGES = ['/', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...OPEN_GAMES.map((g) => `/game-${g}.html`)];
+const SITE_PAGES = ['/', '/explore.html', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...OPEN_GAMES.map((g) => `/game-${g}.html`)];
 check((sm.match(/<loc>/g) ?? []).length === ids.length + SITE_PAGES.length, `sitemap lists the ${SITE_PAGES.length} pages and ${ids.length} pictures`, `sitemap has ${(sm.match(/<loc>/g) ?? []).length} urls`);
 check(SITE_PAGES.every((u) => sm.includes(`<loc>https://world.yahwehword.com${u}</loc>`)), 'sitemap names each page', `missing: ${SITE_PAGES.filter((u) => !sm.includes(`<loc>https://world.yahwehword.com${u}</loc>`))}`);
 check(!sm.includes('404.html'), 'the 404 page is not in the sitemap');
 
 // ── 5 links ────────────────────────────────────────────────────────────
 const HIDE = /["'`(](?:\/(?:figures|figures-springs|plan|video|scene-assembly)\.html|\/previews\/)/;
-const gallery = jsAndHtml.filter((f) => /^\/(index|scenes|bible|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html$|^\/assets\//.test(rel(f)));
+const gallery = jsAndHtml.filter((f) => /^\/(index|explore|scenes|bible|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html$|^\/assets\//.test(rel(f)));
 const linking = gallery.filter((f) => HIDE.test(readFileSync(f, 'utf8')));
 check(!linking.length, 'no gallery page or script links to a hidden page', `links to hidden pages in: ${linking.map(rel)}`);
 // the walks' own "This passage on the globe" is the full surface's: in this build it is the passage in the Bible reader

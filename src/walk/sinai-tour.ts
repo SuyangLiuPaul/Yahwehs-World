@@ -20,7 +20,7 @@ export const SINAI_TOUR: SinaiStop[] = [
     x: 14, z: 60, y: 7.2, at: { x: 6, z: -150 }, atY: 56, travel: 2.2, dwell: 12, cut: true,
     en: 'The third morning — thick cloud, fire and smoke on the mountain', zh: '第三天早晨 — 山上有密云、火和烟', ru: 'Третий день, утро — густое облако, огонь и дым на горе',
     ref: '出 19:16–18 · Ex 19:16–18',
-    note: { en: 'Only cloud, fire and smoke are shown: “you saw no form; you only heard a voice” (Deut 4:12).', zh: '这里只画云、火和烟：“你们只听见声音，却没有看见形像”（申 4:12）。', ru: 'Показаны только облако, огонь и дым: «образа не видели, а только глас» (Втор 4:12).' },
+    note: { en: 'Only cloud, fire and smoke are shown: “You heard the sound of the words but saw no form; there was only a voice” (Deut 4:12).', zh: '这里只画云、火和烟：“你们只听见声音，却没有看见形像”（申 4:12）。', ru: 'Показаны только облако, огонь и дым: «образа не видели, а только глас» (Втор 4:12).' },
   },
   {
     x: 45, z: -8.5, y: 2.1, at: { x: 33.5, z: -21 }, atY: 1.7, travel: 2.2, dwell: 8, cut: true,
@@ -42,7 +42,7 @@ export const SINAI_TOUR: SinaiStop[] = [
   },
   {
     x: 3.6, z: -161.8, y: 49, at: { x: 1.4, z: -174 }, atY: 51.6, ask: { x: 1.6, y: 50.4, z: -171 }, travel: 2.2, dwell: 9, cut: true,
-    en: 'The cleft of the rock — “You cannot see my face”', zh: '磐石穴 — “你不能看见我的面”', ru: 'Расселина скалы — «лица Моего не можно тебе увидеть»',
+    en: 'The cleft of the rock — “You cannot see My face”', zh: '磐石穴 — “你不能看见我的面”', ru: 'Расселина скалы — «лица Моего не можно тебе увидеть»',
     ref: '出 33:20–23 · Ex 33:20–23',
     note: { en: 'The cleft is empty. What was proclaimed here is given in words only (34:5–7). Which rock it was is not written.', zh: '石穴是空的。这里所宣告的，只用文字表达（34:5–7）。究竟是哪块磐石，经文没有写。', ru: 'Расселина пуста. Возглашённое здесь передано только словами (34:5–7). Какая это была скала, не сказано.' },
   },

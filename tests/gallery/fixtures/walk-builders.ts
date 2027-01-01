@@ -49,10 +49,13 @@ export async function buildWalks() {
   // the crossing is in metres too; its water is solid (the two walls: whole, the sea reaches no camera of the tour)
   const { waterSolids } = await import('../../../src/walk/crossing-plan.ts');
   const crossing = { colliders: waterSolids(true).map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
+  // Babylon too is built in metres
+  const { buildCity } = await import('../../../src/walk/babylon-city.ts');
+  const babylon = { colliders: buildCity({ phone: true }).solids.map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
   // the voyage as well; its stops lie in different days, so only what stands in all of them is here: her sides, the house and the masts
   const { boardWalls } = await import('../../../src/walk/voyage-plan.ts');
   const voyage = { colliders: boardWalls({ boat: false, broken: false, yard: false }).map((b) => new THREE.Box3(b.min.clone().multiplyScalar(.445), b.max.clone().multiplyScalar(.445))) };
-  return { voyage, crossing, jericho, sinai, tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
+  return { voyage, crossing, babylon, jericho, sinai, tabernacle: buildTabernacle(.445), temple: buildTemple(.445), ark: buildArk(.445), palace: buildPalace(.445,{phone:true}), nehemiah: buildNehemiah(.445,{phone:true,avoid}) };
 }
 export async function buildHerodWalk(phone = true) {
   const { buildHerod } = await import('../../../src/walk/herod.ts');

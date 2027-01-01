@@ -55,7 +55,7 @@ for (const vp of [[375, 812], [768, 1024], [1440, 900]]) {
       // White stress plate keeps this check independent of whichever daily picture happens to be selected.
       await page.addStyleTag({ content: '.hm-plate .gx-plate, .hm-plate .gx-sk.plate { background: white !important; } .hm-plate img { visibility: hidden !important; }' });
       const nav = await page.evaluate(() => ['.sitenav ol .tab', '.tabbar .tb'].map((sel) => [...document.querySelectorAll(sel)].map((a) => a.getAttribute('href')).join(',')));
-      check(nav.every((n) => n === '/,/bible.html,/scenes.html'), `hero ${vp[0]} ${lang} ${theme}/${scheme}: both bars Home, Bible, Scenes`);
+      check(nav.every((n) => n === '/,/explore.html,/scenes.html,/bible.html'), `hero ${vp[0]} ${lang} ${theme}/${scheme}: both bars Home, Explore, Pictures, Bible`);
       const results = await page.evaluate(() => {
         const rgb = (c) => c.match(/[\d.]+/g).map(Number);
         const over = (f, b) => f.slice(0, 3).map((v, i) => v * (f[3] ?? 1) + b[i] * (1 - (f[3] ?? 1)));
@@ -67,7 +67,7 @@ for (const vp of [[375, 812], [768, 1024], [1440, 900]]) {
         const onPicture = gradient !== 'none';
         const stops = [...gradient.matchAll(/(rgba?\([^)]*\))\s+([\d.]+)(px|%)/g)].map((m) => ({ c: rgb(m[1]), y: +m[2] * (m[3] === '%' ? rect.height / 100 : 1) }));
         const selectors = ['#hm-kicker', '#hm-title', '#hm-ref'];
-        if (onPicture) selectors.push('.hm-copy .gx-btn.quiet', '#hm-edition', '#hm-prev', '#hm-next', '#hm-day');
+        if (onPicture) selectors.push('#hm-read');
         return selectors.map((selector) => {
           const el = document.querySelector(selector), st = getComputedStyle(el);
           let bg = rgb(getComputedStyle(document.body).backgroundColor);
@@ -132,6 +132,66 @@ async function pickLang(page, l) {
   await page.waitForFunction(() => document.querySelector('.sitenav .lang-btn')?.getAttribute('aria-expanded') === 'false');
 }
 
+for (const lang of ['en', 'zh-Hans', 'zh-Hant', 'ru']) {
+  for (const [width, height, scale] of [[375, 667, 100], [375, 812, 100], [320, 568, 100], [320, 568, 200], [320, 812, 100], [320, 812, 200], [768, 1024, 100], [1440, 900, 100]]) {
+    const { ctx, page } = await open([width, height], lang);
+    for (const [url, ready] of [['/', '#hm-title:not(:has(.gx-sk))'], ['/explore.html', '#ex-games a'], ['/scenes.html', '.sc-card'], ['/bible.html', '.yr-v']]) {
+      await page.goto(base + url);
+      await page.waitForSelector(ready);
+      await page.addStyleTag({ content: `html { font-size: ${scale}% !important }` });
+      await page.evaluate(() => document.fonts.ready);
+      const tag = `${url} ${width} ${lang} ${scale}%`;
+      check(await noOverflow(page), `${tag}: no sideways scrolling`);
+      check(await page.evaluate(() => {
+        const name = document.querySelector('.sitenav .wm');
+        return name.getBoundingClientRect().width > 2 && getComputedStyle(name).visibility === 'visible' &&
+          [...document.querySelectorAll('.tabbar .tb span')].every(el => {
+            const r = el.getBoundingClientRect();
+            return !r.width || (r.height <= parseFloat(getComputedStyle(el).lineHeight) + 1 && el.scrollWidth <= el.clientWidth + 1);
+          });
+      }), `${tag}: visible wordmark and whole tab labels`);
+      if (url === '/explore.html') {
+        const stats = await page.evaluate(() => {
+          const rows = [...document.querySelectorAll('#explore li a')];
+          return { height: document.documentElement.scrollHeight, count: rows.length,
+            columns: getComputedStyle(document.querySelector('#ex-places')).gridTemplateColumns.split(' ').length,
+            fits: rows.every(a => a.offsetHeight >= 88 && a.querySelector('img').getBoundingClientRect().right < a.querySelector('strong').getBoundingClientRect().left),
+            lines: rows.every(a => { const line = a.querySelector('.ex-copy span:last-of-type'); return line.offsetHeight <= parseFloat(getComputedStyle(line).lineHeight) + 1; }) };
+        });
+        check(stats.count === 26 && stats.fits && stats.columns === (width < 768 ? 1 : width < 1120 ? 2 : 3), `${tag}: 26 linked rows with stills at the left`);
+        if (scale === 100 && width === 375) check(stats.height < 3600 && stats.lines, `${tag}: one action line per row, ${stats.height}px tall`);
+        for (const id of ['games', 'places']) {
+          await page.locator(`.ex-links [href="#${id}"]`).click();
+          check(await page.evaluate(id => {
+            const r = document.querySelector('.ex-links').getBoundingClientRect();
+            return r.top >= document.querySelector('.sitenav').getBoundingClientRect().bottom - 1 && r.bottom <= document.getElementById(id).getBoundingClientRect().top + 1 && r.bottom < innerHeight;
+          }, id), `${tag}: jump links and ${id} heading stay clear of both bars`);
+        }
+      }
+      if (url === '/bible.html' && width === 320) check(await page.evaluate(() => {
+        const buttons = [...document.querySelectorAll('.yr-bar button')];
+        const centers = buttons.map(b => b.offsetTop + b.offsetHeight / 2);
+        return buttons.map(b => b.dataset.act).join() === 'prev,pick,edition,next' &&
+          Math.max(...centers) - Math.min(...centers) <= 1 && buttons.every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44 && b.scrollWidth <= b.clientWidth + 1) &&
+          !!buttons[2].dataset.compact && getComputedStyle(buttons[2], '::before').content.includes(buttons[2].dataset.compact) &&
+          buttons[2].getAttribute('aria-label')?.length > buttons[2].dataset.compact.length;
+      }), `${tag}: chapter controls share a row and the compact edition has a spoken name`);
+      if (url === '/scenes.html' && width === 320) check(await page.evaluate(() =>
+        [...document.querySelectorAll('.sc-card .gx-mono')].slice(0, 4).every(ref => {
+          const range = document.createRange();
+          range.selectNodeContents(ref.querySelector('span'));
+          return ref.scrollWidth <= ref.clientWidth + 1 && range.getClientRects().length === 1;
+        })), `${tag}: verse ranges under the pictures stay together`);
+      if (url === '/' && scale === 100 && width === 375) check(await page.evaluate(() => document.documentElement.scrollHeight <= 2 * innerHeight), `${tag}: Home fits two screens`);
+      check(await page.evaluate(() => [...document.querySelectorAll('.tb, a.tab, .hm-doors a, .hm-next a, .ex-links a, .gx-help, .sitenav .brand')].every(a => {
+        const r = a.getBoundingClientRect();
+        return !r.width || (r.width >= 44 && r.height >= 44 && a.scrollWidth <= a.clientWidth + 1);
+      })), `${tag}: full navigation labels and 44px targets`);
+    }
+    await ctx.close();
+  }
+}
+
 for (const vp of [[375, 812], [1440, 900]]) {
   const tag = `${vp[0]}`;
   // ── home ────────────────────────────────────────────────────────────
@@ -149,15 +209,20 @@ for (const vp of [[375, 812], [1440, 900]]) {
     {
       await checkWordmark(`${tag} home`, lang, page);
       const pg = (await page.locator('.sitenav .brand .pg').innerText()).trim();
-      check(pg === { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Домой' }[lang], `${tag} ${lang}: the header label on the home page is the tab's name ("${pg}")`);
+      check(pg === { en: 'Home', 'zh-Hans': '首页', 'zh-Hant': '首頁', ru: 'Главная' }[lang], `${tag} ${lang}: the header label on the home page is the tab's name ("${pg}")`);
     }
+    check(await page.locator('#hm-books, .g-collection').count() === 0 && await page.locator('.hm-doors a').count() === 4, `${tag}: four doors and no book or card lists`);
+    await page.goto(`${base}/scenes.html`);
+    await page.click('#hm-browse-h');
+    await page.waitForSelector('#hm-books a');
     if (lang === 'zh-Hant') check(!/[头无从]/.test(await page.locator('#hm-books').innerText()), `${tag} zh-Hant: book names are Traditional`);
     check(errors.length === 0, `${tag} ${lang}: home has no console error`, `${tag} ${lang}: ${errors}`);
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await open(vp, 'en');
-    await page.goto(`${base}/`);
+    await page.goto(`${base}/scenes.html`);
+    await page.click('#hm-browse-h');
     await page.waitForSelector('#hm-books a');
     // language switch without a reload
     await pickLang(page, 'zh-Hans');
@@ -168,14 +233,14 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.waitForFunction(() => document.documentElement.lang === 'ru');
     check((await page.locator('#hm-browse-h').innerText()) === 'По книгам', `${tag}: switching to РУ`);
     await pickLang(page, 'en');
-    // ── the globe language menu (P1-1) ──────────────────────────────────────────────────────────────────
+    // ── the Settings menu (P1-1) ──────────────────────────────────────────────────────────────────
     {
       const btn = page.locator('.sitenav .lang-btn');
       const box = await btn.boundingBox();
-      check(box.width >= 44 && box.height >= 44, `${tag}: the language button is a 44 px target (${Math.round(box.width)}x${Math.round(box.height)})`);
+      check(box.width >= 44 && box.height >= 44, `${tag}: the Settings button is a 44 px target (${Math.round(box.width)}x${Math.round(box.height)})`);
       check(await page.locator('.sitenav .lang-switch').count() === 0, `${tag}: the four EN | 简 | 繁 | РУ buttons are gone`);
       check((await btn.getAttribute('aria-haspopup')) === 'menu' && (await btn.getAttribute('aria-expanded')) === 'false', `${tag}: it says it opens a menu and that the menu is shut`);
-      check(/^Language: English$/.test(await btn.getAttribute('aria-label')), `${tag}: its name is in the language being read ("${await btn.getAttribute('aria-label')}")`);
+      check(/^Settings$/.test(await btn.getAttribute('aria-label')), `${tag}: its name is in the language being read ("${await btn.getAttribute('aria-label')}")`);
       // Enter opens it and focus lands on the current reading
       await btn.focus();
       await page.keyboard.press('Enter');
@@ -183,9 +248,10 @@ for (const vp of [[375, 812], [1440, 900]]) {
       check((await btn.getAttribute('aria-expanded')) === 'true', `${tag}: Enter opens it and aria-expanded follows`);
       const roles = await page.evaluate(() => ({
         menu: document.querySelector('.lang-pop').getAttribute('role'),
+        first: document.querySelector('.lang-pop').firstElementChild.textContent,
         items: [...document.querySelectorAll('.lang-pop [role="menuitemradio"]')].map((b) => [b.dataset.locale, b.textContent.trim(), b.getAttribute('aria-checked'), b.lang]),
       }));
-      check(roles.menu === 'menu' && roles.items.length === 4, `${tag}: it is a menu of four readings`);
+      check(roles.menu === 'menu' && roles.first === 'LanguageEnglish' && roles.items.length === 4, `${tag}: it is a menu of four readings`);
       check(JSON.stringify(roles.items.map((i) => i[0])) === JSON.stringify(['en', 'zh-Hans', 'zh-Hant', 'ru']), `${tag}: en, zh-Hans, zh-Hant, ru`);
       check(JSON.stringify(roles.items.map((i) => i[1])) === JSON.stringify(['English', '简体中文', '繁體中文', 'Русский']), `${tag}: each reading is named in its own language (${roles.items.map((i) => i[1]).join(' / ')})`);
       check(roles.items.every((i) => i[3] === i[0]), `${tag}: every row carries its own lang attribute, so it is pronounced right`);
@@ -198,12 +264,14 @@ for (const vp of [[375, 812], [1440, 900]]) {
       await page.keyboard.press('ArrowDown');
       check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'zh-Hans'), `${tag}: ArrowDown moves inside the menu`);
       await page.keyboard.press('End');
-      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'ru'), `${tag}: End goes to the last reading`);
+      check(await page.evaluate(() => document.activeElement?.hasAttribute('data-settings')), `${tag}: End goes to reading settings`);
       await page.keyboard.press('ArrowDown');
-      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'en'), `${tag}: the arrows wrap round`);
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'en'), `${tag}: the arrows wrap round to English`);
+      await page.keyboard.press('ArrowDown');
+      check(await page.evaluate(() => document.activeElement?.dataset?.locale === 'zh-Hans'), `${tag}: the next row is Simplified Chinese`);
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.querySelector('.lang-pop').hidden);
-      check(await page.evaluate(() => document.activeElement?.classList.contains('lang-btn')), `${tag}: Escape closes it and focus returns to the globe`);
+      check(await page.evaluate(() => document.activeElement?.classList.contains('lang-btn')), `${tag}: Escape closes it and focus returns to Settings`);
       // choosing a reading applies at once, with no reload, and the title and <html lang> follow
       const was = await page.evaluate(() => performance.getEntriesByType('navigation').length);
       await pickLang(page, 'zh-Hant');
@@ -211,11 +279,13 @@ for (const vp of [[375, 812], [1440, 900]]) {
       await page.waitForTimeout(250);
       check((await page.evaluate(() => performance.getEntriesByType('navigation').length)) === was, `${tag}: it applies with no reload`);
       check(/雅偉之界/.test(await page.title()) && !/雅伟之界/.test(await page.title()), `${tag}: the document title follows ("${await page.title()}")`);
-      check(/^語言[:：] 繁體中文$/.test(await btn.getAttribute('aria-label')), `${tag}: the button's name is now in 繁體 ("${await btn.getAttribute('aria-label')}")`);
+      check(/^設置和語言[:：] 繁體中文$/.test(await btn.getAttribute('aria-label')), `${tag}: the button's name is now in 繁體 ("${await btn.getAttribute('aria-label')}")`);
       check(await page.evaluate(() => localStorage.getItem('ydh.locale')) === 'zh-Hant', `${tag}: the choice is remembered`);
       await pickLang(page, 'en');
       await page.waitForFunction(() => document.documentElement.lang === 'en');
     }
+    await page.goto(`${base}/`);
+    await page.click('.lang-btn'); await page.click('[data-settings]');
     // edition sheet (the reader module's own): opens, is a modal, Escape closes and hands focus back
     await page.click('#hm-edition');
     await page.waitForSelector('dialog.yr-sheet[open] .yr-opt');
@@ -235,11 +305,14 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check((await page.locator('#hm-edition').innerText()).includes('和合本'), `${tag}: choosing an edition updates the chip`);
     // the choice is the reader's: it is in the shared record, and the picture page reads it
     check(await page.evaluate(() => JSON.parse(localStorage.getItem('yr.prefs.v1')).edition.en === 'cuvs-yhwh'), `${tag}: the choice is kept in the reader's own record`);
+    await page.keyboard.press('Escape');
+    await page.click('#hm-about');
     // licences sheet
     await page.click('#hm-all-licences'); await page.waitForSelector('dialog.gx-sheet[open] .gx-lic');
     check((await page.locator('dialog.gx-sheet[open] .gx-lic').count()) === 6, `${tag}: the licences sheet lists a credit per edition (6)`);
-    const licText = await page.locator('dialog.gx-sheet[open]').innerText();
+    const licText = await page.locator('dialog.gx-sheet[open]:has(.gx-lic)').innerText();
     check(/used with permission/.test(licText) && !/1919/.test(licText), `${tag}: the Union Version reads "used with permission" (Words' wording), no year`);
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     // search
     await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
@@ -265,6 +338,17 @@ for (const vp of [[375, 812], [1440, 900]]) {
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
     await page.waitForURL(/scenes\.html#p=/);
     pass(`${tag}: Enter on a result opens its picture page (${new URL(page.url()).hash})`);
+    for (const [query, tap] of [['John 3', true], ['约3', false]]) {
+      await page.goto(`${base}/`);
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
+      await page.fill('dialog.gx-pal[open] input', query);
+      const chapter = page.locator('.gx-pal-row').first();
+      await chapter.waitFor();
+      check((await chapter.getAttribute('href')) === '/bible.html#ref=John%203', `${tag}: ${query} leads with John 3`);
+      if (tap) await chapter.click(); else await page.keyboard.press('Enter');
+      await page.waitForURL(/bible\.html#ref=John%203/);
+      pass(`${tag}: ${tap ? 'tap' : 'Enter'} opens John 3 in the reader`);
+    }
     check(errors.length === 0, `${tag}: no console error through all of it`, `${tag}: ${errors}`);
     await ctx.close();
   }
@@ -568,6 +652,13 @@ for (const vp of [[375, 812], [1440, 900]]) {
     const { ctx, page, errors } = await open(vp, 'en');
     await page.goto(`${base}/bible.html#ref=Psalm%20119`);
     await page.waitForSelector('.yr-chapter .yr-v');
+    await page.click('.sitenav .gx-help');
+    await page.waitForSelector('dialog.gx-sheet[open] .gx-sheet-body p');
+    check((await page.locator('dialog.gx-sheet[open]').innerText()).includes('Tap a verse'), `${tag}: reader Help explains verse selection`);
+    await page.keyboard.press('Escape');
+    await page.locator('.yr-vn').first().click();
+    await page.waitForSelector('.yr-selbar [role=status]');
+    await page.click('[data-act=clearSel]');
     check(/Psalms? 119/.test(await page.locator('.yr-title').first().innerText()), `${tag}: the Bible page opens Psalm 119`);
     check(await page.evaluate(() => [...document.querySelectorAll('.sitenav .tab')].some((a) => a.getAttribute('aria-current') === 'page' && /Bible/.test(a.textContent))), `${tag}: the Bible tab is the current one`);
     await page.click('.yr-chapter [data-act="mode"][data-id="parallel"]'); await page.waitForSelector('.yr-chapter .yr-pv');
@@ -624,11 +715,11 @@ for (const vp of [[375, 812], [1440, 900]]) {
     const { ctx, page } = await open(vp, 'en');
     await page.route('**/data/gallery/index-pack.json', (r) => (allow ? r.continue() : r.abort()));
     await page.goto(`${base}/`);
-    await page.waitForSelector('#hm-books .gx-fail');
-    check(/did not load/.test(await page.locator('#hm-books .gx-fail').innerText()), `${tag}: home names a failed scene list and offers Try again`);
+    await page.waitForSelector('#hm-error .gx-fail');
+    check(/did not load/.test(await page.locator('#hm-error .gx-fail').innerText()), `${tag}: home names a failed scene list and offers Try again`);
     allow = true;
-    await page.click('#hm-books .gx-fail button');
-    await page.waitForSelector('#hm-books a', { timeout: 10000 });
+    await page.click('#hm-error .gx-fail button');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))', { timeout: 10000 });
     pass(`${tag}: Try again recovers the home page`);
     await ctx.close();
   }
@@ -818,13 +909,14 @@ for (const vp of [[375, 812], [1440, 900]]) {
   await ctx.addInitScript(() => { try { localStorage.setItem('ydh.locale', 'en'); localStorage.setItem('yr.prefs.v1', JSON.stringify({ theme: 'auto' })); } catch { /* */ } });
   const page = await ctx.newPage();
   await page.goto(`${base}/`);
-  await page.waitForSelector('#hm-books a');
+  await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
   check(await page.evaluate(() => document.documentElement.dataset.surf) === 'dark', `${tag}: System on a dark system is dark`);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.waitForFunction(() => document.documentElement.dataset.surf === 'paper', null, { timeout: 4000 });
   pass(`${tag}: System follows the system live, with no reload`);
   // the footer switch is no longer a no-op on the page it lives on
   const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.click('.lang-btn'); await page.click('[data-settings]');
   await page.click('.hm-theme-pills [data-read="dark"]');
   await page.waitForFunction(() => document.documentElement.dataset.surf === 'dark');
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -832,7 +924,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
   check(await page.evaluate(() => document.querySelector('.hm-theme-pills [data-read="dark"]').getAttribute('aria-pressed')) === 'true', `${tag}: ...and the pill it pressed is the pressed one`);
   // the four pills are one row, not three and one (P0-6)
   const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.hm-theme-pills [data-read]')].map((b) => Math.round(b.getBoundingClientRect().top))).size);
-  check(rows === 1, `${tag}: the four pills sit on one row (${rows})`);
+  check(rows === 1 && await page.locator('.hm-theme-pills button').count() === 3, `${tag}: the three pills sit on one row (${rows})`);
   await ctx.close();
 }
 
@@ -903,7 +995,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
   {
     const { ctx, page } = await open(vp, 'en');
     await page.goto(`${base}/`);
-    await page.waitForSelector('#hm-books a');
+    await page.waitForSelector('#hm-title:not(:has(.gx-sk))');
     for (const lang of ['zh-Hans', 'zh-Hant', 'ru', 'en']) {
       await pickLang(page, lang);
       await page.waitForFunction((l) => document.documentElement.lang === l, lang);
@@ -970,23 +1062,21 @@ for (const vp of [[375, 812], [1440, 900]]) {
 // ── the five 3D walks (2026-11-22): the way in from Home and from a picture, and each walk in the gallery's bar ──────────────
 // The deeper checks (touch walking, the measurements panel, the frame rate, three sizes) are scripts/verify-gallery-walks.mjs.
 {
-  const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'voyage', 'new-jerusalem'];
+  const WALKS = ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'voyage', 'new-jerusalem'];
   for (const vp of [[375, 812], [1440, 900]]) {
-    for (const lang of ['en', 'zh-Hans', 'ru']) {
+    for (const lang of ['en', 'zh-Hans', 'zh-Hant', 'ru']) {
       const tag = `walks ${vp[0]} ${lang}`;
       const { ctx, page, errors } = await open(vp, lang);
-      await page.goto(`${base}/`);
-      await page.waitForSelector('#hm-walks .hm-walk');
-      const shelf = await page.evaluate(() => {
-        const tiles = [...document.querySelectorAll('#hm-walks .hm-walk')];
-        const h = document.getElementById('hm-walks-h');
-        return { hrefs: tiles.map((a) => a.getAttribute('href')), closed: tiles.filter((a) => a.classList.contains('is-closed')).length, named: tiles.every((a) => a.querySelector('.hm-walk-t')?.textContent.trim() && a.querySelector('.hm-walk-r')?.textContent.trim()),
-          heading: h.textContent.trim(), small: tiles.filter((a) => a.getBoundingClientRect().height < 44).length };
-      });
-      check(JSON.stringify(shelf.hrefs) === JSON.stringify([...WALKS.filter(isOpenWalk).map((w) => `/${w}.html`), ...WALKS.filter((w) => !isOpenWalk(w)).map(() => null)]) && shelf.closed === WALKS.filter((w) => !isOpenWalk(w)).length && shelf.named && !shelf.small, `${tag}: Home's "${shelf.heading}" shelf holds the five walks, each named with its passage`, `${tag}: shelf ${JSON.stringify(shelf)}`);
-      check(shelf.heading === { en: 'Walk inside', 'zh-Hans': '走进去', ru: 'Войти внутрь' }[lang], `${tag}: the section heading reads "${shelf.heading}"`);
-      await page.locator('#hm-walks').scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => [...document.querySelectorAll('#hm-walks .hm-walk-still')].slice(0, 2).every((p) => p.classList.contains('is-loaded')), null, { timeout: 10000 })
+      await page.goto(`${base}/explore.html`);
+      await page.waitForSelector('#ex-places a');
+      const shelf = await page.evaluate(() => [...document.querySelectorAll('#ex-places a')].map(a => ({
+        href: a.getAttribute('href'), name: a.querySelector('strong').textContent, ref: a.querySelector('span').textContent,
+        height: a.getBoundingClientRect().height,
+      })));
+      check(shelf.every(a => a.name && a.ref && a.height >= 44) &&
+        JSON.stringify(shelf.map(a => a.href).sort()) === JSON.stringify(WALKS.filter(isOpenWalk).map(w => `/${w}.html`).sort()), `${tag}: all open walks named with references and large targets`);
+      check(await page.locator('#places').innerText() === { en: '3D places', 'zh-Hans': '立体场景', 'zh-Hant': '立體場景', ru: 'Места в 3D' }[lang], `${tag}: places heading`);
+      await page.waitForFunction(() => [...document.querySelectorAll('#ex-places img')].slice(0, 2).every(p => p.naturalWidth > 0), null, { timeout: 10000 })
         .then(() => pass(`${tag}: the tiles' stills load`), () => fail(`${tag}: the tiles' stills did not load`));
       check(await noOverflow(page), `${tag}: the shelf does not widen the page`);
       // a picture of a place that stands in a walk points into it; one that does not, does not
@@ -1002,7 +1092,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     }
   }
   // each walk opens in the gallery's bar, its tour starts, and nothing on it points at a page this build does not ship
-  const SHIPPED = /^\/(?:$|index\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|voyage|new-jerusalem)\.html)(?:[#?].*)?$/;
+  const SHIPPED = /^\/(?:$|index\.html|explore\.html|bible\.html|scenes\.html|privacy\.html|camp\.html|game-(?:ark|tabernacle|temple|nehemiah)\.html|(?:tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|voyage|new-jerusalem)\.html)(?:[#?].*)?$/;
   const browser3d = await chromium.launch({ channel: 'chrome', headless: true, args: ['--ignore-gpu-blocklist'] });
   for (const w of WALKS.filter(isOpenWalk)) {
     const ctx = await browser3d.newContext({ serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
@@ -1015,7 +1105,7 @@ for (const vp of [[375, 812], [1440, 900]]) {
     check(up, `walk ${w}: the page loads and lifts its loading screen`);
     const s = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('.tabbar .tb')].map((a) => a.getAttribute('href')).join(','), langs: document.querySelectorAll('.lang-pop [role="menuitemradio"]').length,
       links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((u) => u.startsWith('/')) }));
-    check(s.tabs === '/,/bible.html,/scenes.html' && s.langs === 4, `walk ${w}: the gallery's tab bar and four-language menu`, `walk ${w}: ${JSON.stringify(s)}`);
+    check(s.tabs === '/,/explore.html,/scenes.html,/bible.html' && s.langs === 4, `walk ${w}: the gallery's tab bar and four-language menu`, `walk ${w}: ${JSON.stringify(s)}`);
     const stray = s.links.filter((u) => !SHIPPED.test(u));
     check(!stray.length, `walk ${w}: no link to a page this build does not ship (${s.links.length} links)`, `walk ${w}: ${stray}`);
     if (up) {

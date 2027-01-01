@@ -1,3 +1,4 @@
+import { walkSession, saveStop } from '../gallery/walk-session.ts';
 import type * as THREE from 'three';
 import { fetchPart, optionalPart } from './late.ts';
 import { OPENING, settledCamera, installTourFraming, type WalkName } from './tour-framing.ts';
@@ -26,6 +27,15 @@ export function prepareGuide({ stage, walk, stops, cubit, colliders }: Options, 
     answer = part.installAsk();
     pick = part.pick;
     things = part.things;
+    const id = document.documentElement?.dataset?.walk;
+    if (id && !stage.shot) {
+      tour.onArrival = (index, total) => saveStop(id, index, total);
+      walkSession.ask = answer;
+      walkSession.visible = () => {
+        const { width, height } = canvas.getBoundingClientRect();
+        return pick(things(stops, cubit()), camera, width / 2, height / 2, width, height, colliders(), Math.min(width, height) / 2);
+      };
+    }
     live = true;
     connect(part, tour);
     document.body.dataset.guide = 'ready';

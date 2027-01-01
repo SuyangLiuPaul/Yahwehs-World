@@ -12,6 +12,7 @@ import { galleryShell } from '../../scripts/lib/vite-gallery-surface.mjs';
 import { OPEN_GAMES } from '../../src/gallery/games.ts';
 import { OPEN_WALKS } from '../../src/gallery/walks.ts';
 import { UI } from '../../src/games/ui/strings.ts';
+import { activities } from '../../src/gallery/activities.ts';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const lists = JSON.parse(read('tools/font-first.json')) as { pages: string[]; names: Record<string, string>; first: Record<string, string> };
@@ -33,8 +34,11 @@ function loading(file: string, script: 'hans' | 'hant'): string[] {
 function gate(html: string): string[] {
   const from = html.indexOf('<div id="gate"'), to = html.indexOf('class="gate-back"', from);
   assert.ok(from >= 0 && to > from, 'the gate was not found');
-  const words = [...html.slice(from, to).matchAll(/\sdata-zh(?:-narrow)?="([^"]*)"/g)].map((m) => m[1]!);
-  assert.ok(words.length >= 3, 'the gate has lost its words');
+  // the long introduction stands folded behind "More" in the gallery, so the whole face may bring it
+  const shown = html.slice(from, to).replace(/<p class="lede"[\s\S]*?<\/p>/, '').replace(/<figure id="gate-film"[^>]*>[\s\S]*?<\/figure>/, '');
+  assert.ok(shown.length < to - from, 'the gate has lost its introduction');
+  const words = [...shown.matchAll(/\sdata-zh(?:-narrow)?="([^"]*)"/g)].map((m) => m[1]!);
+  assert.ok(words.length >= 2, 'the gate has lost its words');
   return words;
 }
 
@@ -47,10 +51,14 @@ async function gameCard(id: string): Promise<string[]> {
   try { build = JSON.parse(read(`src/games/data/${id}.json`)); } catch { /* a field game keeps its words in strings.ts */ }
   if (build.title) return [build.title.zh, ...labels, '项任务'];
   const { S } = await import(`../../src/games/games/${id}/strings.ts`) as { S: Record<'title' | 'chapter' | 'intro', { zh: string }> };
-  return [S.title.zh, S.chapter.zh, S.intro.zh];
+  return [S.title.zh, S.chapter.zh]; // the card shows Explore's one line, not S.intro
 }
 
 const pages = [...OPEN_WALKS.map((w) => `/${w}.html`), ...OPEN_GAMES.map((g) => `/game-${g}.html`), '/camp.html'];
+
+test('the face for the names in an English page holds the names', () => {
+  for (const c of '雅伟之界雅偉之界简体中文繁體中文') assert.ok(lists.names['cjk-sc-sans']!.includes(c), c);
+});
 
 test('the opening lists were read from the pages that are open now', () => {
   assert.deepEqual([...lists.pages].sort(), [...pages].sort());
@@ -75,8 +83,8 @@ test('every Chinese character of an opening screen is in the lists its small fac
   for (const page of pages) {
     const html = read(page.slice(1)), id = page.slice(1, -5).replace(/^game-/, '');
     let words: string[] = [];
-    if (page.startsWith('/game-')) words = await gameCard(id);
-    else if (page !== '/camp.html') words = gate(html);
+    if (page.startsWith('/game-')) words = [...(await gameCard(id)), activities.find((x) => x.kind === 'games' && x.id === id)!.line[1]];
+    else if (page !== '/camp.html') words = [...gate(html), activities.find((x) => x.kind === 'places' && x.id === id)!.line[1]];
     const screen = { hans: loading(page.slice(1), 'hans'), hant: loading(page.slice(1), 'hant') };
     // the loading screen's type names only the Simplified face, whichever script it is written in
     need(sc, 'zh-Hans', page, [...screen.hans, ...screen.hant, ...words]);

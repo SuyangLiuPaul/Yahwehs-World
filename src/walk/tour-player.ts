@@ -63,11 +63,20 @@ export class TourPlayer {
 
   onStop?: (s: Stop, index: number, total: number) => void;
   onEnd?: () => void;
+  // onStop announces a destination at departure. Only a settled frame or direct jump counts.
+  onArrival?: (index: number, total: number) => void;
+  private arrived = -1;
+  private arrive() {
+    if (this.arrived === this.index) return;
+    this.arrived = this.index;
+    this.onArrival?.(this.index, this.stops.length);
+  }
 
   start(current: { x: number; z: number; y?: number; yaw: number; pitch: number }, stops?: readonly Stop[]) {
     this.heldStop = undefined; this.heldPose = undefined;
     if (stops) this.stops = stops;
     this.from = { y: 1.65, ...current };
+    this.arrived = -1;
     this.index = 0;
     this.phase = this.stops[0]!.travel > 0 ? 'travel' : 'dwell';
     this.t = 0;
@@ -116,7 +125,9 @@ export class TourPlayer {
     const s=this.stops[this.index]!;this.phase='dwell';this.t=0;
     this.mark();this.leave();
     this.onStop?.(s,this.index,this.stops.length);
-    return this.poseOf(s);
+    const pose = this.poseOf(s);
+    this.arrive();
+    return pose;
   }
 
   /** The settled camera at a stop, in metres and radians (capture.ts uses it for a stop with its camera moved). */
@@ -130,6 +141,7 @@ export class TourPlayer {
   update(dt: number): { x: number; z: number; y: number; yaw: number; pitch: number } | null {
     // the words of a stop wait for the camera: while it travels the page says nothing about where it is going (style.css)
     globalThis.document?.documentElement?.classList?.toggle('walk-travel', this.running && this.phase === 'travel');
+    if (this.paused && this.settling && !this.heldPose && this.stops[this.index]) this.arrive();
     if (!this.running) this.settling = false;
     if (!this.running) return this.paused && this.stops[this.index] ? this.heldPose ?? this.poseOf(this.heldStop ?? this.stops[this.index]!) : null;
     const s = this.stops[this.index];
@@ -153,7 +165,7 @@ export class TourPlayer {
           yaw: this.from.yaw + wrap(target.yaw - this.from.yaw) * k,
           pitch: THREE.MathUtils.lerp(this.from.pitch, target.pitch, k),
         };
-        if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; }
+        if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; this.arrive(); }
         return out;
       }
       const yawDelta = wrap(target.yaw - this.from.yaw);
@@ -164,10 +176,11 @@ export class TourPlayer {
         yaw: this.from.yaw + yawDelta * k,
         pitch: THREE.MathUtils.lerp(this.from.pitch, target.pitch, k),
       };
-      if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; }
+      if (this.t >= leg.travel) { this.phase = 'dwell'; this.t = 0; this.arrive(); }
       return out;
     }
 
+    this.arrive();
     if (this.t >= s.dwell) {
       this.from = { x: target.x, z: target.z, y: target.y, yaw: target.yaw, pitch: target.pitch };
       if (!leg.cut && this.drift) {
