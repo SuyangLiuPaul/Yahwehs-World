@@ -50,3 +50,8 @@ test('a book number outside 1..66 has no link', () => {
   assert.equal(wordsChapterUrl({ book: 67, chapter: 1 }), null);
   assert.equal(wordsChapterUrl({ book: 1, chapter: 0 }), null);
 });
+
+test('on a phone the link is the /v/ form the installed app claims', () => {
+  assert.equal(wordsChapterUrl({ book: 43, chapter: 3, edition: 'bsb-yhwh', app: true }), 'https://yahwehword.com/v/John%3A3%3A1');
+  assert.equal(wordsChapterUrl({ book: 9, chapter: 3, verse: 4, app: true }), 'https://yahwehword.com/v/1%20Samuel%3A3%3A4');
+});

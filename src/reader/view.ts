@@ -414,7 +414,8 @@ export class ReaderView implements ReaderHandle {
   private wordsLinkHtml(): string {
     if (this.kind !== 'chapter' || !this.data) return '';
     const s = this.session;
-    const href = wordsChapterUrl({ book: this.ref.book, chapter: this.ref.chapter, edition: this.data.editions[0]!.id });
+    const href = wordsChapterUrl({ book: this.ref.book, chapter: this.ref.chapter, edition: this.data.editions[0]!.id,
+      app: /iPhone|iPad|Android/.test(navigator.userAgent) });
     if (!href) return '';
     return `<p class="yr-words"><a class="yr-words-a" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-yr-external>` +
       `${escapeHtml(s.tr('continueInWords'))} <span aria-hidden="true">${s.dir === 'rtl' ? '‹' : '›'}</span></a></p>`;

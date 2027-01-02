@@ -43,12 +43,17 @@ export interface WordsLinkInput {
   /** this reader's edition id; passed through only when Words has one of the same id */
   edition?: string;
   origin?: string;
+  /** on a phone or tablet: use the `/v/` form, the one the installed Words app claims */
+  app?: boolean;
 }
 
 /** The address of this chapter in Yahweh's Words, or null when the book number is not one of the 66. */
 export function wordsChapterUrl(i: WordsLinkInput): string | null {
   const b = BOOKS[i.book - 1];
   if (!b || !(i.chapter >= 1)) return null;
+  // Words' app links cover `/v/<Book:chapter:verse>` only; the `#/` form stays in the browser even when the app
+  // is installed. Without the app the site redirects `/v/` to the web reader (the edition is not carried over).
+  if (i.app) return `${i.origin ?? WORDS_ORIGIN}/v/${encodeURIComponent(`${b.en}:${i.chapter}:${i.verse && i.verse >= 1 ? i.verse : 1}`)}`;
   const slug = slugOf(b.en);
   const where = i.verse && i.verse >= 1 ? `${i.chapter}:${i.verse}` : `${i.chapter}`;
   const q = i.edition && WORDS_EDITIONS.has(i.edition) ? `?v=${encodeURIComponent(i.edition)}` : '';
