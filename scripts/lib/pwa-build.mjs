@@ -83,7 +83,7 @@ export function manifestFor(key) {
 
 /** The pages that carry no bundle, built from src/pwa/<name> with the shared style and first-paint script inlined.
  *  404.html closes P0-4 (Netlify's stock page); privacy.html closes P1-10. offline.html is older and still literal. */
-export const STATIC_PAGES = { '404.html': '404.html', 'privacy.html': 'privacy.html' };
+export const STATIC_PAGES = { '404.html': '404.html', 'privacy.html': 'privacy.html', 'support.html': 'support.html' };
 
 /** Picks the reading, exactly as the app's own first-paint script does, and the resolved reading surface with it.
  *  These pages have no module to do it later, and a 404 in navy handed to a reader who reads on paper is a 404 that

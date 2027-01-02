@@ -34,7 +34,7 @@ test('committed root bars and fallback page links keep the same order', () => {
     const html = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     for (const cls of ['tab', 'tb']) assert.deepEqual(hrefs(html, new RegExp(`class="${cls}" href="([^" ]+)"`, 'g')).slice(0, 3), globe, `${file} ${cls}`);
   }
-  for (const file of ['404.html', 'privacy.html', 'offline.html']) {
+  for (const file of ['404.html', 'privacy.html', 'support.html', 'offline.html']) {
     const html = readFileSync(new URL(`../../src/pwa/${file}`, import.meta.url), 'utf8');
     assert.deepEqual(hrefs(html, /<a href="([^" ]+)"><span class="t en">(?:Home|Explore|Bible|Pictures)<\/span>/g), want, file);
   }

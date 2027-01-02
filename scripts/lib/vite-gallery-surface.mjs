@@ -361,6 +361,7 @@ function writeExtras(root, dist) {
     '/gallery                   /scenes.html   301!',
     '/pictures                  /scenes.html   301!',
     '/privacy                   /privacy.html  301!',
+    '/support                   /support.html  301!',
     '# Anything else is OUR not-found page, with the status it deserves. Without this line Netlify served its own',
     '# stock page: white on white, English only, and an advertisement for its support guide (P0-4). Last, because',
     '# Netlify takes the first rule that matches.',
@@ -368,7 +369,7 @@ function writeExtras(root, dist) {
     '',
   ].join('\n'));
 
-  const SITE_PAGES = ['/', '/explore.html', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
+  const SITE_PAGES = ['/', '/explore.html', '/scenes.html', '/bible.html', '/camp.html', '/privacy.html', '/support.html', ...[...WALK_PAGES.filter((w) => isOpenWalk(w.id)), ...GAME_PAGES.filter((g) => isOpenGame(g.id))].map((w) => `/${w.file}`)];
   const urls = [...SITE_PAGES];
   idx.ev.forEach((row, i) => {
     const [id, b, s, e, zh, en, , served, , pv] = row;
