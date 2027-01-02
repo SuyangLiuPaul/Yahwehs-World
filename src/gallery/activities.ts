@@ -38,6 +38,7 @@ const games: Record<typeof GAMES[number]['id'] | 'camp', Line> = {
   esther: ['Help Esther plead her case.', '帮助以斯帖向王求情。', 'Помогите Есфири у царя.'],
   daniel: ['Choose food for Daniel.', '为但以理和朋友挑选食物。', 'Выберите пищу.'],
   jonah: ['Follow Jonah to Nineveh.', '跟约拿从船上一路到尼尼微。', 'Идите с Ионой в Ниневию.'],
+  builder: ['Build on rock and on sand, then see the storm.', '在磐石上和沙土上各盖一座房子，再看风雨来到。', 'Постройте дома на камне и на песке и дождитесь бури.'],
   sower: ['Sow seed on four soils.', '跟着撒种的人，看种子落在哪里。', 'Посейте на четырёх землях.'],
   samaritan: ['Help a wounded traveller.', '在路边照应一个受伤的人。', 'Помогите раненому в пути.'],
   lost: ['Find the lost sheep and the silver coin.', '找回迷失的羊和失落的银币。', 'Найдите пропавшую овцу и серебряную монету.'],

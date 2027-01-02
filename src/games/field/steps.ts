@@ -1,6 +1,7 @@
 import type { Words } from '../core/contracts.ts';
 import type { Hint, Kit, Own, Piece, Ref, Run, Tag, Target } from './kit.ts';
 import type { P3, Subject } from './scene.ts';
+import { uv } from './wild.ts';
 /** A stage told in parts, one after another, each with its own verse, its own view and its own kind of doing. What is done in the part now being
  *  played is a list of small numbers; the picture is always drawn from it, so a saved stage opens where it was left. */
 export interface Part {
@@ -139,5 +140,25 @@ export function swing(kit: Kit, o: { id: string; name: Words; at(): P3; r: numbe
             if (auto) return; if (waiting) { waiting = false; go(); return; }
             auto = true; const from = o.letGo() - Math.PI * 5; void kit.scene.tween(2400, u => { angle = from + u * Math.PI * 5; turned = u * Math.PI * 5; o.turn(angle, .3); }).then(() => { auto = false; waiting = true; if (kit.alive()) kit.changed(); });
         },
+    };
+}
+const mix = (a: number, b: number, f: number) => a + (b - a) * f;
+/** Where a place stands on the glass, in cubits. */
+export const glass = ([x, y, z]: P3) => [(x - z) * Math.SQRT1_2, (x + z) * Math.SQRT1_2 / 2 - y * Math.sqrt(3) / 2] as const;
+export interface Way { id: string; kind: 'lead' | 'pull'; name: Words; point(f: number): P3; r: number; from?: number; /** how near the line the finger must stay, in cubits on the glass */ near?: number; /** how far ahead it may reach at once */ ahead?: number;
+    goal?(f: number): P3; /** where a touch alone brings it */ stop?(f: number): number; show(f: number, moving: boolean): void; done?(): void }
+/** A thing that goes with the finger along its own line and stays where the finger leaves it. */
+export function follow(kit: Kit, o: Way) {
+    let f = o.from ?? 0, auto = false, over = false;
+    const to = (t: number) => { if (over || t <= f) return; f = t >= .97 ? 1 : t; if (f === 1) over = true; o.show(f, f < 1); if (over) o.done?.(); };
+    return (): Own | undefined => over || auto ? undefined : {
+        id: o.id, kind: o.kind, name: o.name, at: o.point(f), r: o.r, full: f, goal: o.goal?.(f), trace: () => Array.from({ length: 22 }, (_, i) => o.point(mix(f, 1, i / 21))),
+        move(s) {
+            const [u, v] = uv(...s.ground); let best = f, d0 = o.near ?? 1.9;
+            for (let t = f; t <= Math.min(1, f + (o.ahead ?? .3)) + .001; t += .01) { const [x, y] = glass(o.point(Math.min(1, t))), d = Math.hypot(u - x, v / 2 - y); if (d < d0) { d0 = d; best = Math.min(1, t); } }
+            to(best);
+        },
+        end: () => { if (!over) o.show(f, false); },
+        once() { const a = f, b = o.stop?.(f) ?? 1; auto = true; kit.changed(); void kit.scene.tween(Math.max(700, 2600 * (b - a)), t => o.show(mix(a, b, t), t < 1)).then(() => { auto = false; if (kit.alive()) { to(b); kit.changed(); } }); },
     };
 }

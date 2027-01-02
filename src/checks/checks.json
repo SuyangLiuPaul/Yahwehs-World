@@ -5822,6 +5822,291 @@
   ]
  },
  {
+  "id": "builder.h1",
+  "game": "builder",
+  "stage": "h1",
+  "ref": {
+   "en": "Matthew 7:24",
+   "zh-Hans": "马太福音 7:24",
+   "zh-Hant": "馬太福音 7:24",
+   "ru": "Матфея 7:24"
+  },
+  "verse": {
+   "en": "Therefore everyone who hears these words of mine and acts on them is like a wise man who built his house on the rock.",
+   "zh-Hans": "“所以，凡听见我这话就去行的，好比一个聪明人，把房子盖在磐石上；",
+   "zh-Hant": "「所以，凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上；",
+   "ru": "Итак всякого, кто слушает слова Мои сии и исполняет их, уподоблю мужу благоразумному, который построил дом свой на камне;"
+  },
+  "ask": {
+   "en": "Where did the wise man build his house?",
+   "zh-Hans": "聪明人把房子盖在哪里？",
+   "zh-Hant": "聰明人把房子蓋在哪裏？",
+   "ru": "На чём благоразумный человек построил свой дом?"
+  },
+  "mark": {
+   "en": [
+    "on the rock"
+   ],
+   "zh-Hans": [
+    "磐石上"
+   ],
+   "zh-Hant": [
+    "磐石上"
+   ],
+   "ru": [
+    "на камне"
+   ]
+  },
+  "choices": [
+   {
+    "en": "on the rock",
+    "zh-Hans": "磐石上",
+    "zh-Hant": "磐石上",
+    "ru": "на камне"
+   },
+   {
+    "en": "on the sand",
+    "zh-Hans": "沙土上",
+    "zh-Hant": "沙土上",
+    "ru": "на песке"
+   },
+   {
+    "en": "beside the road",
+    "zh-Hans": "路旁",
+    "zh-Hant": "路旁",
+    "ru": "при дороге"
+   }
+  ]
+ },
+ {
+  "id": "builder.h2",
+  "game": "builder",
+  "stage": "h2",
+  "ref": {
+   "en": "Matthew 7:24",
+   "zh-Hans": "马太福音 7:24",
+   "zh-Hant": "馬太福音 7:24",
+   "ru": "Матфея 7:24"
+  },
+  "verse": {
+   "en": "Therefore everyone who hears these words of mine and acts on them is like a wise man who built his house on the rock.",
+   "zh-Hans": "“所以，凡听见我这话就去行的，好比一个聪明人，把房子盖在磐石上；",
+   "zh-Hant": "「所以，凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上；",
+   "ru": "Итак всякого, кто слушает слова Мои сии и исполняет их, уподоблю мужу благоразумному, который построил дом свой на камне;"
+  },
+  "ask": {
+   "en": "Who is like the wise man?",
+   "zh-Hans": "什么人好比那聪明人？",
+   "zh-Hant": "什麼人好比那聰明人？",
+   "ru": "Кто подобен благоразумному мужу?"
+  },
+  "mark": {
+   "en": [
+    "everyone who hears these words of mine and acts on them"
+   ],
+   "zh-Hans": [
+    "凡听见我这话就去行的"
+   ],
+   "zh-Hant": [
+    "凡聽見我這話就去行的"
+   ],
+   "ru": [
+    "кто слушает слова Мои сии и исполняет их"
+   ]
+  },
+  "choices": [
+   {
+    "en": "everyone who hears these words of mine and acts on them",
+    "zh-Hans": "凡听见我这话就去行的",
+    "zh-Hant": "凡聽見我這話就去行的",
+    "ru": "кто слушает слова Мои сии и исполняет их"
+   },
+   {
+    "en": "everyone who hears and soon forgets",
+    "zh-Hans": "听见了，不久就忘记的",
+    "zh-Hant": "聽見了，不久就忘記的",
+    "ru": "кто слушает и скоро забывает"
+   },
+   {
+    "en": "everyone who has a large house",
+    "zh-Hans": "房子很大的",
+    "zh-Hant": "房子很大的",
+    "ru": "у кого большой дом"
+   }
+  ]
+ },
+ {
+  "id": "builder.h3",
+  "game": "builder",
+  "stage": "h3",
+  "ref": {
+   "en": "Matthew 7:26",
+   "zh-Hans": "马太福音 7:26",
+   "zh-Hant": "馬太福音 7:26",
+   "ru": "Матфея 7:26"
+  },
+  "verse": {
+   "en": "But everyone who hears these words of mine and does not act on them is like a foolish man who built his house on sand.",
+   "zh-Hans": "凡听见我这话不去行的，好比一个无知的人，把房子盖在沙土上；",
+   "zh-Hant": "凡聽見我這話不去行的，好比一個無知的人，把房子蓋在沙土上；",
+   "ru": "А всякий, кто слушает сии слова Мои и не исполняет их, уподобится человеку безрассудному, который построил дом свой на песке;"
+  },
+  "ask": {
+   "en": "What did the foolish man build his house on?",
+   "zh-Hans": "无知的人把房子盖在什么上面？",
+   "zh-Hant": "無知的人把房子蓋在什麼上面？",
+   "ru": "На чём безрассудный человек построил свой дом?"
+  },
+  "mark": {
+   "en": [
+    "sand"
+   ],
+   "zh-Hans": [
+    "沙土"
+   ],
+   "zh-Hant": [
+    "沙土"
+   ],
+   "ru": [
+    "на песке"
+   ]
+  },
+  "choices": [
+   {
+    "en": "sand",
+    "zh-Hans": "沙土",
+    "zh-Hant": "沙土",
+    "ru": "на песке"
+   },
+   {
+    "en": "rock",
+    "zh-Hans": "磐石",
+    "zh-Hant": "磐石",
+    "ru": "на камне"
+   },
+   {
+    "en": "wooden posts",
+    "zh-Hans": "木桩",
+    "zh-Hant": "木樁",
+    "ru": "на деревянных сваях"
+   }
+  ]
+ },
+ {
+  "id": "builder.h4",
+  "game": "builder",
+  "stage": "h4",
+  "ref": {
+   "en": "Matthew 7:25",
+   "zh-Hans": "马太福音 7:25",
+   "zh-Hant": "馬太福音 7:25",
+   "ru": "Матфея 7:25"
+  },
+  "verse": {
+   "en": "The rain fell, the torrents raged, and the winds blew and beat against that house; yet it did not fall, because its foundation was on the rock.",
+   "zh-Hans": "雨淋，水冲，风吹，撞着那房子，房子总不倒塌，因为根基立在磐石上。",
+   "zh-Hant": "雨淋，水沖，風吹，撞着那房子，房子總不倒塌，因為根基立在磐石上。",
+   "ru": "и пошел дождь, и разлились реки, и подули ветры, и устремились на дом тот, и он не упал, потому что основан был на камне."
+  },
+  "ask": {
+   "en": "Why did this house not fall?",
+   "zh-Hans": "这房子为什么没有倒塌？",
+   "zh-Hant": "這房子為什麼沒有倒塌？",
+   "ru": "Почему этот дом не упал?"
+  },
+  "mark": {
+   "en": [
+    "its foundation was on the rock"
+   ],
+   "zh-Hans": [
+    "根基立在磐石上"
+   ],
+   "zh-Hant": [
+    "根基立在磐石上"
+   ],
+   "ru": [
+    "основан был на камне"
+   ]
+  },
+  "choices": [
+   {
+    "en": "its foundation was on the rock",
+    "zh-Hans": "根基立在磐石上",
+    "zh-Hant": "根基立在磐石上",
+    "ru": "основан был на камне"
+   },
+   {
+    "en": "its walls were very thick",
+    "zh-Hans": "墙壁很厚",
+    "zh-Hant": "牆壁很厚",
+    "ru": "стены были очень толстые"
+   },
+   {
+    "en": "the storm was soon over",
+    "zh-Hans": "风雨很快就停了",
+    "zh-Hant": "風雨很快就停了",
+    "ru": "буря скоро прошла"
+   }
+  ]
+ },
+ {
+  "id": "builder.h5",
+  "game": "builder",
+  "stage": "h5",
+  "ref": {
+   "en": "Matthew 7:27",
+   "zh-Hans": "马太福音 7:27",
+   "zh-Hant": "馬太福音 7:27",
+   "ru": "Матфея 7:27"
+  },
+  "verse": {
+   "en": "The rain fell, the torrents raged, and the winds blew and beat against that house, and it fell—and great was its collapse!”",
+   "zh-Hans": "雨淋，水冲，风吹，撞着那房子，房子就倒塌了，并且倒塌得很大。”",
+   "zh-Hant": "雨淋，水沖，風吹，撞着那房子，房子就倒塌了，並且倒塌得很大。」",
+   "ru": "и пошел дождь, и разлились реки, и подули ветры, и налегли на дом тот и он упал, и было падение его великое."
+  },
+  "ask": {
+   "en": "What happened to the house on the sand?",
+   "zh-Hans": "沙土上的房子后来怎样？",
+   "zh-Hant": "沙土上的房子後來怎樣？",
+   "ru": "Что стало с домом на песке?"
+  },
+  "mark": {
+   "en": [
+    "it fell"
+   ],
+   "zh-Hans": [
+    "倒塌了"
+   ],
+   "zh-Hant": [
+    "倒塌了"
+   ],
+   "ru": [
+    "он упал"
+   ]
+  },
+  "choices": [
+   {
+    "en": "it fell",
+    "zh-Hans": "倒塌了",
+    "zh-Hant": "倒塌了",
+    "ru": "он упал"
+   },
+   {
+    "en": "it stood firm",
+    "zh-Hans": "稳稳地立着",
+    "zh-Hant": "穩穩地立着",
+    "ru": "он устоял"
+   },
+   {
+    "en": "it was moved to the rock",
+    "zh-Hans": "搬到磐石上去了",
+    "zh-Hant": "搬到磐石上去了",
+    "ru": "его перенесли на камень"
+   }
+  ]
+ },
+ {
   "id": "camp.tribes",
   "game": "camp",
   "stage": "tribes",
