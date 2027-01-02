@@ -129,7 +129,9 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // the temple, the palace and Nehemiah's city is turned left for right where it is drawn, and input, taps, labels, sound, little maps and people with it
 // (compass.ts and its users); Jachin south and Boaz north in temple.ts; the tabernacle guide's way round the altar and the table (tour.ts); the four
 // tiles. Nothing in src/structures, the bakes or bake-walk.mjs.
-const PIN = '5245363d';
+// 2027-01-02: moved to 53d3a4cb. Only quotations and one label changed: Capernaum's English from BSB, and "possibly" at
+// Herod's Beautiful Gate. Read line by line against 5245363d.
+const PIN = '53d3a4cb';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.

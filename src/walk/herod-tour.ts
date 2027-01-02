@@ -24,7 +24,7 @@ export const HEROD_TOUR: readonly Stop[] = [
     en: 'The balustrade — its stones forbade any foreigner to go further', zh: '隔栏 — 上面的石碑禁止外族人再往里走', ru: 'Ограда — её камни запрещали иноплеменнику идти дальше' },
   { x: 217, y: 3.8, z: -2, at: { x: 168, z: 0 }, atY: 16, travel: 4, dwell: 6.5,
     ref: '徒 3:1–10 · Acts 3:1–10',
-    en: 'The Beautiful Gate — most likely this one, the eastern gate', zh: '美门 — 很可能就是这座东门', ru: 'Красные ворота — вероятнее всего, эти, восточные' },
+    en: 'The Beautiful Gate — possibly this one, the eastern gate', zh: '美门 — 可能就是这座东门', ru: 'Красные ворота — возможно, эти, восточные' },
   { x: 154, y: 7.6, z: -5, at: { x: 70, z: 0 }, atY: 13, travel: 7, dwell: 6.5, via: [{ x: 188, z: 0 }, { x: 166, z: 0 }],
     ref: '约 8:12, 20 · John 8:12, 20',
     en: "The women's court — great lampstands stood here at the feast", zh: '女院 — 过节的时候，这里立着高大的灯台', ru: 'Женский двор — в праздник здесь стояли большие светильники' },

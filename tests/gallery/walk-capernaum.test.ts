@@ -40,7 +40,7 @@ test('every quotation, including both net passages, matches the local edition ve
     run => phrases[run] ?? [...run].map(c => chars[c] ?? c).join(''));
   for (const [i,stop] of stops.entries()) {
     for (const [edition,text,notice] of [
-      ['web-yhwh',stop.note.en,'We do not draw Jesus.'], ['rst-yhwh',stop.note.ru,'Иисуса мы не изображаем.'],
+      ['bsb-yhwh',stop.note.en,'We do not draw Jesus.'], ['rst-yhwh',stop.note.ru,'Иисуса мы не изображаем.'],
       ['cuvs-yhwh',stop.note.zh,'这里不画耶稣。'], ['cuvs-yhwh-tr',hant(stop.note.zh),'這裡不畫耶穌。'],
     ] as const) {
       assert.ok(text.endsWith(notice),text);

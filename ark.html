@@ -71,6 +71,9 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
   // Custom WKWebView schemes can have an opaque URL.origin. Compare protocol + host, never two "null" origins.
   const sameApp = (url) => url.protocol === sourceUrl.protocol && url.host === sourceUrl.host;
   const key = 'ydh.walk-entry';
+  // Which page this walk or game was opened from. Unlike the entry above it is kept, so that leaving
+  // can go back to the row of the Explore list it was opened from.
+  const rowKey = 'ydh.walk-row';
   // A Cancel pressed on the "opening…" overlay after the navigation began. window.stop() does not reliably cancel a
   // provisional navigation in a WKWebView (the app's custom scheme): the walk page may commit anyway. It reads this and
   // goes straight back, so Cancel holds wherever the navigation had got to.
@@ -124,7 +127,17 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
     // A referrer/entry does not prove what is immediately behind us in session history. Go deterministically. Cancel
     // replaces the walk's history entry: a walk the reader cancelled must not reopen from the Back button.
     const go = (url) => (back ? location.replace(url) : location.assign(url));
-    if (back && from && sameApp(from) && !walks.some((w) => w.href === from.pathname)) go(from.href);
+    let list = null;
+    try {
+      const row = JSON.parse(sessionStorage.getItem(rowKey) || 'null');
+      const url = row?.to === location.pathname ? new URL(row.from, source) : null;
+      if (url && sameApp(url) && url.pathname === '/explore.html') {
+        sessionStorage.setItem('gx.restore', url.pathname); // Explore restores its scroll position (src/gallery/tabs.ts)
+        list = url;
+      }
+    } catch { /* storage may be disabled */ }
+    if (list) go(list.href);
+    else if (back && from && sameApp(from) && !walks.some((w) => w.href === from.pathname)) go(from.href);
     else go('/');
   };
 
@@ -250,6 +263,7 @@ a,button,select,summary,label,input,textarea,[role=button],[role=tab],[role=menu
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
       if (!pending || ticket !== generation) return;
       try { sessionStorage.setItem(key, JSON.stringify({ to: url.pathname, from: source, at: Date.now() })); } catch { /* referrer fallback */ }
+      try { sessionStorage.setItem(rowKey, JSON.stringify({ to: url.pathname, from: location.href })); } catch { /* Home then */ }
       started = true;
       location.assign(url.href);
     }, OPEN_DELAY)));

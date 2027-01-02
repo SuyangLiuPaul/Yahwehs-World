@@ -137,10 +137,12 @@ test('cancel before navigation prevents stale callbacks; cancel after starting s
     assert.equal(h.win.stops, ['started', 'bfcache'].includes(when) ? 1 : 0, when);
     assert.equal(h.doc.activeElement, a, when);
     // a Cancel after the navigation began leaves a note the walk page obeys if it commits anyway (WKWebView)
-    assert.equal(h.storage.size, ['started', 'bfcache'].includes(when) ? 1 : 0);
-    if (h.storage.size) assert.equal(JSON.parse(h.storage.get('ydh.walk-cancelled')!).to, '/tabernacle.html');
+    // 'ydh.walk-row' (the list to go back to) is kept on purpose and is not counted here
+    const notes = () => [...h.storage.keys()].filter((k) => k !== 'ydh.walk-row').length;
+    assert.equal(notes(), ['started', 'bfcache'].includes(when) ? 1 : 0);
+    if (notes()) assert.equal(JSON.parse(h.storage.get('ydh.walk-cancelled')!).to, '/tabernacle.html');
     h.click(a);
-    assert.equal(h.storage.size, 0, 'a new opening clears an old Cancel');
+    assert.equal(notes(), 0, 'a new opening clears an old Cancel');
     h.tick(); h.tick();
     assert.equal(h.get('walk-opening').open, true, `${when}: re-entry works`);
   }

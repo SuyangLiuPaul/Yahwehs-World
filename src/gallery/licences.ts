@@ -23,7 +23,7 @@ export function openLicences(returnFocus?: HTMLElement | null) {
         const src = e.licence.url ? ` · <a href="${esc(e.licence.url)}" rel="noopener">${esc(e.licence.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>` : '';
         return `<div class="gx-lic" lang="${e.language}"><div class="gx-h3">${esc(e.menu)} <span class="lic gx-mono">${esc(chip)}</span></div>` +
           `<p class="gx-lede" lang="${s.ui}">${esc(e.licence.note[s.ui])}</p><div class="gx-mono">${esc(holderText(e.licence.holder))}${src}</div></div>`;
-      }).join('') + walkCredits() + animalCredits();
+      }).join('') + walkCredits() + animalCredits() + aiCredits();
     },
   });
 }
@@ -40,6 +40,14 @@ function walkCredits(): string {
       `Трёхмерные модели, деревья, камни, животные и текстуры поверхностей для прогулок по скинии, храму, ковчегу, дворцу и Иерусалиму взяты из общественного достояния по лицензии CC0 1.0 с сайтов Poly Haven, ambientCG (автор Lennart Demes) и у автора Quaternius; указывать авторство не требуется, но мы благодарим авторов Poly Haven: ${PH}.`))
     + row(t('3D walks — ambient sound', '3D 漫游 · 环境声', '3D-прогулки — фоновый звук'),
       t(`Freesound (freesound.org), recordings by ${FS} — CC0 1.0.`, `Freesound（freesound.org），录音作者：${FS}——CC0 1.0。`, `Фоновые звуки прогулок (ветер, птицы, огонь, далёкие неразборчивые голоса, дождь) — записи из общественного достояния с сайта Freesound по лицензии CC0 1.0; мы свели их, зациклили и выровняли по громкости, по умолчанию звук выключен; благодарим авторов записей: ${FS}.`));
+}
+
+/** Four figures made with AI tools, which the owner allows; said here so that a reader knows (src/walk/figures.ts). */
+function aiCredits(): string {
+  return `<div class="gx-credit"><p class="gx-lede">${esc(t(
+    'The ox, camel, dove and raven were made for this app with AI (Higgsfield, Tripo).',
+    '牛、骆驼、鸽子和乌鸦是用 AI（Higgsfield、Tripo）为本应用制作的。',
+    'Вол, верблюд, голубь и ворон созданы для этого приложения с помощью ИИ (Higgsfield, Tripo).'))}</p></div>`;
 }
 
 /** The beasts in Noah's ark (public/models/ark-animals.glb). CC0 needs no credit but gets one; CC-BY 3.0 requires the
