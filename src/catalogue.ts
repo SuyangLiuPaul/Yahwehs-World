@@ -157,6 +157,8 @@ export const BUILT: { href: string; en: string; zh: string; refEn: string; refZh
     refEn: 'John 2:20; Mishnah Middot & Josephus — 100 × 100 × 100 cubit sanctuary & courts', refZh: '约翰福音 2:20；尺寸篇与约瑟夫 —— 百肘主殿、外邦人院、妇人院与祭司院' },
   { href: '/jericho.html', en: 'Jericho', zh: '耶利哥',
     refEn: 'Joshua 2–6 — the twelve stones, the shut gate, Rahab’s house & the march', refZh: '约书亚记 2–6 —— 十二块石头、关严的城门、喇合的房子与绕城' },
+  { href: '/egypt.html', en: 'Joseph’s Egypt', zh: '约瑟时代的埃及',
+    refEn: 'Genesis 41; 47 — the river, the harvest, the storehouses in plenty and famine, and Goshen', refZh: '创世记 41；47 —— 河边、收割、丰年与荒年的粮仓，以及歌珊' },
   { href: '/sinai.html', en: 'Mount Sinai', zh: '西乃山',
     refEn: 'Exodus 19–24; 32–34 — the camp, the bounds, the third morning, the altar & the tablets', refZh: '出埃及记 19–24；32–34 —— 山下的营、山的界限、第三天早晨、坛与石版' },
   { href: '/crossing.html', en: 'The crossing of the sea', zh: '过海',

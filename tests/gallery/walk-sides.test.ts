@@ -157,12 +157,12 @@ test('the new Jerusalem: the gates named from Ezekiel 48 stand on their sides, i
 
 test('the sun is in the east in the morning and in the west in the evening, and never in the north by day', async () => {
   const { resolveLook, sunVector } = await import('../../src/walk/render/looks.ts');
-  const L = Object.assign({}, ...(await Promise.all([['babylon', 'BABYLON_LOOK'], ['bethlehem', 'BETHLEHEM_LOOK'], ['capernaum', 'CAPERNAUM_LOOK'], ['crossing', 'CROSSING_LOOK'], ['voyage', 'VOYAGE_LOOK']].map(async ([w, k]) => ({ [w!]: (await import(`../../src/walk/${w}-look.ts`))[k!] })))));
+  const L = Object.assign({}, ...(await Promise.all([['babylon', 'BABYLON_LOOK'], ['bethlehem', 'BETHLEHEM_LOOK'], ['egypt', 'EGYPT_LOOK'], ['capernaum', 'CAPERNAUM_LOOK'], ['crossing', 'CROSSING_LOOK'], ['voyage', 'VOYAGE_LOOK']].map(async ([w, k]) => ({ [w!]: (await import(`../../src/walk/${w}-look.ts`))[k!] })))));
   const at = (walk: string, v: string | null) => { const base = L[walk], look = base ? { ...base, ...(v ? base.variants[v] : {}) } : resolveLook(walk as never, v), s = sunVector(look), n = PLAN_Z_NORTH.has(walk) ? 1 : -1, t = walk === 'voyage' ? -1 : 1;
     return { east: s.x * t, north: s.z * n * t }; };   // the ship heads west: her +x is west and her +z north
-  for (const w of ['tabernacle', 'temple', 'nehemiah', 'jericho', 'herod', 'ezekiel', 'babylon', 'capernaum', 'bethlehem', 'voyage']) { const s = at(w, null); assert.ok(s.east > 0, `${w}: the morning sun is in the east`); }
-  for (const w of ['tabernacle', 'temple', 'nehemiah', 'jericho', 'herod', 'ezekiel', 'capernaum', 'bethlehem', 'voyage', 'palace']) assert.ok(at(w, null).north < .2, `${w}: and not in the north`);
-  for (const [w, v] of [['palace', null], ['nehemiah', 'dedication'], ['crossing', null], ['bethlehem', 'evening'], ['capernaum', 'evening'], ['babylon', 'evening']] as const) if (w !== 'babylon' && w !== 'capernaum' || L[w].variants[v!]) assert.ok(at(w, v).east < 0, `${w}: the evening sun is in the west`);
+  for (const w of ['tabernacle', 'temple', 'nehemiah', 'jericho', 'herod', 'ezekiel', 'babylon', 'capernaum', 'bethlehem', 'egypt', 'voyage']) { const s = at(w, null); assert.ok(s.east > 0, `${w}: the morning sun is in the east`); }
+  for (const w of ['tabernacle', 'temple', 'nehemiah', 'jericho', 'herod', 'ezekiel', 'capernaum', 'bethlehem', 'egypt', 'voyage', 'palace']) assert.ok(at(w, null).north < .2, `${w}: and not in the north`);
+  for (const [w, v] of [['palace', null], ['nehemiah', 'dedication'], ['crossing', null], ['bethlehem', 'evening'], ['egypt', 'after'], ['capernaum', 'evening'], ['babylon', 'evening']] as const) if (w !== 'babylon' && w !== 'capernaum' || L[w].variants[v!]) assert.ok(at(w, v).east < 0, `${w}: the evening sun is in the west`);
 });
 
 test('the 3D models: lampstand south, table north, the camp as Numbers 2 and 3 lay it', () => {

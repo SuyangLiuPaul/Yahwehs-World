@@ -13,10 +13,10 @@ import { CARVE_CUT } from '../textures.ts';
 // gave ~0.002: below the capture's 20/255 black threshold even after adaptation.
 // A walk that is not named here has the common floor: .8 in its rooms, .35 outside them.
 export const INDIRECT_FLOORS: Partial<Record<WalkId, number>> & { palace: number } = {
-  tabernacle: .6, temple: .3, ark: .42, palace: .38, crossing: .1, capernaum: .4, bethlehem: .4, voyage: .1,
+  tabernacle: .6, temple: .3, ark: .42, palace: .38, crossing: .1, capernaum: .4, bethlehem: .4, egypt: .4, voyage: .1,
 };
 /** The floor under surfaces outside the rooms: the ark's hull is dark timber seen in shade. */
-export const EXTERIOR_FLOORS: Partial<Record<WalkId, number>> = { ark: .95, crossing: .04, capernaum: .23, bethlehem: .23, voyage: .08 };
+export const EXTERIOR_FLOORS: Partial<Record<WalkId, number>> = { ark: .95, crossing: .04, capernaum: .23, bethlehem: .23, egypt: .23, voyage: .08 };
 export function roomDust(walk: WalkId, zone: string): number | undefined {
   if (walk === 'temple' && zone === 'hekhal') return .005;   // .018 laid a yellow veil over the whole hall (2026-12-22)
   if (walk === 'tabernacle' && zone === 'holy') return .038;

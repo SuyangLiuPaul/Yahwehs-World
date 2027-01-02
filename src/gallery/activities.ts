@@ -6,6 +6,7 @@ type Line = [en: string, zh: string, ru: string];
 /** read by the build too: the page of a walk that is not open yet has its line already */
 export const places: Record<Walk['id'], Line> = {
   ark: ['Explore all three decks.', '走进方舟，看看三层船舱。', 'Осмотрите три палубы.'],
+  egypt: ['See the grain stored and sold.', '看粮食怎样积存，又怎样粜出。', 'Посмотрите, как хранили хлеб.'],
   crossing: ['Walk through the sea.', '从两道水墙之间走过。', 'Пройдите сквозь море.'],
   sinai: ['Look up from the camp.', '站在营中仰望西乃山。', 'Взгляните на гору из стана.'],
   tabernacle: ['Walk past the altar.', '走过祭坛，进入帐幕。', 'Войдите в шатёр.'],

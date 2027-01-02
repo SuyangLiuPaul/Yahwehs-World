@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { METAL } from './interior-env.ts';
 import type { SkyResult } from './sky.ts';
 
-export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'voyage' | 'new-jerusalem';
+export type WalkId = 'tabernacle' | 'temple' | 'ark' | 'palace' | 'nehemiah' | 'herod' | 'jericho' | 'sinai' | 'ezekiel' | 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'egypt' | 'voyage' | 'new-jerusalem';
 
 // Visible scenery only. The atmosphere in the lighting cube, sun and Cycles world stay fixed.
 // Distances in metres. The unbaked apron overlaps the first strip by the last 150 m.
@@ -73,7 +73,7 @@ export interface Look {
 export const neutralGrade = { slope: 1.10, shadowTint: '#8f9bad', highlightTint: '#ffd9a8', tint: 0.04, saturation: 0.96, vignette: 0.08 };
 
 /** The crossing, Babylon, Capernaum and the voyage bring their looks with them (crossing-look.ts, babylon-look.ts, capernaum-look.ts, voyage-look.ts), so that the other walks need not load them. */
-export const LOOKS: Record<Exclude<WalkId, 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'voyage'>, Look> & { crossing?: Look; babylon?: Look; capernaum?: Look; bethlehem?: Look; voyage?: Look } = {
+export const LOOKS: Record<Exclude<WalkId, 'crossing' | 'babylon' | 'capernaum' | 'bethlehem' | 'egypt' | 'voyage'>, Look> & { crossing?: Look; babylon?: Look; capernaum?: Look; bethlehem?: Look; egypt?: Look; voyage?: Look } = {
   tabernacle: {
     palette: { gravel: '#b89a7c', granite: '#8c6a57', linen: '#e9e2d0', goatHair: '#3a2f29', bronze: '#9a6b40', skyShadow: '#8fa3b8' },
     accent: '#3d4f8a',

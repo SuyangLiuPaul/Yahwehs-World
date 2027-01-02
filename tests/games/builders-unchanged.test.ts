@@ -131,7 +131,11 @@ import { buildMenorah } from '../../src/structures/menorah.ts';
 // tiles. Nothing in src/structures, the bakes or bake-walk.mjs.
 // 2027-01-02: moved to 53d3a4cb. Only quotations and one label changed: Capernaum's English from BSB, and "possibly" at
 // Herod's Beautiful Gate. Read line by line against 5245363d.
-const PIN = '53d3a4cb';
+// Moved 2027-01-02 to 93ec798f (Joseph's Egypt). Read before moving it, 5245363d to 93ec798f over the four paths: that walk's own files and still
+// (src/walk/egypt*, ru-static/egypt.ts), its name in the shared lists (looks, illumination, far-data, lightmap, tour-framing); and, from 1313c106, the owner's
+// rulings on quotations in capernaum-tour.ts and herod-tour.ts. Nothing in src/structures, the bakes or bake-walk.mjs.
+// Then to cb84d75a, the merge of that walk into the live line.
+const PIN = 'cb84d75a';
 /** The last commit this branch and the pin have in common: what has happened since is this branch's own work, and that is what is guarded. */
 const base = () => execFileSync('git', ['merge-base', 'HEAD', PIN], { encoding: 'utf8' }).trim();
 // Phone navigation, 2027-01-01. Pin the five input/guide changes as strictly as the original tree.

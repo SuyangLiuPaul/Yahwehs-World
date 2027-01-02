@@ -49,6 +49,11 @@ export const VIEWS = {
     stops: [1, 2, 3, 4, 5, 6, 7, 8],
     free: {},
   },
+  egypt: {
+    page: 'egypt.html', handle: '__egypt',   // metres
+    stops: [1, 2, 3, 4, 5, 6, 7],
+    free: {},
+  },
   capernaum: {
     page: 'capernaum.html', handle: '__capernaum',
     stops: [1, 2, 3, 4, 5, 6, 7, 8],

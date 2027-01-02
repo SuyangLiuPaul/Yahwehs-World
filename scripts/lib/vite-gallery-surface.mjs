@@ -91,6 +91,8 @@ export const WALK_PAGES = [
     read: ['Mark%201:16', 'Read Mark 1', '读马可福音 1 章', 'Читать: От Марка 1'], scene: 'mark-1-16' },
   { id: 'bethlehem', file: 'bethlehem.html', pg: ['Bethlehem', '伯利恒', 'Вифлеем'], load: ['Going up to Bethlehem…', '正在上伯利恒去…', '正在上伯利恆去…', 'Поднимаемся в Вифлеем…'],
     read: ['Ruth%201:22', 'Read Ruth 1', '读路得记 1 章', 'Читать: Руфь 1'], scene: 'ruth-2-1' },
+  { id: 'egypt', file: 'egypt.html', pg: ['Joseph’s Egypt', '约瑟时代的埃及', 'Египет при Иосифе'], load: ['Going down to Egypt…', '正在下到埃及去…', '正在下到埃及去…', 'Идём в Египет…'],
+    read: ['Genesis%2041:46', 'Read Genesis 41', '读创世记 41 章', 'Читать: Бытие 41'], scene: 'genesis-41-38' },
   { id: 'voyage', file: 'voyage.html', pg: ['Paul’s voyage', '保罗的航程', 'Плавание Павла'], load: ['Making the ship ready…', '正在预备船…', '正在預備船…', 'Готовим корабль…'],
     read: ['Acts%2027:14', 'Read Acts 27', '读使徒行传 27 章', 'Читать: Деяния 27'], scene: 'acts-27-13' },
   { id: 'new-jerusalem', file: 'new-jerusalem.html', pg: ['The New Jerusalem', '新耶路撒冷', 'Новый Иерусалим'], load: ['Opening the New Jerusalem…', '正在展开新耶路撒冷…', '正在展開新耶路撒冷…', 'Открываем Новый Иерусалим…'],

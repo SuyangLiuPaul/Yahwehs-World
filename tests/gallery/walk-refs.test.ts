@@ -15,7 +15,7 @@ import { WALKS } from '../../src/gallery/walks.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const walkDir = join(root, 'src/walk');
 // main.ts + tour.ts are the tabernacle walk (TOUR is its stops); the rest are named after their walk.
-const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|bethlehem|voyage|new-jerusalem)([-\w]*)\.ts$/;
+const FILE = /^(main|tour|tabernacle|temple|ark|palace|nehemiah|herod|jericho|sinai|ezekiel|crossing|babylon|capernaum|bethlehem|egypt|voyage|new-jerusalem)([-\w]*)\.ts$/;
 const LATIN = /[A-Za-z]/;
 const CJK = /[\u3400-\u9fff]/;
 const CYR = /[\u0400-\u04ff]/;
@@ -41,7 +41,7 @@ function walkRefs(): { file: string; line: number; ref: string }[] {
 
 test('the walks\' sources are found and carry references', () => {
   const refs = walkRefs();
-  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem']) {
+  for (const w of ['main', 'tour', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'egypt', 'voyage', 'new-jerusalem']) {
     assert.ok(refs.some((r) => r.file.startsWith(w)), `${w}: references found`);
   }
   assert.ok(refs.length > 100, `${refs.length} references`);

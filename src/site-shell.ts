@@ -64,6 +64,7 @@ const BUILT: { href: string; zh: string; en: string; noteZh: string; noteEn: str
   { href: '/sinai.html', zh: '⛰️ 走到西乃山下 (1:1 漫游)', en: '⛰️ Walk before Mount Sinai', noteZh: '出埃及记 19–24；32–34 · 第一人称从山下的营走到磐石穴', noteEn: 'Exodus 19–24; 32–34 · First-person 1:1 walk from the camp to the cleft of the rock' },
   { href: '/crossing.html', zh: '🌊 走过海中的干地 (1:1 漫游)', en: '🌊 Walk through the sea', noteZh: '出埃及记 14 · 第一人称从海边的营走过两道水墙之间，天亮时上到对岸', noteEn: 'Exodus 14 · First-person 1:1 walk from the camp by the sea, between the walls of water, to the far shore' },
   { href: '/babylon.html', zh: '🧱 走进被掳之地巴比伦 (1:1 漫游)', en: '🧱 Walk into Babylon of the Exiles', noteZh: '诗篇 137；耶利米书 29；但以理书 1–6 · 第一人称从蓝色城门走到但以理楼上的房间', noteEn: 'Psalm 137; Jeremiah 29; Daniel 1–6 · First-person 1:1 walk from the blue gate to the upper room' },
+  { href: '/egypt.html', zh: '约瑟时代的埃及 (1:1 漫游)', en: 'Joseph’s Egypt', noteZh: '创世记 41；47 · 从粮仓走到歌珊', noteEn: 'Genesis 41; 47 · From the storehouses to Goshen' },
   { href: '/bethlehem.html', zh: '伯利恒 (1:1 漫游)', en: 'Bethlehem', noteZh: '路得记；路加福音 2 · 从麦田走到马槽旁', noteEn: 'Ruth; Luke 2 · From the barley field to the manger' },
   { href: '/capernaum.html', zh: '湖边的迦百农 (1:1 漫游)', en: 'Capernaum by the lake', noteZh: '马可福音 1–2、4 · 从渔港走到会堂', noteEn: 'Mark 1–2, 4 · From the harbour to the synagogue' },
   { href: '/voyage.html', zh: '⛵ 和保罗同船 (1:1 漫游)', en: '⛵ Sail with Paul', noteZh: '使徒行传 27 · 第一人称从克里特的佳澳上船，经过狂风，天渐亮时听他祝谢，在马耳他上岸', noteEn: 'Acts 27 · First-person 1:1 voyage from Fair Havens in Crete, through the storm, to the beach of Malta' },

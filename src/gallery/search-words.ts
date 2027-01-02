@@ -25,6 +25,7 @@ const WORDS: Record<string, string> = {
   'games:loaves': '五饼二鱼 五千人 loaves fish five thousand хлеба рыбы пять тысяч',
   'games:voyage': '保罗 风暴 船 Paul storm shipwreck ship Павел буря корабль',
   'places:ark': '挪亚 洪水 动物 Noah flood animals Ной потоп животные',
+  'places:egypt': '约瑟 法老 粮仓 歌珊 尼罗河 雅各 Joseph Pharaoh Goshen Nile Jacob famine granary Иосиф фараон Гесем Нил Иаков житницы',
   'places:crossing': '红海 摩西 Red Sea Moses Красное море Моисей',
   'places:sinai': '摩西 十诫 Moses commandments Моисей заповеди',
   'places:tabernacle': '摩西 约柜 Moses ark of the covenant Моисей ковчег завета',

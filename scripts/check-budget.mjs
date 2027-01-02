@@ -77,6 +77,7 @@ const GALLERY_PAGES = {
   'crossing.html': { budget: 440, js: 365, extra: [] },
   'capernaum.html': { budget: 435, js: 365, extra: [] },
   'bethlehem.html': { budget: 435, js: 365, extra: [] },
+  'egypt.html': { budget: 435, js: 365, extra: [] },
   'voyage.html':   { budget: 440, js: 365, extra: [] },
   'sinai.html':    { budget: 430, js: 365, extra: [] },   // measured 2027-01-01: 418 KB, js 337 KB
   'babylon.html':  { budget: 430, js: 365, extra: [] },

@@ -117,7 +117,7 @@ export function staticPage(root, name) {
 
 export function walkParts(dist) {
   const paths = new Set();
-  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'voyage', 'new-jerusalem']) {
+  for (const walk of ['tabernacle', 'temple', 'ark', 'palace', 'nehemiah', 'herod', 'jericho', 'sinai', 'ezekiel', 'crossing', 'babylon', 'capernaum', 'bethlehem', 'egypt', 'voyage', 'new-jerusalem']) {
     const file = join(dist, walk + '.html');
     if (!existsSync(file)) continue;
     const tags = readFileSync(file, 'utf8').matchAll(/<meta name="walk-(?:guide|contact|bake-export|ru|ru-common|ru-page)" content="(\/assets\/[\w.-]+\.js)"/g);
